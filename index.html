@@ -275,13 +275,20 @@ body::after {
 .p-achievements ul { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--s-3); max-width: 62ch; }
 .p-achievements li { position: relative; padding-left: 1.25em; color: var(--fg-2); }
 .p-achievements li::before { content: ""; position: absolute; left: 0.3em; top: 0.68em; width: 5px; height: 5px; border-radius: 50%; background: var(--fg-2); }
-.p-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-6); margin: var(--s-6) 0 0; }
-.p-facts div { display: grid; gap: var(--s-2); min-width: 0; align-content: start; }
-.p-facts dt { font-size: var(--t-meta); font-weight: var(--w-medium, 500); letter-spacing: 0.06em; text-transform: uppercase; color: var(--fg-3); }
-.p-facts dd { margin: 0; color: var(--fg); }
-.p-link { color: var(--fg); text-decoration: none; border-bottom: 1px solid var(--line-strong); transition: border-color 150ms var(--ease); }
-.p-link:hover { border-color: var(--fg); }
-.p-soon { color: var(--fg-3); }
+.p-title-link { color: inherit; text-decoration: none; }
+.p-title-link:hover, .p-title-link:focus-visible { color: var(--accent); }
+.p-case-btn {
+  justify-self: start; display: inline-flex; align-items: center; gap: var(--s-3); margin-top: var(--s-4);
+  height: 56px; padding: 0 var(--s-6) 0 28px; border-radius: 999px;
+  background: var(--fg); color: var(--bg); text-decoration: none;
+  font-size: 1.0625rem; font-weight: var(--w-medium, 500); line-height: 1; white-space: nowrap;
+  transition: background-color 160ms var(--ease), transform 160ms var(--ease);
+}
+.p-case-btn svg { width: 20px; height: 20px; flex: none; transition: transform 160ms var(--ease); }
+.p-case-btn:hover { background: #fff; }
+.p-case-btn:hover svg { transform: translateX(3px); }
+.p-case-btn:active { transform: scale(0.98); }
+.p-case-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
 /* about / contact */
 .about { display: grid; gap: var(--s-8); padding-top: var(--s-8); }
@@ -374,7 +381,7 @@ body::after {
 .toast.is-on { opacity: 1; transform: translate(-50%, 0); }
 @media (prefers-reduced-motion: reduce) {
   .toast { transition: opacity 1ms; transform: translate(-50%, 0); }
-  .nav-indicator, .cover-cta, .p-body h3 { transition: none; }
+  .nav-indicator, .cover-cta, .p-body h3, .p-case-btn, .p-case-btn svg { transition: none; }
 }
 
 /* ---------- Narrow ---------- */
@@ -621,7 +628,7 @@ body::after {
   .about > .label { padding-top: 0; }  /* the work label keeps its 24px top padding (it sits on the island's top edge) */
   .project, .about .cols { grid-template-columns: minmax(0, 1fr); gap: var(--s-4); }
   .project { scroll-margin-top: calc(var(--safe-t) + var(--bubble-d) + 24px); }
-  .p-facts { grid-template-columns: minmax(0, 1fr); }
+  .p-case-btn { justify-self: stretch; justify-content: center; }
   /* about island and the new footer: just the name, big and centred */
   .about { padding: var(--s-6); }  /* 24px like the other islands, so the right-edge timeline never touches the contacts */
   .foot { padding-top: var(--s-4); }
@@ -817,10 +824,13 @@ body::after {
 
   const years = projects.map((p) => p.year);
   document.getElementById("work-count").textContent = `${total} · ${Math.min(...years)} — ${Math.max(...years)}`;
+  // where a project's case lives: its own page (`case`) or an outside link (`link`); empty = no case yet
+  const caseUrl = (p) => p.case ? p.case : p.link ? "https://" + p.link : "";
+  const caseExt = (p) => !p.case && p.link ? ' target="_blank" rel="noopener"' : "";
   document.getElementById("work-list").innerHTML = projects.map((p) => `
     <article class="project" id="${p.id}" aria-labelledby="t-${p.id}">
       <div class="p-body">
-        <h3 id="t-${p.id}">${esc(p.title)}</h3>
+        <h3 id="t-${p.id}">${caseUrl(p) ? `<a class="p-title-link" href="${esc(caseUrl(p))}"${caseExt(p)}>${esc(p.title)}</a>` : esc(p.title)}</h3>
         <a class="cover-link" href="${p.case ? esc(p.case) : "#" + p.id}" aria-label="Смотреть кейс: ${esc(p.title)}">
           ${p.cover === "loyalty" ? `<figure class="cover is-loyalty" aria-hidden="true">
             <div class="loyalty-brand mono"><img src="logos/napopravku.svg" width="36" height="36" alt="">${esc(p.company)}</div>
@@ -835,14 +845,7 @@ body::after {
           <h4>Достижения и вклад</h4>
           <ul>${p.achievements.map((a) => `<li>${esc(a)}</li>`).join("")}</ul>
         </div>
-        <dl class="p-facts">
-          <div><dt>года</dt><dd>${esc(p.period)}</dd></div>
-          <div><dt>платформы</dt><dd>${esc(p.platforms)}</dd></div>
-          <div><dt>посмотреть</dt><dd>${p.case
-            ? `<a class="p-link" href="${esc(p.case)}">Читать кейс <span aria-hidden="true">↗</span></a>` : p.link
-            ? `<a class="p-link" href="https://${esc(p.link)}" target="_blank" rel="noopener">${esc(p.link)}<span aria-hidden="true"> ↗</span></a>`
-            : `<span class="p-soon">ссылка появится</span>`}</dd></div>
-        </dl>
+        ${caseUrl(p) ? `<a class="p-case-btn" href="${esc(caseUrl(p))}"${caseExt(p)}>Смотреть кейс <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12M11 5l5 5-5 5"/></svg></a>` : ""}
       </div>
     </article>`).join("");
 
