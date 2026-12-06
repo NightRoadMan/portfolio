@@ -228,6 +228,23 @@ body::after {
 }
 .cover-frame.is-phone { inset: 12% 39% -8%; border-radius: 18px 18px 0 0; }
 .cover figcaption { position: absolute; left: var(--s-4); bottom: var(--s-3); color: var(--fg-3); }
+.cover.is-loyalty {
+  display: grid; grid-template-rows: auto 1fr; container-type: inline-size; isolation: isolate;
+  padding: clamp(14px, 3vw, 36px); border: 1px solid var(--line);
+  background: radial-gradient(ellipse at top left, #1a3328, transparent 75%), #111b17;
+}
+.loyalty-brand { display: flex; align-items: center; gap: 8px; color: var(--fg); }
+.loyalty-brand img { width: clamp(20px, 5cqw, 36px); height: auto; }
+.loyalty-themes {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(8px, 3cqw, 24px);
+  align-self: end;
+}
+.loyalty-themes span {
+  border-top: 1px solid currentColor; padding-top: clamp(8px, 2.25cqw, 20px);
+  font-family: var(--font-head); font-size: clamp(.875rem, 5.8cqw, 2.75rem); font-weight: 300;
+  line-height: 1.18; letter-spacing: -.035em; color: var(--accent);
+}
+.loyalty-themes span + span { color: var(--fg); }
 /* the cover is the link into the case. With a mouse (Figma «Project card», state «Hover by mouse»): mint veil,
    mint title, and the cursor turns into a «Смотреть кейс» pill that follows it inside the cover */
 .cover-link { display: block; position: relative; border-radius: 16px; color: inherit; }
@@ -265,19 +282,6 @@ body::after {
 .p-link { color: var(--fg); text-decoration: none; border-bottom: 1px solid var(--line-strong); transition: border-color 150ms var(--ease); }
 .p-link:hover { border-color: var(--fg); }
 .p-soon { color: var(--fg-3); }
-.p-context { margin: 0 0 var(--s-2); color: var(--fg-3); }
-.p-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(8px, 1.6vw, 24px); margin: 0; padding: 0; list-style: none; }
-.p-metrics li { display: grid; gap: var(--s-2); align-content: start; padding-top: var(--s-3); border-top: 1px solid var(--line-strong); }
-.p-metrics strong { color: var(--accent); font-family: var(--font-head); font-size: clamp(1.05rem, .68rem + 1.55vw, 2rem); font-weight: 300; line-height: 1.15; white-space: nowrap; }
-.p-metrics span { max-width: 22ch; color: var(--fg-2); font-size: var(--t-secondary); line-height: var(--lh-meta); }
-.p-case-link { display: inline-flex; align-items: center; gap: var(--s-2); min-height: 44px; margin: -8px 0; color: var(--accent); }
-.p-case-link:hover { text-decoration: underline; text-underline-offset: .25em; }
-@media (max-width: 439.98px) {
-  .p-metrics { grid-template-columns: minmax(0, 1fr); gap: var(--s-2); }
-  .p-metrics li { grid-template-columns: 5.75rem 1fr; align-items: baseline; gap: var(--s-3); padding-top: var(--s-2); }
-  .p-metrics strong { font-size: 1.25rem; }
-  .p-metrics span { max-width: none; }
-}
 
 /* about / contact */
 .about { display: grid; gap: var(--s-8); padding-top: var(--s-8); }
@@ -618,7 +622,6 @@ body::after {
   .project, .about .cols { grid-template-columns: minmax(0, 1fr); gap: var(--s-4); }
   .project { scroll-margin-top: calc(var(--safe-t) + var(--bubble-d) + 24px); }
   .p-facts { grid-template-columns: minmax(0, 1fr); }
-  .p-facts.is-compact { grid-template-columns: auto 1fr auto; gap: var(--s-3); }
   /* about island and the new footer: just the name, big and centred */
   .about { padding: var(--s-6); }  /* 24px like the other islands, so the right-edge timeline never touches the contacts */
   .foot { padding-top: var(--s-4); }
@@ -789,9 +792,8 @@ body::after {
 <script>
 (function () {
   const projects = [
-    { id: "napopravku-loyalty", year: 2026, period: "2026", title: "Новая программа лояльности и горящие слоты", company: "НаПоправку", platforms: "Сайт и приложение", case: "napopravku-loyalty/", cover: false,
-      metrics: [["500 ₽", "скидка за 500 баллов"], ["216", "записей по горящим слотам в «Клинике здоровья»"], ["54%", "записей «МедКлуба» через НаПоправку — по горящим слотам"]],
-      achievements: ["Встроил запись за баллы в поиск, карточки и выбор времени на сайте и в приложении.", "Проработал цену горящего слота и её изменение при оформлении.", "Доработал отмену записи, чтобы пациент заранее понимал, вернутся ли баллы."] },
+    { id: "napopravku-loyalty", year: 2026, period: "2026", title: "Новая программа лояльности и горящие слоты", company: "НаПоправку", platforms: "Сайт и приложение", case: "napopravku-loyalty/", cover: "loyalty",
+      achievements: ["Встроил списание баллов в путь записи — от поиска подходящей клиники до выбора услуги и времени.", "Связал скидку с конкретным окном в расписании и проработал изменение цены до подтверждения.", "Доработал отмену записи, чтобы пациент заранее понимал, вернутся ли баллы."] },
     { id: "cso", year: 2025, period: "2024 — 2025", title: "Chemical Search and Ordering", company: "Syngenta · EPAM", platforms: "Web", link: "",
       achievements: ["Собрал в одну платформу заказ химических веществ для учёных трёх площадок Syngenta: Stein, Jealott’s Hill и Goa. Внутренних заказов стало на 40% больше в месяц, поисковых запросов на 42%.", "Вёл команду из трёх дизайнеров. Провёл интервью на трёх площадках, собрал три персоны и CJM.", "Проверил 26 гипотез на модерируемых тестах и в Maze, 16 легли в MVP. Отстоял самый сбалансированный из четырёх вариантов MVP, его запустили за 8 месяцев."] },
     { id: "agrigear", year: 2024, period: "2024", title: "AgriGear", company: "Syngenta · EPAM", platforms: "Web", link: "",
@@ -818,24 +820,26 @@ body::after {
   document.getElementById("work-list").innerHTML = projects.map((p) => `
     <article class="project" id="${p.id}" aria-labelledby="t-${p.id}">
       <div class="p-body">
-        ${p.cover === false ? `<div><p class="p-context mono">${esc(p.company)}</p><h3 id="t-${p.id}">${esc(p.title)}</h3></div>` : `<h3 id="t-${p.id}">${esc(p.title)}</h3>
+        <h3 id="t-${p.id}">${esc(p.title)}</h3>
         <a class="cover-link" href="${p.case ? esc(p.case) : "#" + p.id}" aria-label="Смотреть кейс: ${esc(p.title)}">
-        <figure class="cover">
-          <div class="cover-frame${p.device === "phone" ? " is-phone" : ""}"></div>
-          <figcaption class="mono">обложка 1600 × 1000</figcaption>
-        </figure>
-        <span class="cover-cta" aria-hidden="true">Смотреть кейс</span>
-        </a>`}
-        ${p.metrics ? `<ul class="p-metrics" aria-label="Кейс в цифрах">${p.metrics.map(([value, label]) => `<li><strong>${esc(value)}</strong><span>${esc(label)}</span></li>`).join("")}</ul>` : ""}
+          ${p.cover === "loyalty" ? `<figure class="cover is-loyalty" aria-hidden="true">
+            <div class="loyalty-brand mono"><img src="logos/napopravku.svg" width="36" height="36" alt="">${esc(p.company)}</div>
+            <div class="loyalty-themes"><span>Запись<br>за баллы</span><span>Горящие<br>слоты</span></div>
+          </figure>` : `<figure class="cover">
+            <div class="cover-frame${p.device === "phone" ? " is-phone" : ""}"></div>
+            <figcaption class="mono">обложка 1600 × 1000</figcaption>
+          </figure>`}
+          <span class="cover-cta" aria-hidden="true">Смотреть кейс</span>
+        </a>
         <div class="p-achievements">
           <h4>Достижения и вклад</h4>
           <ul>${p.achievements.map((a) => `<li>${esc(a)}</li>`).join("")}</ul>
         </div>
-        <dl class="p-facts${p.cover === false ? " is-compact" : ""}">
+        <dl class="p-facts">
           <div><dt>года</dt><dd>${esc(p.period)}</dd></div>
           <div><dt>платформы</dt><dd>${esc(p.platforms)}</dd></div>
-          <div><dt>посмотреть</dt><dd>${p.case && p.cover === false
-            ? `<a class="p-case-link" href="${esc(p.case)}">Читать кейс <span aria-hidden="true">↗</span></a>` : p.link
+          <div><dt>посмотреть</dt><dd>${p.case
+            ? `<a class="p-link" href="${esc(p.case)}">Читать кейс <span aria-hidden="true">↗</span></a>` : p.link
             ? `<a class="p-link" href="https://${esc(p.link)}" target="_blank" rel="noopener">${esc(p.link)}<span aria-hidden="true"> ↗</span></a>`
             : `<span class="p-soon">ссылка появится</span>`}</dd></div>
         </dl>
