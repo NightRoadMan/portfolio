@@ -105,6 +105,12 @@ a { color: inherit; text-decoration: none; }
   transition: color 150ms var(--ease);
 }
 .nav a[aria-current="true"] { color: var(--accent); }
+.nav-indicator {
+  position: absolute; bottom: -1px; left: 0; height: 1.5px; width: 32px;
+  background: linear-gradient(90deg, transparent, var(--accent) 50%, transparent);
+  border-radius: 2px; pointer-events: none;
+  transition: transform 240ms var(--ease), width 240ms var(--ease);
+}
 @media (max-width: 767.98px) { .nav { gap: var(--s-4); } .capsule { gap: var(--s-4); padding-right: var(--s-4); } }
 
 /* soft fade under the floating header so text never collides with it */
@@ -375,7 +381,7 @@ body::after {
 .toast.is-on { opacity: 1; transform: translate(-50%, 0); }
 @media (prefers-reduced-motion: reduce) {
   .toast { transition: opacity 1ms; transform: translate(-50%, 0); }
-  .cover-cta, .p-body h3, .p-case-btn, .p-case-btn svg { transition: none; }
+  .nav-indicator, .cover-cta, .p-body h3, .p-case-btn, .p-case-btn svg { transition: none; }
 }
 
 /* ---------- Narrow ---------- */
@@ -691,6 +697,7 @@ body::after {
       <a href="#about" data-nav="about">обо мне</a>
       <a href="resume.pdf" download="artem-resume.pdf">резюме</a>
     </nav>
+    <span class="nav-indicator" id="nav-indicator" aria-hidden="true"></span>
   </div>
 </header>
 
@@ -997,7 +1004,9 @@ body::after {
     }));
   }
 
-  // Header: highlight the current section
+  // Header: highlight the current section and slide the indicator under it
+  const capsule = document.querySelector(".capsule");
+  const indicator = document.getElementById("nav-indicator");
   const navItems = Array.from(document.querySelectorAll("[data-nav]"));
   let navKey = "";
   function setNav(line) {
@@ -1007,7 +1016,17 @@ body::after {
     if (key === navKey) return;
     navKey = key;
     navItems.forEach((a) => a.dataset.nav === key ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"));
+    placeIndicator();
   }
+  function placeIndicator() {
+    const item = navItems.find((a) => a.dataset.nav === navKey);
+    if (!item) return;
+    const c = capsule.getBoundingClientRect(), r = item.getBoundingClientRect();
+    const w = Math.max(24, r.width * 0.7);
+    indicator.style.width = w + "px";
+    indicator.style.transform = `translateX(${r.left - c.left + (r.width - w) / 2}px)`;
+  }
+  if (document.fonts) document.fonts.ready.then(placeIndicator);
 
   // Vertical timeline at the right edge (phones): a scrollbar for the whole page. The handle follows the scroll;
   // grab it (or anywhere on the ruler) and drag to scroll.
@@ -1075,7 +1094,7 @@ body::after {
   let queued = false;
   const onScroll = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; update(); }); } };
   window.addEventListener("scroll", onScroll, { passive: true });
-  window.addEventListener("resize", onScroll);
+  window.addEventListener("resize", () => { placeIndicator(); onScroll(); });
   update();
 
   // Copy email
