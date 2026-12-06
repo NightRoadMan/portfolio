@@ -86,26 +86,28 @@ h1, h2, h3 { font-family: var(--font-head); font-weight: 300; }
 .story > * + * { margin-top: 20px; }
 .story p { color: var(--fg-2); }
 .story h3 { font-size: clamp(1rem, .95rem + .5vw, 1.275rem); line-height: 1.35; }
-.story p + h3 { margin-top: 36px; }
+.story p + h3, .story .case-figure + h3 { margin-top: 36px; }
 .story h3 + p { margin-top: 12px; }
 .source { display: inline-block; color: var(--fg-3); text-decoration-color: var(--line-strong); text-underline-offset: .2em; }
 .source + .source { margin-left: 16px; }
 
-.path {
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px;
-  margin-bottom: 0; padding: 16px 0 0; border-top: 1px solid var(--line-strong); list-style: none;
+.case-figure { margin-inline: 0; margin-bottom: 0; }
+.mockups { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+.mockups.is-flow { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.mockups.is-comparison { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.mockups.is-platforms { grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); }
+.mockup {
+  display: grid; place-content: center; justify-items: center; gap: 8px;
+  min-width: 0; min-height: 144px; padding: 16px;
+  border: 1px dashed var(--line-strong); border-radius: 12px; background: var(--surface);
+  text-align: center; overflow-wrap: anywhere;
 }
-.path li { display: grid; gap: 6px; align-content: start; }
-.path span { color: var(--accent); }
-.path p { color: var(--fg); }
-.price-example {
-  display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 20px;
-  margin-bottom: 0; padding: 16px 20px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
-}
-.price-example dt { color: var(--fg-2); }
-.price-example dd { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; }
-.price-example strong { color: var(--accent); font-family: var(--font-head); font-weight: 300; font-size: clamp(1rem, .9rem + .5vw, 1.25rem); }
-.price-example .before { color: var(--fg-2); }
+.is-flow .mockup { aspect-ratio: 4 / 5; }
+.is-platforms .mockup { min-height: clamp(152px, 20vw, 220px); }
+.mockup.is-wide { min-height: clamp(152px, 20vw, 220px); }
+.mockup .mono { color: var(--accent); }
+.mockup .price { font-family: var(--font-head); font-size: clamp(1.0625rem, .92rem + .65vw, 1.65rem); font-weight: 300; }
+.case-figure figcaption { margin-top: 8px; color: var(--fg-3); }
 
 .outcome { margin-top: 32px; padding: 4px 0 4px 20px; border-left: 2px solid var(--accent); }
 .outcome p { margin-top: 10px; }
@@ -126,8 +128,10 @@ h1, h2, h3 { font-family: var(--font-head); font-weight: 300; }
   .chapter-nav { gap: 0 16px; margin-top: 20px; }
 }
 @media (max-width: 439.98px) {
-  .path { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  .path li { grid-template-columns: minmax(7ch, .5fr) 1fr; }
+  .mockups { gap: 8px; }
+  .mockup { padding: 12px; }
+  .mockups.is-flow { grid-template-columns: minmax(0, 1fr); }
+  .is-flow .mockup { aspect-ratio: auto; min-height: 92px; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 </style>
@@ -157,15 +161,21 @@ h1, h2, h3 { font-family: var(--font-head); font-weight: 300; }
       <p>Баллы можно было обменять на вознаграждение, например на сертификат. Когда мы добавили списание на приём, мне нужно было встроить этот выбор в путь записи. В одной карточке врача или клиники могли быть разные услуги, цены и скидки, поэтому возможность списания нужно было объяснить применительно к выбранному приёму.</p>
       <h3>Три вопроса перед записью</h3>
       <p>В выдаче я проработал отметку в карточке и фильтр «Оплата баллами». В карточке показал обычную цену рядом с ценой после списания, чтобы предложения можно было сравнить ещё до оформления. В форме пациент решает, применить баллы или сохранить их. Для сайта и приложения я разобрал, как меняется цена при выборе другой услуги, времени или сочетания скидок.</p>
-      <ol class="path">
-        <li><span class="mono">Выдача</span><p>Где можно списать?</p></li>
-        <li><span class="mono">Карточка</span><p>Сколько будет стоить?</p></li>
-        <li><span class="mono">Форма записи</span><p>Применить сейчас?</p></li>
-      </ol>
-      <dl class="price-example">
-        <dt class="mono">Пример цены</dt>
-        <dd><span class="before">3 000 ₽</span><span>− 500 баллов</span><span aria-hidden="true">→</span> <strong>2 500 ₽</strong></dd>
-      </dl>
+      <figure class="case-figure" id="loyalty-flow-mockup">
+        <div class="mockups is-flow">
+          <div class="mockup"><span class="mono">Мокап · Выдача</span><strong>Фильтр «Оплата баллами»</strong></div>
+          <div class="mockup"><span class="mono">Мокап · Карточка врача</span><strong>Обычная цена и цена с баллами</strong></div>
+          <div class="mockup"><span class="mono">Мокап · Запись</span><strong>Выбор услуги и времени, списание баллов</strong></div>
+        </div>
+        <figcaption class="mono">От поиска до записи. Где можно списать, сколько будет стоить и стоит ли применить баллы сейчас.</figcaption>
+      </figure>
+      <figure class="case-figure" id="loyalty-price-mockup">
+        <div class="mockups is-comparison">
+          <div class="mockup"><span class="mono">Пример цены · Без баллов</span><strong class="price">3 000 ₽</strong></div>
+          <div class="mockup"><span class="mono">Пример цены · С баллами</span><strong class="price">2 500 ₽</strong><span>После списания 500 баллов</span></div>
+        </div>
+        <figcaption class="mono">Мокапы одного приёма до и после списания. Цены условные.</figcaption>
+      </figure>
       <h3>Что происходит с баллами при отмене</h3>
       <p>В сценарии отмены я поставил предупреждение о невозврате баллов <strong>до подтверждения</strong>, пока пациент ещё может изменить решение. На финальном экране я показал, что произошло с баллами после отмены.</p>
       <div class="outcome">
@@ -182,9 +192,29 @@ h1, h2, h3 { font-family: var(--font-head); font-weight: 300; }
       <p>Горящие слоты появились весной 2026 года, чтобы клиники могли предлагать скидку на свободные окна <strong>на сегодня и завтра</strong>. Мне нужно было показать выгодное предложение в поиске и объяснить его условия при выборе времени.</p>
       <h3>Цена для конкретного окна</h3>
       <p>В карточках и промоблоках я показал, что у врача есть окна со скидкой. В расписании связал скидку с конкретным временем, чтобы пациент мог отличить горящее окно от соседних. Такую логику я проработал для сайта и приложения, в том числе для карточек с несколькими ценами и скидками. Экран подтверждения записи по горящему слоту мы спроектировали вместе с коллегой.</p>
+      <figure class="case-figure" id="hot-slots-mockup">
+        <div class="mockups is-platforms">
+          <div class="mockup"><span class="mono">Мокап · Сайт</span><strong>Карточка врача с горящим слотом</strong></div>
+          <div class="mockup"><span class="mono">Мокап · Приложение</span><strong>Расписание с ценой выбранного окна</strong></div>
+        </div>
+        <figcaption class="mono">Горящий слот на сайте и в приложении. Скидка относится к конкретному времени.</figcaption>
+      </figure>
       <h3>Если цена изменилась при оформлении</h3>
       <p>Я отдельно проработал ситуацию, когда пациент уже выбрал горящий слот, а цена изменилась. В форме я выделил изменение и новую сумму. Пациент может заново оценить предложение, пока запись ещё не оформлена.</p>
+      <figure class="case-figure" id="hot-slots-price-mockup">
+        <div class="mockups is-comparison">
+          <div class="mockup"><span class="mono">Мокап · До изменения цены</span><strong>Форма с ценой выбранного окна</strong></div>
+          <div class="mockup"><span class="mono">Мокап · После изменения цены</span><strong>Уведомление и новая сумма к подтверждению</strong></div>
+        </div>
+        <figcaption class="mono">Два состояния одной формы записи. Во втором пациент может проверить обновлённую цену.</figcaption>
+      </figure>
       <p>В настройке правил для клиник я участвовал как ревьюер и UX-консультант.</p>
+      <figure class="case-figure" id="b2b-mockup">
+        <div class="mockups">
+          <div class="mockup is-wide"><span class="mono">Мокап · B2B · Кабинет клиники</span><strong>Настройка правила для горящих слотов</strong><span>Окна, на которые действует скидка, и её размер</span></div>
+        </div>
+        <figcaption class="mono">Экран настройки на стороне клиники, который проходил UX-ревью.</figcaption>
+      </figure>
       <div class="outcome">
         <h3>Окна можно сравнить по времени и цене</h3>
         <p>После запуска пациент мог сравнить варианты в расписании одного врача. Если время было гибким, можно было выбрать ближайшее окно со скидкой и оформить его по указанной цене.</p>
