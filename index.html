@@ -361,8 +361,12 @@ body::after {
   .contacts.is-row li:nth-child(n+4) { border-top: 1px solid var(--line); }
 }
 /* footer: just the name, big and centred (same on desktop and phones) */
-.foot { padding-top: var(--s-16); }
-.about .foot-sign { margin: 0; color: var(--fg-3); font-size: var(--t-secondary); }
+.foot { display: flex; justify-content: center; padding-top: var(--s-16); }
+.about .foot-sign {
+  display: block; margin: 0; width: 100%; max-width: none; text-align: center; color: var(--fg);
+  font-family: var(--font-head); font-weight: 700; font-size: clamp(1.25rem, 7.5vw, 2.25rem); line-height: 1.3; letter-spacing: -0.01em;
+  white-space: nowrap;
+}
 .only-narrow { display: none; }
 
 .toast {
