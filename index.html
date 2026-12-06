@@ -196,13 +196,12 @@ body::after {
 .facts li { display: grid; gap: var(--s-1); }
 .facts .k { color: var(--fg-3); }
 
-/* section label: small, mono, lowercase, with a hairline — the only ornament on the page */
+/* section heading: a plain sentence-case title, no counters or ornaments */
 .label {
-  display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-4);
-  margin: 0; padding-top: var(--s-4); border-top: 1px solid var(--line-strong);
-  font-family: var(--font-head); font-size: var(--t-meta); font-weight: 300;
-  letter-spacing: 0.02em; text-transform: lowercase; color: var(--fg-3);
+  margin: 0; font-family: var(--font-head); font-weight: 300;
+  font-size: clamp(1.5rem, 1.2rem + 1.1vw, 2.25rem); line-height: 1.2; letter-spacing: -0.02em; color: var(--fg);
 }
+.sub { margin: 0; font-size: var(--t-body); font-weight: var(--w-medium); line-height: 1.5; color: var(--fg); }
 
 /* projects: one column, no year/company column (the cases are not in chronological order).
    On desktop the column is indented from the section line by --gap, the same air the brain keeps from its scale */
@@ -227,13 +226,13 @@ body::after {
   background: #161817; border: 1px solid var(--line); border-bottom: 0; border-radius: 6px 6px 0 0;
 }
 .cover-frame.is-phone { inset: 12% 39% -8%; border-radius: 18px 18px 0 0; }
-.cover figcaption { position: absolute; left: var(--s-4); bottom: var(--s-3); color: var(--fg-3); }
+.cover figcaption { position: absolute; left: var(--s-4); bottom: var(--s-3); color: var(--fg-3); font-size: var(--t-secondary); }
 .cover.is-loyalty {
   display: grid; grid-template-rows: auto 1fr; container-type: inline-size; isolation: isolate;
-  padding: clamp(14px, 3vw, 36px); border: 1px solid var(--line);
-  background: radial-gradient(ellipse at top left, #1a3328, transparent 75%), #111b17;
+  padding: clamp(14px, 3vw, 36px);
+  background: var(--surface);
 }
-.loyalty-brand { display: flex; align-items: center; gap: 8px; color: var(--fg); }
+.loyalty-brand { display: flex; align-items: center; gap: 8px; color: var(--fg-2); font-size: var(--t-secondary); }
 .loyalty-brand img { width: clamp(20px, 5cqw, 36px); height: auto; }
 .loyalty-themes {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(8px, 3cqw, 24px);
@@ -242,9 +241,9 @@ body::after {
 .loyalty-themes span {
   border-top: 1px solid currentColor; padding-top: clamp(8px, 2.25cqw, 20px);
   font-family: var(--font-head); font-size: clamp(.875rem, 5.8cqw, 2.75rem); font-weight: 300;
-  line-height: 1.18; letter-spacing: -.035em; color: var(--accent);
+  line-height: 1.18; letter-spacing: -.035em; color: var(--fg);
 }
-.loyalty-themes span + span { color: var(--fg); }
+.loyalty-themes span { border-top-color: var(--line-strong); }
 /* the cover is the link into the case. With a mouse (Figma «Project card», state «Hover by mouse»): mint veil,
    mint title, and the cursor turns into a «Смотреть кейс» pill that follows it inside the cover */
 .cover-link { display: block; position: relative; border-radius: 16px; color: inherit; }
@@ -271,7 +270,6 @@ body::after {
 @media (hover: hover) and (pointer: fine) and (min-width: 768px) { .cover-link { cursor: none; } }
 @media (max-width: 767.98px) { .cover-cta { display: none; } }
 .p-achievements { display: grid; gap: var(--s-4); margin-top: var(--s-4); }
-.p-achievements h4 { margin: 0; font-family: var(--font-head); font-size: clamp(1rem, 0.92rem + 0.25vw, 1.2rem); line-height: 1.3; font-weight: 300; color: var(--fg); }
 .p-achievements ul { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--s-3); max-width: 62ch; }
 .p-achievements li { position: relative; padding-left: 1.25em; color: var(--fg-2); }
 .p-achievements li::before { content: ""; position: absolute; left: 0.3em; top: 0.68em; width: 5px; height: 5px; border-radius: 50%; background: var(--fg-2); }
@@ -304,12 +302,12 @@ body::after {
   .about .text.is-2col p { break-inside: avoid; }
   .about .text.is-2col p + p { margin-top: var(--s-4); }
 }
-.about .about-lead { margin: 0; max-width: 18ch; font-family: var(--font-head); font-weight: 300; font-size: clamp(1.75rem, 1rem + 3.4vw, 4.5rem); line-height: 1.12; letter-spacing: -0.01em; text-wrap: balance; color: var(--fg); }
+.about .about-lead { margin: 0; max-width: 18ch; font-family: var(--font-head); font-weight: 300; font-size: clamp(1.5rem, 1rem + 2vw, 3rem); line-height: 1.2; letter-spacing: -0.01em; text-wrap: balance; color: var(--fg); }
 
 /* career: year | company | role | what I did; the company is written once, EPAM promotions are sub-rows;
    hairlines only between companies; the current year carries a mint dot */
 .career { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-.career th { padding: 0 var(--s-6) var(--s-3) 0; font-family: var(--font-mono); font-size: var(--t-meta); font-weight: var(--w-regular); letter-spacing: 0.02em; text-align: left; color: var(--fg-3); }
+.career th { padding: 0 var(--s-6) var(--s-3) 0; font-size: var(--t-secondary); font-weight: var(--w-regular); text-align: left; color: var(--fg-3); }
 .career th:first-child { width: 8ch; }
 .career th:nth-child(2) { width: 24%; }
 .career th:nth-child(3) { width: 26%; }
@@ -319,11 +317,10 @@ body::after {
 .career tr:first-child td { padding-top: var(--s-4); }
 .career tr:last-child td { padding-bottom: var(--s-4); }
 .career td:last-child, .career th:last-child { padding-right: 0; }
-.cr-yr { padding-top: calc(var(--s-1) + 3px); font-family: var(--font-mono); font-size: var(--t-meta); letter-spacing: 0.02em; color: var(--fg-3); white-space: nowrap; }
-.career tr:first-child .cr-yr { padding-top: calc(var(--s-4) + 3px); }
-.cr-dot { display: inline-block; width: 6px; height: 6px; margin-right: 6px; border-radius: 50%; background: var(--accent); vertical-align: 1px; }
+.cr-yr { padding-top: var(--s-1); color: var(--fg-3); white-space: nowrap; }
+.career tr:first-child .cr-yr { padding-top: var(--s-4); }
 .cr-co { color: var(--fg); }
-.cr-co small { display: block; margin-top: 2px; font-family: var(--font-mono); font-size: var(--t-meta); line-height: var(--lh-meta); color: var(--fg-3); }
+.cr-co small { display: block; margin-top: 2px; font-size: var(--t-secondary); line-height: 1.4; color: var(--fg-3); }
 .cr-role { color: var(--fg-2); }
 .career tr:first-child .cr-role { color: var(--fg); }
 .cr-what { max-width: 52ch; font-size: var(--t-secondary); color: var(--fg-2); }
@@ -333,7 +330,7 @@ body::after {
   .career, .career tbody, .career tr { display: block; }
   .career tr { display: grid; grid-template-columns: 6ch minmax(0, 1fr); column-gap: var(--s-4); row-gap: var(--s-1); }
   .career td { display: block; padding: 0 !important; }
-  .career .cr-yr { grid-row: span 3; padding-top: 3px !important; }
+  .career .cr-yr { grid-row: span 3; }
   .career td:empty { display: none; }
   .career tbody { padding-block: var(--s-4); display: grid; gap: var(--s-2); }
   .career .cr-role { font-size: var(--t-secondary); }
@@ -345,7 +342,8 @@ body::after {
   min-height: 52px; padding: 0; background: none; border: 0; color: var(--fg);
   font: inherit; font-size: var(--t-body); text-align: left; cursor: pointer;
 }
-.contact .contact-v { color: var(--accent); text-align: right; overflow-wrap: anywhere; transition: opacity 120ms var(--ease); }  /* label white, value mint */
+.contact .contact-v { color: var(--fg); text-align: right; overflow-wrap: anywhere; transition: opacity 120ms var(--ease); }
+.contact .contact-k { color: var(--fg-3); }
 .contact:hover .contact-v { opacity: .75; }
 @media (min-width: 768px) {
   .contacts.is-row { grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 0; border-bottom: 1px solid var(--line); }
@@ -353,7 +351,7 @@ body::after {
   .contacts.is-row li + li { border-left: 1px solid var(--line); }
   .contacts.is-row .contact { flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: var(--s-2); height: 100%; padding: var(--s-6) var(--s-4); }
   .contacts.is-row li:first-child .contact { padding-left: 0; }
-  .contacts.is-row .contact-k { font-family: var(--font-mono); font-size: var(--t-meta); letter-spacing: 0.02em; text-transform: lowercase; color: var(--fg-3); }
+  .contacts.is-row .contact-k { font-size: var(--t-secondary); color: var(--fg-3); }
   .contacts.is-row .contact-v { text-align: left; font-size: clamp(1rem, 0.9rem + 0.4vw, 1.25rem); }
 }
 @media (min-width: 768px) and (max-width: 1099.98px) {
@@ -363,12 +361,8 @@ body::after {
   .contacts.is-row li:nth-child(n+4) { border-top: 1px solid var(--line); }
 }
 /* footer: just the name, big and centred (same on desktop and phones) */
-.foot { display: flex; justify-content: center; padding-top: var(--s-16); }
-.about .foot-sign {
-  display: block; margin: 0; width: 100%; max-width: none; text-align: center; color: var(--fg);
-  font-family: var(--font-head); font-weight: 700; font-size: clamp(1.25rem, 7.5vw, 2.25rem); line-height: 1.3; letter-spacing: -0.01em;
-  white-space: nowrap;
-}
+.foot { padding-top: var(--s-16); }
+.about .foot-sign { margin: 0; color: var(--fg-3); font-size: var(--t-secondary); }
 .only-narrow { display: none; }
 
 .toast {
@@ -620,7 +614,6 @@ body::after {
   #work-list { display: grid; gap: var(--island-gap-h); }
   .work > .label { padding: var(--s-6) var(--s-6) 0; background: var(--bg); border-radius: var(--island-r) var(--island-r) 0 0; color: var(--fg); }
   .only-narrow { display: inline; }
-  #work-count { display: none; }
   #work-list > .project:first-child { border-top-left-radius: 0; border-top-right-radius: 0; }
   .project { background: var(--bg); border-radius: var(--island-r); padding: var(--s-6) !important; }
   .project + .project { border-top: 0; }
@@ -731,27 +724,27 @@ body::after {
   </aside>
 
   <section class="work" id="work" aria-labelledby="work-title">
-    <h2 class="label" id="work-title"><span><span class="only-narrow">избранные </span>проекты</span><span id="work-count"></span></h2>
+    <h2 class="label" id="work-title">Проекты</h2>
     <div id="work-list"></div>
   </section>
 
   <section class="about" id="about" aria-labelledby="about-title">
-    <h2 class="label" id="about-title"><span>обо мне</span><span>7 лет · 2019 — 2026</span></h2>
+    <h2 class="label" id="about-title">Обо мне</h2>
     <p class="about-lead">Веду продукт от исследования и первых идей до прототипа, тестов и запуска.</p>
     <div class="cols">
-      <div class="mono faint">подход</div>
+      <h3 class="sub">Подход</h3>
       <div class="text is-2col">
-        <p><strong>Понимаю, как устроена разработка, поэтому мои решения не остаются на макетах.</strong> Умею просто рассказывать о сложном: через прототипы, презентации и визуальные истории.</p>
+        <p>Понимаю, как устроена разработка, поэтому мои решения доходят до продакшена. Умею просто рассказывать о сложном: через прототипы, презентации и визуальные истории.</p>
         <p>В НаПоправку курирую отдел продуктового дизайна. До этого два года руководил дизайном на проектах Syngenta в EPAM: 14 дизайнеров на 12 проектах. Стоял у истоков дизайн-системы SynUI, сейчас на ней больше 30 внутренних B2B-продуктов. Из шести пресейлов четыре выиграли и принесли EPAM новые проекты.</p>
         <p>Дизайн-системы и токены, мобильные и адаптивные интерфейсы, interaction design. Исследования: интервью, JTBD, CJM, персоны, воркшопы, метрики и гипотезы.</p>
       </div>
     </div>
     <div class="cols">
-      <div class="mono faint">карьера</div>
+      <h3 class="sub">Карьера</h3>
       <table class="career">
-        <thead><tr><th scope="col">год</th><th scope="col">компания</th><th scope="col">роль</th><th scope="col">чем занимался</th></tr></thead>
+        <thead><tr><th scope="col">Год</th><th scope="col">Компания</th><th scope="col">Роль</th><th scope="col">Чем занимался</th></tr></thead>
         <tbody class="is-cur">
-          <tr><td class="cr-yr"><span class="cr-dot" aria-label="сейчас"></span>2025</td><td class="cr-co">НаПоправку<small>октябрь 2025 — сейчас</small></td><td class="cr-role">Lead Product Designer</td><td class="cr-what">Курирую отдел из трёх дизайнеров. Создал дизайн-систему на семантических токенах, перевёл тёмную тему из разработки в дизайн, участвовал в передаче токенов через GitLab. Работаю в командах Telemed App и Growth and Monetization.</td></tr>
+          <tr><td class="cr-yr">2025</td><td class="cr-co">НаПоправку<small>октябрь 2025 — сейчас</small></td><td class="cr-role">Lead Product Designer</td><td class="cr-what">Курирую отдел из трёх дизайнеров. Создал дизайн-систему на семантических токенах, перевёл тёмную тему из разработки в дизайн, участвовал в передаче токенов через GitLab. Работаю в командах Telemed App и Growth and Monetization.</td></tr>
         </tbody>
         <tbody>
           <tr><td class="cr-yr">2025</td><td class="cr-co">EPAM Systems<small>2020 — 2025</small></td><td class="cr-role">Lead Experience Designer</td><td class="cr-what">LifeScience, проекты Syngenta. Команда из 14 дизайнеров, дизайн-система SynUI, пресейлы.</td></tr>
@@ -764,7 +757,7 @@ body::after {
       </table>
     </div>
     <div class="cols" id="contact">
-      <div class="mono faint">связь со мной</div>
+      <h3 class="sub">Контакты</h3>
       <ul class="contacts is-row">
         <li><button class="contact" type="button" data-copy="kvadrolee@mail.ru" aria-label="Email kvadrolee@mail.ru, скопировать"><span class="contact-k">Email</span> <span class="contact-v">kvadrolee@mail.ru</span></button></li>
         <li><a class="contact" href="https://t.me/nightroadman" target="_blank" rel="noopener"><span class="contact-k">Telegram</span> <span class="contact-v">@nightroadman</span></a></li>
@@ -822,8 +815,6 @@ body::after {
   const total = projects.length;
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
-  const years = projects.map((p) => p.year);
-  document.getElementById("work-count").textContent = `${total} · ${Math.min(...years)} — ${Math.max(...years)}`;
   // where a project's case lives: its own page (`case`) or an outside link (`link`); empty = no case yet
   const caseUrl = (p) => p.case ? p.case : p.link ? "https://" + p.link : "";
   const caseExt = (p) => !p.case && p.link ? ' target="_blank" rel="noopener"' : "";
@@ -833,16 +824,15 @@ body::after {
         <h3 id="t-${p.id}">${caseUrl(p) ? `<a class="p-title-link" href="${esc(caseUrl(p))}"${caseExt(p)}>${esc(p.title)}</a>` : esc(p.title)}</h3>
         <a class="cover-link" href="${p.case ? esc(p.case) : "#" + p.id}" aria-label="Смотреть кейс: ${esc(p.title)}">
           ${p.cover === "loyalty" ? `<figure class="cover is-loyalty" aria-hidden="true">
-            <div class="loyalty-brand mono"><img src="logos/napopravku.svg" width="36" height="36" alt="">${esc(p.company)}</div>
+            <div class="loyalty-brand"><img src="logos/napopravku.svg" width="36" height="36" alt="">${esc(p.company)}</div>
             <div class="loyalty-themes"><span>Запись<br>за баллы</span><span>Горящие<br>слоты</span></div>
           </figure>` : `<figure class="cover">
             <div class="cover-frame${p.device === "phone" ? " is-phone" : ""}"></div>
-            <figcaption class="mono">обложка 1600 × 1000</figcaption>
+            <figcaption>Обложка появится позже</figcaption>
           </figure>`}
           <span class="cover-cta" aria-hidden="true">Смотреть кейс</span>
         </a>
         <div class="p-achievements">
-          <h4>Достижения и вклад</h4>
           <ul>${p.achievements.map((a) => `<li>${esc(a)}</li>`).join("")}</ul>
         </div>
         ${caseUrl(p) ? `<a class="p-case-btn" href="${esc(caseUrl(p))}"${caseExt(p)}>Смотреть кейс <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12M11 5l5 5-5 5"/></svg></a>` : ""}
