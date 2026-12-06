@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Новая программа лояльности и горящие слоты · НаПоправку · Артем Ли</title>
+<meta name="description" content="Как я спроектировал показ баллов и горящих цен при записи к врачу на сайте и в приложении НаПоправку.">
+<meta name="theme-color" content="#050807">
+<link rel="icon" href="../favicon.ico?v=2" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="../icons/favicon-32.png?v=2">
+<link rel="icon" type="image/png" sizes="16x16" href="../icons/favicon-16.png?v=2">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png?v=2">
+<link rel="manifest" href="../site.webmanifest?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;700&display=swap">
+<style>
+@font-face { font-family: "Medeo Sans"; src: url("../fonts/MedeoSansVariable.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Medeo Mono"; src: url("../fonts/MedeoMonoVariable.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
+
+:root {
+  color-scheme: dark;
+  --bg: #050807;
+  --surface: #101211;
+  --accent: #3df5af;
+  --line: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.16);
+  --fg: #f2f2f2;
+  --fg-2: #a6a6a6;
+  --fg-3: #858585;
+  --font-sans: "Medeo Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Medeo Mono", ui-monospace, monospace;
+  --font-head: "Unbounded", var(--font-sans);
+  --gutter: clamp(24px, 5vw, 80px);
+  --section-gap: clamp(48px, 7vw, 112px);
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font: 1rem/1.65 var(--font-sans); -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 2px; }
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { font-family: var(--font-head); font-weight: 300; }
+.mono { font-family: var(--font-mono); font-size: .8125rem; line-height: 1.45; }
+
+.topbar {
+  position: fixed; z-index: 10; inset: calc(env(safe-area-inset-top, 0px) + 16px) 0 auto;
+  display: flex; justify-content: center; padding-inline: 16px; pointer-events: none;
+}
+.capsule {
+  pointer-events: auto; display: flex; align-items: center; gap: 16px;
+  height: 44px; padding: 0 20px 0 4px; border: 1px solid var(--line); border-radius: 999px;
+  background: rgba(34, 34, 37, .8); box-shadow: 0 12px 40px rgba(0, 0, 0, .45);
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+}
+.avatar { display: block; width: 34px; height: 34px; border-radius: 50%; background: var(--surface); }
+.back { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: .875rem; text-decoration: none; }
+.back:hover, .chapter-nav a:hover, .source:hover, .footer a:hover { color: var(--accent); }
+
+.case { width: min(100%, 1280px); margin-inline: auto; padding: clamp(112px, 13vw, 190px) var(--gutter) 64px; }
+.intro { padding-bottom: clamp(40px, 7vw, 96px); }
+.eyebrow { margin-bottom: 24px; color: var(--fg-3); }
+.intro h1 {
+  max-width: 24ch; font-size: clamp(2rem, 4.4vw, 3.75rem);
+  line-height: 1.14; letter-spacing: -.035em; text-wrap: balance;
+}
+.lead { max-width: 55ch; margin-top: 24px; color: var(--fg-2); font-size: clamp(1.0625rem, .95rem + .65vw, 1.4rem); line-height: 1.55; }
+.lead strong, .story strong { color: var(--fg); font-weight: 550; }
+.chapter-nav { display: flex; flex-wrap: wrap; gap: 4px 32px; margin-top: 28px; }
+.chapter-nav a {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px;
+  color: var(--fg-2); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: .25em;
+}
+.chapter-nav span { color: var(--accent); }
+
+.chapter {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr); gap: clamp(28px, 6vw, 96px);
+  padding-block: 32px var(--section-gap); border-top: 1px solid var(--line-strong); scroll-margin-top: 88px;
+}
+.chapter h2 { font-size: clamp(1.375rem, 1.13rem + 1.45vw, 2.35rem); line-height: 1.22; letter-spacing: -.025em; text-wrap: balance; }
+.story { min-width: 0; }
+.story > * + * { margin-top: 20px; }
+.story p { color: var(--fg-2); }
+.story h3 { font-size: clamp(1rem, .95rem + .5vw, 1.275rem); line-height: 1.35; }
+.story p + h3 { margin-top: 36px; }
+.story h3 + p { margin-top: 12px; }
+.source { display: inline-block; color: var(--fg-3); text-decoration-color: var(--line-strong); text-underline-offset: .2em; }
+.source + .source { margin-left: 16px; }
+
+.path {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px;
+  margin-bottom: 0; padding: 16px 0 0; border-top: 1px solid var(--line-strong); list-style: none;
+}
+.path li { display: grid; gap: 6px; align-content: start; }
+.path span { color: var(--accent); }
+.path p { color: var(--fg); }
+.price-example {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 20px;
+  margin-bottom: 0; padding: 16px 20px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+}
+.price-example dt { color: var(--fg-2); }
+.price-example dd { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; }
+.price-example strong { color: var(--accent); font-family: var(--font-head); font-weight: 300; font-size: clamp(1rem, .9rem + .5vw, 1.25rem); }
+.price-example .before { color: var(--fg-2); }
+
+.results { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-bottom: 0; padding: 0; list-style: none; }
+.results li { display: grid; gap: 8px; align-content: start; border-top: 1px solid var(--line-strong); padding-top: 16px; }
+.results .result-value { font-family: var(--font-head); font-size: clamp(2.125rem, 1.7rem + 2vw, 3.25rem); color: var(--accent); line-height: 1.05; font-weight: 300; }
+.results .clinic { color: var(--fg); font-weight: 500; }
+.results .details { color: var(--fg-2); line-height: 1.5; }
+.footer { display: flex; gap: 12px 24px; justify-content: space-between; flex-wrap: wrap; border-top: 1px solid var(--line-strong); padding-top: 24px; color: var(--fg-3); }
+.footer a { text-decoration-color: var(--line-strong); text-underline-offset: .25em; }
+
+@media (min-width: 1024px) { .intro h1 span { display: block; } }
+@media (max-width: 767.98px) {
+  body { background: #111113; }
+  .topbar { top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 16px); }
+  .case { display: grid; gap: 8px; padding: env(safe-area-inset-top, 0px) 0 calc(env(safe-area-inset-bottom, 0px) + 88px); }
+  .intro, .chapter, .footer { border: 0; border-radius: 24px; padding: 28px var(--gutter); background: var(--bg); }
+  .intro { padding-top: 36px; }
+  .eyebrow { margin-bottom: 16px; }
+  .lead { margin-top: 20px; }
+  .chapter { grid-template-columns: minmax(0, 1fr); gap: 16px; scroll-margin-top: 8px; }
+  .chapter h2 { text-wrap: wrap; }
+  .chapter-nav { gap: 0 16px; margin-top: 20px; }
+}
+@media (max-width: 439.98px) {
+  .path { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .path li { grid-template-columns: minmax(7ch, .5fr) 1fr; }
+  .results { gap: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <nav class="capsule" aria-label="Навигация по портфолио">
+    <a href="../" aria-label="Портфолио Артема Ли, главная"><img class="avatar" src="../avatar.jpg" width="34" height="34" alt=""></a>
+    <a class="back" href="../#napopravku-loyalty"><span aria-hidden="true">←</span> все проекты</a>
+  </nav>
+</header>
+
+<main class="case">
+  <header class="intro">
+    <p class="eyebrow mono">НаПоправку · 2026</p>
+    <h1>Новая программа лояльности <span>и горящие слоты</span></h1>
+    <p class="lead">На сайте и в приложении я проектировал два способа снизить стоимость приёма. Пациент мог списать накопленные баллы или выбрать ближайшее окно со скидкой. В обоих сценариях я работал над тем, чтобы человек мог <strong>понять условие скидки и увидеть итоговую цену до записи</strong>.</p>
+    <nav class="chapter-nav mono" aria-label="Главы кейса">
+      <a href="#points">Запись за баллы <span aria-hidden="true">↓</span></a>
+      <a href="#hot-slots">Горящие слоты <span aria-hidden="true">↓</span></a>
+    </nav>
+  </header>
+
+  <section class="chapter" id="points" aria-labelledby="points-title">
+    <h2 id="points-title">Запись за баллы</h2>
+    <div class="story">
+      <p>Когда команда добавила возможность тратить баллы на приём, мне нужно было встроить её в существующий путь записи. В карточке врача или клиники могли быть разные услуги, цены и скидки. Пациенту предстояло понять, можно ли использовать баллы на выбранный приём и сколько он заплатит.</p>
+      <h3>Три вопроса перед записью</h3>
+      <p>В выдаче я проработал отметку в карточке и фильтр «Оплата баллами», чтобы пациент мог найти подходящие предложения. Для сравнения в карточке видны обычная цена и цена с баллами. В форме записи пациент решает, списать баллы или сохранить. Я проработал эти состояния для сайта и приложения, в том числе при смене услуги или времени и сочетании с другими скидками.</p>
+      <ol class="path">
+        <li><span class="mono">Выдача</span><p>Где можно списать?</p></li>
+        <li><span class="mono">Карточка</span><p>Сколько будет стоить?</p></li>
+        <li><span class="mono">Форма записи</span><p>Применить сейчас?</p></li>
+      </ol>
+      <dl class="price-example">
+        <dt class="mono">Пример цены</dt>
+        <dd><span class="before">3 000 ₽</span><span>− 500 баллов</span><span aria-hidden="true">→</span> <strong>2 500 ₽</strong></dd>
+      </dl>
+      <h3>Что происходит с баллами при отмене</h3>
+      <p>Я также доработал отмену записи на обеих платформах. Если баллы не вернутся, пациент видит это <strong>до подтверждения отмены</strong>, пока ещё может изменить решение. Финальный экран сообщает, что произошло с баллами.</p>
+      <h3>Запуск</h3>
+      <p>Летом 2026 года механика заработала у подключённых клиник. <strong>500 баллов давали скидку 500 ₽</strong> на приём. Пациент мог применить их к этой записи или сохранить для следующей. Скидку клинике компенсировала НаПоправку.</p>
+      <p class="mono"><a class="source" href="https://napopravku.ru/about/promo/msk-h/">Условия программы ↗</a> <a class="source" href="https://partner.napopravku.ru/blog2/zapis-za-bally-kak-klinike-poluchat-bolshe-zapisej-bez-snizheniya-tsen/">Публичный анонс ↗</a></p>
+    </div>
+  </section>
+
+  <section class="chapter" id="hot-slots" aria-labelledby="hot-slots-title">
+    <h2 id="hot-slots-title">Горящие слоты</h2>
+    <div class="story">
+      <p>Горящие слоты появились весной 2026 года, чтобы клиники могли предлагать скидку на свободные окна <strong>на сегодня и завтра</strong>. Отметка в карточке помогает заметить предложение, а расписание уточняет, на какое время оно действует.</p>
+      <h3>Цена для конкретного окна</h3>
+      <p>Я проработал показ горящей цены в карточках, промоблоках и расписании на сайте и в приложении. В карточке пациент замечает выгодное предложение, а при выборе времени видит цену конкретного окна. Я разобрал случаи, когда на одном экране соседствуют несколько цен и скидок. Экран подтверждения записи по горящему слоту мы спроектировали вместе с коллегой.</p>
+      <h3>Если цена изменилась при оформлении</h3>
+      <p>Я отдельно проработал ситуацию, когда пациент уже выбрал горящий слот, а цена изменилась. В форме я выделил изменение и новую сумму. Пациент может заново оценить предложение, пока запись ещё не оформлена.</p>
+      <p>В настройке правил для клиник я участвовал как ревьюер и UX-консультант.</p>
+      <h3>Два сценария после запуска</h3>
+      <p>Одна клиника использовала горящие слоты прежде всего для окон на текущий день, другая включила их на постоянной основе.</p>
+      <ul class="results" aria-label="Опубликованные результаты клиник">
+        <li>
+          <strong class="result-value">216</strong>
+          <span class="clinic">«Клиника здоровья», Москва</span>
+          <span class="details">Записей по горящим слотам с апреля к моменту публикации кейса.</span>
+        </li>
+        <li>
+          <strong class="result-value">54%</strong>
+          <span class="clinic">«МедКлуб», Санкт-Петербург</span>
+          <span class="details">Доля горящих слотов в записях клиники через НаПоправку за четыре месяца.</span>
+        </li>
+      </ul>
+      <p class="mono"><a class="source" href="https://partner.napopravku.ru/blog2/kak-zapolnyat-pustye-okna-v-raspisanii/">Описание запуска ↗</a> <a class="source" href="https://partner.napopravku.ru/blog2/goryashhie-sloty-kejsy-klinik/">Опубликованные кейсы клиник ↗</a></p>
+    </div>
+  </section>
+
+  <footer class="footer mono">
+    <span>© 2026 Артем Ли</span>
+    <a href="../#napopravku-loyalty">Все проекты</a>
+  </footer>
+</main>
+</body>
+</html>
