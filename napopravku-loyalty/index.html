@@ -42,7 +42,7 @@ body {
   font: 1.0625rem/1.7 var(--font-sans); -webkit-font-smoothing: antialiased;
 }
 a { color: inherit; }
-a:focus-visible { outline: 1px solid var(--fg); outline-offset: 4px; }
+a:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; border-radius: 2px; }
 h1, h2, h3, p, figure, dl, dd { margin: 0; }
 
 .topbar {
@@ -51,12 +51,20 @@ h1, h2, h3, p, figure, dl, dd { margin: 0; }
 }
 .capsule {
   pointer-events: auto; display: flex; align-items: center; gap: 16px;
-  height: 44px; padding: 0 20px 0 4px; border: 1px solid var(--line); border-radius: 999px;
+  height: 44px; padding: 0 20px 0 4px; border: 1px solid transparent; border-radius: 999px;  /* same capsule as on the home page */
   background: rgba(34, 34, 37, .8);
+  box-shadow: 0 0 0 1px oklch(1 0 0 / 0.08), 0 8px 24px rgb(0 0 0 / 0.3);
   -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
 }
 .avatar { display: block; width: 34px; height: 34px; border-radius: 50%; background: var(--surface); }
-.back { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: .875rem; text-decoration: none; }
+.back { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: .875rem; font-weight: 500; color: var(--fg-2); text-decoration: none; transition: color 150ms ease-out; }
+.back svg { width: 16px; height: 16px; flex: none; }
+/* soft fade under the floating header so text never runs under it */
+body::after {
+  content: ""; position: fixed; z-index: 9; inset: 0 0 auto;
+  height: calc(env(safe-area-inset-top, 0px) + 76px);
+  background: linear-gradient(var(--bg) 55%, transparent); pointer-events: none;
+}
 
 .case { padding: clamp(128px, 16vw, 200px) var(--pad) 96px; }
 .col { max-width: var(--text); margin-inline: auto; }
@@ -69,7 +77,7 @@ h1 {
 }
 .lead { margin-top: 28px; color: var(--fg-2); font-size: clamp(1.125rem, 1rem + .4vw, 1.3125rem); line-height: 1.6; }
 
-.facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--line); font-size: .9375rem; line-height: 1.5; }
+.facts { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.25fr) minmax(0, .8fr) minmax(0, 1fr); gap: 24px; margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--line); font-size: .9375rem; line-height: 1.5; }
 .facts dt { color: var(--fg-3); }
 .facts dd { margin-top: 4px; }
 
@@ -85,7 +93,8 @@ figure { margin-block: 48px; }
 .shots { display: grid; gap: 16px; }
 .shots.x2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .shots.x3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.shot { display: grid; place-items: end start; min-width: 0; padding: 20px; border-radius: 8px; background: var(--surface); }
+.shot { display: grid; place-items: end start; min-width: 0; padding: 20px; border-radius: 16px; background: var(--surface); }
+.shots img { display: block; width: 100%; height: auto; border-radius: 16px; outline: 1px solid oklch(1 0 0 / 0.1); outline-offset: -1px; }
 .shot.r-21 { aspect-ratio: 2 / 1; }
 .shot.r-45 { aspect-ratio: 4 / 5; }
 .shot.r-43 { aspect-ratio: 4 / 3; }
@@ -97,17 +106,19 @@ figure { margin-block: 48px; }
 
 .sources { margin-top: 24px; font-size: .9375rem; }
 .sources a { color: var(--fg-3); text-underline-offset: .25em; text-decoration-color: var(--line); }
-.sources a:hover { color: var(--fg); }
 .sources a + a { margin-left: 24px; }
 
 .footer { display: flex; justify-content: space-between; gap: 16px; margin-top: 160px; padding-top: 24px; border-top: 1px solid var(--line); color: var(--fg-3); font-size: .875rem; }
 .footer a { text-decoration: none; }
-.footer a:hover { color: var(--fg); }
+@media (hover: hover) {
+  .sources a:hover, .footer a:hover, .back:hover { color: var(--fg); }
+}
 
 @media (max-width: 767.98px) {
   .topbar { top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 16px); }
   .case { padding-top: 64px; padding-bottom: 120px; }
-  .facts { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  body::after { display: none; }  /* the capsule sits at the bottom on phones */
   .shots.x3 { grid-template-columns: minmax(0, 1fr); }
   .shots.x3 .shot { aspect-ratio: 4 / 3; }
   .shots.x2, .shots.x2-wide { grid-template-columns: minmax(0, 1fr); }
@@ -120,7 +131,7 @@ figure { margin-block: 48px; }
 <header class="topbar">
   <nav class="capsule" aria-label="Навигация по портфолио">
     <a href="../" aria-label="Портфолио Артема Ли, главная"><img class="avatar" src="../avatar.jpg" width="34" height="34" alt=""></a>
-    <a class="back" href="../#napopravku-loyalty"><span aria-hidden="true">←</span> все проекты</a>
+    <a class="back" href="../#napopravku-loyalty"><svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 10H4M9 5l-5 5 5 5"/></svg>все проекты</a>
   </nav>
 </header>
 

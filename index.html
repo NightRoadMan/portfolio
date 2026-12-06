@@ -71,7 +71,6 @@ body {
 }
 a { color: inherit; text-decoration: none; }
 :focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; border-radius: 2px; }
-.mono { font-family: var(--font-mono); font-size: var(--t-meta); line-height: var(--lh-meta); letter-spacing: 0.02em; }
 .faint { color: var(--fg-3); }
 
 /* ---------- Header: small centred capsule, lowercase ---------- */
@@ -89,9 +88,9 @@ a { color: inherit; text-decoration: none; }
   height: 44px; padding: 0 var(--s-6) 0 var(--s-1);
   background: rgba(34, 34, 37, 0.8);
   -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid transparent;  /* forced-colors mode drops shadows: this still draws an edge there */
   border-radius: 999px;
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 0 0 1px oklch(1 0 0 / 0.08), 0 8px 24px rgb(0 0 0 / 0.3);
   text-transform: lowercase;
 }
 .avatar-link { display: inline-flex; border-radius: 50%; }
@@ -99,17 +98,10 @@ a { color: inherit; text-decoration: none; }
 .nav { display: flex; gap: var(--s-6); }
 .nav a {
   display: inline-flex; align-items: center; min-height: 44px;
-  color: #a1a1aa; font-size: var(--t-secondary); font-weight: var(--w-medium); line-height: 1; white-space: nowrap;
+  color: var(--fg-2); font-size: var(--t-secondary); font-weight: var(--w-medium); line-height: 1; white-space: nowrap;
   transition: color 150ms var(--ease);
 }
-.nav a:hover { color: var(--fg); }
 .nav a[aria-current="true"] { color: var(--accent); }
-.nav-indicator {
-  position: absolute; bottom: -1px; left: 0; height: 1.5px; width: 32px;
-  background: linear-gradient(90deg, transparent, var(--accent) 50%, transparent);
-  border-radius: 2px; pointer-events: none;
-  transition: transform 240ms var(--ease), width 240ms var(--ease);
-}
 @media (max-width: 767.98px) { .nav { gap: var(--s-4); } .capsule { gap: var(--s-4); padding-right: var(--s-4); } }
 
 /* soft fade under the floating header so text never collides with it */
@@ -184,17 +176,13 @@ body::after {
 .intro .bio { font-size: var(--t-h3); line-height: 1.55; max-width: 44ch; }
 /* company names: white, a touch heavier, favicon after the name (logos/<slug>.svg, letter fallback) */
 .co { color: var(--fg); font-weight: var(--w-medium); white-space: nowrap; text-decoration: none; transition: opacity 150ms var(--ease); }
-.co:hover { opacity: 0.8; }
 .co-icon {
   position: relative; display: inline-block; vertical-align: -0.2em;  /* no in-flow text, so the box sits on the baseline and centres on the capitals */
   width: 1.1em; height: 1.1em; margin-left: 0.3em; border-radius: 0.28em; overflow: hidden;
   background: var(--avatar);
 }
 .co-icon img { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.co-icon b { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--font-mono); font-size: 0.6em; font-weight: var(--w-medium); color: var(--fg); }
-.facts { display: flex; flex-wrap: wrap; gap: var(--s-4) var(--s-12); margin: 0; padding: 0; list-style: none; }
-.facts li { display: grid; gap: var(--s-1); }
-.facts .k { color: var(--fg-3); }
+.co-icon b { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--font-sans); font-size: 0.6em; font-weight: var(--w-medium); color: var(--fg); }
 
 /* section heading: a plain sentence-case title, no counters or ornaments */
 .label {
@@ -219,7 +207,7 @@ body::after {
 .p-body h3 { margin: 0; font-family: var(--font-head); font-size: clamp(1.25rem, 0.95rem + 0.8vw, 1.875rem); line-height: 1.25; font-weight: 300; letter-spacing: -0.01em; text-wrap: balance; }
 .cover {
   position: relative; margin: 0; aspect-ratio: 16 / 10; max-width: 100%;
-  background: var(--surface); border-radius: var(--radius); overflow: hidden;
+  background: var(--surface); border-radius: 16px; overflow: hidden;
 }
 .cover-frame {
   position: absolute; inset: 14% 16% 0;
@@ -255,11 +243,9 @@ body::after {
   background: var(--fg); color: var(--bg); font-size: var(--t-secondary); font-weight: var(--w-medium); line-height: 20px; white-space: nowrap;
   transform: translate(-50%, -50%) scale(0.6); opacity: 0;
   transition: opacity 160ms var(--ease), transform 160ms var(--ease);
-  will-change: transform;
 }
 .p-body h3 { transition: color 160ms var(--ease); }
 @media (min-width: 768px) {
-  .cover { border-radius: 16px; }
   .cover::after { content: ""; position: absolute; inset: 0; background: rgb(61 245 175 / 0.2); opacity: 0; transition: opacity 160ms var(--ease); pointer-events: none; }
   .cover-link:focus-visible { outline-offset: 4px; border-radius: 16px; }
   .project.is-cover-on h3 { color: var(--accent); }
@@ -274,7 +260,7 @@ body::after {
 .p-achievements li { position: relative; padding-left: 1.25em; color: var(--fg-2); }
 .p-achievements li::before { content: ""; position: absolute; left: 0.3em; top: 0.68em; width: 5px; height: 5px; border-radius: 50%; background: var(--fg-2); }
 .p-title-link { color: inherit; text-decoration: none; }
-.p-title-link:hover, .p-title-link:focus-visible { color: var(--accent); }
+.p-title-link:focus-visible { color: var(--accent); }
 .p-case-btn {
   justify-self: start; display: inline-flex; align-items: center; gap: var(--s-3); margin-top: var(--s-4);
   height: 56px; padding: 0 var(--s-6) 0 28px; border-radius: 999px;
@@ -283,10 +269,18 @@ body::after {
   transition: background-color 160ms var(--ease), transform 160ms var(--ease);
 }
 .p-case-btn svg { width: 20px; height: 20px; flex: none; transition: transform 160ms var(--ease); }
-.p-case-btn:hover { background: #fff; }
-.p-case-btn:hover svg { transform: translateX(3px); }
-.p-case-btn:active { transform: scale(0.98); }
+.p-case-btn:active { transform: scale(0.96); }
 .p-case-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* hover styling only where a pointer can hover: on touch a tapped link would stay stuck in it */
+@media (hover: hover) {
+  .nav a:hover { color: var(--fg); }
+  .co:hover { opacity: 0.8; }
+  .p-title-link:hover { color: var(--accent); }
+  .p-case-btn:hover { background: #fff; }
+  .p-case-btn:hover svg { transform: translateX(3px); }
+  .contact:hover .contact-v { opacity: .75; }
+}
 
 /* about / contact */
 .about { display: grid; gap: var(--s-8); padding-top: var(--s-8); }
@@ -344,7 +338,6 @@ body::after {
 }
 .contact .contact-v { color: var(--fg); text-align: right; overflow-wrap: anywhere; transition: opacity 120ms var(--ease); }
 .contact .contact-k { color: var(--fg-3); }
-.contact:hover .contact-v { opacity: .75; }
 @media (min-width: 768px) {
   .contacts.is-row { grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 0; border-bottom: 1px solid var(--line); }
   .contacts.is-row li { border-bottom: 0; }
@@ -379,7 +372,7 @@ body::after {
 .toast.is-on { opacity: 1; transform: translate(-50%, 0); }
 @media (prefers-reduced-motion: reduce) {
   .toast { transition: opacity 1ms; transform: translate(-50%, 0); }
-  .nav-indicator, .cover-cta, .p-body h3, .p-case-btn, .p-case-btn svg { transition: none; }
+  .cover-cta, .p-body h3, .p-case-btn, .p-case-btn svg { transition: none; }
 }
 
 /* ---------- Narrow ---------- */
@@ -517,7 +510,7 @@ body::after {
   /* no ring: a very light tint + blur under the brain, on its own layer so it can fade in after the popup closes */
   .brain-bubble::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: rgb(5 8 7 / .2); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); transition: opacity 280ms var(--ease); }
   .brain-bubble.is-popped::before, .brain-bubble.is-landing::before { opacity: 0; transition: none; }
-  .brain-bubble:active { scale: .94; }
+  .brain-bubble:active { scale: .96; }
   .brain-bubble.is-drag:active { scale: 1; }
   .brain-bubble #brain-mini { --brain-dpr: 1.5; }  /* the small bubble needs fewer pixels: less battery */
   .brain-bubble.is-popped { visibility: hidden; transition: none; }  /* while the popup is open its brain is in the popup */
@@ -657,7 +650,7 @@ body::after {
     background: rgb(255 255 255 / .08); border: 1px solid rgb(255 255 255 / .22);
     -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); transition: background 160ms var(--ease), border-color 160ms var(--ease);
   }
-  .brain-pop-close:hover { background: rgb(255 255 255 / .14); border-color: rgb(255 255 255 / .32); }
+  @media (hover: hover) { .brain-pop-close:hover { background: rgb(255 255 255 / .14); border-color: rgb(255 255 255 / .32); } }
   .brain-pop-close svg { width: 18px; height: 18px; }
   .brain-pop-close:focus-visible { outline: 2px solid var(--accent, #3df5af); outline-offset: 3px; }
   /* vertical scale at the right edge: the top is the whole brain, down cuts deeper; the counter sits above it */
@@ -695,7 +688,6 @@ body::after {
       <a href="#about" data-nav="about">обо мне</a>
       <a href="resume.pdf" download="artem-resume.pdf">резюме</a>
     </nav>
-    <span class="nav-indicator" id="nav-indicator" aria-hidden="true"></span>
   </div>
 </header>
 
@@ -1002,9 +994,7 @@ body::after {
     }));
   }
 
-  // Header: highlight the current section and slide the indicator under it
-  const capsule = document.querySelector(".capsule");
-  const indicator = document.getElementById("nav-indicator");
+  // Header: highlight the current section
   const navItems = Array.from(document.querySelectorAll("[data-nav]"));
   let navKey = "";
   function setNav(line) {
@@ -1014,17 +1004,7 @@ body::after {
     if (key === navKey) return;
     navKey = key;
     navItems.forEach((a) => a.dataset.nav === key ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"));
-    placeIndicator();
   }
-  function placeIndicator() {
-    const item = navItems.find((a) => a.dataset.nav === navKey);
-    if (!item) return;
-    const c = capsule.getBoundingClientRect(), r = item.getBoundingClientRect();
-    const w = Math.max(24, r.width * 0.7);
-    indicator.style.width = w + "px";
-    indicator.style.transform = `translateX(${r.left - c.left + (r.width - w) / 2}px)`;
-  }
-  if (document.fonts) document.fonts.ready.then(placeIndicator);
 
   // Vertical timeline at the right edge (phones): a scrollbar for the whole page. The handle follows the scroll;
   // grab it (or anywhere on the ruler) and drag to scroll.
@@ -1092,7 +1072,7 @@ body::after {
   let queued = false;
   const onScroll = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; update(); }); } };
   window.addEventListener("scroll", onScroll, { passive: true });
-  window.addEventListener("resize", () => { placeIndicator(); onScroll(); });
+  window.addEventListener("resize", onScroll);
   update();
 
   // Copy email
