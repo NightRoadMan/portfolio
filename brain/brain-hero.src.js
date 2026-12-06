@@ -815,7 +815,10 @@ export function mountBrainHero(root, opts = {}) {
     const busy = S.dragging || S.navDrag || pinch || S.stepTarget != null || Math.abs(S.navVel) > 0.01 || Math.abs(S.sliceTarget - S.slice) > 0.002 || now - S.lastInput < 800 || S.intro < 3;
     if (L.perf && !busy && now - lastDraw < 32) { raf = requestAnimationFrame(tick); return; }   // 30 fps when calm
     lastDraw = now;
-    const dt = Math.min((now - last) / 1000, 0.05); last = now;
+    // rAF's timestamp is the frame's start, so after wake() (last = performance.now() in a scroll/IO/visibility callback) it can
+    // come out equal to or even before last. dt = 0 made the per-second rates below 0/0 = NaN, and NaN sticks in the eased values:
+    // the dots' uniforms went NaN and only the vessels and the glass were left until a reload. Never let dt reach 0 or go negative.
+    const dt = Math.min(Math.max((now - last) / 1000, 1 / 240), 0.05); last = now;
 
     if (S.intro < 3) {                                            // intro: points assemble, vessels grow
       S.intro += dt;
@@ -866,6 +869,7 @@ export function mountBrainHero(root, opts = {}) {
     const extra = (S.yaw - S.prevYaw) / dt - (S.dragging ? 0 : S.auto * (L.spin ? 1 : 0) * (1 - S.look)) - lookW;  // turning to the mouse is calm: no spin smear
     S.prevYaw = S.yaw;
     S.spinEnergy = ease(S.spinEnergy, Math.min(1, Math.abs(extra) / 2.2), dt, 9, 1.1);
+    if (!Number.isFinite(S.spinEnergy + S.sliceEnergy + fx.uSpin.value)) { S.spinEnergy = S.sliceEnergy = fx.uSpin.value = 0; S.prevYaw = S.yaw; S.prevSlice = S.slice; }  // heal, never stay broken
     fx.uSpinEnergy.value = THREE.MathUtils.smoothstep(S.spinEnergy, 0, 1);
     fx.uSpin.value = ease(fx.uSpin.value, THREE.MathUtils.clamp(extra / 3, -1, 1), dt, 8, 2.5);
     fx.uTime.value += dt; pulse.value += dt;
