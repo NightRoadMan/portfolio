@@ -231,6 +231,12 @@ body::after {
 }
 .loyalty-brand { display: flex; align-items: center; gap: 8px; color: var(--fg-2); font-size: var(--t-secondary); }
 .loyalty-brand img { width: clamp(20px, 5cqw, 36px); height: auto; }
+/* the project's own results, in the empty middle of the cover: three short lines, figure first */
+.loyalty-stats {
+  align-self: center; display: grid; gap: clamp(2px, 1cqw, 8px); margin: 0; padding: 0; list-style: none;
+  color: var(--fg-2); font-size: clamp(0.8125rem, 2.6cqw, 1.25rem); line-height: 1.35;
+}
+.loyalty-stats b { color: var(--fg); font-weight: var(--w-medium); font-variant-numeric: tabular-nums; }
 .loyalty-themes {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(8px, 3cqw, 24px);
   align-self: end;
@@ -831,6 +837,7 @@ body::after {
         <a class="cover-link" href="${p.case ? esc(p.case) : "#" + p.id}" aria-label="Смотреть кейс: ${esc(p.title)}">
           ${p.cover === "loyalty" ? `<figure class="cover is-loyalty" aria-hidden="true">
             <div class="loyalty-brand"><img src="logos/napopravku.svg" width="36" height="36" alt="">${esc(p.company)}</div>
+            <ul class="loyalty-stats"><li><b>+60%</b> записей со&nbsp;скидкой</li><li><b>×2,7</b> записей за&nbsp;баллы</li><li><b>63%</b> вернулись снова</li></ul>
             <div class="loyalty-themes"><span>Горящие<br>слоты</span><span>Запись<br>за баллы</span></div>
           </figure>` : `<figure class="cover">
             <div class="cover-frame${p.device === "phone" ? " is-phone" : ""}"></div>
