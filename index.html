@@ -281,23 +281,42 @@ body::after {
 .p-achievements li::before { content: ""; position: absolute; left: 0.3em; top: 0.68em; width: 5px; height: 5px; border-radius: 50%; background: var(--fg-2); }
 .p-title-link { color: inherit; text-decoration: none; }
 .p-title-link:focus-visible { color: var(--accent); }
+/* case button: glass pill after disrupt.builders. The page behind it is flat, so the glass is drawn, not blurred:
+   8% white fill, a light top edge, a hairline rim. Press swells it (1.05) and it springs back with overshoot;
+   hover = a glint that follows the mouse. Label is trimmed to cap height so it centres optically. */
 .p-case-btn {
+  --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --mx: 50%; --my: 0px;
+  position: relative; isolation: isolate;
   justify-self: start; display: inline-flex; align-items: center; gap: var(--s-3); margin-top: var(--s-4);
-  height: 56px; padding: 0 var(--s-6) 0 28px; border-radius: 999px;
-  background: var(--fg); color: var(--bg); text-decoration: none;
-  font-size: 1.0625rem; font-weight: var(--w-medium, 500); line-height: 1; white-space: nowrap;
-  transition: background-color 160ms var(--ease), transform 160ms var(--ease);
+  height: 52px; padding: 0 var(--s-6) 0 var(--s-8); border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08); box-shadow: var(--glass-rim);
+  color: var(--fg); text-decoration: none;
+  font-size: 1rem; font-weight: 400; line-height: 20px; white-space: nowrap;
+  scale: 1;
+  transition: scale 0.5s cubic-bezier(0.34, 1.55, 0.5, 1), background-color 200ms var(--ease);
 }
+.p-case-btn::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(90px 70px at var(--mx) var(--my), rgba(255, 255, 255, 0.2), transparent 70%);
+  opacity: 0; transition: opacity 240ms var(--ease);
+}
+.p-case-label { text-box: trim-both cap alphabetic; }
 .p-case-btn svg { width: 20px; height: 20px; flex: none; transition: transform 160ms var(--ease); }
-.p-case-btn:active { transform: scale(0.96); }
-.p-case-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.p-case-btn:active {
+  scale: 1.05;
+  transition-duration: 0.16s, 200ms; transition-timing-function: cubic-bezier(0.2, 0, 0.2, 1), var(--ease);
+}
+/* double ring in brain mint: 1px hugging the pill + 2px outline 4px out */
+.p-case-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; box-shadow: var(--glass-rim), 0 0 0 1px var(--accent); }
 
 /* hover styling only where a pointer can hover: on touch a tapped link would stay stuck in it */
 @media (hover: hover) {
   .nav a:hover { color: var(--fg); }
   .co:hover { opacity: 0.8; }
   .p-title-link:hover { color: var(--accent); }
-  .p-case-btn:hover { background: #fff; }
+  .p-case-btn:hover { background: rgba(255, 255, 255, 0.11); }
+  .p-case-btn:hover::before { opacity: 1; }
   .p-case-btn:hover svg { transform: translateX(3px); }
   .contact:hover .contact-v { opacity: .75; }
 }
@@ -392,7 +411,8 @@ body::after {
 .toast.is-on { opacity: 1; transform: translate(-50%, 0); }
 @media (prefers-reduced-motion: reduce) {
   .toast { transition: opacity 1ms; transform: translate(-50%, 0); }
-  .nav-indicator, .cover-cta, .p-body h3, .p-case-btn, .p-case-btn svg { transition: none; }
+  .nav-indicator, .cover-cta, .p-body h3, .p-case-btn, .p-case-btn::before, .p-case-btn svg { transition: none; }
+  .p-case-btn:active { scale: 1; transition: none; }
 }
 
 /* ---------- Narrow ---------- */
@@ -860,7 +880,7 @@ body::after {
         <div class="p-achievements">
           <ul>${p.achievements.map((a) => `<li>${esc(a)}</li>`).join("")}</ul>
         </div>
-        ${caseUrl(p) ? `<a class="p-case-btn" href="${esc(caseUrl(p))}"${caseExt(p)}>Смотреть кейс <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12M11 5l5 5-5 5"/></svg></a>` : ""}
+        ${caseUrl(p) ? `<a class="p-case-btn" href="${esc(caseUrl(p))}"${caseExt(p)}><span class="p-case-label">Смотреть кейс</span><svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12M11 5l5 5-5 5"/></svg></a>` : ""}
       </div>
     </article>`).join("");
 
@@ -892,6 +912,17 @@ body::after {
     });
     link.addEventListener("pointerleave", () => { card.classList.remove("is-cover-on"); });
   });
+
+  // case button glint: the light spot on the glass follows the mouse
+  document.addEventListener("pointermove", (e) => {
+    if (e.pointerType !== "mouse") return;
+    const b = e.target.closest && e.target.closest(".p-case-btn");
+    if (!b) return;
+    const r = b.getBoundingClientRect();
+    b.style.setProperty("--mx", (e.clientX - r.left).toFixed(1) + "px");
+    b.style.setProperty("--my", (e.clientY - r.top).toFixed(1) + "px");
+  }, { passive: true });
+  document.addEventListener("touchstart", () => {}, { passive: true });  // lets iOS Safari show :active (the press swell)
 
   const root = document.documentElement;
   const sections = Array.from(document.querySelectorAll(".project"));
