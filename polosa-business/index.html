@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" sizes="16x16" href="../icons/favicon-16.png?v=2">
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png?v=2">
 <link rel="manifest" href="../site.webmanifest?v=2">
-<meta name="theme-color" content="#050807">
+<meta name="theme-color" content="#0d100f">
 <meta name="description" content="Кейс: как я пересобрал мобильный банк Полосы для предпринимателей и сократил время оплаты счёта на 38%.">
 <link rel="preload" href="../fonts/Unbounded-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -24,7 +24,7 @@
 
 :root {
   color-scheme: dark;
-  --bg: #050807; --surface: #101211; --avatar: #3a3a3c;
+  --bg: #0d100f; --surface: #151817; --avatar: #3a3a3c;
   --accent: #3df5af;
   --line: rgba(255, 255, 255, 0.08); --line-strong: rgba(255, 255, 255, 0.16);
   --fg: #f2f2f2; --fg-2: #a6a6a6; --fg-3: #858585;
@@ -48,6 +48,13 @@ html { scroll-behavior: smooth; }
 body {
   margin: 0; background: var(--bg); color: var(--fg);
   font-family: var(--font-sans); font-size: var(--t-body); line-height: var(--lh-body); -webkit-font-smoothing: antialiased;
+}
+
+/* film grain: a static noise tile over the whole page (no animation, so it is painted once and only composited).
+   It sits above everything so the islands, cards and gaps all get the same texture; it never takes clicks. */
+html::after {
+  content: ""; position: fixed; inset: 0; z-index: 2147483000; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0 / 220px 220px; opacity: 0.07;
 }
 a { color: inherit; text-decoration: none; }
 :focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; border-radius: 2px; }
@@ -109,11 +116,11 @@ h1 {
   position: relative; aspect-ratio: 16 / 10; background: var(--surface); border-radius: 16px; overflow: hidden;
 }
 .shot-frame::before {   /* the device */
-  content: ""; position: absolute; inset: 12% 38% -6%; background: #161817;
+  content: ""; position: absolute; inset: 12% 38% -6%; background: #1b1e1d;
   border: 1px solid var(--line); border-bottom: 0; border-radius: 28px 28px 0 0;
 }
 .shot-frame.is-trio::before { inset: 12% 64% -6% 6%; }
-.shot-frame.is-trio::after { content: ""; position: absolute; inset: 12% 6% -6% 64%; background: #161817; border: 1px solid var(--line); border-bottom: 0; border-radius: 28px 28px 0 0; }
+.shot-frame.is-trio::after { content: ""; position: absolute; inset: 12% 6% -6% 64%; background: #1b1e1d; border: 1px solid var(--line); border-bottom: 0; border-radius: 28px 28px 0 0; }
 .shot-frame.is-trio i { position: absolute; inset: 6% 38% -6%; background: #1a1d1c; border: 1px solid var(--line-strong); border-bottom: 0; border-radius: 28px 28px 0 0; }
 .shot-frame .mono { position: absolute; left: var(--s-4); bottom: var(--s-3); color: var(--fg-3); }
 .shot figcaption { margin-top: var(--s-3); color: var(--fg-3); }
@@ -170,7 +177,7 @@ h3 { margin: 0; font-family: var(--font-head); font-weight: 300; font-size: clam
 
 /* ---------- phones: islands on the grey page, capsule at the bottom ---------- */
 @media (max-width: 767.98px) {
-  :root { --header-h: 0px; --island-gap: #111113; --island-r: 24px; }
+  :root { --header-h: 0px; --island-gap: #19191b; --island-r: 24px; }
   body { background: var(--island-gap); }
   body::after { display: none; }
   .topbar { top: auto; bottom: var(--s-4); }

@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png?v=2">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2">
 <link rel="manifest" href="site.webmanifest?v=2">
-<meta name="theme-color" content="#050807">
+<meta name="theme-color" content="#0d100f">
 <link rel="preload" href="fonts/MedeoSansVariable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/Unbounded-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -30,8 +30,8 @@
 
 :root {
   color-scheme: dark;
-  --bg: #050807;            /* = BrainTM canvas clear colour, so the brain has no box */
-  --surface: #101211;
+  --bg: #0d100f;            /* lifted off-black; the brain canvas is transparent, so it needs no match */
+  --surface: #151817;
   --capsule: #1c1c1e;
   --capsule-line: rgba(255, 255, 255, 0.12);
   --accent: #3df5af;                   /* brain mint: only the active menu item uses it */
@@ -76,6 +76,15 @@ body {
   font-family: var(--font-sans); font-size: var(--t-body); font-weight: var(--w-regular);
   line-height: var(--lh-body);
   -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+}
+
+/* the brain's own loader paints the old #050807; match it to the page */
+.bh .bh-loader { background: var(--bg); }
+/* film grain: a static noise tile over the whole page (no animation, so it is painted once and only composited).
+   It sits above everything so the islands, cards and gaps all get the same texture; it never takes clicks. */
+html::after {
+  content: ""; position: fixed; inset: 0; z-index: 2147483000; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0 / 220px 220px; opacity: 0.07;
 }
 a { color: inherit; text-decoration: none; }
 :focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; border-radius: 2px; }
@@ -226,7 +235,7 @@ body::after {
 }
 .cover-frame {
   position: absolute; inset: 14% 16% 0;
-  background: #161817; border: 1px solid var(--line); border-bottom: 0; border-radius: 6px 6px 0 0;
+  background: #1b1e1d; border: 1px solid var(--line); border-bottom: 0; border-radius: 6px 6px 0 0;
 }
 .cover-frame.is-phone { inset: 12% 39% -8%; border-radius: 18px 18px 0 0; }
 .cover figcaption { position: absolute; left: var(--s-4); bottom: var(--s-3); color: var(--fg-3); font-size: var(--t-secondary); }
@@ -528,7 +537,7 @@ body::after {
 @media (max-width: 767.98px) {
   /* menu sits at the bottom on phones; the brain band takes the top */
   .brain-slot { display: none; }  /* the brain card after the intro is the phone version of the slot */
-  :root { --header-h: 0px; --bw: 100vw; --bs: 1; --island-gap: #111113; --island-gap-h: 8px; --island-r: 24px; }
+  :root { --header-h: 0px; --bw: 100vw; --bs: 1; --island-gap: #19191b; --island-gap-h: 8px; --island-r: 24px; }
   /* island layout: grey page; the intro, projects and about each sit on it as a rounded dark island.
      the brain band stays dark and melts into the page */
   body { background: var(--island-gap); }
@@ -562,7 +571,7 @@ body::after {
     transition: transform 640ms cubic-bezier(.3, 1.4, .55, 1), opacity 120ms linear, visibility 0s;
   }
   /* no ring: a very light tint + blur under the brain, on its own layer so it can fade in after the popup closes */
-  .brain-bubble::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: rgb(5 8 7 / .2); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); transition: opacity 280ms var(--ease); }
+  .brain-bubble::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: rgb(13 16 15 / .2); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); transition: opacity 280ms var(--ease); }
   .brain-bubble.is-popped::before, .brain-bubble.is-landing::before { opacity: 0; transition: none; }
   .brain-bubble:active { scale: .96; }
   .brain-bubble.is-drag:active { scale: 1; }
@@ -581,7 +590,7 @@ body::after {
   }
   .brain-pop.is-open { visibility: visible; transition: visibility 0s; }
   /* the tint + blur never animates its radius (heavy in Safari): it is ready, only its opacity fades */
-  .brain-pop::before { content: ""; position: absolute; inset: 0; background: rgb(5 8 7 / .5); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); opacity: 0; transition: opacity 360ms var(--ease) 60ms; }
+  .brain-pop::before { content: ""; position: absolute; inset: 0; background: rgb(13 16 15 / .5); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); opacity: 0; transition: opacity 360ms var(--ease) 60ms; }
   .brain-pop.is-open::before { opacity: 1; transition: opacity 320ms var(--ease); }
   /* the stage grows out of the bubble (JS animates it); the rest of the popup fades in */
   .brain-pop-stage { position: relative; width: 100vw; height: min(100vw, 100vh - 200px); }
@@ -688,7 +697,7 @@ body::after {
     visibility: hidden; transition: visibility 0s 520ms;
   }
   .brain-pop.is-open { visibility: visible; transition: visibility 0s; }
-  .brain-pop::before { content: ""; position: absolute; inset: 0; background: rgb(5 8 7 / .62); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); opacity: 0; transition: opacity 360ms var(--ease) 60ms; }
+  .brain-pop::before { content: ""; position: absolute; inset: 0; background: rgb(13 16 15 / .62); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); opacity: 0; transition: opacity 360ms var(--ease) 60ms; }
   .brain-pop.is-open::before { opacity: 1; transition: opacity 320ms var(--ease); }
   .brain-pop-stage { position: relative; width: min(88vh, calc(100vw - 280px)); height: min(88vh, calc(100vw - 280px)); }
   .brain-pop > :not(.brain-pop-stage) { opacity: 0; transition: opacity 120ms linear; }
