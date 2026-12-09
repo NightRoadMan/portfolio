@@ -321,6 +321,21 @@ body::after {
 /* double ring in brain mint: 1px hugging the pill + 2px outline 4px out */
 .p-case-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; box-shadow: var(--glass-rim), 0 0 0 1px var(--accent); }
 
+/* popup close: the same glass as the menu capsule and the case buttons (position and size live in the popup blocks) */
+.brain-pop-close {
+  --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  background: rgba(24, 26, 25, 0.56); border: 1px solid transparent;  /* transparent border: an edge in forced-colors mode */
+  -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4);
+  box-shadow: var(--glass-rim);
+  scale: 1;
+  transition: scale 0.5s cubic-bezier(0.34, 1.55, 0.5, 1), background-color 200ms var(--ease);
+}
+.brain-pop-close:active {
+  scale: 1.05;
+  transition-duration: 0.16s, 200ms; transition-timing-function: cubic-bezier(0.2, 0, 0.2, 1), var(--ease);
+}
+.brain-pop-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; box-shadow: var(--glass-rim), 0 0 0 1px var(--accent); }
+
 /* hover styling only where a pointer can hover: on touch a tapped link would stay stuck in it */
 @media (hover: hover) {
   .nav a:hover { color: var(--fg); }
@@ -328,6 +343,7 @@ body::after {
   .p-title-link:hover { color: var(--accent); }
   .p-case-btn:hover { background: rgba(255, 255, 255, 0.11); }
   .p-case-btn:hover::before { opacity: 1; }
+  .brain-pop-close:hover { background: rgba(48, 51, 50, 0.6); }
   .p-case-btn:hover svg { transform: translateX(3px); }
   .contact:hover .contact-v { opacity: .75; }
 }
@@ -423,7 +439,8 @@ body::after {
 @media (prefers-reduced-motion: reduce) {
   .toast { transition: opacity 1ms; transform: translate(-50%, 0); }
   .nav-indicator, .cover-cta, .p-body h3, .p-case-btn, .p-case-btn::before, .p-case-btn svg { transition: none; }
-  .p-case-btn:active, .cover-link:active .cover-cta { scale: 1; transition: none; }
+  .p-case-btn:active, .cover-link:active .cover-cta, .brain-pop-close:active { scale: 1; transition: none; }
+  .brain-pop-close { transition: none; }
 }
 
 /* ---------- Narrow ---------- */
@@ -592,11 +609,8 @@ body::after {
   .brain-pop-close {
     position: absolute; top: calc(var(--safe-t) + 16px); right: 16px; width: 44px; height: 44px; padding: 0;
     display: grid; place-items: center; border-radius: 50%; cursor: pointer; color: var(--fg);
-    background: rgb(255 255 255 / .08); border: 1px solid rgb(255 255 255 / .22);
-    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
   }
   .brain-pop-close svg { width: 18px; height: 18px; }
-  .brain-pop-close:focus-visible { outline: 2px solid var(--accent, #3df5af); outline-offset: 3px; }
   /* the popup's own horizontal timeline: it moves only the brain's slice, never the page */
   .pop-tl {
     position: relative; flex: none; width: calc(100% - 48px); height: 48px;
@@ -701,12 +715,8 @@ body::after {
   .brain-pop-close {
     position: absolute; top: 24px; right: var(--gutter); width: 44px; height: 44px; padding: 0;
     display: grid; place-items: center; border-radius: 50%; cursor: pointer; color: var(--fg);
-    background: rgb(255 255 255 / .08); border: 1px solid rgb(255 255 255 / .22);
-    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); transition: background 160ms var(--ease), border-color 160ms var(--ease);
   }
-  @media (hover: hover) { .brain-pop-close:hover { background: rgb(255 255 255 / .14); border-color: rgb(255 255 255 / .32); } }
   .brain-pop-close svg { width: 18px; height: 18px; }
-  .brain-pop-close:focus-visible { outline: 2px solid var(--accent, #3df5af); outline-offset: 3px; }
   /* vertical scale at the right edge: the top is the whole brain, down cuts deeper; the counter sits above it */
   .pop-tl {
     position: absolute; right: var(--gutter); top: 50%; transform: translateY(-50%);
