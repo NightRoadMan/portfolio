@@ -424,6 +424,9 @@ body::after {
 .brain-note:not(.is-on) .head  { transition: opacity 180ms ease-in, stroke-dashoffset 0s linear 180ms; }
 .brain-note:not(.is-on) .shaft { transition: stroke-dashoffset 800ms cubic-bezier(.7,0,.4,.95) 120ms, opacity 0s linear 920ms; }
 .brain-note:not(.is-on) .brain-note-text { transition: clip-path 1500ms cubic-bezier(.45,.05,.55,.9) 900ms; }
+/* scrolled away from the hero: just fade out fast, no slow un-drawing while the brain slides over to the projects */
+.brain-note.is-quick:not(.is-on) { transition: opacity 150ms var(--ease), visibility 0s linear 150ms; }
+.brain-note.is-quick:not(.is-on) .shaft, .brain-note.is-quick:not(.is-on) .head, .brain-note.is-quick:not(.is-on) .brain-note-text { transition-delay: 150ms; }
 @media (prefers-reduced-motion: reduce) {
   .brain-note-arrow path { stroke-dashoffset: 0; }
   .brain-note-arrow path { opacity: 1; }
@@ -930,12 +933,32 @@ body::after {
     }, { threshold: 0.9 });
     io.observe(note);
   } else {
-    setTimeout(() => {
-      if (window.scrollY > window.innerHeight * 0.2) return;
-      if (!placeNote()) return;
+    // desktop: on a laptop the note often starts below the fold (the brain sits under the bio), so it used to be
+    // skipped for good. Now it waits: it draws itself once it is fully on screen while the brain is still in the hero,
+    // stays 10 s, and leaves quickly as soon as the brain starts sliding into its lane beside the projects,
+    // so it never rides over the project column. Cut short by scrolling, it may show again back in the hero.
+    let noteReady = false, noteDone = false, noteTimer = 0;
+    const work = document.querySelector(".work");
+    const noteHide = (quick) => {
+      clearTimeout(noteTimer); noteTimer = 0;
+      if (!note.classList.contains("is-on")) return;
+      note.classList.toggle("is-quick", quick);
+      note.classList.remove("is-on");
+    };
+    const noteCheck = () => {
+      if (!noteReady || !wide.matches) return;
+      // the brain leaves the hero once the page passes its dock point; keep a margin from the projects as well
+      const inHero = window.scrollY < heroFit().dock - 8;
+      const r = note.getBoundingClientRect(), w = work.getBoundingClientRect();
+      const clear = r.bottom + 24 < w.top;
+      if (note.classList.contains("is-on")) { if (!inHero || !clear) noteHide(true); return; }
+      if (noteDone || !inHero || !clear || !placeNote()) return;
+      note.classList.remove("is-quick");
       note.classList.add("is-on");
-      setTimeout(() => note.classList.remove("is-on"), 10000);  // scrolling doesn't hide it: it rides along with the brain
-    }, 1200);
+      noteTimer = setTimeout(() => { noteDone = true; noteHide(false); }, 10000);
+    };
+    setTimeout(() => { noteReady = true; noteCheck(); }, 1200);
+    window.addEventListener("scroll", noteCheck, { passive: true });
   }
   // On the projects the brain must fit the free lane between the content column and the scale,
   // so it never covers a cover image. The brain's drawn width is ~0.61 × min(screen height, brain area width)
