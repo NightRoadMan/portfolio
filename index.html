@@ -4,16 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Портфолио Артема</title>
+<meta name="description" content="Артем Ли, продуктовый дизайнер: 6 лет в MedTech, Life Sciences и Biotech. Кейсы НаПоправку и Syngenta, карьера и контакты.">
 <link rel="icon" href="favicon.ico?v=2" sizes="48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=2">
 <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png?v=2">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2">
 <link rel="manifest" href="site.webmanifest?v=2">
 <meta name="theme-color" content="#050807">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Unbounded:wght@300;700&display=swap">
+<link rel="preload" href="fonts/MedeoSansVariable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Unbounded-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+/* Unbounded, Caveat: SIL OFL 1.1, self-hosted (were Google Fonts) */
+@font-face { font-family: "Unbounded"; src: url("fonts/Unbounded-cyrillic.woff2") format("woff2"); font-weight: 300 700; font-style: normal; font-display: swap; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Unbounded"; src: url("fonts/Unbounded-latin.woff2") format("woff2"); font-weight: 300 700; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Caveat"; src: url("fonts/Caveat-cyrillic.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Caveat"; src: url("fonts/Caveat-latin.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 /* Layout (Scandinavian: one quiet grid, lots of air, type does the work):
    desktop — a centred hero (star clip, heading, bio, the brain under them); on scroll the brain docks in the
              middle of the screen and glides into a lane on the right, beside the projects on the left.
@@ -268,7 +273,7 @@ body::after {
   .project.is-cover-on .cover-cta, .cover-link:focus-visible .cover-cta { opacity: 1; transform: translate(-50%, -50%) scale(1); }
   .cover-link:focus-visible .cover-cta { --cx: 50%; --cy: 50%; }
 }
-@media (hover: hover) and (pointer: fine) and (min-width: 768px) { .cover-link { cursor: none; } }
+@media (hover: hover) and (pointer: fine) and (min-width: 768px) { a.cover-link { cursor: none; } }
 @media (max-width: 767.98px) { .cover-cta { display: none; } }
 .p-achievements { display: grid; gap: var(--s-4); margin-top: var(--s-4); }
 .p-achievements ul { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--s-3); max-width: 56ch; }
@@ -841,7 +846,7 @@ body::after {
     <article class="project" id="${p.id}" aria-labelledby="t-${p.id}">
       <div class="p-body">
         <h3 id="t-${p.id}">${caseUrl(p) ? `<a class="p-title-link" href="${esc(caseUrl(p))}"${caseExt(p)}>${esc(p.title)}</a>` : esc(p.title)}</h3>
-        <a class="cover-link" href="${p.case ? esc(p.case) : "#" + p.id}" aria-label="Смотреть кейс: ${esc(p.title)}">
+        ${caseUrl(p) ? `<a class="cover-link" href="${esc(caseUrl(p))}"${caseExt(p)} aria-label="Смотреть кейс: ${esc(p.title)}">` : `<div class="cover-link is-soon">`}
           ${p.cover === "loyalty" ? `<figure class="cover is-loyalty" aria-hidden="true">
             <div class="loyalty-brand"><img src="logos/napopravku.svg" width="36" height="36" alt="">${esc(p.company)}</div>
             <ul class="loyalty-stats"><li><b>+60%</b> записей со&nbsp;скидкой</li><li><b>×2,7</b> записей за&nbsp;баллы</li><li><b>63%</b> вернулись снова</li></ul>
@@ -850,8 +855,8 @@ body::after {
             <div class="cover-frame${p.device === "phone" ? " is-phone" : ""}"></div>
             <figcaption>Обложка появится позже</figcaption>
           </figure>`}
-          <span class="cover-cta" aria-hidden="true">Смотреть кейс</span>
-        </a>
+          ${caseUrl(p) ? `<span class="cover-cta" aria-hidden="true">Смотреть кейс</span>
+        </a>` : `</div>`}
         <div class="p-achievements">
           <ul>${p.achievements.map((a) => `<li>${esc(a)}</li>`).join("")}</ul>
         </div>
@@ -862,7 +867,7 @@ body::after {
   // Cover hover (desktop, mouse only): the «Смотреть кейс» pill replaces the cursor and follows it, eased,
   // kept fully inside the cover. Each project's case URL goes into its `case` field.
   const fine = window.matchMedia("(hover: hover) and (pointer: fine) and (min-width: 768px)");
-  document.querySelectorAll(".cover-link").forEach((link) => {
+  document.querySelectorAll("a.cover-link").forEach((link) => {  // no case yet: a plain <div>, no pill, no hover
     const card = link.closest(".project"), cta = link.querySelector(".cover-cta");
     let tx = 0, ty = 0, x = 0, y = 0, raf = 0;
     const target = (e) => {
@@ -1145,7 +1150,7 @@ body::after {
 </script>
 <script type="module">
   // BrainTM: scrolling the projects moves the axial slice from the top of the brain down.
-  import { mountBrainHero } from "./brain/brain-hero.js?v=24";
+  import { mountBrainHero } from "./brain/brain-hero.js?v=25";
   const root = document.getElementById("brain");
   const counter = document.getElementById("slice-counter");
   const tlN = document.getElementById("tl-n");
