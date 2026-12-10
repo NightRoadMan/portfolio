@@ -178,9 +178,9 @@ body::after {
   font-size: clamp(1.5rem, 2.05vw, 2.75rem); line-height: 1.3; letter-spacing: -0.01em;
 }
 .intro h1 .nw { white-space: nowrap; }
-.intro h1 { display: flex; flex-direction: column; align-items: flex-start; }  /* two lines: «Артём ⭐ Ли.» / «Продуктовый дизайнер с 7 годами опыта» */
+.intro h1 { display: flex; flex-direction: column; align-items: flex-start; }  /* three lines: «Артём ⭐ Ли.» / «Продуктовый дизайнер» / «с 7 годами опыта» */
 .h1-l1 { display: block; white-space: nowrap; }
-.h1-l2 { text-wrap: balance; }
+.h1-l2 { display: flex; flex-direction: column; align-items: inherit; }  /* «Продуктовый дизайнер» / «с 7 годами опыта»: always two lines */
 .hello-badge { display: inline-block; width: 2.3em; height: 2.3em; margin: -0.3em 0.15em; vertical-align: middle; }  /* small enough not to touch «дизайнер» below */
 .hello-badge video {
   display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none;
