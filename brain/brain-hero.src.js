@@ -25,14 +25,14 @@
  */
 import * as THREE from 'three';
 import { edgeTable, triTable } from 'three/examples/jsm/objects/MarchingCubes.js';
-import { unpackAtlas, prepare } from './brain-core.js';
+import { unpackAtlas, prepare, capFrame, sliceMasks } from './brain-core.js';
 
 /* ------------------------------------------------------------------ look */
 const C = {   // mint theme, base #3DF5B8
   gm: '#a6f7d6', wm: '#1c9f78', dust: '#a8f7dc',   // grey matter (cortex) light, white matter deeper
   vessel: 0xdafff2, vesselEmis: 0x3df5b8, vein: 0x8fe0d6, veinEmis: 0x1fb39a, shell: '#bff8e4',
   cap: '#c4f2e0', capDark: [0.004, 0.02, 0.016], hemi: [0xe6fff6, 0x062a1e], fill: 0x3df5b8, clear: 0x050807,
-  dotsOpacity: 0.3, dotSize: 3.2, exposure: 2.6, artOpacity: 0.16, veinOpacity: 0.12, capOpacity: 0.75, shellOpacity: 1,
+  dotsOpacity: 0.3, sliceOpacity: 0.9, dotSize: 3.2, exposure: 2.6, artOpacity: 0.16, veinOpacity: 0.12, capOpacity: 0.75, shellOpacity: 1,
   key: [-0.45, 0.62, 0.64], fillDir: [0.7, -0.35, 0.3],   // view-space light directions for the dots and the glass
 };
 
@@ -62,15 +62,15 @@ const CSS = /* css */`
 `;
 
 const HTML = /* html */`
-<div class="bh-stage" data-stage aria-label="Interactive 3D MRI brain. Drag to rotate." role="img" tabindex="0"></div>
-<aside class="bh-scale" aria-label="Axial slice depth">
-  <span class="bh-label">Axial</span>
+<div class="bh-stage" data-stage aria-label="3D-модель мозга по МРТ. Потяните, чтобы повернуть." role="img" tabindex="0"></div>
+<aside class="bh-scale" aria-label="Глубина аксиального среза">
+  <span class="bh-label">Срез</span>
   <div class="bh-ticks" data-ticks role="slider" aria-valuemin="1" aria-valuenow="1" tabindex="0">
     <div class="bh-handle" data-handle></div>
     <div class="bh-readout" data-readout>—</div>
   </div>
   <button class="bh-reset" data-reset type="button">
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a5 5 0 1 0 1.5-3.6"/><path d="M3 3v3h3"/></svg>Reset
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a5 5 0 1 0 1.5-3.6"/><path d="M3 3v3h3"/></svg>Сброс
   </button>
 </aside>
 <div class="bh-loader" data-loader>Загружаем МРТ</div>`;
@@ -180,10 +180,11 @@ const capVert = /* glsl */`
 const capFrag = /* glsl */`
   precision mediump float;
   uniform sampler2D uSlice; uniform vec3 uTint, uDark; uniform float uOpacity, uSharp, uGrey;
-  uniform vec2 uTexel;
+  uniform vec2 uTexel; uniform float uBacking;
   varying vec2 vUv;
   void main() {
     vec2 s = texture2D(uSlice, vUv).rg;
+    if (uBacking > 0.5) { float k = smoothstep(0.6, 0.95, s.g); if (k < 0.01) discard; gl_FragColor = vec4(uDark, k * 0.94); return; }
     float a = smoothstep(0.3, 0.7, s.g) * uOpacity;
     if (a < 0.01) discard;
     // unsharp mask on 4 neighbours, the native frame reads crisp instead of soft
@@ -197,6 +198,54 @@ const capFrag = /* glsl */`
     col = mix(col, vec3(gr * gr * (3.0 - 2.0 * gr)) * 0.95 + vec3(0.02, 0.05, 0.04) * (1.0 - gr) + uTint * rim * 0.12, uGrey);   // plain grey, like the film
     gl_FragColor = vec4(col, a);
   }`;
+
+// Slice dots: the MRI frame drawn as dots like the cloud, laid out once on a jittered grid over the union of all frames'
+// masks. Each dot reads the frame (two neighbouring frames mixed, drifting slowly) where it sits: outside this frame's mask
+// it is dropped, inside it takes size and brightness from the intensity, and near the mask's edge it glows like the cut.
+// They go into the same float buffer as the cloud, so the tone map treats both alike. The mouse parts them like water;
+// a tap (touch) sends a ring through them.
+const spVert = /* glsl */`
+  attribute vec2 aUv; attribute float aH;
+  uniform sampler2D uSlice, uSlice2;
+  uniform float uMix, uTime, uSize, uPixelRatio, uOpacity, uAspect, uPtr, uWave, uKeep; uniform vec2 uPlane, uPointer, uWaveAt;
+  uniform vec3 uColor, uColorDeep;
+  varying vec3 vColor; varying float vAlpha;
+  void main() {
+    vec2 uv = aUv + 0.0018 * vec2(sin(uTime * 0.7 + aH * 40.0), cos(uTime * 0.6 + aH * 25.0));
+    vec2 s = mix(texture2D(uSlice, uv).rg, texture2D(uSlice2, uv).rg, uMix);
+    float m = smoothstep(0.3, 0.7, s.g), b = smoothstep(0.08, 0.9, s.r);
+    float rim = 1.0 - smoothstep(0.0, 0.3, abs(s.g - 0.5));
+    vec4 mv = modelViewMatrix * vec4((uv - 0.5) * uPlane, 0.0, 1.0);
+    gl_Position = projectionMatrix * mv;
+    vec2 dp = (gl_Position.xy / gl_Position.w - uPointer) * vec2(uAspect, 1.0);
+    float dl = length(dp), rip = smoothstep(0.26, 0.0, dl) * uPtr;
+    vec2 dir = dp / max(dl, 1e-4);
+    // mostly a swirl (dots circle round the cursor), a little outward push: the slice stirs, no hole opens under the mouse
+    gl_Position.xy += (vec2(-dir.y, dir.x) * (0.8 + 0.4 * sin(uTime * 2.0 + aH * 12.0)) + dir * 0.25) * vec2(1.0 / uAspect, 1.0) * rip * smoothstep(0.0, 0.08, dl) * (0.02 + 0.02 * aH) * gl_Position.w;
+    vec2 dw = (gl_Position.xy / gl_Position.w - uWaveAt) * vec2(uAspect, 1.0);
+    float r = uWave * 0.9, ring = exp(-pow((length(dw) - r) / 0.045, 2.0)) * max(0.0, 1.0 - uWave / 0.9);
+    gl_Position.xy += normalize(dw + 1e-5) * vec2(1.0 / uAspect, 1.0) * ring * 0.025 * gl_Position.w;
+    float tw = 0.75 + 0.25 * sin(uTime * (2.0 + 5.0 * aH) + aH * 6.283);
+    float lift = 1.0 + 1.1 * rip + 1.2 * ring;
+    vColor = mix(uColorDeep, uColor, b) * (0.8 + 0.6 * b) * tw * lift;
+    float keep = step(fract(aH * 7.31), uKeep);
+    vAlpha = m * (0.03 + 0.97 * pow(b, 2.6) + 0.5 * rim + 0.35 * (rip + ring) * b) * uOpacity * min(1.0 / max(uKeep, 0.05), 2.0);
+    gl_PointSize = max(1.0, uSize * uPixelRatio * (0.55 + 0.7 * b) * (1.0 + 0.6 * rip + 0.5 * ring) / -mv.z);
+    if (m < 0.05 || keep < 0.5) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+  }`;
+const spFrag = /* glsl */`
+  precision mediump float;
+  varying vec3 vColor; varying float vAlpha;
+  void main() {
+    vec2 q = gl_PointCoord - 0.5; float r = dot(q, q) * 4.0;
+    if (r > 1.0) discard;
+    gl_FragColor = vec4(vColor, (1.0 - smoothstep(0.15, 1.0, r)) * vAlpha);
+  }`;
+// The cap in the float buffer: depth only, inside this frame's mask, so the cloud's dots behind the cut stay hidden.
+const occFrag = /* glsl */`
+  precision mediump float;
+  uniform sampler2D uSlice; varying vec2 vUv;
+  void main() { if (texture2D(uSlice, vUv).g < 0.5) discard; gl_FragColor = vec4(0.0); }`;
 
 // Tone map of the summed dots: hue kept, brightness 1 - exp(-k * sum), the hottest spots lean to white. Premultiplied out.
 const toneVert = /* glsl */`
@@ -220,13 +269,19 @@ const toneFrag = /* glsl */`
    runs in a Web Worker, so the page keeps scrolling and answering taps meanwhile. The main thread only fetches the two
    files (the page preloads them) and gets typed arrays back. Without Worker/OffscreenCanvas, or if the worker fails,
    the same code (brain-core.js) runs here, as it always did. */
-const WORKER_URL = new URL('./brain-worker.js?v=1', import.meta.url);   // bump ?v= when brain-worker.js is rebuilt
+const WORKER_URL = new URL('./brain-worker.js?v=2', import.meta.url);   // bump ?v= when brain-worker.js is rebuilt
 const cache = new Map();   // dataUrl|budget -> Promise<{ vol, pts, shell }>: a second mount (the phone bubble) reuses it
 
 function inWorker(meta, blob, budget) {
   return new Promise((resolve, reject) => {
     const w = new Worker(WORKER_URL);
-    w.onmessage = e => { w.terminate(); e.data.error ? reject(new Error(e.data.error)) : resolve(e.data); };
+    // first answer: the brain (shown at once); second: the slice masks, worked out after it (built.masks is a promise)
+    let gotMasks; const masks = new Promise(r => { gotMasks = r; });
+    w.onmessage = e => {
+      if (e.data.masks || e.data.masksError) { w.terminate(); gotMasks(e.data.masks || null); return; }
+      if (e.data.error) { w.terminate(); gotMasks(null); reject(new Error(e.data.error)); return; }
+      resolve({ ...e.data, masks });
+    };
     w.onerror = e => { e.preventDefault?.(); w.terminate(); reject(new Error(e.message || 'brain worker failed to start')); };
     w.postMessage({ meta, blob, budget, edgeTable, triTable });
   });
@@ -239,7 +294,8 @@ async function onMainThread(dataUrl, meta, budget) {
   const ctx = c.getContext('2d', { willReadFrequently: true });
   ctx.drawImage(img, 0, 0);
   const vol = unpackAtlas(ctx.getImageData(0, 0, c.width, c.height).data, c.width, meta);
-  return { vol, ...prepare(vol, budget, edgeTable, triTable) };
+  // slice masks a beat later, so the brain shows up first (no worker here, so this one blocks for a moment)
+  return { vol, ...prepare(vol, budget, edgeTable, triTable), masks: new Promise(r => setTimeout(() => r(sliceMasks(vol)), 300)) };
 }
 function loadBrain(dataUrl, budget) {
   const key = dataUrl + '|' + budget;
@@ -257,36 +313,6 @@ function loadBrain(dataUrl, budget) {
   return cache.get(key);
 }
 
-/* the cap's frame: R = intensity, G = brain mask with closed sulci and filled holes (dilate 2, flood the outside, erode 2) */
-function capFrame(src, X, Y, out) {
-  const n = X * Y, m = new Uint8Array(n), dil = new Uint8Array(n), outside = new Uint8Array(n);
-  for (let i = 0; i < n; i++) m[i] = src[i] > 24 ? 1 : 0;
-  const R = 2;
-  for (let y = 0; y < Y; y++) for (let x = 0; x < X; x++) {
-    let on = 0;
-    for (let dy = -R; dy <= R && !on; dy++) for (let dx = -R; dx <= R; dx++) {
-      const xx = x + dx, yy = y + dy;
-      if (xx >= 0 && yy >= 0 && xx < X && yy < Y && m[yy * X + xx]) { on = 1; break; }
-    }
-    dil[y * X + x] = on;
-  }
-  const st = [];
-  for (let x = 0; x < X; x++) { st.push(x, (Y - 1) * X + x); }
-  for (let y = 0; y < Y; y++) { st.push(y * X, y * X + X - 1); }
-  while (st.length) {
-    const i = st.pop(); if (outside[i] || dil[i]) continue; outside[i] = 1;
-    const x = i % X, y = (i / X) | 0;
-    if (x > 0) st.push(i - 1); if (x < X - 1) st.push(i + 1); if (y > 0) st.push(i - X); if (y < Y - 1) st.push(i + X);
-  }
-  for (let y = 0; y < Y; y++) for (let x = 0; x < X; x++) {   // erode the filled mask back by R
-    let inside = 1;
-    for (let dy = -R; dy <= R && inside; dy++) for (let dx = -R; dx <= R; dx++) {
-      const xx = x + dx, yy = y + dy;
-      if (xx < 0 || yy < 0 || xx >= X || yy >= Y || outside[yy * X + xx]) { inside = 0; break; }
-    }
-    out[(y * X + x) * 2] = src[y * X + x]; out[(y * X + x) * 2 + 1] = inside || m[y * X + x] ? 255 : 0;
-  }
-}
 
 function buildDust(n, r) {
   const pos = new Float32Array(n * 3), val = new Float32Array(n);
@@ -380,11 +406,11 @@ export function mountBrainHero(root, opts = {}) {
   const el = { stage: q('[data-stage]'), loader: q('[data-loader]'), ticks: q('[data-ticks]'), handle: q('[data-handle]'), readout: q('[data-readout]'), reset: q('[data-reset]') };
   const prefersReduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   // touches borrowed from brain.jonny.design, all on; opts.features turns single ones off ({ beat: false, ... })
-  const L = { beat: true, flow: true, sharp: true, grey: false, perf: true, grab: true, breathe: true, dock: true, ghost: true, step: true, spin: true, ...(opts.features || {}) };
+  const L = { beat: true, flow: true, sharp: true, grey: false, perf: true, grab: true, breathe: true, dock: true, ghost: true, step: true, spin: true, dotSlice: true, tilt: true, ...(opts.features || {}) };
 
   if (!document.createElement('canvas').getContext('webgl2')) {
     el.loader.remove();
-    el.stage.innerHTML = `<img src="${dataUrl}poster.png" alt="Hologram render of an MRI brain">`;
+    el.stage.innerHTML = `<img src="${dataUrl}poster.png" alt="Голограмма мозга по МРТ">`;
     // the same API as the real hero (the page calls all of it), doing nothing: the poster just sits there
     const noop = () => {};
     return { setSlice: noop, reset: noop, getView: () => ({ yaw: 0, pitch: 0.21, targetPitch: 0.21, vel: 0, zoom: 1 }), setView: noop, resetZoom: noop,
@@ -400,7 +426,7 @@ export function mountBrainHero(root, opts = {}) {
   el.stage.appendChild(renderer.domElement);
   // the dots add up in a half-float buffer that is tone-mapped onto the canvas (without float buffers: straight additive, dimmer)
   const hdr = renderer.extensions.has('EXT_color_buffer_half_float') || renderer.extensions.has('EXT_color_buffer_float');
-  const dotsRT = hdr ? new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, depthBuffer: false }) : null;
+  const dotsRT = hdr ? new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, depthBuffer: true }) : null;
   const _buf = new THREE.Vector2();
 
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 1, 0.1, 20);
@@ -424,7 +450,8 @@ export function mountBrainHero(root, opts = {}) {
                uAssemble: { value: 1 }, uFocusDepth: { value: 3.3 }, uPointerStrength: { value: 0 }, uAspect: { value: 1 }, uPointer: { value: new THREE.Vector2() },
                uBeat: { value: 0 }, uKeep: { value: 1 } };
   const pulse = { value: 0 }, flow = { value: L.flow ? 1 : 0 };
-  let ghost = [], capU;   // two ghost frames (current + fading trail) for the slice under the mouse
+  let ghost = [], capU, masks = null, capTex2, capData2, capZ2 = -1, spU = null, occ = null;
+  const capTime = { value: 0 }, capPtr = { value: 0 }, wave = { value: 9 }, waveAt = { value: new THREE.Vector2() };   // the slice dots' own clock (still with reduced motion), mouse stir, tap ring   // two ghost frames (current + fading trail) for the slice under the mouse
   const layers = [];          // point-layer uniforms that follow the slice clip
   let dims, size, cap, capTex, capData, volData, capZ = -1, dust, shellU, raf = 0, destroyed = false;
 
@@ -469,7 +496,7 @@ export function mountBrainHero(root, opts = {}) {
       built.geom.setAttribute('normal', new THREE.BufferAttribute(built.shell.N, 3));
     }
     const dots = points(built.pts, { gm: C.gm, wm: C.wm, size: C.dotSize, opacity: C.dotsOpacity * (hdr ? 1 : 0.6), order: 2, lit: true });
-    if (hdr) dots.layers.set(1);   // drawn into the float buffer, then tone-mapped onto the canvas
+    if (hdr) { dots.layers.set(1); dots.material.depthTest = true; }   // drawn into the float buffer, then tone-mapped onto the canvas; the cap's depth hides what is under the cut
     frame.add(dots);
     dust = points(buildDust(140, 1.6), { gm: C.dust, wm: C.dust, size: 4, opacity: 0.22, order: 1, lit: false });
     scene.add(dust);
@@ -487,10 +514,22 @@ export function mountBrainHero(root, opts = {}) {
     const capMat = tex => new THREE.ShaderMaterial({
       vertexShader: capVert, fragmentShader: capFrag, transparent: true, depthWrite: false, side: THREE.DoubleSide,
       uniforms: { uSlice: { value: tex }, uTint: { value: new THREE.Color(C.cap) }, uDark: { value: new THREE.Vector3(...C.capDark) }, uOpacity: { value: C.capOpacity },
-                  uSharp: { value: L.sharp ? 1.1 : 0 }, uGrey: { value: L.grey ? 1 : 0 }, uTexel: { value: new THREE.Vector2(1 / dims[0], 1 / dims[1]) } },
+                  uSharp: { value: L.sharp ? 1.1 : 0 }, uGrey: { value: L.grey ? 1 : 0 }, uTexel: { value: new THREE.Vector2(1 / dims[0], 1 / dims[1]) }, uBacking: { value: 0 } },
     });
     cap = new THREE.Mesh(new THREE.PlaneGeometry(size.x, size.y), capMat(capTex)); capU = cap.material.uniforms;
     cap.renderOrder = 4; cap.visible = false; frame.add(cap);
+    if (L.dotSlice) {
+      capData2 = new Uint8Array(capData.length); capTex2 = new THREE.DataTexture(capData2, dims[0], dims[1], THREE.RGFormat, THREE.UnsignedByteType);
+      capTex2.minFilter = capTex2.magFilter = THREE.LinearFilter; capTex2.unpackAlignment = 1;
+      capU.uBacking.value = 1; cap.material.depthWrite = true;   // the glass behind the backing stays hidden
+      // the backing goes under the tone-mapped dots (before the tone pass); in the float buffer the cap is a depth-only occluder
+      if (hdr) {
+        cap.renderOrder = -2;
+        occ = new THREE.Mesh(cap.geometry, new THREE.ShaderMaterial({ vertexShader: capVert, fragmentShader: occFrag, uniforms: { uSlice: capU.uSlice }, colorWrite: false, side: THREE.DoubleSide }));
+        occ.layers.set(1); occ.renderOrder = 0; cap.add(occ);
+      }
+      Promise.resolve(built.masks).then(mk => { if (!destroyed && mk) { masks = mk; buildSliceDots(); capZ = capZ2 = -1; } });
+    }
     for (let k = 0; k < 2; k++) {   // ghost frames: no depth test so they read through the dots, additive so they never darken them
       const data = new Uint8Array(dims[0] * dims[1] * 2), tex = new THREE.DataTexture(data, dims[0], dims[1], THREE.RGFormat, THREE.UnsignedByteType);
       tex.minFilter = tex.magFilter = THREE.LinearFilter; tex.unpackAlignment = 1;
@@ -505,6 +544,47 @@ export function mountBrainHero(root, opts = {}) {
     el.loader.classList.add('hide');
     raf = requestAnimationFrame(tick);
     requestAnimationFrame(() => el.stage.classList.add('bh-in'));  // the dots fade in instead of popping up
+  }
+
+  // a frame into an RG texture: R = intensity, G = this frame's filled mask (from the worker; until it arrives, worked out here)
+  function fillFrame(z, out) {
+    const [X, Y] = dims, n = X * Y, src = volData.subarray(z * n, (z + 1) * n);
+    if (!masks) { capFrame(src, X, Y, out); return; }
+    const mk = masks.mask.subarray(z * n, (z + 1) * n);
+    for (let i = 0; i < n; i++) { out[i * 2] = src[i]; out[i * 2 + 1] = mk[i] ? 255 : 0; }
+  }
+  // slice dots on a jittered grid over the union of the masks: no dot is wasted outside the brain, no clumps or gaps
+  function buildSliceDots() {
+    const [X, Y] = dims, U = masks.union;
+    let area = 0; for (let i = 0; i < U.length; i++) area += U[i];
+    const want = Math.round((opts.points ?? 400000) * 0.15), step = Math.sqrt(area / want);
+    const uv = [], hh = [];
+    let seed = 0x9e3779b9;   // a fixed seed: the same layout on every visit (and in the tests)
+    const rnd = () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    for (let gy = step / 2; gy < Y; gy += step) for (let gx = step / 2; gx < X; gx += step) {
+      const x = gx + (rnd() - 0.5) * step * 0.8, y = gy + (rnd() - 0.5) * step * 0.8;
+      const xi = Math.min(X - 1, Math.max(0, x | 0)), yi = Math.min(Y - 1, Math.max(0, y | 0));
+      if (!U[yi * X + xi]) continue;
+      uv.push(x / X, y / Y); hh.push(rnd());
+    }
+    const g = new THREE.BufferGeometry(), n = hh.length;
+    g.setAttribute('aUv', new THREE.BufferAttribute(new Float32Array(uv), 2)); g.setAttribute('aH', new THREE.BufferAttribute(new Float32Array(hh), 1));
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+    spU = { uSlice: capU.uSlice, uSlice2: { value: capTex2 }, uMix: { value: 0 }, uTime: capTime, uSize: { value: C.dotSize * 1.15 }, uPixelRatio: { value: 1 },
+            uOpacity: { value: 1 }, uPointer: fx.uPointer, uAspect: fx.uAspect, uPtr: capPtr, uWave: wave, uWaveAt: waveAt, uKeep: fx.uKeep,
+            uPlane: { value: new THREE.Vector2(size.x, size.y) }, uColor: { value: new THREE.Color(C.gm) }, uColorDeep: { value: new THREE.Color(C.wm) } };
+    const sp = new THREE.Points(g, new THREE.ShaderMaterial({ vertexShader: spVert, fragmentShader: spFrag, uniforms: spU,
+      transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending }));   // no depth test: nothing sits above the cut, and a pushed dot must not sink behind the tilted cap
+    sp.frustumCulled = false; sp.position.z = 0.002;
+    if (hdr) sp.layers.set(1); else sp.renderOrder = 4.5;
+    cap.add(sp); fitSliceDots();
+    root.dataset.sliceDots = n;   // how many: the tests tell these buffers from the cloud's
+  }
+  // as bright as the cloud: the same opacity in the float buffer; without it (straight additive) dimmer, like the cloud
+  function fitSliceDots() {
+    if (!spU) return;
+    spU.uPixelRatio.value = renderer.getPixelRatio() * (renderer._bhK || 1) * dotMul;
+    spU.uOpacity.value = C.sliceOpacity * (hdr ? 1 : 0.6) * (renderer._bhG ?? 1);
   }
 
   /* layout: brain centred, CSS vars --brain-offset-x/-y shift it */
@@ -529,6 +609,7 @@ export function mountBrainHero(root, opts = {}) {
     const glow = parseFloat(cs.getPropertyValue('--brain-glow')); renderer._bhG = glow >= 0 ? glow : 1;
     S.auto = prefersReduced ? 0 : 0.14 * (parseFloat(cs.getPropertyValue('--brain-spin')) || 1);  // idle spin speed, --brain-spin multiplies it
     for (const u of layers) { u.uPixelRatio.value = renderer.getPixelRatio() * renderer._bhK * dotMul; if (u._o != null) u.uOpacity.value = u._o * renderer._bhG; }
+    fitSliceDots();
     if (hdr) { renderer.getDrawingBufferSize(_buf); dotsRT.setSize(_buf.x, _buf.y); }
     if (dims && !paused) draw();  // redraw now: setSize cleared the canvas, a blank frame would flash
   }
@@ -539,7 +620,7 @@ export function mountBrainHero(root, opts = {}) {
   const setPointer = e => {
     const r = el.stage.getBoundingClientRect();
     fx.uPointer.value.set(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2);
-    S.pointerOn = 1; S.pointerIdle = 0;
+    S.pointerOn = 1; S.pointerIdle = 0; S.mouse = e.pointerType === 'mouse';
   };
   const pts2 = new Map();   // active touches, for pinch zoom
   let pinch = null, lastTap = null;
@@ -556,7 +637,7 @@ export function mountBrainHero(root, opts = {}) {
     lastTap = { t: now, x: e.clientX, y: e.clientY };
     return pts2.size > 2;
   };
-  const onDown = e => { S.lastInput = performance.now(); if (zoomDown(e)) return; K = 0.0075 * (parseFloat(getComputedStyle(root).getPropertyValue('--brain-drag')) || 1); S.dragging = true; el.stage.classList.add('dragging'); el.stage.setPointerCapture(e.pointerId); S.lastX = e.clientX; S.lastY = e.clientY; S.lastT = performance.now(); S.vel = 0; S.idle = 0; setPointer(e); };
+  const onDown = e => { S.tap = { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId }; S.lastInput = performance.now(); if (zoomDown(e)) return; K = 0.0075 * (parseFloat(getComputedStyle(root).getPropertyValue('--brain-drag')) || 1); S.dragging = true; el.stage.classList.add('dragging'); el.stage.setPointerCapture(e.pointerId); S.lastX = e.clientX; S.lastY = e.clientY; S.lastT = performance.now(); S.vel = 0; S.idle = 0; setPointer(e); };
   const onMove = e => {
     if (pts2.has(e.pointerId)) { const p = pts2.get(e.pointerId); p.x = e.clientX; p.y = e.clientY; if (lastTap && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) > 10) lastTap = null; }
     if (pinch) { if (pts2.size === 2) S.zoomTarget = THREE.MathUtils.clamp(pinch.z * pinchDist() / pinch.d, 1, zoomMax()); return; }
@@ -569,6 +650,12 @@ export function mountBrainHero(root, opts = {}) {
   };
   const onUp = e => {
     pts2.delete(e.pointerId);
+    // a tap (touch or pen) sends a ring through the slice dots; a swipe only turns the brain
+    const tp = S.tap; S.tap = null;
+    if (tp && e.pointerType !== 'mouse' && tp.id === e.pointerId && !pinch && performance.now() - tp.t < 320 && Math.hypot(e.clientX - tp.x, e.clientY - tp.y) < 10 && !prefersReduced) {
+      const r = el.stage.getBoundingClientRect();
+      waveAt.value.set(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2); wave.value = 0; S.lastInput = performance.now();
+    }
     if (pinch) { if (pts2.size < 2) { pinch = null; S.dragging = false; S.vel = 0; } return; }
     onUp0();
   };
@@ -665,7 +752,12 @@ export function mountBrainHero(root, opts = {}) {
     cap.visible = true; cap.position.z = (zf - 0.5) * size.z - 0.0015;
     cap.updateWorldMatrix(true, false);
     cutPlane.setFromNormalAndCoplanarPoint(up.set(0, 0, 1).transformDirection(cap.matrixWorld).negate(), pt.setFromMatrixPosition(cap.matrixWorld));
-    if (z !== capZ) { capFrame(volData.subarray(z * X * Y, (z + 1) * X * Y), X, Y, capData); capTex.needsUpdate = true; capZ = z; }
+    if (!spU) { if (z !== capZ) { fillFrame(z, capData); capTex.needsUpdate = true; capZ = z; } return; }
+    // slice dots: between two neighbouring frames, drifting ±0.7 of a frame, so the anatomy slowly shifts (still with reduced motion)
+    const zc = THREE.MathUtils.clamp(zf * Z - 0.5 + 0.7 * Math.sin(capTime.value * 0.9), 0, Z - 1.001), z0 = Math.floor(zc);
+    spU.uMix.value = zc - z0;
+    if (z0 !== capZ) { fillFrame(z0, capData); capTex.needsUpdate = true; capZ = z0; }
+    if (z0 + 1 !== capZ2) { fillFrame(z0 + 1, capData2); capTex2.needsUpdate = true; capZ2 = z0 + 1; }
   }
   // ghost: the slice under the mouse on the scale, translucent; when the mouse moves on, the old one fades out (~110 ms)
   function updateGhost(dt) {
@@ -676,7 +768,7 @@ export function mountBrainHero(root, opts = {}) {
       a.idx = want; a.a = want >= 0 ? Math.max(a.a * 0.5, 0) : 0; a.target = want >= 0 ? 1 : 0;
       if (want >= 0) {
         const [X, Y, Z] = dims, f = want / (S.count - 1), zf = 0.03 + f * 0.97, z = Math.min(Z - 1, Math.max(0, Math.round(zf * Z - 0.5)));
-        capFrame(volData.subarray(z * X * Y, (z + 1) * X * Y), X, Y, a.data); a.tex.needsUpdate = true; a.m.position.z = (zf - 0.5) * size.z;
+        fillFrame(z, a.data); a.tex.needsUpdate = true; a.m.position.z = (zf - 0.5) * size.z;
       }
       S.ghostIdx = want;
     }
@@ -705,7 +797,7 @@ export function mountBrainHero(root, opts = {}) {
     if (destroyed) return;
     ticked = true;
     if (stopped()) { raf = 0; return; }
-    const busy = S.dragging || S.navDrag || pinch || S.stepTarget != null || Math.abs(S.navVel) > 0.01 || Math.abs(S.sliceTarget - S.slice) > 0.002 || now - S.lastInput < 800 || S.intro < 3;
+    const busy = S.dragging || S.navDrag || pinch || S.stepTarget != null || Math.abs(S.navVel) > 0.01 || Math.abs(S.sliceTarget - S.slice) > 0.002 || now - S.lastInput < 800 || S.intro < 3 || wave.value < 1;
     if (L.perf && !busy && now - lastDraw < 32) { raf = requestAnimationFrame(tick); return; }   // 30 fps when calm
     lastDraw = now;
     // rAF's timestamp is the frame's start, so after wake() (last = performance.now() in a scroll/IO/visibility callback) it can
@@ -767,6 +859,10 @@ export function mountBrainHero(root, opts = {}) {
     fx.uSpin.value = ease(fx.uSpin.value, THREE.MathUtils.clamp(extra / 3, -1, 1), dt, 8, 2.5);
     fx.uTime.value += dt; pulse.value += dt;
     S.pointerIdle += dt;
+    if (!prefersReduced) capTime.value += dt;
+    wave.value += dt;
+    // slice dots part under the mouse only (a finger on the brain turns it; a tap sends the ring instead)
+    capPtr.value = ease(capPtr.value, prefersReduced || !S.mouse ? 0 : S.pointerOn * (S.pointerIdle < 0.6 ? 1 : 0), dt, 7, 0.9);
     fx.uPointerStrength.value = ease(fx.uPointerStrength.value, S.pointerOn * (S.pointerIdle < 0.5 ? 1 : 0), dt, 10, 1.6);
     fx.uFocusDepth.value = camera.position.distanceTo(tilt.position) * Math.cos(S.pitch * 0.3);
 
@@ -795,6 +891,11 @@ export function mountBrainHero(root, opts = {}) {
     const f = (S.slice - 1) / (S.count - 1), clipZ = f >= 0.999 ? 10 : (-0.47 + f * 0.97) * size.z;
     for (const u of layers) u.uClipZ.value = clipZ;
     shellU.uClipZ.value = clipZ; shellU.uOpacity.value = C.shellOpacity * (renderer._bhG ?? 1) * (1 - fx.uAssemble.value);
+    if (L.tilt) {   // lean the brain towards the viewer while it is cut, so the slice faces you instead of lying edge-on
+      const tgt = f < 0.999 ? 0.36 * THREE.MathUtils.smoothstep((S.count - S.slice) / 4, 0, 1) : 0;
+      S.cutTilt = (S.cutTilt || 0) + (tgt - (S.cutTilt || 0)) * (prefersReduced ? 1 : Math.min(1, dt * 2.2));   // reduced motion: no easing, it just is
+      tilt.rotation.x += S.cutTilt;
+    }
     updateCap(f); updateNav(); updateGhost(dt);
 
     dust.rotation.y += dt * 0.02; dust.position.copy(tilt.position);
@@ -802,7 +903,7 @@ export function mountBrainHero(root, opts = {}) {
     raf = requestAnimationFrame(tick);
   }
 
-  init().catch(err => { console.error(err); el.loader.textContent = 'FAILED TO LOAD THE SCAN'; });
+  init().catch(err => { console.error(err); el.loader.textContent = 'Не удалось загрузить МРТ'; });
 
   return {
     setSlice: n => setSliceFloat(n),
@@ -812,7 +913,7 @@ export function mountBrainHero(root, opts = {}) {
     setView(v) { if (!v) return; S.yaw = S.prevYaw = v.yaw; S.pitch = v.pitch; S.targetPitch = v.targetPitch; S.vel = v.vel || 0; S.idle = 2; },
     resetZoom(smooth) { S.zoomTarget = 1; if (!smooth) { S.zoom = 1; camera.position.z = baseZ; } },
     // scale the dots live (a page transition that resizes the brain keeps them in step); 1 = normal
-    setDot(k) { dotMul = k > 0 ? k : 1; for (const u of layers) u.uPixelRatio.value = renderer.getPixelRatio() * (renderer._bhK || 1) * dotMul; },
+    setDot(k) { dotMul = k > 0 ? k : 1; for (const u of layers) u.uPixelRatio.value = renderer.getPixelRatio() * (renderer._bhK || 1) * dotMul; fitSliceDots(); },
     // the numbers resize() uses, so a page transition can match two layouts exactly
     getLook() { return { k: renderer._bhK || 1, fit: parseFloat(getComputedStyle(root).getPropertyValue('--brain-fit')) || 1 }; },
     setPaused(v) { paused = !!v; wake(); },
