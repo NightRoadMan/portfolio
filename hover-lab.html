@@ -1,0 +1,1689 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>[Ховеры] Артём Ли. Продуктовый дизайнер</title>
+<meta name="description" content="Артем Ли, продуктовый дизайнер с 7 годами опыта в MedTech, Life Sciences и Biotech. Кейсы НаПоправку и Syngenta, карьера и контакты.">
+<link rel="icon" href="favicon.ico?v=2" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=2">
+<link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png?v=2">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2">
+<link rel="manifest" href="site.webmanifest?v=2">
+<meta name="theme-color" content="#050807">
+<link rel="preload" href="fonts/MedeoSansVariable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Unbounded-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Unbounded, Caveat: SIL OFL 1.1, self-hosted (were Google Fonts) */
+@font-face { font-family: "Unbounded"; src: url("fonts/Unbounded-cyrillic.woff2") format("woff2"); font-weight: 300 700; font-style: normal; font-display: swap; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Unbounded"; src: url("fonts/Unbounded-latin.woff2") format("woff2"); font-weight: 300 700; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Caveat"; src: url("fonts/Caveat-cyrillic.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Caveat"; src: url("fonts/Caveat-latin.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+/* Layout (Scandinavian: one quiet grid, lots of air, type does the work):
+   desktop — a centred hero (star clip, heading, bio, the brain under them); on scroll the brain docks in the
+             middle of the screen and glides into a lane on the right, beside the projects on the left.
+   narrow  — the brain sits big at the bottom of the intro island; on scroll it shrinks and sticks to the top
+             as a translucent, blurred card, and everything else scrolls under it.
+   Colour: black, white, greys only. Type: Unbounded for headings, Medeo Sans (SIL OFL, self-hosted) for the rest;
+   changing numbers use its tabular figures, not a monospace face. */
+@font-face { font-family: "Medeo Sans"; src: url("fonts/MedeoSansVariable.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
+
+:root {
+  color-scheme: dark;
+  --bg: #050807;            /* = BrainTM canvas clear colour, so the brain has no box */
+  --surface: #101211;
+  --capsule: #1c1c1e;
+  --capsule-line: rgba(255, 255, 255, 0.12);
+  --accent: #3df5af;                   /* brain mint: only the active menu item uses it */
+  --avatar: #3a3a3c;
+  --line: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.16);
+  --fg: #f2f2f2;
+  --fg-2: #a6a6a6;
+  --fg-3: #858585;
+
+  --font-sans: "Medeo Sans", "Geist", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --w-regular: 400; --w-medium: 500;
+  --font-head: "Unbounded", var(--font-sans);   /* every heading; all other text is Medeo */
+  /* type scale, by role (the same five steps on the case pages):
+     display = the page title, title = section headings, heading = project titles and the about statement,
+     lead = the intro paragraph, then body / secondary / meta */
+  --t-display: clamp(1.75rem, 0.9rem + 2.2vw, 3.25rem);
+  --t-title: clamp(1.5rem, 1.2rem + 1.1vw, 2.25rem);
+  --t-heading: clamp(1.25rem, 0.95rem + 0.8vw, 1.875rem);
+  --t-lead: clamp(1.125rem, 1rem + 0.35vw, 1.3125rem);
+  --t-body: 1rem; --t-secondary: 0.875rem; --t-meta: 0.75rem;
+  --lh-tight: 1.15; --lh-body: 1.6; --lh-meta: 1.4;
+
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-6: 24px;
+  --s-8: 32px; --s-12: 48px; --s-16: 64px; --s-24: 96px; --s-32: 128px; --s-40: 160px;
+
+  --gutter: clamp(16px, 4vw, 80px);
+  --gap: clamp(32px, 4vw, 96px);       /* air between text and the brain */
+  --bw: 50vw;                          /* brain area; fixed so the canvas never resizes */
+  --bs: 1;                             /* brain scale; JS eases it 1 → 0.8 → 0.667 (= 1/2 → 2/5 → 1/3 of the screen) */
+  --header-h: 76px;                    /* 16 + 44 capsule + 16 */
+  --radius: 4px;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  background: var(--bg); color: var(--fg);
+  font-family: var(--font-sans); font-size: var(--t-body); font-weight: var(--w-regular);
+  line-height: var(--lh-body);
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+}
+a { color: inherit; text-decoration: none; }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; border-radius: 2px; }
+.faint { color: var(--fg-3); }
+
+/* ---------- Header: small centred capsule, lowercase ---------- */
+.topbar {
+  position: fixed; z-index: 30; left: 0; right: 0;
+  top: calc(env(safe-area-inset-top, 0px) + var(--s-4));
+  display: flex; justify-content: center;
+  padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px));
+  pointer-events: none;
+}
+.capsule {
+  pointer-events: auto;
+  position: relative;
+  display: flex; align-items: center; gap: var(--s-6);
+  height: 44px; padding: 0 var(--s-6) 0 var(--s-1);
+  /* same glass as the case buttons: dark tint, blur + saturate, light top edge, hairline rim */
+  background: rgba(24, 26, 25, 0.56);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4);
+  border: 1px solid transparent;  /* forced-colors mode drops shadows: this still draws an edge there */
+  border-radius: 999px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.08), 0 8px 24px rgb(0 0 0 / 0.3);
+  text-transform: lowercase;
+}
+.avatar-link { display: inline-flex; border-radius: 50%; }
+.avatar { display: block; width: 34px; height: 34px; border-radius: 50%; background: var(--avatar); object-fit: cover; }
+.nav { display: flex; gap: var(--s-6); }
+.nav a {
+  display: inline-flex; align-items: center; min-height: 44px;
+  color: var(--fg-2); font-size: var(--t-secondary); font-weight: var(--w-medium); line-height: 1; white-space: nowrap;
+  transition: color 150ms var(--ease);
+}
+.nav a[aria-current="true"] { color: var(--accent); }
+.nav-indicator {
+  position: absolute; bottom: -1px; left: 0; height: 1.5px; width: 32px;
+  background: linear-gradient(90deg, transparent, var(--accent) 50%, transparent);
+  border-radius: 2px; pointer-events: none;
+  transition: transform 240ms var(--ease), width 240ms var(--ease);
+}
+@media (max-width: 767.98px) { .nav { gap: var(--s-4); } .capsule { gap: var(--s-4); padding-right: var(--s-4); } }
+
+/* soft fade under the floating header so text never collides with it */
+body::after {
+  content: ""; position: fixed; z-index: 25; inset: 0 0 auto;
+  height: calc(env(safe-area-inset-top, 0px) + var(--header-h));
+  background: linear-gradient(var(--bg) 55%, transparent); pointer-events: none;
+}
+
+/* ---------- Brain ---------- */
+.brain-col {
+  position: fixed; z-index: 0; top: 0; right: 0; bottom: 0;
+  width: var(--bw);
+}
+#brain { position: absolute; inset: 0; --brain-follow: 1; --brain-fit: 1.1; --brain-offset-x: -0.12; --brain-offset-y: -0.02; --bh-mono: var(--font-sans); }
+#brain .bh-stage {
+  touch-action: pan-y;
+  transform: translateX(var(--bx, 0px)) scale(var(--bs)); transform-origin: 41.4% 50%; will-change: transform;  /* shrink around the brain itself, then slide into the free lane */
+}
+.brain-col { pointer-events: none; }
+.tl, .brain-bubble, .brain-pop { display: none; }
+@media (max-width: 767.98px) { .tl { display: flex; pointer-events: auto; } }
+#brain .bh-stage, #brain .bh-scale { pointer-events: auto; }
+#brain .bh-label, #brain .bh-reset, #brain .bh-readout { display: none; }
+#brain .bh-scale { left: auto; right: var(--gutter); align-items: flex-end; }
+#brain .bh-ticks { height: min(56vh, 520px); }
+#brain .bh-tick, #brain .bh-handle { left: auto; right: 0; }
+#brain .bh-handle { box-shadow: none; }
+/* the scale is the page scrollbar: wider grab area, grab cursor */
+#brain .bh-ticks { cursor: grab; touch-action: none; }
+#brain .bh-ticks::before { content: ""; position: absolute; inset: -12px -12px -12px -16px; }
+#brain .bh-ticks.is-dragging { cursor: grabbing; }
+/* slice counter: detached from the handle, always at the vertical middle of the screen */
+.slice-counter {
+  /* sits just above the timeline scale, right-aligned with it */
+  position: absolute; z-index: 3; top: calc(50% - min(28vh, 260px) - 34px);
+  right: var(--gutter);
+  font-family: var(--font-sans); font-size: var(--t-meta); letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums; color: var(--fg); white-space: nowrap; pointer-events: none;
+  text-shadow: 0 0 6px var(--bg), 0 0 12px var(--bg);
+}
+.slice-counter span { color: var(--fg-3); }
+
+/* ---------- Page ---------- */
+.content {
+  position: relative; z-index: 1; pointer-events: none;
+  padding-left: max(var(--gutter), env(safe-area-inset-left, 0px));
+  padding-top: calc(var(--header-h) + var(--s-24));
+  padding-bottom: var(--s-24);
+}
+.intro, .work, .about { position: relative; z-index: 1; max-width: calc(100vw - 40vw - var(--gutter) - var(--gap)); pointer-events: auto; }  /* narrower than the brain lane, for air */
+.intro { max-width: calc(50vw - var(--gutter) - var(--gap)); }
+
+/* intro */
+.intro { display: grid; gap: var(--s-8); min-height: calc(100vh - var(--header-h) - var(--s-24) - var(--s-24)); align-content: center; padding-bottom: var(--s-24); }
+.intro h1 {
+  /* wide grotesque, light; one line on desktop with the photo badge in the middle */
+  margin: 0; font-family: var(--font-head); font-weight: 300;
+  font-size: clamp(1.5rem, 2.05vw, 2.75rem); line-height: 1.3; letter-spacing: -0.01em;
+}
+.intro h1 .nw { white-space: nowrap; }
+.intro h1 { display: flex; flex-direction: column; align-items: flex-start; }  /* three lines: «Артём ⭐ Ли.» / «Продуктовый дизайнер» / «с 7 годами опыта» */
+.h1-l1 { display: block; white-space: nowrap; }
+.h1-l2 { display: flex; flex-direction: column; align-items: inherit; }  /* «Продуктовый дизайнер» / «с 7 годами опыта»: always two lines */
+.hello-badge { display: inline-block; width: 2.3em; height: 2.3em; margin: -0.3em 0.15em; vertical-align: middle; }  /* small enough not to touch «дизайнер» below */
+.hello-badge video {
+  display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none;
+  /* a looping clip of me cut to the star: the clip is square and opaque (light H.264, 640px from the original),
+     the star is a vector mask, so its edge stays sharp at any size */
+  -webkit-mask: url("media/star-mask.svg") center / 100% 100% no-repeat; mask: url("media/star-mask.svg") center / 100% 100% no-repeat;
+}
+.intro p { margin: 0; max-width: 52ch; color: var(--fg-2); }
+.intro .bio { font-size: var(--t-lead); line-height: 1.55; max-width: 44ch; }
+/* company names: white, a touch heavier, favicon after the name (logos/<slug>.svg, letter fallback) */
+.co { color: var(--fg); font-weight: var(--w-medium); white-space: nowrap; text-decoration: none; transition: opacity 150ms var(--ease); }
+.co-icon {
+  position: relative; display: inline-block; vertical-align: -0.2em;  /* no in-flow text, so the box sits on the baseline and centres on the capitals */
+  width: 1.1em; height: 1.1em; margin-left: 0.3em; border-radius: 0.28em; overflow: hidden;
+  background: var(--avatar);
+}
+.co-icon img { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.co-icon b { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--font-sans); font-size: 0.6em; font-weight: var(--w-medium); color: var(--fg); }
+
+/* section heading: a plain sentence-case title, no counters or ornaments */
+.label {
+  margin: 0; font-family: var(--font-head); font-weight: 300;
+  font-size: var(--t-title); line-height: 1.2; letter-spacing: -0.02em; color: var(--fg); text-wrap: balance;
+}
+.sub { margin: 0; font-size: var(--t-body); font-weight: var(--w-medium); line-height: 1.5; color: var(--fg); }
+
+/* projects: one column, no year/company column (the cases are not in chronological order).
+   On desktop the column is indented from the section line by --gap, the same air the brain keeps from its scale */
+.work { padding-top: var(--s-16); }
+/* desktop: the projects run right up to the brain lane (it starts at 2/3 of the screen, see laneFit), less twice the gap, so the widest slice of the brain keeps its air */
+@media (min-width: 768px) { .work { max-width: calc(100vw * 2 / 3 - var(--gutter) - 2 * var(--gap)); } }
+.project {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-8);
+  padding-inline-start: var(--gap);
+  padding-block: var(--s-16) var(--s-32);
+  scroll-margin-top: calc(var(--header-h) + var(--s-8));
+}
+.project + .project { border-top: 1px solid var(--line); }
+.p-body { display: grid; gap: var(--s-6); min-width: 0; }
+.p-body h3 { margin: 0; font-family: var(--font-head); font-size: var(--t-heading); line-height: 1.25; font-weight: 300; letter-spacing: -0.01em; text-wrap: balance; }
+.cover {
+  position: relative; margin: 0; aspect-ratio: 16 / 10; max-width: 100%;
+  background: var(--surface); border-radius: 16px; overflow: hidden;
+}
+.cover-frame {
+  position: absolute; inset: 14% 16% 0;
+  background: #161817; border: 1px solid var(--line); border-bottom: 0; border-radius: 6px 6px 0 0;
+}
+.cover-frame.is-phone { inset: 12% 39% -8%; border-radius: 18px 18px 0 0; }
+.cover figcaption { position: absolute; left: var(--s-4); bottom: var(--s-3); color: var(--fg-3); font-size: var(--t-secondary); }
+.cover.is-loyalty {
+  display: grid; grid-template-rows: auto 1fr; container-type: inline-size; isolation: isolate;
+  padding: clamp(14px, 3vw, 36px);
+  background: var(--surface);
+}
+/* «Витрина врачей» cover: Figma layers + two phone screens that scroll on their own.
+   Layers (all 2400×1500 or cut to a screen): base (bg + dark phone) → dark screen → light phone body → light screen → cards.
+   Each screen is a long WebP moved by transform only; it runs while the cover is on screen and stops with reduced motion. */
+.cover.is-showcases { background: #f4f4f4; container-type: inline-size; }
+.sc-layer { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* cut-out layers sit at their place on the 2400×1500 canvas (positions in % of the cover) */
+.sc-light-body, .sc-card { position: absolute; height: auto; }
+.sc-light-body { left: 20.917%; top: 9.733%; width: 37%; }
+.sc-card.is-left { left: 5.667%; top: 35.867%; width: 28.167%; }
+.sc-card.is-right { left: 65.917%; top: 14.133%; width: 28.833%; }
+.sc-scr { position: absolute; overflow: hidden; width: 23.094%; height: 80.335%; border-radius: 12.687% / 5.835%; background: var(--sc-bg); }
+.sc-scr.is-dark { left: 48.901%; top: 6.869%; --sc-bg: #0d0d0d; --sc-glass: rgb(26 26 28 / 0.35); }
+.sc-scr.is-light { left: 27.991%; top: 12.735%; --sc-bg: #f4f5f6; --sc-glass: rgb(244 245 246 / 0.45); }
+.sc-scr > img { position: absolute; left: 0; top: 0; width: 100%; height: auto; display: block; }
+.sc-scr > .sc-top { height: 100%; }
+.sc-feed { will-change: transform; animation: 16s linear infinite paused; }
+.is-dark .sc-feed { animation-name: sc-dark; }
+.is-light .sc-feed { animation-name: sc-light; }
+.cover.is-playing .sc-feed, .cover.is-playing .sc-bar { animation-play-state: running; }
+/* the light app's status bar sits on its photo; once the feed moves, a solid band keeps the time readable.
+   No backdrop-filter here: a blurred layer escapes the screen's rounded clip and shows a square corner. */
+.sc-bar { position: absolute; left: 0; top: 0; width: 100%; height: 5.034%; opacity: 0;
+  background: rgb(244 245 246 / 0.97);
+  animation: sc-light-bar 16s linear infinite paused; }
+/* tab bar glass: the tint is in the top layer, the blur of what scrolls under it is live */
+.sc-glass { position: absolute; left: 1.866%; top: 90.13%; width: 96.27%; height: 7.094%; border-radius: 999px;
+  background: var(--sc-glass); -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4); }
+/* on touch devices (weaker GPUs) no live blur under the tab bar: a denser tint instead */
+@media (pointer: coarse) { .sc-glass { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .sc-scr.is-dark { --sc-glass: rgb(40 40 42 / 0.82); } .sc-scr.is-light { --sc-glass: rgb(244 245 246 / 0.9); } }
+/* iOS-like scroll: quick start, long settle (ease-out), then a pause on each block; back to top like a status-bar tap */
+@keyframes sc-dark {
+  0%, 10% { transform: translateY(0); animation-timing-function: cubic-bezier(.3,0,.1,1); }
+  17%, 30% { transform: translateY(-14.14%); animation-timing-function: cubic-bezier(.3,0,.1,1); }
+  37%, 50% { transform: translateY(-30.23%); animation-timing-function: cubic-bezier(.3,0,.1,1); }
+  57%, 70% { transform: translateY(-46.94%); animation-timing-function: cubic-bezier(.3,0,.1,1); }
+  78%, 90% { transform: translateY(-75.06%); animation-timing-function: cubic-bezier(.5,0,.2,1); }
+  96%, 100% { transform: translateY(0); }
+}
+@keyframes sc-light {  /* moves only while the dark phone holds, so the two never scroll at once */
+  0%, 20% { transform: translateY(0); animation-timing-function: cubic-bezier(.3,0,.1,1); }
+  27%, 40% { transform: translateY(-28.63%); animation-timing-function: cubic-bezier(.3,0,.1,1); }
+  47%, 60% { transform: translateY(-43.27%); animation-timing-function: cubic-bezier(.3,0,.1,1); }
+  67%, 80% { transform: translateY(-74.67%); animation-timing-function: cubic-bezier(.5,0,.2,1); }
+  86%, 100% { transform: translateY(0); }
+}
+@keyframes sc-light-bar { 0%, 21% { opacity: 0; } 24%, 83% { opacity: 1; } 85.5%, 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .sc-feed, .sc-bar { animation: none; } }
+.loyalty-brand { display: flex; align-items: center; gap: 8px; color: var(--fg-2); font-size: var(--t-secondary); }
+.loyalty-brand img { width: clamp(20px, 5cqw, 36px); height: auto; }
+/* the project's own results, in the empty middle of the cover: three short lines, figure first */
+.loyalty-stats {
+  align-self: center; display: grid; gap: clamp(2px, 1cqw, 8px); margin: 0; padding: 0; list-style: none;
+  color: var(--fg-2); font-size: clamp(0.8125rem, 2.6cqw, 1.25rem); line-height: 1.35;
+}
+.loyalty-stats b { color: var(--fg); font-weight: var(--w-medium); font-variant-numeric: tabular-nums; }
+.loyalty-themes {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(8px, 3cqw, 24px);
+  align-self: end;
+}
+.loyalty-themes span {
+  border-top: 1px solid currentColor; padding-top: clamp(8px, 2.25cqw, 20px);
+  font-family: var(--font-head); font-size: clamp(1.125rem, 5.8cqw, 2.75rem); font-weight: 300;
+  line-height: 1.18; letter-spacing: -.035em; color: var(--fg);
+}
+.loyalty-themes span { border-top-color: var(--line-strong); }
+/* the cover is the link into the case. With a mouse (Figma «Project card», state «Hover by mouse»): mint veil,
+   mint title, and the cursor turns into a «Смотреть кейс» pill that follows it inside the cover */
+.cover-link { display: block; position: relative; border-radius: 16px; color: inherit; }
+.cover-link .cover { margin: 0; }
+.cover-link { margin-top: var(--s-2); }
+/* same glass pill as .p-case-btn, but over a picture: here the glass really blurs what is behind it.
+   A dark tint under the blur keeps the white label readable on light covers too. */
+.cover-cta {
+  position: absolute; z-index: 2; left: var(--cx, 50%); top: var(--cy, 50%); pointer-events: none;
+  display: inline-flex; align-items: center; gap: var(--s-3);
+  height: 52px; padding: 0 var(--s-8); border-radius: 999px;
+  background: rgba(24, 26, 25, 0.56);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 0 0 1px rgba(255, 255, 255, 0.1), 0 8px 24px rgba(0, 0, 0, 0.18);
+  color: var(--fg); font-size: 1rem; font-weight: 400; line-height: 20px; white-space: nowrap;
+  transform: translate(-50%, -50%) scale(0.6); opacity: 0; scale: 1;
+  transition: opacity 160ms var(--ease), transform 160ms var(--ease), scale 0.5s cubic-bezier(0.34, 1.55, 0.5, 1);
+}
+.cover-link:active .cover-cta {
+  scale: 1.05;
+  transition-duration: 160ms, 160ms, 0.16s; transition-timing-function: var(--ease), var(--ease), cubic-bezier(0.2, 0, 0.2, 1);
+}
+.p-body h3 { transition: color 160ms var(--ease); }
+@media (min-width: 768px) {
+  .cover::after { content: ""; position: absolute; inset: 0; background: rgb(61 245 175 / 0.2); opacity: 0; transition: opacity 160ms var(--ease); pointer-events: none; }
+  .cover-link:focus-visible { outline-offset: 4px; border-radius: 16px; }
+  .project.is-cover-on h3 { color: var(--accent); }
+  .project.is-cover-on .cover::after, .cover-link:focus-visible .cover::after { opacity: 1; }
+  .project.is-cover-on .cover-cta, .cover-link:focus-visible .cover-cta { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  .cover-link:focus-visible .cover-cta { --cx: 50%; --cy: 50%; }
+}
+@media (hover: hover) and (pointer: fine) and (min-width: 768px) { a.cover-link { cursor: none; } }
+@media (max-width: 767.98px) { .cover-cta { display: none; } }
+.p-achievements { display: grid; gap: var(--s-4); margin-top: var(--s-4); }
+.p-achievements ul { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--s-3); max-width: 56ch; }
+.p-achievements li { position: relative; padding-left: 1.25em; color: var(--fg-2); text-wrap: pretty; }
+.p-achievements li::before { content: ""; position: absolute; left: 0.3em; top: 0.68em; width: 5px; height: 5px; border-radius: 50%; background: var(--fg-2); }
+.p-title-link { color: inherit; text-decoration: none; }
+.p-title-link:focus-visible { color: var(--accent); }
+/* case button: glass pill after disrupt.builders. The page behind it is flat, so the glass is drawn, not blurred:
+   8% white fill, a light top edge, a hairline rim. Press swells it (1.05) and it springs back with overshoot;
+   hover = a glint that follows the mouse. Label is trimmed to cap height so it centres optically. */
+.p-case-btn {
+  --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --mx: 50%; --my: 0px;
+  position: relative; isolation: isolate;
+  justify-self: start; display: inline-flex; align-items: center; gap: var(--s-3); margin-top: var(--s-4);
+  height: 52px; padding: 0 var(--s-6) 0 var(--s-8); border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08); box-shadow: var(--glass-rim);
+  color: var(--fg); text-decoration: none;
+  font-size: 1rem; font-weight: 400; line-height: 20px; white-space: nowrap;
+  scale: 1;
+  transition: scale 0.5s cubic-bezier(0.34, 1.55, 0.5, 1), background-color 200ms var(--ease);
+}
+.p-case-btn::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(90px 70px at var(--mx) var(--my), rgba(255, 255, 255, 0.2), transparent 70%);
+  opacity: 0; transition: opacity 240ms var(--ease);
+}
+.p-case-label { text-box: trim-both cap alphabetic; }
+.p-case-btn svg { width: 20px; height: 20px; flex: none; transition: transform 160ms var(--ease); }
+.p-case-btn:active {
+  scale: 1.05;
+  transition-duration: 0.16s, 200ms; transition-timing-function: cubic-bezier(0.2, 0, 0.2, 1), var(--ease);
+}
+/* double ring in brain mint: 1px hugging the pill + 2px outline 4px out */
+.p-case-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; box-shadow: var(--glass-rim), 0 0 0 1px var(--accent); }
+
+/* popup close: the same glass as the menu capsule and the case buttons (position and size live in the popup blocks) */
+.brain-pop-close {
+  --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  background: rgba(24, 26, 25, 0.56); border: 1px solid transparent;  /* transparent border: an edge in forced-colors mode */
+  -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4);
+  box-shadow: var(--glass-rim);
+  scale: 1;
+  transition: scale 0.5s cubic-bezier(0.34, 1.55, 0.5, 1), background-color 200ms var(--ease);
+}
+.brain-pop-close:active {
+  scale: 1.05;
+  transition-duration: 0.16s, 200ms; transition-timing-function: cubic-bezier(0.2, 0, 0.2, 1), var(--ease);
+}
+.brain-pop-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; box-shadow: var(--glass-rim), 0 0 0 1px var(--accent); }
+
+/* hover styling only where a pointer can hover: on touch a tapped link would stay stuck in it */
+@media (hover: hover) {
+  .nav a:hover { color: var(--fg); }
+  .co:hover { opacity: 0.8; }
+  .p-title-link:hover { color: var(--accent); }
+  .p-case-btn:hover { background: rgba(255, 255, 255, 0.11); }
+  .p-case-btn:hover::before { opacity: 1; }
+  .brain-pop-close:hover { background: rgba(48, 51, 50, 0.6); }
+  .p-case-btn:hover svg { transform: translateX(3px); }
+  .contact:hover .contact-v { opacity: .75; }
+}
+
+/* about / contact */
+.about { display: grid; gap: var(--s-8); padding-top: var(--s-8); }
+.about .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); gap: var(--s-8); }
+.about .text { display: grid; gap: var(--s-4); }
+.about p { margin: 0; max-width: 58ch; color: var(--fg-2); text-wrap: pretty; }
+.about p strong { color: var(--fg); font-weight: var(--w-regular); }
+/* about (desktop): the brain has left with the projects, so this part runs gutter to gutter (variant B):
+   a big statement, the approach in two text columns, a four-column career table, contacts as one row of cells */
+@media (min-width: 768px) {
+  .about { max-width: none; margin-right: max(var(--gutter), env(safe-area-inset-right, 0px)); gap: var(--s-16); padding-top: var(--s-24); }
+  .about .text.is-2col { display: block; columns: 2 28ch; column-gap: var(--s-12); }
+  .about .text.is-2col p { break-inside: avoid; }
+  .about .text.is-2col p + p { margin-top: var(--s-4); }
+}
+.about .about-lead { margin: 0; max-width: 18ch; font-family: var(--font-head); font-weight: 300; font-size: var(--t-heading); line-height: 1.25; letter-spacing: -0.01em; text-wrap: balance; color: var(--fg); }
+
+/* career: year | company | role | what I did; the company is written once, EPAM promotions are sub-rows;
+   hairlines only between companies; the current year carries a mint dot */
+.career { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.career th { padding: 0 var(--s-6) var(--s-3) 0; font-size: var(--t-secondary); font-weight: var(--w-regular); text-align: left; color: var(--fg-3); }
+.career th:first-child { width: 8ch; }
+.career th:nth-child(2) { width: 24%; }
+.career th:nth-child(3) { width: 26%; }
+.career tbody { border-top: 1px solid var(--line); }
+.career tbody:last-child { border-bottom: 1px solid var(--line); }
+.career td { padding: var(--s-1) var(--s-6) var(--s-1) 0; vertical-align: top; }
+.career tr:first-child td { padding-top: var(--s-4); }
+.career tr:last-child td { padding-bottom: var(--s-4); }
+.career td:last-child, .career th:last-child { padding-right: 0; }
+.cr-yr { padding-top: var(--s-1); color: var(--fg-3); white-space: nowrap; }
+.career tr:first-child .cr-yr { padding-top: var(--s-4); }
+.cr-co { color: var(--fg); }
+.cr-co small { display: block; margin-top: 2px; font-size: var(--t-secondary); line-height: 1.4; color: var(--fg-3); }
+.cr-role { color: var(--fg-2); }
+.career tr:first-child .cr-role { color: var(--fg); }
+.cr-what { max-width: 52ch; font-size: var(--t-secondary); color: var(--fg-2); text-wrap: pretty; }
+.career tbody.is-past .cr-co, .career tbody.is-past .cr-role { color: var(--fg-2); }
+@media (max-width: 767.98px) {
+  .career thead { display: none; }
+  .career, .career tbody, .career tr { display: block; }
+  .career tr { display: grid; grid-template-columns: 6ch minmax(0, 1fr); column-gap: var(--s-4); row-gap: var(--s-1); }
+  .career td { display: block; padding: 0 !important; }
+  .career .cr-yr { grid-row: span 3; }
+  .career td:empty { display: none; }
+  .career tbody { padding-block: var(--s-4); display: grid; gap: var(--s-2); }
+  .career .cr-role { font-size: var(--t-secondary); }
+}
+.contacts { display: grid; gap: 0; margin: var(--s-4) 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.contacts li { border-bottom: 1px solid var(--line); }
+.contact {
+  display: flex; justify-content: space-between; align-items: center; gap: var(--s-4); width: 100%;
+  min-height: 52px; padding: 0; background: none; border: 0; color: var(--fg);
+  font: inherit; font-size: var(--t-body); text-align: left; cursor: pointer;
+}
+.contact .contact-v { color: var(--fg); text-align: right; overflow-wrap: anywhere; transition: opacity 120ms var(--ease); }
+.contact .contact-k { color: var(--fg-3); }
+@media (min-width: 768px) {
+  .contacts.is-row { grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 0; border-bottom: 1px solid var(--line); }
+  .contacts.is-row li { border-bottom: 0; }
+  .contacts.is-row li + li { border-left: 1px solid var(--line); }
+  .contacts.is-row .contact { flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: var(--s-2); height: 100%; padding: var(--s-6) var(--s-4); }
+  .contacts.is-row li:first-child .contact { padding-left: 0; }
+  .contacts.is-row .contact-k { font-size: var(--t-secondary); color: var(--fg-3); }
+  .contacts.is-row .contact-v { text-align: left; font-size: clamp(1rem, 0.9rem + 0.4vw, 1.25rem); }
+}
+@media (min-width: 768px) and (max-width: 1099.98px) {
+  .contacts.is-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .contacts.is-row li:nth-child(4) { border-left: 0; }
+  .contacts.is-row li:nth-child(4) .contact { padding-left: 0; }
+  .contacts.is-row li:nth-child(n+4) { border-top: 1px solid var(--line); }
+}
+/* footer: just the name, big and centred (same on desktop and phones) */
+.foot { display: flex; justify-content: center; padding-top: var(--s-16); }
+.about .foot-sign {
+  display: block; margin: 0; width: 100%; max-width: none; text-align: center; color: var(--fg);
+  font-family: var(--font-head); font-weight: 700; font-size: clamp(1.25rem, 7.5vw, 2.25rem); line-height: 1.3; letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.only-narrow { display: none; }
+
+.toast {
+  position: fixed; z-index: 40; left: 50%; transform: translate(-50%, 8px);
+  bottom: calc(var(--s-6) + env(safe-area-inset-bottom, 0px));
+  padding: var(--s-2) var(--s-4); background: var(--capsule); border: 1px solid var(--capsule-line); border-radius: 999px;
+  font-size: var(--t-secondary); opacity: 0; pointer-events: none;
+  transition: opacity 150ms var(--ease), transform 150ms var(--ease);
+}
+.toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+@media (prefers-reduced-motion: reduce) {
+  .toast { transition: opacity 1ms; transform: translate(-50%, 0); }
+  .nav-indicator, .cover-cta, .p-body h3, .p-case-btn, .p-case-btn::before, .p-case-btn svg { transition: none; }
+  .p-case-btn:active, .cover-link:active .cover-cta, .brain-pop-close:active { scale: 1; transition: none; }
+  .brain-pop-close { transition: none; }
+}
+
+/* ---------- Narrow ---------- */
+/* handwritten note under the brain, arrow up to it: the text writes itself, then the arrow draws;
+   stays 10 s, then undraws in reverse */
+.brain-note {
+  --r: calc(0.305 * min(100vh, var(--bw)));
+  position: absolute; z-index: 4; margin: 0; width: 110px; height: 80px; pointer-events: none;
+  left: calc(var(--bw) * 0.414 - var(--r) * 0.72 - 110px);
+  top: calc(50vh + var(--r) * 0.42);
+  color: var(--fg); opacity: 0; visibility: hidden;
+  transition: opacity 800ms var(--ease), visibility 0s linear 800ms;
+}
+.brain-note { translate: 0 var(--note-dy, 0px); }  /* JS nudges it down if it would touch the intro text */
+.brain-note.is-on { opacity: 1; visibility: visible; transition: opacity 200ms var(--ease); }
+.brain-note-text {
+  position: absolute; right: calc(100% - 24px); top: calc(100% + 2px); white-space: nowrap;
+  font-family: "Caveat", "Segoe Print", cursive; font-weight: 500; font-size: 26px; line-height: 1.1;
+  transform: rotate(-3deg); transform-origin: right top;
+  clip-path: inset(-20% 100% -20% 0);
+}
+.brain-note-arrow { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; transform: scaleY(-1); }
+.brain-note-arrow path { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.brain-note-arrow.is-narrow { display: none; }
+.brain-note.is-on .brain-note-text { clip-path: inset(-20% -5% -20% 0); transition: clip-path 1500ms cubic-bezier(.45,.1,.55,.95) 150ms; }
+.brain-note.is-on .shaft { stroke-dashoffset: 0; transition: stroke-dashoffset 800ms cubic-bezier(.6,.05,.3,1) 1550ms, opacity 0s linear 1550ms; }
+.brain-note.is-on .head  { stroke-dashoffset: 0; transition: stroke-dashoffset 240ms ease-out 2300ms, opacity 0s linear 2300ms; }
+/* leaving is the same drawing played backwards: the arrowhead, then the shaft, then the text un-writes; the box hides last */
+.brain-note:not(.is-on) { transition: opacity 200ms var(--ease) 2300ms, visibility 0s linear 2500ms; }
+/* a fully hidden dash still paints its round cap as a dot, so each stroke stays transparent until its own turn;
+   the head is a V through the tip, so undrawing it would leave a stray barb hanging on: it fades out whole instead */
+.brain-note-arrow path { opacity: 0; }
+.brain-note.is-on .brain-note-arrow path { opacity: 1; }
+.brain-note:not(.is-on) .head  { transition: opacity 180ms ease-in, stroke-dashoffset 0s linear 180ms; }
+.brain-note:not(.is-on) .shaft { transition: stroke-dashoffset 800ms cubic-bezier(.7,0,.4,.95) 120ms, opacity 0s linear 920ms; }
+.brain-note:not(.is-on) .brain-note-text { transition: clip-path 1500ms cubic-bezier(.45,.05,.55,.9) 900ms; }
+/* scrolled away from the hero: just fade out fast, no slow un-drawing while the brain slides over to the projects */
+.brain-note.is-quick:not(.is-on) { transition: opacity 150ms var(--ease), visibility 0s linear 150ms; }
+.brain-note.is-quick:not(.is-on) .shaft, .brain-note.is-quick:not(.is-on) .head, .brain-note.is-quick:not(.is-on) .brain-note-text { transition-delay: 150ms; }
+@media (prefers-reduced-motion: reduce) {
+  .brain-note-arrow path { stroke-dashoffset: 0; }
+  .brain-note-arrow path { opacity: 1; }
+  .brain-note-text { clip-path: none; }
+  .brain-note.is-on .shaft, .brain-note.is-on .head, .brain-note.is-on .brain-note-text,
+  .brain-note:not(.is-on) .shaft, .brain-note:not(.is-on) .head, .brain-note:not(.is-on) .brain-note-text { transition: none; }
+  .brain-note:not(.is-on) { transition: opacity 800ms var(--ease), visibility 0s linear 800ms; }
+}
+
+/* ---------- Desktop hero (after annapaliivets.ru, Артем 2026-11-19) ----------
+   Everything centred, one column: the star clip big on top, the two lines, the bio, and the brain under them
+   (as on phones). .brain-slot holds the brain's place; the brain column is sticky and laid over the slot, so it
+   rises with the page natively (no scroll jitter), full size and centred, and docks in the middle of the screen.
+   Only then, over the next 35vh of scroll, JS glides it (--bx, --bs) into its lane beside the projects, which start
+   coming up on the left as it clears the way (--dwell: extra room under the slot). The timeline scale fades in once
+   it has arrived.
+   In the hero the brain is drawn at scale 1: a CSS-shrunk canvas thins its 1–2px dots out to almost nothing. */
+@media (min-width: 768px) {
+  :root {
+    --star: clamp(152px, 22vh, 248px);     /* star clip; the source is 640px, so it stays sharp up to 320px at 2× */
+    --slot-h: 560px;                       /* the slot's real height, measured by JS (the slot fills what the screen has left) */
+    --brain-d: calc(0.61 * min(100vh, var(--bw)));  /* the brain's drawn size at scale 1 (as in heroFit/laneFit) */
+    --dwell: 15vh;                         /* extra room under the slot: the projects come up only once the brain moves aside */
+  }
+  .content { padding-top: calc(var(--header-h) + var(--s-6)); }
+  .intro {
+    max-width: none; margin-right: max(var(--gutter), env(safe-area-inset-right, 0px));
+    min-height: calc(100vh - var(--header-h) - var(--s-6) + var(--dwell));
+    display: flex; flex-direction: column; align-items: center; gap: 0; padding-bottom: var(--dwell);
+    text-align: center;
+    pointer-events: none;  /* the empty parts of the hero let the mouse through to the brain */
+  }
+  .intro > h1, .intro > .bio { pointer-events: auto; }
+  .intro > h1 { margin-top: auto; }  /* spare height goes half above the star, half between the bio and the brain */
+  .intro h1 { align-items: center; font-size: var(--t-display); line-height: 1.2; letter-spacing: -0.02em; }
+  .h1-l1 { display: grid; grid-template-columns: auto auto; justify-content: center; column-gap: 0.3em; }
+  .hello-badge { grid-column: 1 / -1; grid-row: 1; justify-self: center; width: var(--star); height: var(--star); margin: 0 0 var(--s-6); }
+  .intro .bio { max-width: 34em; margin: var(--s-6) 0 var(--s-6); text-wrap: pretty; }
+  /* the brain under the bio, at full size with some air: on a laptop its lower part is below the fold */
+  .brain-slot { flex: 1 0 auto; align-self: stretch; min-height: calc(var(--brain-d) + 48px); max-height: calc(var(--brain-d) + 160px); margin-top: auto; }
+  /* the column's centre starts on the slot's centre (the slot's lower half and the dwell room lie below it);
+     it takes no room in the flow (the two margins add up to -100vh).
+     It runs edge to edge and clips, so the brain can slide from the middle of the page to the right without
+     being cut by its own box and without making the page scroll sideways; the canvas is still the right half (#brain). */
+  .brain-col {
+    position: sticky; top: 0; right: auto; bottom: auto; width: auto; height: 100vh; overflow: hidden; overflow: clip;
+    margin: calc(-50vh - var(--slot-h) / 2 - var(--dwell)) 0 calc(var(--slot-h) / 2 + var(--dwell) - 50vh) calc(-1 * max(var(--gutter), env(safe-area-inset-left, 0px)));
+  }
+  #brain { left: auto; width: var(--bw); overflow: visible; }
+  /* the timeline scale and slice counter belong to the docked brain: hidden on the hero, fade in as it docks */
+  #brain .bh-scale, .slice-counter { transition: opacity 360ms var(--ease), visibility 0s; }
+  .brain-col:not(.is-docked) .bh-scale, .brain-col:not(.is-docked) .slice-counter { opacity: 0; visibility: hidden; transition: opacity 160ms var(--ease), visibility 0s 160ms; }
+  /* the MRI note: left of the hero brain, the arrow goes down-right into it; follows the brain's slide and scale */
+  .brain-note {
+    --r: calc(0.305 * min(100vh, var(--bw)) * var(--bs));
+    left: calc(100% - var(--bw) * 0.586 + var(--bx, 0px) - var(--r) * 0.92 - 104px);  /* brain centre: 41.4% into #brain */
+    top: calc(50vh - var(--r) * 0.32 - 75px);
+  }
+  .brain-note-arrow { transform: none; }
+  .brain-note-text { right: calc(100% + 2px); top: -24px; transform-origin: right bottom; }
+}
+
+@media (max-width: 767.98px) {
+  /* menu sits at the bottom on phones; the brain band takes the top */
+  .brain-slot { display: none; }  /* the brain card after the intro is the phone version of the slot */
+  :root { --header-h: 0px; --bw: 100vw; --bs: 1; --island-gap: #111113; --island-gap-h: 8px; --island-r: 24px; }
+  /* island layout: grey page; the intro, projects and about each sit on it as a rounded dark island.
+     the brain band stays dark and melts into the page */
+  body { background: var(--island-gap); }
+  body::after { display: none; }
+  .topbar { top: auto; bottom: var(--s-4); }  /* 16px from the bottom edge, as Артем asked (no extra safe-area inset on top of it) */
+  .toast { bottom: 76px; }
+  /* the brain lives at the bottom of the intro island (Figma «Mobile — 390»), big, and scrolls away with it.
+     Once that card is off the screen, a second brain flies in from the top in a small translucent bubble (top centre);
+     tapping the bubble opens the brain full width in a popup. The timeline is a vertical ruler fixed at the right edge. */
+  :root { --safe-t: env(safe-area-inset-top, 0px); --card-pt: 24px; --card-pb: 40px; --brain-slot: calc(76.5vw - 48px);  /* brain area = 76.5vw, so the brain spans ~70% of the screen width; pb 40 = 16px more air under it */ --bubble-d: 112px; }
+  .brain-col {
+    position: relative; z-index: 2; inset: auto; width: auto;
+    height: calc(var(--card-pt) + var(--brain-slot) + var(--card-pb));
+    margin-top: calc(-1 * var(--island-gap-h) - 1px);  /* touches the intro island (1px overlap, no seam) */
+    background: var(--bg); border-radius: 0 0 var(--island-r) var(--island-r);
+  }
+  #brain { top: -10px; bottom: calc(var(--card-pb) - 20px); height: auto; }  /* 20px of headroom above and below so a tilted brain is not cut; the component's .bh sets height:100%, which would override bottom */
+  #brain { --brain-fit: 1.44; --brain-offset-x: 0; --brain-offset-y: 0; --brain-glow: 0.85; --brain-drag: 1.3; --brain-spin: 1.3; }  /* finger rotation and idle spin 30% faster */
+  #brain .bh-stage { transform: none; touch-action: pan-y; }  /* a vertical swipe on the brain still scrolls the page */
+
+  /* the bubble: 35% tint + blur, thin light ring; flies in from above with a little overshoot, leaves upwards */
+  .brain-bubble {
+    display: block; position: fixed; z-index: 30; left: 50%; top: calc(var(--safe-t) + 12px);
+    width: var(--bubble-d); height: var(--bubble-d); margin-left: calc(var(--bubble-d) / -2);
+    border-radius: 50%; overflow: hidden; cursor: pointer; -webkit-tap-highlight-color: transparent;
+    transform: translateY(calc(-100% - var(--safe-t) - 24px)) scale(.7); opacity: 0; visibility: hidden;
+    transition: transform 320ms cubic-bezier(.5, 0, .75, 0), opacity 160ms linear 160ms, visibility 0s 320ms;
+  }
+  .brain-bubble.is-on {
+    transform: none; opacity: 1; visibility: visible;
+    transition: transform 640ms cubic-bezier(.3, 1.4, .55, 1), opacity 120ms linear, visibility 0s;
+  }
+  /* no ring: a very light tint + blur under the brain, on its own layer so it can fade in after the popup closes */
+  .brain-bubble::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: rgb(5 8 7 / .2); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); transition: opacity 280ms var(--ease); }
+  .brain-bubble.is-popped::before, .brain-bubble.is-landing::before { opacity: 0; transition: none; }
+  .brain-bubble:active { scale: .96; }
+  .brain-bubble.is-drag:active { scale: 1; }
+  .brain-bubble #brain-mini { --brain-dpr: 1.5; }  /* the small bubble needs fewer pixels: less battery */
+  .brain-bubble.is-popped { visibility: hidden; transition: none; }  /* while the popup is open its brain is in the popup */
+  .brain-bubble #brain-mini, .brain-bubble #brain-mini .bh-stage { pointer-events: auto; touch-action: pan-y; }  /* a sideways drag turns the bubble brain, a vertical swipe still scrolls, a tap opens the popup */
+  .brain-bubble:focus-visible { outline: 2px solid var(--accent, #3df5af); outline-offset: 3px; }
+  #brain-mini { position: absolute; inset: 0; pointer-events: none; --brain-fit: 1.3; --brain-offset-x: 0; --brain-offset-y: 0; --brain-glow: 0.5; --brain-drag: 1.3; --brain-spin: 1.3; --bh-mono: var(--font-sans); }
+  #brain-mini * { pointer-events: none; }
+  #brain-mini .bh-scale, #brain-mini .bh-label, #brain-mini .bh-reset, #brain-mini .bh-readout, #brain-mini .bh-loader { display: none; }
+
+  /* the popup: whole screen, 50% tint + blur, the brain full width; the close button is an icon in a translucent ringed circle */
+  .brain-pop {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; position: fixed; inset: 0; z-index: 60;
+    visibility: hidden; transition: visibility 0s 520ms;
+  }
+  .brain-pop.is-open { visibility: visible; transition: visibility 0s; }
+  /* the tint + blur never animates its radius (heavy in Safari): it is ready, only its opacity fades */
+  .brain-pop::before { content: ""; position: absolute; inset: 0; background: rgb(5 8 7 / .5); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); opacity: 0; transition: opacity 360ms var(--ease) 60ms; }
+  .brain-pop.is-open::before { opacity: 1; transition: opacity 320ms var(--ease); }
+  /* the stage grows out of the bubble (JS animates it); the rest of the popup fades in */
+  .brain-pop-stage { position: relative; width: 100vw; height: min(100vw, 100vh - 200px); }
+  .brain-pop > :not(.brain-pop-stage) { opacity: 0; transition: opacity 120ms linear; }  /* on close the button and timeline go at once */
+  .brain-pop.is-open > :not(.brain-pop-stage) { opacity: 1; transition: opacity 260ms var(--ease) 160ms; }
+  .brain-pop #brain-mini { --brain-fit: 1.55; --brain-dot: 1.6; --brain-zoom: 3; pointer-events: auto; }  /* pinch up to 3×, double tap zooms in / back */  /* bigger dots: the popup brain is large */
+  .brain-pop #brain-mini .bh-stage { pointer-events: auto; touch-action: none; }  /* in the popup the finger turns the brain */
+  .brain-pop-close {
+    position: absolute; top: calc(var(--safe-t) + 16px); right: 16px; width: 44px; height: 44px; padding: 0;
+    display: grid; place-items: center; border-radius: 50%; cursor: pointer; color: var(--fg);
+  }
+  .brain-pop-close svg { width: 18px; height: 18px; }
+  /* the popup's own horizontal timeline: it moves only the brain's slice, never the page */
+  .pop-tl {
+    position: relative; flex: none; width: calc(100% - 48px); height: 48px;
+    display: flex; flex-direction: column; gap: 10px; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none;
+  }
+  .pop-tl.is-dragging { cursor: grabbing; }
+  .pop-tl::before { content: ""; position: absolute; inset: -12px -12px -16px; }  /* bigger grab area */
+  .pop-tl:focus-visible { outline: 2px solid var(--accent, #3df5af); outline-offset: 8px; border-radius: 4px; }
+  .pop-tl-n { flex: none; font-family: var(--font-sans); font-size: var(--t-meta); letter-spacing: 0.04em; font-variant-numeric: tabular-nums; color: var(--fg); }
+  .pop-tl-n span { color: var(--fg-3); }
+  .pop-tl-track { position: relative; flex: 1; }
+  .pop-tl-ticks { position: absolute; inset: 0; display: flex; justify-content: space-between; align-items: flex-end; }
+  .pop-tl-ticks i { width: 1px; height: 6px; background: var(--fg-3); opacity: 0.45; transition: height 120ms var(--ease), opacity 120ms var(--ease); }
+  .pop-tl-ticks i.major { height: 10px; opacity: 0.7; }
+  .pop-tl-ticks i.near { height: 12px; opacity: 0.9; }
+  .pop-tl-handle { position: absolute; left: 0; bottom: 0; width: 2px; height: 18px; margin-left: -1px; border-radius: 2px; background: var(--fg); will-change: transform; }
+  html.is-pop { overflow: hidden; }
+  @media (prefers-reduced-motion: reduce) {
+    .brain-bubble, .brain-bubble.is-on { transform: none; transition: opacity 160ms linear, visibility 0s; }
+    .brain-pop-stage { transition: none; scale: 1; }
+  }
+  @media (max-width: 359.98px) { .brain-note { display: none; } }
+  #brain .bh-scale, .slice-counter { display: none; }
+  /* handwritten note: text on the left above the brain, the arrow under it bends right into the brain */
+  .brain-note { left: 39px; top: 49px; bottom: auto; width: 46px; height: 34px; }
+  .brain-note-arrow { display: none; }
+  .brain-note-arrow.is-narrow { display: block; transform: none; }
+  .brain-note-text {
+    right: auto; left: -16px; top: auto; bottom: calc(100% + 3px); width: max-content; white-space: nowrap;
+    font-size: 17px; line-height: 1.05; transform: rotate(-3deg); transform-origin: left top;
+  }
+  /* timeline: a vertical ruler fixed at the right edge (in the cards' 24px side padding), 40% of the screen tall,
+     centred in the space under the stuck brain card; drag it to scroll the page */
+  .tl {
+    position: fixed; z-index: 3; right: 2px; width: 22px;
+    top: 30vh; height: 40vh;
+    display: flex; flex-direction: column; align-items: center;
+    touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none;
+  }
+  .tl.is-dragging { cursor: grabbing; }
+  .tl-n { display: none; flex: none; width: 5ch; font-family: var(--font-sans); font-size: var(--t-meta); letter-spacing: 0.04em; font-variant-numeric: tabular-nums; color: var(--fg); }
+  .tl-n span { color: var(--fg-3); }
+  @supports (height: 1svh) { .tl { top: 30svh; height: 40svh; } }
+  .tl::before { content: ""; position: absolute; inset: -8px -2px -8px -14px; }  /* bigger grab area */
+  .tl-track { position: relative; flex: 1; width: 100%; }
+  .tl-ticks { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; padding-right: 4px; }
+  .tl-ticks i { width: 6px; height: 1px; background: var(--fg-3); opacity: 0.45; transition: width 120ms var(--ease), opacity 120ms var(--ease); }
+  .tl-ticks i.major { width: 10px; opacity: 0.7; }
+  .tl-ticks i.near { width: 12px; opacity: 0.9; }
+  .tl-handle { position: absolute; top: 0; right: 4px; width: 18px; height: 2px; margin: -1px 0 0; border-radius: 2px; background: var(--fg); will-change: transform; }
+  .content {
+    display: grid; gap: var(--island-gap-h);
+    padding: var(--safe-t) 0 calc(env(safe-area-inset-bottom, 0px) + 88px);
+  }
+  .intro, .work, .about {
+    max-width: none; background: var(--bg); border-radius: var(--island-r);
+    padding: var(--s-8) var(--gutter);
+  }
+  /* intro island: heading and bio, the brain card continues it below (so no bottom corners here) */
+  .intro { min-height: 0; gap: var(--s-6); padding: var(--s-6) var(--s-6) 1px; border-radius: var(--island-r) var(--island-r) 0 0; }
+  /* phones (Figma «H1» 7:375): the star on its own row above the two lines, twice the Figma size (136px) */
+  .h1-l1 { display: grid; grid-template-columns: auto auto; justify-content: start; column-gap: 0.3em; }
+  .hello-badge { grid-column: 1 / -1; grid-row: 1; width: 5.66em; height: 5.66em; margin: 0 0 4px; }
+  /* every project is its own island; the section label sits on the first one */
+  .work { display: grid; gap: 0; padding: 0; background: none; border-radius: 0; }
+  #work-list { display: grid; gap: var(--island-gap-h); }
+  .work > .label { padding: var(--s-6) var(--s-6) 0; background: var(--bg); border-radius: var(--island-r) var(--island-r) 0 0; color: var(--fg); }
+  .only-narrow { display: inline; }
+  #work-list > .project:first-child { border-top-left-radius: 0; border-top-right-radius: 0; }
+  .project { background: var(--bg); border-radius: var(--island-r); padding: var(--s-6) !important; }
+  .project + .project { border-top: 0; }
+  .work > .label, .about > .label { border-top: 0; }
+  .about > .label { padding-top: 0; }  /* the work label keeps its 24px top padding (it sits on the island's top edge) */
+  .project, .about .cols { grid-template-columns: minmax(0, 1fr); gap: var(--s-4); }
+  .project { scroll-margin-top: calc(var(--safe-t) + var(--bubble-d) + 24px); }
+  .p-case-btn { justify-self: stretch; justify-content: center; }
+  /* about island and the new footer: just the name, big and centred */
+  .about { padding: var(--s-6); }  /* 24px like the other islands, so the right-edge timeline never touches the contacts */
+  .foot { padding-top: var(--s-4); }
+}
+/* desktop: a click on the brain opens it big in a popup (same one as on phones); its slice scale stands on the right like
+   the page's own, and the wheel or a drag on it moves the slice */
+@media (min-width: 768px) {
+  #brain-mini { position: absolute; inset: 0; pointer-events: none; --brain-offset-x: 0; --brain-offset-y: 0; --bh-mono: var(--font-sans); }
+  #brain-mini * { pointer-events: none; }
+  #brain-mini .bh-scale, #brain-mini .bh-loader { display: none; }
+  .brain-pop {
+    display: flex; align-items: center; justify-content: center; position: fixed; inset: 0; z-index: 60;
+    visibility: hidden; transition: visibility 0s 520ms;
+  }
+  .brain-pop.is-open { visibility: visible; transition: visibility 0s; }
+  .brain-pop::before { content: ""; position: absolute; inset: 0; background: rgb(5 8 7 / .62); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); opacity: 0; transition: opacity 360ms var(--ease) 60ms; }
+  .brain-pop.is-open::before { opacity: 1; transition: opacity 320ms var(--ease); }
+  .brain-pop-stage { position: relative; width: min(88vh, calc(100vw - 280px)); height: min(88vh, calc(100vw - 280px)); }
+  .brain-pop > :not(.brain-pop-stage) { opacity: 0; transition: opacity 120ms linear; }
+  .brain-pop.is-open > :not(.brain-pop-stage) { opacity: 1; transition: opacity 260ms var(--ease) 160ms; }
+  .brain-pop #brain-mini { --brain-fit: 1.25; --brain-glow: 1; --brain-zoom: 3; --brain-drag: 1; pointer-events: auto; }  /* double click zooms in / back */
+  .brain-pop #brain-mini .bh-stage { pointer-events: auto; touch-action: none; }
+  .brain-col.is-away #brain .bh-stage { visibility: hidden; }  /* the brain is in the popup, not in two places */
+  #brain.is-openable .bh-stage { cursor: pointer; }  /* over the brain itself: a click opens it */
+  #brain.is-openable .bh-stage.dragging { cursor: grabbing; }
+  .brain-pop-close {
+    position: absolute; top: 24px; right: var(--gutter); width: 44px; height: 44px; padding: 0;
+    display: grid; place-items: center; border-radius: 50%; cursor: pointer; color: var(--fg);
+  }
+  .brain-pop-close svg { width: 18px; height: 18px; }
+  /* vertical scale at the right edge: the top is the whole brain, down cuts deeper; the counter sits above it */
+  .pop-tl {
+    position: absolute; right: var(--gutter); top: 50%; transform: translateY(-50%);
+    width: 72px; height: min(56vh, 520px);
+    display: flex; flex-direction: column; align-items: flex-end;
+    touch-action: none; cursor: ns-resize; user-select: none; -webkit-user-select: none;
+  }
+  .pop-tl.is-dragging { cursor: grabbing; }
+  .pop-tl::before { content: ""; position: absolute; inset: -16px -16px -16px -24px; }  /* bigger grab area */
+  .pop-tl:focus-visible { outline: 2px solid var(--accent, #3df5af); outline-offset: 10px; border-radius: 4px; }
+  .pop-tl-n { position: absolute; right: 0; bottom: calc(100% + 18px); font-family: var(--font-sans); font-size: var(--t-meta); letter-spacing: 0.04em; font-variant-numeric: tabular-nums; color: var(--fg); white-space: nowrap; }
+  .pop-tl-n span { color: var(--fg-3); }
+  .pop-tl-track { position: relative; flex: 1; width: 100%; }
+  .pop-tl-ticks { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; }
+  .pop-tl-ticks i { width: 12px; height: 1px; background: var(--fg-3); opacity: 0.6; transition: width 120ms var(--ease), opacity 120ms var(--ease); }
+  .pop-tl-ticks i.major { width: 18px; opacity: 0.8; }
+  .pop-tl-ticks i.near { width: 26px; opacity: 1; }
+  .pop-tl.is-dock .pop-tl-ticks i { transition: width 120ms cubic-bezier(.2,.7,.2,1), opacity 120ms var(--ease); }
+  .pop-tl-handle { position: absolute; right: 0; top: 0; width: 40px; height: 2px; margin-top: -1px; border-radius: 2px; background: var(--fg); will-change: transform; }
+  html.is-pop { overflow: hidden; }
+  @media (prefers-reduced-motion: reduce) { .brain-pop-stage { transition: none; } }
+}
+/* ---- hover lab (not for production) ---- */
+.lab-bar { position: fixed; z-index: 1000; left: 50%; bottom: 16px; transform: translateX(-50%);
+  display: flex; gap: 4px; padding: 6px; border-radius: 999px; background: rgba(20,22,21,.86);
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1), 0 10px 30px rgba(0,0,0,.4);
+  font: 14px/1 var(--font-sans); }
+.lab-bar button { all: unset; cursor: pointer; padding: 10px 14px; border-radius: 999px; color: #a6a6a6; white-space: nowrap; }
+.lab-bar button:hover { color: #f2f2f2; }
+.lab-bar button[aria-pressed="true"] { background: #f2f2f2; color: #101211; }
+.lab-bar kbd { opacity: .5; margin-right: 6px; font: inherit; }
+.cover-in { position: absolute; inset: 0; transition: transform 700ms cubic-bezier(.2,0,0,1); }
+.cover.is-loyalty > .cover-in { display: grid; grid-template-rows: auto 1fr; padding: clamp(14px, 3vw, 36px); }
+.cover.is-loyalty { padding: 0; display: block; }
+.lab-dots, .lab-light { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 260ms var(--ease); }
+.lab-dots { width: 100%; height: 100%; }
+
+/* every variant except «Сейчас» drops the flat mint veil */
+html:not([data-hover="now"]) .cover::after { display: none; }
+
+/* zoom: content grows 30% inside the fixed frame */
+html[data-hover="zoom"] .project.is-cover-on .cover-in { transform: scale(1.3); }
+/* loupe: same 30%, but it grows towards where the cursor is */
+html[data-hover="loupe"] .cover-in { transform-origin: var(--ox, 50%) var(--oy, 50%); transition: transform 700ms cubic-bezier(.2,0,0,1), transform-origin 300ms linear; }
+html[data-hover="loupe"] .project.is-cover-on .cover-in { transform: scale(1.3); }
+/* dots: brain-like mint points around the cursor */
+html[data-hover="dots"] .project.is-cover-on .lab-dots { opacity: 1; }
+/* dots + zoom: points on top of a gentle 8% zoom */
+html[data-hover="dotszoom"] .project.is-cover-on .lab-dots { opacity: 1; }
+html[data-hover="dotszoom"] .project.is-cover-on .cover-in { transform: scale(1.08); }
+/* spotlight: the cover dims except a soft circle under the cursor */
+html[data-hover="light"] .lab-light { background: radial-gradient(circle 220px at var(--lx, 50%) var(--ly, 50%), transparent 0 40%, rgb(8 10 9 / .62) 100%); }
+html[data-hover="light"] .project.is-cover-on .lab-light { opacity: 1; }
+/* tilt: the cover tilts towards the cursor, layers of the animated cover move at different depths */
+html[data-hover="tilt"] .cover-link { perspective: 1200px; }
+html[data-hover="tilt"] .cover { transition: transform 500ms cubic-bezier(.2,0,0,1), box-shadow 500ms cubic-bezier(.2,0,0,1); transform-style: preserve-3d; }
+html[data-hover="tilt"] .project.is-cover-on .cover { transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(1.02); box-shadow: 0 30px 60px rgb(0 0 0 / .45); transition-duration: 120ms; }
+html[data-hover="tilt"] .is-showcases .cover-in > * { transition: translate 500ms cubic-bezier(.2,0,0,1); }
+html[data-hover="tilt"] .project.is-cover-on .is-showcases .cover-in > * { translate: calc(var(--px, 0) * var(--d, 0) * 1px) calc(var(--py, 0) * var(--d, 0) * 1px); transition-duration: 120ms; }
+.is-showcases .cover-in > .sc-layer { --d: 0; }
+.is-showcases .cover-in > .sc-scr.is-dark { --d: 6; }
+.is-showcases .cover-in > .sc-light-body, .is-showcases .cover-in > .sc-scr.is-light { --d: 12; }
+.is-showcases .cover-in > .sc-card { --d: 22; }
+/* ring: thin mint frame and a small lift, nothing else */
+html[data-hover="ring"] .cover { transition: transform 300ms cubic-bezier(.2,0,0,1), box-shadow 300ms cubic-bezier(.2,0,0,1); }
+html[data-hover="ring"] .project.is-cover-on .cover { transform: translateY(-6px); box-shadow: 0 0 0 2px var(--accent), 0 24px 48px rgb(0 0 0 / .45); }
+
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="capsule">
+    <a class="avatar-link" href="#top" data-nav="top" aria-label="артем, продуктовый дизайнер. наверх">
+      <img class="avatar" src="avatar.jpg" width="34" height="34" alt="">
+    </a>
+    <nav class="nav" aria-label="разделы">
+      <a href="#work" data-nav="work">проекты</a>
+      <a href="#about" data-nav="about">обо мне</a>
+      <a href="resume.pdf" download="artem-resume.pdf">резюме</a>
+    </nav>
+    <span class="nav-indicator" id="nav-indicator" aria-hidden="true"></span>
+  </div>
+</header>
+
+
+<main class="content" id="top">
+  <section class="intro" aria-labelledby="intro-title">
+    <h1 id="intro-title"><span class="h1-l1"><span class="nw">Артём</span> <span class="hello-badge" aria-hidden="true"><video src="media/star.mp4?v=2" poster="media/star-poster.jpg?v=2" width="640" height="640" autoplay muted loop playsinline disablepictureinpicture preload="auto"></video></span> <span class="nw">Ли.</span></span> <span class="h1-l2"><span class="nw">Продуктовый дизайнер</span> <span class="nw">с&nbsp;7&nbsp;годами опыта</span></span></h1>
+    <p class="bio">Специализируюсь на&nbsp;MedTech, Life Sciences и&nbsp;Biotech. Сейчас работаю в&nbsp;<a class="co" href="https://napopravku.ru/" target="_blank" rel="noopener">НаПоправку<span class="co-icon" aria-hidden="true"><img src="logos/napopravku.svg" alt="" width="20" height="20" onerror="this.remove()"><b>Н</b></span></a>: поиск врачей и&nbsp;телемедицина. До&nbsp;этого работал в&nbsp;<a class="co" href="https://www.epam.com/" target="_blank" rel="noopener">EPAM<span class="co-icon" aria-hidden="true"><img src="logos/epam.svg" alt="" width="20" height="20" onerror="this.remove()"><b>E</b></span></a> на&nbsp;проектах <a class="co" href="https://www.syngentagroup.com/" target="_blank" rel="noopener">Syngenta<span class="co-icon" aria-hidden="true"><img src="logos/syngenta.svg" alt="" width="20" height="20" onerror="this.remove()"><b>S</b></span></a>. Создаю продукты, которые удобны людям и&nbsp;приносят пользу бизнесу.</p>
+    <div class="brain-slot" aria-hidden="true"></div>  <!-- desktop: the brain's place under the bio; the brain (.brain-col) is laid over it -->
+  </section>
+
+  <aside class="brain-col" aria-label="Мой мозг: срезы по проектам">
+    <div id="brain"></div>
+    <div class="slice-counter" id="slice-counter" aria-hidden="true"></div>
+    <div class="tl" id="tl" role="scrollbar" aria-controls="top" aria-orientation="vertical" aria-label="Хронология: прокрутка страницы" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+      <span class="tl-n" id="tl-n"></span>
+      <span class="tl-track" id="tl-track"><span class="tl-ticks" id="tl-ticks"></span><span class="tl-handle" id="tl-handle"></span></span>
+    </div>
+    <p class="brain-note" id="brain-note">
+      <span class="brain-note-text">Кстати, это реальное<br>МРТ моего мозга</span>
+      <svg class="brain-note-arrow is-narrow" viewBox="0 0 46 34" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path class="shaft" pathLength="1" d="M1.38 2.24 C 4.5 13, 4.37 11.46, 11 22 C 17.63 32.54, 25.5 18, 34 23.98 C 42.5 29.97, 41.16 29.76, 43.25 31.85"/>
+        <path class="head" pathLength="1" d="M37.64 31.22 C 39.73 31.43, 41.82 31.72, 43.7 31.89 C 43.32 29.96, 42.91 28.08, 42.4 26.2"/>
+      </svg>
+      <svg class="brain-note-arrow" viewBox="0 0 110 80" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path class="shaft" pathLength="1" d="M6 6 C 22 2, 44 6, 58 20 C 72 34, 70 46, 84 58 C 92 65, 99 70, 104 75"/>
+        <path class="head" pathLength="1" d="M90 74 C 95 74.5, 100 75.2, 104.5 75.6 C 103.6 71, 102.6 66.5, 101.4 62"/>
+      </svg>
+    </p>
+  </aside>
+
+  <section class="work" id="work" aria-labelledby="work-title">
+    <h2 class="label" id="work-title">Проекты</h2>
+    <div id="work-list"></div>
+  </section>
+
+  <section class="about" id="about" aria-labelledby="about-title">
+    <h2 class="label" id="about-title">Обо мне</h2>
+    <p class="about-lead">Веду продукт от&nbsp;исследования и&nbsp;первых идей до&nbsp;прототипа, тестов и&nbsp;запуска.</p>
+    <div class="cols">
+      <h3 class="sub">Подход</h3>
+      <div class="text is-2col">
+        <p>Понимаю, как&nbsp;устроена разработка, поэтому мои решения доходят до&nbsp;продакшена. Умею просто рассказывать о&nbsp;сложном: через прототипы, презентации и&nbsp;визуальные истории.</p>
+        <p>В&nbsp;НаПоправку курирую отдел продуктового дизайна. До&nbsp;этого два года руководил дизайном на&nbsp;проектах Syngenta в&nbsp;EPAM: 14&nbsp;дизайнеров на&nbsp;12&nbsp;проектах. Стоял у&nbsp;истоков дизайн-системы SynUI, сейчас на&nbsp;ней больше 30&nbsp;внутренних B2B-продуктов. Из&nbsp;шести пресейлов четыре выиграли и&nbsp;принесли EPAM новые проекты.</p>
+        <p>Дизайн-системы и&nbsp;токены, мобильные и&nbsp;адаптивные интерфейсы, interaction design. Исследования: интервью, JTBD, CJM, персоны, воркшопы, метрики и&nbsp;гипотезы.</p>
+      </div>
+    </div>
+    <div class="cols">
+      <h3 class="sub">Карьера</h3>
+      <table class="career">
+        <thead><tr><th scope="col">Год</th><th scope="col">Компания</th><th scope="col">Роль</th><th scope="col">Чем занимался</th></tr></thead>
+        <tbody class="is-cur">
+          <tr><td class="cr-yr">2025</td><td class="cr-co">НаПоправку<small>октябрь 2025 — сейчас</small></td><td class="cr-role">Lead Product Designer</td><td class="cr-what">Курирую отдел из&nbsp;трёх дизайнеров. Создал дизайн-систему на&nbsp;семантических токенах, перевёл тёмную тему из&nbsp;разработки в&nbsp;дизайн, участвовал в&nbsp;передаче токенов через GitLab. Работаю в&nbsp;командах Telemed App и&nbsp;Growth and Monetization.</td></tr>
+        </tbody>
+        <tbody>
+          <tr><td class="cr-yr">2025</td><td class="cr-co">EPAM Systems<small>2020–2025</small></td><td class="cr-role">Lead Experience Designer</td><td class="cr-what">LifeScience, проекты Syngenta. Команда из&nbsp;14&nbsp;дизайнеров, дизайн-система SynUI, пресейлы.</td></tr>
+          <tr><td class="cr-yr">2022</td><td class="cr-co"></td><td class="cr-role">Senior UX Designer</td><td class="cr-what"></td></tr>
+          <tr><td class="cr-yr">2020</td><td class="cr-co"></td><td class="cr-role">Middle UX Designer</td><td class="cr-what"></td></tr>
+        </tbody>
+        <tbody class="is-past">
+          <tr><td class="cr-yr">2019</td><td class="cr-co">Lorett Digital</td><td class="cr-role">UX/UI Designer</td><td class="cr-what">Мобильные приложения для&nbsp;буровых бригад, сервиса медитаций и&nbsp;доставки еды.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="cols" id="contact">
+      <h3 class="sub">Контакты</h3>
+      <ul class="contacts is-row">
+        <li><button class="contact" type="button" data-copy="kvadrolee@mail.ru" aria-label="Email kvadrolee@mail.ru, скопировать"><span class="contact-k">Email</span> <span class="contact-v">kvadrolee@mail.ru</span></button></li>
+        <li><a class="contact" href="https://t.me/nightroadman" target="_blank" rel="noopener"><span class="contact-k">Telegram</span> <span class="contact-v">@nightroadman</span></a></li>
+        <li><a class="contact" href="https://www.instagram.com/dixset/" target="_blank" rel="noopener"><span class="contact-k">Instagram</span> <span class="contact-v">@dixset</span></a></li>
+        <li><a class="contact" href="https://dribbble.com/nightroadman" target="_blank" rel="noopener"><span class="contact-k">Dribbble</span> <span class="contact-v">Nightroadman</span></a></li>
+        <li><a class="contact" href="resume.pdf" download="artem-resume.pdf"><span class="contact-k">Резюме</span> <span class="contact-v">Скачать CV</span></a></li>
+      </ul>
+    </div>
+    <div class="foot">
+      <p class="foot-sign">© 2026&nbsp;Артем Ли</p>
+    </div>
+  </section>
+</main>
+
+<!-- phones: the brain bubble (after the intro) and its full-width popup; the same #brain-mini instance moves between them. Desktop: the same popup opens from a click on the brain -->
+<div class="brain-bubble" id="brain-bubble" role="button" tabindex="-1" aria-hidden="true" aria-label="Открыть мой мозг" aria-haspopup="dialog" aria-controls="brain-pop">
+  <div id="brain-mini"></div>
+</div>
+<div class="brain-pop" id="brain-pop" role="dialog" aria-modal="true" aria-label="Мой мозг" aria-hidden="true">
+  <div class="brain-pop-stage" id="brain-pop-stage"></div>
+  <div class="pop-tl" id="pop-tl" role="slider" tabindex="0" aria-label="Срез мозга" aria-orientation="horizontal" aria-valuemin="1" aria-valuemax="54" aria-valuenow="54">
+    <span class="pop-tl-n" id="pop-tl-n" aria-hidden="true"></span>
+    <span class="pop-tl-track" id="pop-tl-track"><span class="pop-tl-ticks" id="pop-tl-ticks"></span><span class="pop-tl-handle" id="pop-tl-handle"></span></span>
+  </div>
+  <button class="brain-pop-close" id="brain-pop-close" type="button" aria-label="Закрыть">
+    <svg viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 3l12 12M15 3L3 15"/></svg>
+  </button>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  const projects = [
+    { id: "napopravku-home", year: 2026, period: "2026", title: "Новый главный экран: всё приложение на одном экране", company: "НаПоправку", device: "phone", platforms: "iOS, Android", case: "napopravku-home/",
+      achievements: ["Перепроектировал главный экран приложения, чтобы показать все сервисы, а не только запись. Новый экран выиграл A/B-тест: +16% конверсии в подписку в крупнейшем сегменте, +4% выручки на пользователя за 14 дней.", "Предложил три архитектуры экрана и вместе с продактами проверил варианты в двух итерациях UX-тестов. В лучших вариантах запись к врачу занимала в 4,5 раза меньше времени.", "Заложил настройку блоков из админки без релиза, вёл дизайн-надзор и спроектировал персонализированные блоки для следующей итерации."] },
+    { id: "napopravku-showcases", year: 2026, period: "2026", title: "Витрина врачей и\u00a0заболеваний: сначала врач, потом оплата", company: "НаПоправку", device: "phone", platforms: "iOS, Android, Web", case: "napopravku-showcases/", cover: "showcases",
+      achievements: ["Спроектировал два входа в\u00a0онлайн-консультации: по\u00a0специальностям и\u00a0по\u00a0заболеваниям. Витрину открывают 43% пользователей экрана подписки, уходов искать врача в\u00a0общей выдаче стало на\u00a020% меньше.", "Собрал 15\u00a0прототипов для\u00a0UX-тестов на\u00a01\u00a0300 прохождениях. Тест нашёл цикл между списком врачей и\u00a0тарифами, где застревал каждый пятый, и\u00a0покупка прямо из\u00a0списка его убрала.", "Предложил отдельную витрину заболеваний и\u00a0правило честных названий, заменил фильтры входом через витрину и\u00a0вынес сценарий покупки в\u00a0настройки админки."] },
+    { id: "napopravku-loyalty", year: 2026, period: "2026", title: "Итоговая цена до\u00a0записи: горящие слоты и\u00a0баллы", company: "НаПоправку", platforms: "Сайт и\u00a0приложение", case: "napopravku-loyalty/", cover: "loyalty",
+      achievements: ["Предложил отмечать горящие окна огнём и\u00a0переделал календарь записи. Доля записей со\u00a0скидкой в\u00a0Москве и\u00a0Петербурге выросла на\u00a060%, горящими слотами пользуются больше 3\u00a0800 пациентов в\u00a0месяц.", "Встроил оплату баллами в\u00a0путь записи: цена с\u00a0учётом баллов видна с\u00a0первого экрана, а\u00a0все скидки объясняются в\u00a0одном месте. Доля записей с\u00a0оплатой баллами выросла в\u00a02,7 раза, программа работает в\u00a0418 клиниках.", "Вёл дизайн обеих механик от\u00a0интервью и\u00a0UX-тестов до\u00a0дизайн-приёмки с\u00a0разработчиками iOS, Android и\u00a0веба."] },
+    { id: "cso", year: 2025, period: "2024–2025", title: "Chemical Search and Ordering", company: "Syngenta · EPAM", platforms: "Web", link: "",
+      achievements: ["Собрал в\u00a0одну платформу заказ химических веществ для\u00a0учёных трёх площадок Syngenta: Stein, Jealott’s Hill и\u00a0Goa. Внутренних заказов стало на\u00a040%\u00a0больше в\u00a0месяц, поисковых запросов на\u00a042%.", "Вёл команду из\u00a0трёх дизайнеров. Провёл интервью на\u00a0трёх площадках, собрал три персоны и\u00a0CJM.", "Проверил 26\u00a0гипотез на\u00a0модерируемых тестах и\u00a0в\u00a0Maze, 16\u00a0легли в\u00a0MVP. Отстоял самый сбалансированный из\u00a0четырёх вариантов MVP, его запустили за\u00a08\u00a0месяцев."] },
+    { id: "agrigear", year: 2024, period: "2024", title: "AgriGear", company: "Syngenta · EPAM", platforms: "Web", link: "",
+      achievements: ["Спроектировал аналитику генов больше 40\u00a0видов растений: поиск по\u00a0условиям, по\u00a0генам и\u00a0по\u00a0похожей экспрессии, интерактивные графики.", "Работал внешним UX-дизайнером на\u00a0стороне клиента и\u00a0разобрался в\u00a0генетике без\u00a0прямого доступа к\u00a0экспертам.", "Переиспользовал паттерны и\u00a0код из\u00a0похожих проектов, это ускорило разработку MVP и\u00a0снизило затраты."] },
+    { id: "automation-demonstrator", year: 2024, period: "2023–2024", title: "Automation Demonstrator", company: "Syngenta · EPAM", platforms: "Web, AI", link: "",
+      achievements: ["Сделал прототипы проверки этикеток химической продукции с\u00a0помощью ИИ на\u00a0базе Gemini. Они стали главным аргументом при\u00a0защите концепции и\u00a0помогли получить бюджет на\u00a0MVP.", "Спроектировал новый тип взаимодействия через команды в\u00a0чате и\u00a0компоненты, которые показывают любые ответы ИИ: списки, таблицы, текст со\u00a0ссылками.", "Провёл интервью с\u00a0пользователями и\u00a0расширил список документов, которые проверяет система."] },
+    { id: "visitors-tool", year: 2023, period: "2023", title: "Visitors Organization Tool", company: "Syngenta · EPAM", platforms: "Web", link: "",
+      achievements: ["Заменил Excel и\u00a0устаревший Filemaker на\u00a0сервис планирования визитов и\u00a0экскурсий на\u00a0объекты Syngenta. От\u00a0исследования до\u00a0релиза ушло 4\u00a0спринта.", "Предложил календарь как\u00a0основной способ управлять заявками, а\u00a0для\u00a0поиска сделал режим списка. Форму для\u00a0гостей разбил на\u00a0четыре блока с\u00a0учётом GDPR.", "На\u00a0тестах пользователи справлялись без\u00a0обучения. После релиза решение попросили масштабировать на\u00a0UK."] },
+    { id: "fermentation-hub", year: 2023, period: "2022–2023", title: "Fermentation Data Hub", company: "Syngenta · EPAM", platforms: "Web", link: "",
+      achievements: ["Собрал данные с\u00a0разных ферментёров в\u00a0одну систему: мониторинг в\u00a0реальном времени, сравнение партий, первичный анализ. График держит до\u00a01\u00a0млн точек без\u00a0потери производительности.", "Провёл воркшоп с\u00a0пользователями и\u00a0стейкхолдерами по\u00a0Value Proposition Canvas, чтобы выделить реальные задачи биоинженеров.", "Продумал интеграцию с\u00a0Benchling и\u00a0EVE: импорт протоколов и\u00a0экспорт расчётов."] },
+    { id: "publication-approval", year: 2022, period: "2022", title: "Publication Approval Tool", company: "Syngenta · EPAM", platforms: "Web", link: "",
+      achievements: ["Перевёл согласование публикаций из\u00a0переписки в\u00a0цифровой процесс. Среднее время согласования сократилось на\u00a063%, запросов стало в\u00a02,1\u00a0раза больше.", "Спроектировал универсальную форму запроса, комментарии к\u00a0запросам и\u00a0файлам и\u00a0уведомления о\u00a0каждом этапе.", "Сделал админку для\u00a0согласующих: замена на\u00a0заместителей, пропуск и\u00a0изменение шагов. 75%\u00a0согласующих отметили, что\u00a0процесс стал прозрачным."] },
+    { id: "reaction-data", year: 2021, period: "2021", title: "Reaction Data Management", company: "Syngenta · EPAM", platforms: "Web", link: "",
+      achievements: ["Заменил Excel и\u00a0устаревшую ELN-систему визуальной настройкой реакционных пластин. Подготовка пластин стала быстрее на\u00a045%, ввод данных в\u00a02,6\u00a0раза.", "Провёл интервью с\u00a0химиками и\u00a0спроектировал больше 80\u00a0экранов: таблицы, фильтры, визуализацию данных и\u00a0переходы между этапами эксперимента.", "Платформой пользуются лаборатории в\u00a0Швейцарии, Индии и\u00a0Германии."] },
+    { id: "breathing-b", year: 2020, period: "2020", title: "b: дыхательные практики", company: "Стартап", device: "phone", platforms: "iOS, Android, IoT", link: "",
+      achievements: ["Спроектировал приложение к\u00a0умному устройству b, которое следит за\u00a0дыханием и\u00a0подбирает персональные программы. Проект вышел на\u00a0Indiegogo.", "Сделал режим Live: сессия начинается с\u00a0первого вдоха, без\u00a0лишних шагов.", "Продумал мотивацию (бейджи, цели, прогресс) и\u00a0работу при\u00a0нестабильном Bluetooth."] }
+  ];
+
+  const total = projects.length;
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  // where a project's case lives: its own page (`case`) or an outside link (`link`); empty = no case yet
+  const caseUrl = (p) => p.case ? p.case : p.link ? "https://" + p.link : "";
+  const caseExt = (p) => !p.case && p.link ? ' target="_blank" rel="noopener"' : "";
+  document.getElementById("work-list").innerHTML = projects.map((p) => `
+    <article class="project" id="${p.id}" aria-labelledby="t-${p.id}">
+      <div class="p-body">
+        <h3 id="t-${p.id}">${caseUrl(p) ? `<a class="p-title-link" href="${esc(caseUrl(p))}"${caseExt(p)}>${esc(p.title)}</a>` : esc(p.title)}</h3>
+        ${caseUrl(p) ? `<a class="cover-link" href="${esc(caseUrl(p))}"${caseExt(p)} aria-label="Смотреть кейс: ${esc(p.title)}">` : `<div class="cover-link is-soon">`}
+          ${p.cover === "loyalty" ? `<figure class="cover is-loyalty" aria-hidden="true">
+            <div class="loyalty-brand"><img src="logos/napopravku.svg" width="36" height="36" alt="">${esc(p.company)}</div>
+            <ul class="loyalty-stats"><li><b>+60%</b> записей со&nbsp;скидкой</li><li><b>×2,7</b> записей за&nbsp;баллы</li><li><b>63%</b> вернулись снова</li></ul>
+            <div class="loyalty-themes"><span>Горящие<br>слоты</span><span>Запись<br>за баллы</span></div>
+          </figure>` : p.cover === "showcases" ? `<figure class="cover is-showcases" aria-hidden="true">
+            <img class="sc-layer" src="covers/showcases/base.webp" srcset="covers/showcases/base-1x.webp 1200w, covers/showcases/base.webp 2400w" sizes="(max-width: 767.98px) 90vw, 51vw" width="2400" height="1500" alt="" loading="lazy" decoding="async" fetchpriority="low">
+            <div class="sc-scr is-dark"><img class="sc-feed" src="covers/showcases/dark-screen.webp" srcset="covers/showcases/dark-screen-1x.webp 277w, covers/showcases/dark-screen.webp 554w" sizes="(max-width: 767.98px) 21vw, 12vw" width="554" height="4836" alt="" loading="lazy" decoding="async" fetchpriority="low"><div class="sc-glass"></div><img class="sc-top" src="covers/showcases/dark-top.webp" srcset="covers/showcases/dark-top-1x.webp 277w, covers/showcases/dark-top.webp 554w" sizes="(max-width: 767.98px) 21vw, 12vw" width="554" height="1205" alt="" loading="lazy" decoding="async" fetchpriority="low"></div>
+            <img class="sc-light-body" src="covers/showcases/light-body.webp" srcset="covers/showcases/light-body-1x.webp 444w, covers/showcases/light-body.webp 888w" sizes="(max-width: 767.98px) 33vw, 19vw" width="888" height="1354" alt="" loading="lazy" decoding="async" fetchpriority="low">
+            <div class="sc-scr is-light"><img class="sc-feed" src="covers/showcases/light-screen.webp" srcset="covers/showcases/light-screen-1x.webp 277w, covers/showcases/light-screen.webp 554w" sizes="(max-width: 767.98px) 21vw, 12vw" width="554" height="4765" alt="" loading="lazy" decoding="async" fetchpriority="low"><div class="sc-bar"></div><div class="sc-glass"></div><img class="sc-top" src="covers/showcases/light-top.webp" srcset="covers/showcases/light-top-1x.webp 277w, covers/showcases/light-top.webp 554w" sizes="(max-width: 767.98px) 21vw, 12vw" width="554" height="1205" alt="" loading="lazy" decoding="async" fetchpriority="low"></div>
+            <img class="sc-card is-left" src="covers/showcases/card-left.webp" srcset="covers/showcases/card-left-1x.webp 338w, covers/showcases/card-left.webp 676w" sizes="(max-width: 767.98px) 26vw, 15vw" width="676" height="886" alt="" loading="lazy" decoding="async" fetchpriority="low">
+            <img class="sc-card is-right" src="covers/showcases/card-right.webp" srcset="covers/showcases/card-right-1x.webp 346w, covers/showcases/card-right.webp 692w" sizes="(max-width: 767.98px) 26vw, 15vw" width="692" height="924" alt="" loading="lazy" decoding="async" fetchpriority="low">
+          </figure>` : `<figure class="cover">
+            <div class="cover-frame${p.device === "phone" ? " is-phone" : ""}"></div>
+            <figcaption>Обложка появится позже</figcaption>
+          </figure>`}
+          ${caseUrl(p) ? `<span class="cover-cta" aria-hidden="true"><span class="p-case-label">Смотреть кейс</span></span>
+        </a>` : `</div>`}
+        <div class="p-achievements">
+          <ul>${p.achievements.map((a) => `<li>${esc(a)}</li>`).join("")}</ul>
+        </div>
+        ${caseUrl(p) ? `<a class="p-case-btn" href="${esc(caseUrl(p))}"${caseExt(p)}><span class="p-case-label">Смотреть кейс</span><svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12M11 5l5 5-5 5"/></svg></a>` : ""}
+      </div>
+    </article>`).join("");
+
+  // Animated covers scroll only while on screen (and the tab is visible), so they cost nothing off screen.
+  const playing = document.querySelectorAll(".cover.is-showcases");
+  if (playing.length && "IntersectionObserver" in window) {
+    const io = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle("is-playing", e.isIntersecting)), { threshold: 0.15 });
+    playing.forEach((c) => io.observe(c));
+  }
+
+  // Cover hover (desktop, mouse only): the «Смотреть кейс» pill replaces the cursor and follows it, eased,
+  // kept fully inside the cover. Each project's case URL goes into its `case` field.
+  const fine = window.matchMedia("(hover: hover) and (pointer: fine) and (min-width: 768px)");
+  document.querySelectorAll("a.cover-link").forEach((link) => {  // no case yet: a plain <div>, no pill, no hover
+    const card = link.closest(".project"), cta = link.querySelector(".cover-cta");
+    let tx = 0, ty = 0, x = 0, y = 0, raf = 0;
+    const target = (e) => {
+      const r = link.getBoundingClientRect(), hw = cta.offsetWidth / 2 + 12, hh = cta.offsetHeight / 2 + 12;
+      tx = Math.min(r.width - hw, Math.max(hw, e.clientX - r.left));
+      ty = Math.min(r.height - hh, Math.max(hh, e.clientY - r.top));
+    };
+    const put = () => { link.style.setProperty("--cx", x.toFixed(1) + "px"); link.style.setProperty("--cy", y.toFixed(1) + "px"); };
+    const step = () => {
+      const k = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 0.28;
+      x += (tx - x) * k; y += (ty - y) * k; put();
+      raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.3 ? requestAnimationFrame(step) : 0;
+    };
+    link.addEventListener("pointerenter", (e) => {
+      if (!fine.matches || e.pointerType !== "mouse") return;
+      target(e); x = tx; y = ty; put();
+      card.classList.add("is-cover-on");
+    });
+    link.addEventListener("pointermove", (e) => {
+      if (!card.classList.contains("is-cover-on")) return;
+      target(e); if (!raf) raf = requestAnimationFrame(step);
+    });
+    link.addEventListener("pointerleave", () => { card.classList.remove("is-cover-on"); });
+  });
+
+  // case button glint: the light spot on the glass follows the mouse
+  document.addEventListener("pointermove", (e) => {
+    if (e.pointerType !== "mouse") return;
+    const b = e.target.closest && e.target.closest(".p-case-btn");
+    if (!b) return;
+    const r = b.getBoundingClientRect();
+    b.style.setProperty("--mx", (e.clientX - r.left).toFixed(1) + "px");
+    b.style.setProperty("--my", (e.clientY - r.top).toFixed(1) + "px");
+  }, { passive: true });
+  document.addEventListener("touchstart", () => {}, { passive: true });  // lets iOS Safari show :active (the press swell)
+
+  const root = document.documentElement;
+  const sections = Array.from(document.querySelectorAll(".project"));
+  const wide = window.matchMedia("(min-width: 768px)");
+  const aboutSec = document.getElementById("about");
+  // scroll position where the brain's timeline ends (last slice): desktop = «обо мне» touches the bottom of the screen
+  const brainEnd = () => Math.max(1, wide.matches ? aboutSec.getBoundingClientRect().top + window.scrollY - window.innerHeight : root.scrollHeight - window.innerHeight);
+  const lerp = (a, b, t) => a + (b - a) * Math.min(1, Math.max(0, t));
+
+  // Brain size and place (desktop): in the hero slot under the bio → in the lane beside the projects.
+  // The canvas keeps its size (resizing WebGL on every frame made it jitter); only a CSS scale and shift are eased.
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+  // the star clip in the greeting: still (first frame) for people who ask for less motion
+  const starClip = document.querySelector(".hello-badge video");
+  const starMotion = () => { if (!starClip) return; if (reduce.matches) { starClip.pause(); starClip.currentTime = 0; } else starClip.play().catch(() => {}); };
+  reduce.addEventListener("change", starMotion); starMotion();
+
+  // "Кстати, это реальное МРТ моего мозга": appears once the page settles, goes away after 10 seconds
+  const note = document.getElementById("brain-note");
+  // desktop: the note sits left of the brain, in the gap next to the bio; on narrower screens it would touch the
+  // text, so push it down below the bio (or skip it when there is no room left on screen)
+  function placeNote() {
+    note.style.removeProperty("--note-dy");
+    if (!wide.matches) return true;
+    const boxes = [note.querySelector(".brain-note-text").getBoundingClientRect(), note.getBoundingClientRect()];  // text, arrow
+    let dy = 0;
+    document.querySelectorAll(".intro h1, .intro .bio").forEach((el) => {
+      const r = el.getBoundingClientRect();
+      boxes.forEach((box) => {
+        if (box.right + 12 > r.left && box.left - 12 < r.right && box.bottom + 12 > r.top && box.top - 12 < r.bottom) dy = Math.max(dy, r.bottom + 16 - box.top);
+      });
+    });
+    if (Math.max(boxes[0].bottom, boxes[1].bottom) + dy > window.innerHeight - 16) return false;
+    if (boxes[0].left < 12) return false;  // narrow screens: no room left of the hero brain, skip it
+    if (dy) note.style.setProperty("--note-dy", dy.toFixed(0) + "px");
+    return true;
+  }
+  window.addEventListener("resize", () => { if (note.classList.contains("is-on") && !placeNote()) note.classList.remove("is-on"); });
+  // phones: the note belongs to the intro brain card, so it stays: it draws itself once it is on screen and never hides
+    if (!wide.matches) {
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      setTimeout(() => note.classList.add("is-on"), 400); io.disconnect();
+    }, { threshold: 0.9 });
+    io.observe(note);
+  } else {
+    // desktop: on a laptop the note often starts below the fold (the brain sits under the bio), so it used to be
+    // skipped for good. Now it waits: it draws itself once it is fully on screen while the brain is still in the hero,
+    // stays 10 s, and leaves quickly as soon as the brain starts sliding into its lane beside the projects,
+    // so it never rides over the project column. Cut short by scrolling, it may show again back in the hero.
+    let noteReady = false, noteDone = false, noteTimer = 0;
+    const work = document.querySelector(".work");
+    const noteHide = (quick) => {
+      clearTimeout(noteTimer); noteTimer = 0;
+      if (!note.classList.contains("is-on")) return;
+      note.classList.toggle("is-quick", quick);
+      note.classList.remove("is-on");
+    };
+    const noteCheck = () => {
+      if (!noteReady || !wide.matches) return;
+      // the brain leaves the hero once the page passes its dock point; keep a margin from the projects as well
+      const inHero = window.scrollY < heroFit().dock - 8;
+      const r = note.getBoundingClientRect(), w = work.getBoundingClientRect();
+      const clear = r.bottom + 24 < w.top;
+      if (note.classList.contains("is-on")) { if (!inHero || !clear) noteHide(true); return; }
+      if (noteDone || !inHero || !clear || !placeNote()) return;
+      note.classList.remove("is-quick");
+      note.classList.add("is-on");
+      noteTimer = setTimeout(() => { noteDone = true; noteHide(false); }, 10000);
+    };
+    setTimeout(() => { noteReady = true; noteCheck(); }, 1200);
+    window.addEventListener("scroll", noteCheck, { passive: true });
+  }
+  // On the projects the brain must fit the free lane between the content column and the scale,
+  // so it never covers a cover image. The brain's drawn width is ~0.61 × min(screen height, brain area width)
+  // at scale 1, centred at 41.4% of the brain area (measured from the component's render).
+  const brainCol = document.querySelector(".brain-col");
+  const work = document.querySelector(".work");
+  const counterEl = document.querySelector(".slice-counter");
+  let bsTarget = 1, bsNow = 1, bxTarget = 0, bxNow = 0, bsRaf = 0;
+  const brainArea = document.getElementById("brain");  // the canvas box: the right half of the screen
+  function laneFit() {
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const ba = brainArea.getBoundingClientRect(), colW = ba.width, colL = ba.left;
+    const d0 = 0.61 * Math.min(vh, colW);
+    const gap = parseFloat(getComputedStyle(root).getPropertyValue("--gap")) || 32;
+    const left = vw * 2 / 3;  // the brain lane starts at 2/3 of the screen, independent of the content width
+    // right edge of the lane: a little left of the timeline scale (the counter now sits above the scale)
+    const tk = document.querySelector("#brain .bh-ticks");
+    const tr = tk && tk.getBoundingClientRect();
+    const right = (tr && tr.width > 0 ? tr.left : vw - 140) - 30 - gap * 0.5;
+    const d = Math.max(80, Math.min(right - left, 0.62 * vh, d0 * 0.8));
+    const centre = colL + colW * 0.414;
+    return { s: d / d0, x: (left + right) / 2 - centre };
+  }
+  // Desktop hero: the brain sits in .brain-slot under the bio, centred on the page, at scale 1 (never shrunk:
+  // a CSS-shrunk canvas loses its fine dots). The column is sticky, so the page carries it up; it docks once the
+  // slot's centre reaches the middle of the screen, and then glides into the lane over the next 35vh of scroll.
+  const slot = document.querySelector(".brain-slot");
+  function heroFit() {
+    const vh = window.innerHeight;
+    const ba = brainArea.getBoundingClientRect(), colW = ba.width, colL = ba.left;
+    const d0 = 0.61 * Math.min(vh, colW);
+    const r = slot.getBoundingClientRect();
+    const d = Math.max(80, Math.min(r.height, r.width, d0));
+    return { s: d / d0, x: r.left + r.width / 2 - (colL + colW * 0.414), dock: Math.max(1, r.top + window.scrollY + r.height / 2 - vh / 2) };
+  }
+  const smooth = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
+  // the sticky column's margins need the slot's height (CSS can't read it): keep --slot-h in step with it
+  new ResizeObserver(() => { if (wide.matches) { root.style.setProperty("--slot-h", slot.offsetHeight + "px"); onScroll(); } }).observe(slot);
+  let firstFit = true, docked = null;
+  function brainWidth() {
+    if (!wide.matches) {
+      // phones: the brain keeps its size in the intro card; the bubble copy takes over once the card is gone
+      bsTarget = 1; bxTarget = 0;
+    }
+    else {
+      const hero = heroFit(), fit = laneFit();
+      const t = smooth((window.scrollY - hero.dock) / (window.innerHeight * 0.35));  // 0 until it docks → 1 in the lane
+      bsTarget = lerp(hero.s, fit.s, t); bxTarget = lerp(hero.x, fit.x, t);
+      const d = t > 0.97;
+      if (d !== docked) { docked = d; brainCol.classList.toggle("is-docked", d); }
+    }
+    if (firstFit) { firstFit = false; bsNow = bsTarget; bxNow = bxTarget; }  // first paint: already in place, no glide in
+    if (!bsRaf) easeScale();  // step now, in this frame, so the brain keeps pace with the page
+  }
+  function easeScale() {
+    const k = reduce.matches || !wide.matches ? 1 : 0.3;  // phones keep scale 1
+    bsNow += (bsTarget - bsNow) * k; bxNow += (bxTarget - bxNow) * k;
+    if (Math.abs(bsTarget - bsNow) < 0.0005 && Math.abs(bxTarget - bxNow) < 0.3) { bsNow = bsTarget; bxNow = bxTarget; }
+    root.style.setProperty("--bs", bsNow.toFixed(4));
+    root.style.setProperty("--bx", bxNow.toFixed(1) + "px");
+    bsRaf = bsNow === bsTarget && bxNow === bxTarget ? 0 : requestAnimationFrame(easeScale);
+  }
+
+
+  function update() {
+    const line = window.innerHeight * 0.5;
+    let idx = 0;
+    sections.forEach((s, i) => { if (s.getBoundingClientRect().top <= line) idx = i; });
+    // the timeline runs from the top of the page to where the brain ends: on desktop that is the end of the projects
+    // (the moment «обо мне» comes up and pushes the brain away), on phones the bottom of the page
+    const progress = Math.min(1, Math.max(0, window.scrollY / brainEnd()));
+    brainWidth();
+    placeTl();
+    setNav(line);
+    window.dispatchEvent(new CustomEvent("brain:slice", {
+      detail: { index: idx, total, year: projects[idx].year, id: projects[idx].id, progress }
+    }));
+  }
+
+  // Header: highlight the current section and slide the indicator under it
+  const capsule = document.querySelector(".capsule");
+  const indicator = document.getElementById("nav-indicator");
+  const navItems = Array.from(document.querySelectorAll("[data-nav]"));
+  let navKey = "";
+  function setNav(line) {
+    const atBottom = window.scrollY + window.innerHeight >= root.scrollHeight - 4;
+    const topOf = (id) => document.getElementById(id).getBoundingClientRect().top;
+    const key = atBottom || topOf("about") <= line ? "about" : topOf("work") <= line ? "work" : "top";
+    if (key === navKey) return;
+    navKey = key;
+    navItems.forEach((a) => a.dataset.nav === key ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"));
+    placeIndicator();
+  }
+  function placeIndicator() {
+    const item = navItems.find((a) => a.dataset.nav === navKey);
+    if (!item) return;
+    const c = capsule.getBoundingClientRect(), r = item.getBoundingClientRect();
+    const w = Math.max(24, r.width * 0.7);
+    indicator.style.width = w + "px";
+    indicator.style.transform = `translateX(${r.left - c.left + (r.width - w) / 2}px)`;
+  }
+  if (document.fonts) document.fonts.ready.then(placeIndicator);
+
+  // Vertical timeline at the right edge (phones): a scrollbar for the whole page. The handle follows the scroll;
+  // grab it (or anywhere on the ruler) and drag to scroll.
+  const tl = document.getElementById("tl"), tlTrack = document.getElementById("tl-track");
+  const tlHandle = document.getElementById("tl-handle"), tlTicks = document.getElementById("tl-ticks");
+  const maxScroll = () => Math.max(1, root.scrollHeight - window.innerHeight);
+  // a press on a scale (not on its handle) glides the page there at ~46 ms per slice, so the brain's slice walks
+  // down step by step instead of jumping; a drag, the wheel or a new press takes over at once
+  let glide = 0;
+  const stopGlide = () => { cancelAnimationFrame(glide); glide = 0; };
+  window.glideScroll = (to, slices) => {
+    stopGlide();
+    const from = window.scrollY, dur = Math.min(1400, Math.max(1, slices) * 46), t0 = performance.now();
+    const step = (now) => {
+      const k = Math.min(1, (now - t0) / dur);
+      window.scrollTo({ top: from + (to - from) * k, behavior: "instant" });
+      glide = k < 1 ? requestAnimationFrame(step) : 0;
+    };
+    glide = requestAnimationFrame(step);
+  };
+  window.stopGlide = stopGlide;
+  addEventListener("wheel", stopGlide, { passive: true });
+  let tlTickEls = [];
+  function buildTl(n) {
+    tlTicks.innerHTML = Array.from({ length: n }, (_, i) => `<i${i % 5 === 0 ? ' class="major"' : ""}></i>`).join("");
+    tlTickEls = Array.from(tlTicks.children);
+  }
+  buildTl(54);
+  let tlNear = -1;
+  function placeTl() {
+    if (wide.matches) return;
+    const f = Math.min(1, Math.max(0, window.scrollY / maxScroll()));
+    tlHandle.style.transform = `translateY(${(f * tlTrack.clientHeight).toFixed(1)}px)`;
+    tl.setAttribute("aria-valuenow", Math.round(f * 100));
+    const near = Math.round(f * (tlTickEls.length - 1));
+    if (near !== tlNear) {
+      tlTickEls.forEach((t, i) => t.classList.toggle("near", Math.abs(i - near) <= 1));
+      tlNear = near;
+    }
+  }
+  const tlFrac = (y) => { const r = tlTrack.getBoundingClientRect(); return Math.min(1, Math.max(0, (y - r.top) / (r.height || 1))); };
+  let tlDrag = null;
+  tl.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    const f = tlFrac(e.clientY), cur = window.scrollY / maxScroll();
+    const near = Math.abs(f - cur) * tlTrack.clientHeight < 24;  // grabbing the handle keeps the offset, like a scrollbar thumb
+    tlDrag = { id: e.pointerId, off: near ? cur - f : 0, y: e.clientY };
+    stopGlide();
+    if (!near) glideScroll(f * maxScroll(), Math.abs(f - cur) * (tlTickEls.length - 1));
+    tl.setPointerCapture(e.pointerId); tl.classList.add("is-dragging");
+  });
+  tl.addEventListener("pointermove", (e) => {
+    if (!tlDrag || e.pointerId !== tlDrag.id) return;
+    if (glide) { if (Math.abs(e.clientY - tlDrag.y) < 4) return; stopGlide(); tlDrag.off = 0; }
+    window.scrollTo({ top: Math.min(1, Math.max(0, tlFrac(e.clientY) + tlDrag.off)) * maxScroll(), behavior: "instant" });
+  });
+  const tlEnd = (e) => { if (tlDrag && e.pointerId === tlDrag.id) { tlDrag = null; tl.classList.remove("is-dragging"); } };
+  tl.addEventListener("pointerup", tlEnd); tl.addEventListener("pointercancel", tlEnd);
+  tl.addEventListener("keydown", (e) => {
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    if (!step) return;
+    e.preventDefault(); window.scrollBy({ top: step * window.innerHeight * 0.6 });
+  });
+
+  let queued = false;
+  const onScroll = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; update(); }); } };
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", () => { placeIndicator(); onScroll(); });
+  update();
+
+  // Copy email
+  const toast = document.getElementById("toast");
+  let tt;
+  function say(msg) { toast.textContent = msg; toast.classList.add("is-on"); clearTimeout(tt); tt = setTimeout(() => toast.classList.remove("is-on"), 1800); }
+  document.querySelectorAll("[data-copy]").forEach((b) => b.addEventListener("click", () => {
+    const v = b.getAttribute("data-copy");
+    const fallback = () => { const r = document.createRange(); r.selectNodeContents(b.querySelector(".contact-v") || b.firstChild); const s = getSelection(); s.removeAllRanges(); s.addRange(r); say("выделил адрес, скопируйте вручную"); };
+    try { navigator.clipboard.writeText(v).then(() => say("почта скопирована"), fallback); } catch (e) { fallback(); }
+  }));
+  document.querySelectorAll('[aria-disabled="true"]').forEach((a) => a.addEventListener("click", (e) => e.preventDefault()));
+})();
+</script>
+<script type="module">
+  // BrainTM: scrolling the projects moves the axial slice from the top of the brain down.
+  import { mountBrainHero } from "./brain/brain-hero.js?v=32";
+  const root = document.getElementById("brain");
+  const counter = document.getElementById("slice-counter");
+  const tlN = document.getElementById("tl-n");
+  // phones draw the brain smaller, so fewer dots give the same density (and a quicker start); both copies share them
+  const dots = matchMedia("(min-width: 768px)").matches ? 400000 : 180000;
+  const hero = mountBrainHero(root, { dataUrl: "brain/data/", points: dots });
+  let count = 0, last = 0;
+  let miniHero = null, popFull = false, popF = 0;  // in the popup the slice follows its own timeline (popF 0 = whole brain), not the scroll
+  const apply = () => { if (!count) return; const n = count - last * (count - 1); hero.setSlice(n); if (miniHero) miniHero.setSlice(popFull ? count - popF * (count - 1) : n); };
+  window.addEventListener("brain:slice", (e) => { last = e.detail.progress; apply(); });
+  const ticks = root.querySelector("[data-ticks]");
+  if (ticks) {
+    // The scale works as a scrollbar over the projects: grab it anywhere and drag, and the page scrolls; the slice follows
+    // the scroll. Its bottom is the end of the projects, where the brain leaves (same as brainEnd() in the page script).
+    // Listeners sit on #brain in the capture phase so the component's own slice-scrubbing never runs.
+    const aboutSec = document.getElementById("about");
+    const maxScroll = () => Math.max(0, aboutSec.getBoundingClientRect().top + window.scrollY - window.innerHeight);
+    const frac = (y) => { const r = ticks.getBoundingClientRect(); return Math.min(1, Math.max(0, (y - r.top) / (r.height || 1))); };
+    const scrollToY = (y) => window.scrollTo({ top: y, behavior: "instant" });
+    let drag = null;
+    const own = (e) => e.target instanceof Element && e.target.closest("[data-ticks]") === ticks;
+    root.addEventListener("pointerdown", (e) => {
+      if (!own(e)) return;
+      e.stopPropagation(); e.preventDefault();
+      const f = frac(e.clientY), cur = window.scrollY / (maxScroll() || 1);
+      // grabbing near the handle keeps the offset, like a scrollbar thumb; a press elsewhere jumps there
+      const near = Math.abs(f - cur) * ticks.getBoundingClientRect().height < 24;
+      drag = { id: e.pointerId, off: near ? cur - f : 0, y: e.clientY };
+      window.stopGlide();
+      if (!near) window.glideScroll(f * maxScroll(), Math.abs(f - cur) * ((count || 54) - 1));
+      ticks.setPointerCapture(e.pointerId); ticks.classList.add("is-dragging");
+    }, true);
+    root.addEventListener("pointermove", (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      e.stopPropagation();
+      if (Math.abs(e.clientY - drag.y) < 4 && !drag.moved) return;   // a still press keeps gliding
+      if (!drag.moved) { drag.moved = true; window.stopGlide(); }
+      scrollToY(Math.min(1, Math.max(0, frac(e.clientY) + drag.off)) * maxScroll());
+    }, true);
+    const end = (e) => { if (!drag || e.pointerId !== drag.id) return; e.stopPropagation(); drag = null; ticks.classList.remove("is-dragging"); };
+    root.addEventListener("pointerup", end, true);
+    root.addEventListener("pointercancel", end, true);
+    // the wheel over the scale scrolls the page as anywhere else; arrows move one project
+    root.addEventListener("wheel", (e) => { if (own(e)) e.stopPropagation(); }, { capture: true, passive: true });
+    root.addEventListener("keydown", (e) => {
+      if (!own(e) || !["ArrowUp", "ArrowDown", "Home", "End"].includes(e.key)) return;
+      e.stopPropagation(); e.preventDefault();
+      if (e.key === "Home") return window.scrollTo({ top: 0 });
+      if (e.key === "End") return window.scrollTo({ top: maxScroll() });
+      const tops = [0, ...Array.from(document.querySelectorAll(".project, #about")).map((s) => s.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.3)];
+      const y = window.scrollY;
+      const next = e.key === "ArrowDown" ? tops.find((t) => t > y + 4) : tops.reverse().find((t) => t < y - 4);
+      window.scrollTo({ top: next ?? (e.key === "ArrowDown" ? maxScroll() : 0) });
+    }, true);
+    ticks.setAttribute("aria-label", "Прокрутка страницы");
+    const pad = (n) => String(n).padStart(2, "0");
+    const show = () => {
+      const n = +ticks.getAttribute("aria-valuemax"), v = +ticks.getAttribute("aria-valuenow");
+      if (n && !count) { count = n; apply(); }
+      if (n) counter.innerHTML = tlN.innerHTML = `${pad(v)}<span>/${n}</span>`;
+    };
+    new MutationObserver(show).observe(ticks, { attributes: true, attributeFilter: ["aria-valuemax", "aria-valuenow"] });
+    show();
+  }
+
+  // Phones: when the intro brain card has scrolled off, a second brain flies in, in a bubble at the top centre;
+  // a tap opens it full width in a popup. Whatever is off screen is paused, so only one brain renders at a time.
+  const phone = matchMedia("(max-width: 767.98px)");
+  const col = document.querySelector(".brain-col");
+  const bubble = document.getElementById("brain-bubble");
+  const mini = document.getElementById("brain-mini");
+  const pop = document.getElementById("brain-pop");
+  const popStage = document.getElementById("brain-pop-stage");
+  const closeBtn = document.getElementById("brain-pop-close");
+  let colVisible = true, colAbove = false, isOpen = false, closeTimer = 0, popAnim = null;
+  const ensureMini = () => {
+    if (miniHero) return;
+    miniHero = mountBrainHero(mini, { dataUrl: "brain/data/", points: dots, intro: phone.matches });  // desktop: it only ever shows up in the popup, already assembled
+    miniHero.setPaused(true);  // loads now, starts drawing (and assembling) when it first appears
+    apply();
+  };
+  let wasOn = false;
+  const bubbleWanted = () => phone.matches && !colVisible && colAbove;
+  function sync() {
+    const on = bubbleWanted() && !isOpen;
+    if (on) ensureMini();
+    // one brain, not two: the copy that takes over continues the other's angle
+    if (miniHero && !isOpen && on !== wasOn) { if (on) miniHero.setView({ ...hero.getView(), vel: 1.6 }); else hero.setView(miniHero.getView()); }  // a little spin (vel) as it flies in
+    if (!isOpen) wasOn = on;
+    bubble.classList.toggle("is-on", on || (isOpen && wasOn));
+    bubble.classList.toggle("is-popped", isOpen || !!popAnim);
+    bubble.tabIndex = on ? 0 : -1;
+    bubble.setAttribute("aria-hidden", String(!on));
+    hero.setPaused(!colVisible || isOpen);  // desktop: paused once it has left with the projects, and while the popup has the brain
+    if (miniHero) miniHero.setPaused(!on && !isOpen);
+  }
+  new IntersectionObserver(([e]) => {
+    colVisible = e.isIntersecting; colAbove = e.boundingClientRect.bottom <= 0; sync();
+  }).observe(col);
+  phone.addEventListener("change", () => { if (isOpen) closePop(); sync(); });
+  // Desktop: the brain ends with the projects. As «обо мне» comes up from the bottom of the screen,
+  // the docked brain column is pushed up by exactly as much, so it leaves glued to the last project.
+  const aboutEl = document.getElementById("about");
+  function liftBrain() {
+    const shift = phone.matches ? 0 : Math.max(0, Math.min(innerHeight, innerHeight - aboutEl.getBoundingClientRect().top));
+    col.style.transform = shift ? `translate3d(0, ${-shift.toFixed(1)}px, 0)` : "";
+  }
+  addEventListener("scroll", liftBrain, { passive: true });
+  addEventListener("resize", liftBrain);
+  phone.addEventListener("change", liftBrain);
+  liftBrain();
+  // load the bubble's brain as soon as the reader starts scrolling, so it is ready by the time the card is gone
+  addEventListener("scroll", function first() { if (phone.matches) { ensureMini(); removeEventListener("scroll", first); } }, { passive: true });
+
+  // The popup grows out of where the brain was (the bubble, or the intro card) and folds back into it.
+  // The brain itself is matched, not the box: the stage is scaled so the brain lands at exactly its size there,
+  // and the dots are scaled live on the way, so the hand-over in the last frame is invisible.
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  const lookOf = (el) => { const cs = getComputedStyle(el); return { fit: parseFloat(cs.getPropertyValue("--brain-fit")) || 1, dot: parseFloat(cs.getPropertyValue("--brain-dot")) || 1 }; };
+  let bubbleLook = { fit: 1.3, dot: 1 };
+  // desktop: the brain is drawn at 41.4% of its (scaled, shifted) stage, ~0.61 × the stage's shorter side across
+  const deskBrain = () => {
+    const st = root.querySelector(".bh-stage"); if (!st) return null;
+    const r = st.getBoundingClientRect();
+    return { r, cx: r.left + r.width * 0.414, cy: r.top + r.height / 2, rad: 0.305 * Math.min(r.width, r.height) };
+  };
+  const srcOf = () => {
+    if (bubbleWanted()) return { rect: bubble.getBoundingClientRect(), ...bubbleLook, circle: true };
+    if (!phone.matches) {  // a box of the stage's size centred on the brain, so the popup's centred brain lands on it
+      const b = colVisible && deskBrain(); if (!b || b.cy + b.rad < 0 || b.cy - b.rad > innerHeight) return null;
+      return { rect: { left: b.cx - b.r.width / 2, top: b.r.top, width: b.r.width, height: b.r.height }, ...lookOf(root), circle: false };
+    }
+    if (colVisible) { const r = root.getBoundingClientRect(); if (r.bottom > 0 && r.top < innerHeight) return { rect: r, ...lookOf(root), circle: false }; }
+    return null;
+  };
+  // mirrors the component: brain diameter = fit × shorter side; dot px ∝ k × fit × min(1, w/h), k = clamp(shorter/720) × dot
+  const kOf = (w, h, dot) => Math.min(1, Math.max(0.15, Math.min(w, h) / 720)) * dot;
+  function flip(src, open) {
+    const r = popStage.getBoundingClientRect(), f = src.rect, big = Math.hypot(r.width, r.height) / 2 + 2;
+    const pl = lookOf(mini);
+    const s = (src.fit * Math.min(f.width, f.height)) / (pl.fit * Math.min(r.width, r.height));
+    const dotSrc = kOf(f.width, f.height, src.dot) * src.fit * Math.min(1, f.width / f.height);
+    const dotPop = kOf(r.width, r.height, pl.dot) * pl.fit * Math.min(1, r.width / r.height);
+    const dEnd = dotSrc / (dotPop * s);
+    const dx = f.left + f.width / 2 - (r.left + r.width / 2), dy = f.top + f.height / 2 - (r.top + r.height / 2);
+    const rad = src.circle ? Math.min(f.width, f.height) / 2 / s : Math.hypot(f.width, f.height) / 2 / s;
+    const small = { transform: `translate(${dx}px, ${dy}px) scale(${s})`, clipPath: `circle(${rad}px at 50% 50%)` };
+    const full = { transform: "translate(0, 0) scale(1)", clipPath: `circle(${big}px at 50% 50%)` };
+    const a = popStage.animate(open ? [small, full] : [full, small], open
+      ? { duration: 560, easing: "cubic-bezier(.2, .9, .25, 1.04)" }
+      : { duration: 450, easing: "cubic-bezier(.45, 0, .2, 1.1)", fill: "forwards" });  // a soft landing with a hint of overshoot
+    miniHero.setDot(open ? dEnd : 1);
+    const step = () => {  // dots follow the same eased progress as the box
+      if (a.playState !== "running" && a.playState !== "pending") { if (open) miniHero.setDot(1); return; }
+      const p = a.effect.getComputedTiming().progress ?? (open ? 1 : 0);
+      miniHero.setDot(open ? dEnd + (1 - dEnd) * p : 1 + (dEnd - 1) * p);
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+    return a;
+  }
+
+  function openPop() {
+    if (isOpen) return;
+    ensureMini(); clearTimeout(closeTimer); if (popAnim) { popAnim.cancel(); popAnim = null; miniHero.setDot(1); }
+    if (mini.parentNode === bubble) bubbleLook = lookOf(mini);
+    const src = srcOf();
+    if (!bubbleWanted()) miniHero.setView(hero.getView());  // opened from the intro card: same angle as there
+    isOpen = popFull = true; popF = 0; popStage.appendChild(mini); apply(); buildPopTl();
+    popTl.setAttribute("aria-orientation", phone.matches ? "horizontal" : "vertical"); popHandle.style.transform = ""; placePopTl();
+    if (!phone.matches) col.classList.add("is-away");
+    pop.classList.add("is-open"); pop.setAttribute("aria-hidden", "false");
+    document.documentElement.classList.add("is-pop");
+    sync(); closeBtn.focus({ preventScroll: true });
+    if (src && !reduce.matches) popAnim = flip(src, true);
+  }
+  function closePop() {
+    if (!isOpen) return;
+    isOpen = false;
+    if (popAnim) { popAnim.cancel(); popAnim = null; }
+    popFull = false; apply();  // the slice eases back to the page's own on the way, not at the end
+    miniHero.resetZoom(true);  // zoom eases back to 1× while the brain flies home, not with a jump at the end
+    pop.classList.remove("is-open"); pop.setAttribute("aria-hidden", "true");
+    document.documentElement.classList.remove("is-pop");
+    if (!bubbleWanted()) hero.setView(miniHero.getView());  // back to the intro card: it shows the angle the popup was left at
+    const done = () => {
+      clearTimeout(closeTimer); if (isOpen || mini.parentNode === bubble) return;
+      popFull = false; miniHero.resetZoom(); miniHero.setDot(1); apply(); bubble.appendChild(mini);
+      col.classList.remove("is-away");
+      if (popAnim) { popAnim.cancel(); popAnim = null; }
+      sync();
+    };
+    const to = srcOf();
+    if (to && !reduce.matches) { popAnim = flip(to, false); popAnim.onfinish = done; closeTimer = setTimeout(done, 700); }
+    else closeTimer = setTimeout(done, 280);  // move back after the fade
+    sync();
+    if (bubbleWanted()) bubble.focus({ preventScroll: true });
+  }
+  // The popup timeline: drag or tap to move the slice; arrows step one slice. It never touches the page scroll.
+  // Phones: horizontal under the brain. Desktop: vertical at the right edge (top = whole brain), and the wheel moves it too.
+  const popTl = document.getElementById("pop-tl"), popTrack = document.getElementById("pop-tl-track");
+  const popTicks = document.getElementById("pop-tl-ticks"), popHandle = document.getElementById("pop-tl-handle"), popN = document.getElementById("pop-tl-n");
+  let popTickEls = [], popNear = -1;
+  function buildPopTl() {
+    const n = count || 54;
+    if (popTickEls.length === n) return;
+    popTicks.innerHTML = Array.from({ length: n }, (_, i) => `<i${i % 5 === 0 ? ' class="major"' : ""}></i>`).join("");
+    popTickEls = Array.from(popTicks.children); popNear = -1;
+    popTl.setAttribute("aria-valuemax", n);
+  }
+  function placePopTl() {
+    const n = popTickEls.length || 1, i = Math.round(popF * (n - 1)), sl = n - i;
+    popHandle.style.transform = phone.matches ? `translateX(${(popF * popTrack.clientWidth).toFixed(1)}px)` : `translateY(${(popF * popTrack.clientHeight).toFixed(1)}px)`;
+    popTl.setAttribute("aria-valuenow", sl);
+    popN.innerHTML = `${String(sl).padStart(2, "0")}<span>/${n}</span>`;
+    if (i !== popNear) { popTickEls.forEach((t, k) => t.classList.toggle("near", Math.abs(k - i) <= 1)); popNear = i; }
+  }
+  const setPopF = (f) => { popF = Math.min(1, Math.max(0, f)); apply(); placePopTl(); };
+  // a press away from the handle walks the slice there one at a time (46 ms a step)
+  let popWalk = 0;
+  const stopPopWalk = () => { cancelAnimationFrame(popWalk); popWalk = 0; };
+  const walkPopTo = (f) => {
+    stopPopWalk();
+    const n = popTickEls.length || 54, from = Math.round(popF * (n - 1)), to = Math.round(Math.min(1, Math.max(0, f)) * (n - 1)), t0 = performance.now() - 46;
+    const step = (now) => {   // by the clock, so a slow frame never slows the walk
+      const k = Math.min(Math.abs(to - from), Math.floor((now - t0) / 46)), i = from + Math.sign(to - from) * k;
+      if (i !== Math.round(popF * (n - 1))) setPopF(i / (n - 1));
+      popWalk = i === to ? 0 : requestAnimationFrame(step);
+    };
+    popWalk = requestAnimationFrame(step);
+  };
+  // desktop: the ticks under the mouse swell like the Dock, and the slice there shows through the brain as a ghost
+  popTl.addEventListener("pointermove", (e) => {
+    if (e.pointerType !== "mouse" || phone.matches || popDrag) return;
+    const n = popTickEls.length || 1, hi = Math.min(1, Math.max(0, popFrac(e))) * (n - 1);
+    popTl.classList.add("is-dock");
+    popTickEls.forEach((t, k) => { const d = Math.abs(k - hi), w = Math.max(0, Math.min(1, 1 - d / 4)); t.style.width = `${(k % 5 === 0 ? 18 : 12) + 30 * w * w * (3 - 2 * w)}px`; });
+    miniHero?.setGhost(n - Math.round(hi));
+  });
+  popTl.addEventListener("pointerleave", () => { popTl.classList.remove("is-dock"); popTickEls.forEach((t) => (t.style.width = "")); miniHero?.setGhost(null); });
+  const popFrac = (e) => { const r = popTrack.getBoundingClientRect(); return phone.matches ? (e.clientX - r.left) / (r.width || 1) : (e.clientY - r.top) / (r.height || 1); };
+  const popLen = () => phone.matches ? popTrack.clientWidth : popTrack.clientHeight;
+  let popDrag = null;
+  popTl.addEventListener("pointerdown", (e) => {
+    e.preventDefault(); e.stopPropagation();
+    const f = popFrac(e), near = Math.abs(f - popF) * popLen() < 24;  // grabbing the handle keeps the offset
+    popDrag = { id: e.pointerId, off: near ? popF - f : 0, x: e.clientX, y: e.clientY };
+    stopPopWalk(); miniHero?.setGhost(null);
+    if (!near) walkPopTo(f);
+    popTl.setPointerCapture(e.pointerId); popTl.classList.add("is-dragging");
+  });
+  popTl.addEventListener("pointermove", (e) => {
+    if (!popDrag || e.pointerId !== popDrag.id) return;
+    if (popWalk) { if (Math.hypot(e.clientX - popDrag.x, e.clientY - popDrag.y) < 4) return; stopPopWalk(); popDrag.off = 0; }
+    setPopF(popFrac(e) + popDrag.off);
+  });
+  const popEnd = (e) => { if (popDrag && e.pointerId === popDrag.id) { popDrag = null; popTl.classList.remove("is-dragging"); } };
+  popTl.addEventListener("pointerup", popEnd); popTl.addEventListener("pointercancel", popEnd);
+  popTl.addEventListener("keydown", (e) => {
+    const n = popTickEls.length || 54, step = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 1, ArrowUp: -1, Home: -n, End: n }[e.key];
+    if (!step) return;
+    e.preventDefault(); stopPopWalk(); setPopF(Math.round(popF * (n - 1) + step) / (n - 1));
+  });
+  addEventListener("resize", () => { if (isOpen) placePopTl(); });
+  // desktop: the wheel (or a two-finger swipe) anywhere in the popup moves the slice, ~2 slices per wheel notch
+  pop.addEventListener("wheel", (e) => {
+    if (!isOpen || phone.matches) return;
+    e.preventDefault(); stopPopWalk();
+    const px = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaMode === 2 ? e.deltaY * innerHeight : e.deltaY;
+    setPopF(popF + px / 2600);
+  }, { passive: false });
+
+  // the bubble: a drag turns the brain, only a short still tap opens the popup
+  let btap = null;
+  bubble.addEventListener("pointerdown", (e) => { btap = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), moved: false }; bubble.classList.remove("is-drag"); }, true);
+  bubble.addEventListener("pointermove", (e) => {
+    if (btap && e.pointerId === btap.id && !btap.moved && Math.hypot(e.clientX - btap.x, e.clientY - btap.y) >= 8) { btap.moved = true; bubble.classList.add("is-drag"); }
+  }, true);
+  bubble.addEventListener("pointerup", (e) => {
+    if (!btap || e.pointerId !== btap.id) return;
+    const ok = !btap.moved && Math.hypot(e.clientX - btap.x, e.clientY - btap.y) < 8 && performance.now() - btap.t < 400;
+    btap = null; bubble.classList.remove("is-drag");
+    if (ok) openPop();
+  }, true);
+  bubble.addEventListener("pointercancel", () => { btap = null; bubble.classList.remove("is-drag"); }, true);
+  // a tap on the page brain opens the same popup (a drag still turns it, a vertical swipe still scrolls).
+  // Phones: anywhere on the card. Desktop: a click on the brain itself, not on the empty canvas around it or the scale.
+  let tap = null;
+  const onBrain = (e) => {
+    if (phone.matches) return true;
+    if (e.target instanceof Element && e.target.closest(".bh-scale")) return false;
+    const b = deskBrain(); return !!b && Math.hypot(e.clientX - b.cx, e.clientY - b.cy) < b.rad * 1.05;
+  };
+  root.addEventListener("pointerdown", (e) => { tap = e.button === 0 && onBrain(e) ? { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() } : null; }, true);
+  root.addEventListener("pointerup", (e) => {
+    if (!tap || e.pointerId !== tap.id) return;
+    const moved = Math.hypot(e.clientX - tap.x, e.clientY - tap.y), quick = performance.now() - tap.t < 350;
+    tap = null;
+    if (moved < 8 && quick) openPop();
+  }, true);
+  // desktop: the cursor says the brain can be opened
+  root.addEventListener("pointermove", (e) => { if (!phone.matches && e.pointerType === "mouse" && !e.buttons) root.classList.toggle("is-openable", onBrain(e)); }, { passive: true });
+  root.addEventListener("pointercancel", () => { tap = null; }, true);
+  setTimeout(ensureMini, phone.matches ? 1500 : 3000);  // have the popup brain ready before it is needed (desktop: the dots are shared, only the GPU upload is new)
+  bubble.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openPop(); } });
+  root.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target instanceof Element && e.target.closest(".bh-stage")) { e.preventDefault(); openPop(); } });  // the focused brain opens with Enter too
+  closeBtn.addEventListener("click", closePop);
+  // a tap on the backdrop closes too, but not the end of a drag that began on the brain
+  let downOnBackdrop = false;
+  pop.addEventListener("pointerdown", (e) => { downOnBackdrop = e.target === pop; });
+  pop.addEventListener("click", (e) => { if (e.target === pop && downOnBackdrop) closePop(); });
+  addEventListener("keydown", (e) => { if (e.key === "Escape") closePop(); });
+</script>
+<script>
+(() => {
+  const V = [["now","Сейчас"],["zoom","Zoom 30%"],["loupe","Лупа 30%"],["dots","Мятные точки"],["dotszoom","Точки + zoom 8%"],["light","Фонарик"],["tilt","Наклон"],["ring","Мятная рамка"]];
+  const root = document.documentElement;
+  const set = (v) => { root.dataset.hover = v; bar.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === v)); history.replaceState(null, "", "?v=" + v + location.hash); };
+  const bar = document.createElement("div"); bar.className = "lab-bar";
+  bar.innerHTML = V.map(([v, t], i) => `<button type="button" data-v="${v}"><kbd>${i + 1}</kbd>${t}</button>`).join("");
+  document.body.append(bar);
+  bar.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) set(b.dataset.v); });
+  addEventListener("keydown", (e) => { const i = +e.key - 1; if (V[i]) set(V[i][0]); });
+  set(new URLSearchParams(location.search).get("v") || "now");
+
+  const MINT = [61, 245, 175];
+  document.querySelectorAll(".cover").forEach((cover) => {
+    const inner = document.createElement("div"); inner.className = "cover-in";
+    inner.append(...cover.childNodes); cover.append(inner);
+    const light = document.createElement("div"); light.className = "lab-light"; cover.append(light);
+    const cv = document.createElement("canvas"); cv.className = "lab-dots"; cover.append(cv);
+    const link = cover.closest(".cover-link"), card = cover.closest(".project");
+    let mx = 0, my = 0, ex = 0, ey = 0, raf = 0, t0 = performance.now();
+    const ctx = cv.getContext("2d");
+    const draw = (now) => {
+      const on = card.classList.contains("is-cover-on");
+      ex += (mx - ex) * 0.18; ey += (my - ey) * 0.18;
+      const r = cover.getBoundingClientRect(), w = r.width, h = r.height;
+      // spotlight + loupe origin + tilt
+      cover.style.setProperty("--lx", ex + "px"); cover.style.setProperty("--ly", ey + "px");
+      cover.style.setProperty("--ox", ex + "px"); cover.style.setProperty("--oy", ey + "px");
+      const nx = w ? ex / w - 0.5 : 0, ny = h ? ey / h - 0.5 : 0;
+      cover.style.setProperty("--rx", (-ny * 8).toFixed(2) + "deg"); cover.style.setProperty("--ry", (nx * 10).toFixed(2) + "deg");
+      cover.style.setProperty("--px", (nx * 2).toFixed(3)); cover.style.setProperty("--py", (ny * 2).toFixed(3));
+      const dotsOn = root.dataset.hover === "dots" || root.dataset.hover === "dotszoom";
+      if (dotsOn) {
+        const dpr = Math.min(devicePixelRatio || 1, 2);
+        if (cv.width !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
+        const t = (now - t0) / 1000, S = 9, R = Math.max(170, w * 0.27);
+        // a soft dark halo under the points, so mint reads on the light parts of a cover too
+        const g = ctx.createRadialGradient(ex, ey, 0, ex, ey, R); g.addColorStop(0, "rgba(8,10,9,.5)"); g.addColorStop(1, "rgba(8,10,9,0)");
+        ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+        for (let y = S / 2; y < h; y += S) for (let x = S / 2; x < w; x += S) {
+          // seeded jitter, like the brain's point cloud
+          const s = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453, j = s - Math.floor(s);
+          const jx = x + (j - 0.5) * 4, jy = y + ((s * 7 % 1 + 1) % 1 - 0.5) * 4;
+          const d = Math.hypot(jx - ex, jy - ey), f = 1 - d / R;
+          if (f <= 0) continue;
+          const tw = 0.75 + 0.25 * Math.sin(t * 2.2 + j * 40);
+          const a = Math.min(1, f * f * 1.6) * tw, rad = 0.6 + f * 1.8;
+          ctx.fillStyle = `rgba(${MINT[0]},${MINT[1]},${MINT[2]},${a.toFixed(3)})`;
+          ctx.beginPath(); ctx.arc(jx, jy, rad, 0, 6.2832); ctx.fill();
+        }
+      }
+      raf = on || Math.abs(mx - ex) + Math.abs(my - ey) > 0.3 ? requestAnimationFrame(draw) : 0;
+    };
+    const move = (e) => { const r = cover.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; if (!raf) raf = requestAnimationFrame(draw); };
+    link.addEventListener("pointerenter", (e) => { move(e); ex = mx; ey = my; });
+    link.addEventListener("pointermove", move);
+  });
+})();
+</script>
+</body>
+</html>
