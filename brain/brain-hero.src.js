@@ -493,6 +493,8 @@ export function mountBrainHero(root, opts = {}) {
   const layers = [];          // point-layer uniforms that follow the slice clip
   let capTex2, capData2, capZ2 = -1;
   const capTime = { value: 0 };   // the live cap's clock: stands still with reduced motion
+  // slice dots add up without the tone map: bigger dots (--brain-dot, the popup) overlap more, so they get dimmer by the dot area
+  const spOpacity = { value: 1.2 }, spFit = () => { spOpacity.value = 1.2 * (renderer._bhG ?? 1) / Math.max(1, renderer._bhK || 1) ** 2; };
   const capPtr = { value: 0 };    // how strongly the mouse / finger stirs the slice dots (?cap=points)
   let dims, size, cap, capTex, capData, volData, capZ = -1, dust, shellU, raf = 0, destroyed = false;
 
@@ -579,7 +581,7 @@ export function mountBrainHero(root, opts = {}) {
       g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
       const sp = new THREE.Points(g, new THREE.ShaderMaterial({ vertexShader: spVert, fragmentShader: spFrag,
         uniforms: { uSlice: capU.uSlice, uSlice2: capU.uSlice2, uMix: capU.uMix, uTime: capTime, uSize: { value: C.dotSize * 1.15 }, uPixelRatio: layers[0].uPixelRatio,
-                    uOpacity: { value: 1.2 }, uPointer: fx.uPointer, uAspect: fx.uAspect, uPtr: capPtr, uPlane: { value: new THREE.Vector2(size.x, size.y) }, uColor: { value: new THREE.Color(C.gm) }, uColorDeep: { value: new THREE.Color(C.wm) } },
+                    uOpacity: spOpacity, uPointer: fx.uPointer, uAspect: fx.uAspect, uPtr: capPtr, uPlane: { value: new THREE.Vector2(size.x, size.y) }, uColor: { value: new THREE.Color(C.gm) }, uColorDeep: { value: new THREE.Color(C.wm) } },
         transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending }));
       sp.frustumCulled = false; sp.renderOrder = 4.5; sp.position.z = 0.0015; cap.add(sp);
     }
@@ -629,6 +631,7 @@ export function mountBrainHero(root, opts = {}) {
     const glow = parseFloat(cs.getPropertyValue('--brain-glow')); renderer._bhG = glow >= 0 ? glow : 1;
     S.auto = prefersReduced ? 0 : 0.14 * (parseFloat(cs.getPropertyValue('--brain-spin')) || 1);  // idle spin speed, --brain-spin multiplies it
     for (const u of layers) { u.uPixelRatio.value = renderer.getPixelRatio() * renderer._bhK * dotMul; if (u._o != null) u.uOpacity.value = u._o * renderer._bhG; }
+    spFit();
     if (hdr) { renderer.getDrawingBufferSize(_buf); dotsRT.setSize(_buf.x, _buf.y); }
     if (dims && !paused) draw();  // redraw now: setSize cleared the canvas, a blank frame would flash
   }
