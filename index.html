@@ -223,7 +223,7 @@ body::after {
 .p-body h3 { margin: 0; font-family: var(--font-head); font-size: var(--t-heading); line-height: 1.25; font-weight: 300; letter-spacing: -0.01em; text-wrap: balance; }
 .cover {
   position: relative; margin: 0; aspect-ratio: 16 / 10; max-width: 100%;
-  background: var(--surface); border-radius: 16px; overflow: hidden;
+  background: var(--surface); border-radius: 24px; overflow: hidden;
 }
 .cover-frame {
   position: absolute; inset: 14% 16% 0;
@@ -304,7 +304,7 @@ body::after {
 .loyalty-themes span { border-top-color: var(--line-strong); }
 /* the cover is the link into the case. With a mouse (Figma «Project card», state «Hover by mouse»): mint veil,
    mint title, and the cursor turns into a «Смотреть кейс» pill that follows it inside the cover */
-.cover-link { display: block; position: relative; border-radius: 16px; color: inherit; }
+.cover-link { display: block; position: relative; border-radius: 24px; color: inherit; perspective: 1200px; }
 .cover-link .cover { margin: 0; }
 .cover-link { margin-top: var(--s-2); }
 /* same glass pill as .p-case-btn, but over a picture: here the glass really blurs what is behind it.
@@ -326,10 +326,16 @@ body::after {
 }
 .p-body h3 { transition: color 160ms var(--ease); }
 @media (min-width: 768px) {
-  .cover::after { content: ""; position: absolute; inset: 0; background: rgb(61 245 175 / 0.2); opacity: 0; transition: opacity 160ms var(--ease); pointer-events: none; }
-  .cover-link:focus-visible { outline-offset: 4px; border-radius: 16px; }
+  .cover-link:focus-visible { outline-offset: 4px; border-radius: 24px; }
   .project.is-cover-on h3 { color: var(--accent); }
-  .project.is-cover-on .cover::after, .cover-link:focus-visible .cover::after { opacity: 1; }
+  /* the cover tilts towards the cursor (Figma-like 3D card); layers of the animated cover drift at their own depth */
+  .cover { transition: transform 500ms var(--ease), box-shadow 500ms var(--ease); }
+  .project.is-cover-on .cover { transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(1.02); box-shadow: 0 30px 60px rgb(0 0 0 / 0.45); transition-duration: 120ms; }
+  .is-showcases > * { transition: translate 500ms var(--ease); }
+  .project.is-cover-on .is-showcases > * { translate: calc(var(--px, 0) * var(--d, 0) * 1px) calc(var(--py, 0) * var(--d, 0) * 1px); transition-duration: 120ms; }
+  .is-showcases > .sc-scr.is-dark { --d: 6; }
+  .is-showcases > .sc-light-body, .is-showcases > .sc-scr.is-light { --d: 12; }
+  .is-showcases > .sc-card { --d: 22; }
   .project.is-cover-on .cover-cta, .cover-link:focus-visible .cover-cta { opacity: 1; transform: translate(-50%, -50%) scale(1); }
   .cover-link:focus-visible .cover-cta { --cx: 50%; --cy: 50%; }
 }
@@ -489,6 +495,7 @@ body::after {
   .toast { transition: opacity 1ms; transform: translate(-50%, 0); }
   .nav-indicator, .cover-cta, .p-body h3, .p-case-btn, .p-case-btn::before, .p-case-btn svg { transition: none; }
   .p-case-btn:active, .cover-link:active .cover-cta, .brain-pop-close:active { scale: 1; transition: none; }
+  .project.is-cover-on .cover, .project.is-cover-on .is-showcases > * { transform: none; translate: none; }
   .brain-pop-close { transition: none; }
 }
 
@@ -979,7 +986,13 @@ body::after {
       tx = Math.min(r.width - hw, Math.max(hw, e.clientX - r.left));
       ty = Math.min(r.height - hh, Math.max(hh, e.clientY - r.top));
     };
-    const put = () => { link.style.setProperty("--cx", x.toFixed(1) + "px"); link.style.setProperty("--cy", y.toFixed(1) + "px"); };
+    const put = () => {
+      link.style.setProperty("--cx", x.toFixed(1) + "px"); link.style.setProperty("--cy", y.toFixed(1) + "px");
+      // tilt: up to 4° vertical / 5° horizontal towards the cursor, and a depth offset for layered covers
+      const nx = link.offsetWidth ? x / link.offsetWidth - 0.5 : 0, ny = link.offsetHeight ? y / link.offsetHeight - 0.5 : 0;
+      link.style.setProperty("--rx", (-ny * 8).toFixed(2) + "deg"); link.style.setProperty("--ry", (nx * 10).toFixed(2) + "deg");
+      link.style.setProperty("--px", (nx * 2).toFixed(3)); link.style.setProperty("--py", (ny * 2).toFixed(3));
+    };
     const step = () => {
       const k = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 0.28;
       x += (tx - x) * k; y += (ty - y) * k; put();
