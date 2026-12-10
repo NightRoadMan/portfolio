@@ -9,7 +9,7 @@
 <meta property="og:title" content="Новый главный экран · НаПоправку">
 <meta property="og:description" content="Кейс НаПоправку: новый главный экран приложения, который показывает все сервисы и не удлиняет путь к записи к врачу.">
 <meta property="og:locale" content="ru_RU">
-<meta name="theme-color" content="#050807">
+<meta name="theme-color" content="#0d100f">
 <link rel="icon" href="../favicon.ico?v=2" sizes="48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="../icons/favicon-32.png?v=2">
 <link rel="icon" type="image/png" sizes="16x16" href="../icons/favicon-16.png?v=2">
@@ -24,8 +24,8 @@
 
 :root {
   color-scheme: dark;
-  --bg: #050807;
-  --surface: #0e100f;
+  --bg: #0d100f;
+  --surface: #131615;
   --line: rgba(255, 255, 255, 0.09);
   --fg: #ececec;
   --fg-2: #a3a3a3;
@@ -45,6 +45,13 @@ html { scroll-behavior: smooth; }
 body {
   margin: 0; background: var(--bg); color: var(--fg);
   font: 1.0625rem/1.7 var(--font-sans); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+}
+
+/* film grain: a static noise tile over the whole page (no animation, so it is painted once and only composited).
+   It sits above everything so the islands, cards and gaps all get the same texture; it never takes clicks. */
+html::after {
+  content: ""; position: fixed; inset: 0; z-index: 2147483000; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0 / 220px 220px; opacity: 0.07;
 }
 a { color: inherit; }
 a:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; border-radius: 2px; }
