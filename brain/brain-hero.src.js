@@ -231,7 +231,7 @@ const capFrag = /* glsl */`
 // reads the frame (two neighbouring frames mixed) at it, and takes its size and brightness from the intensity there.
 const spVert = /* glsl */`
   attribute vec2 aUv; attribute float aH;
-  uniform sampler2D uSlice, uSlice2; uniform float uMix, uTime, uSize, uPixelRatio, uOpacity; uniform vec2 uPlane;
+  uniform sampler2D uSlice, uSlice2; uniform float uMix, uTime, uSize, uPixelRatio, uOpacity, uAspect, uPtr; uniform vec2 uPlane, uPointer;
   uniform vec3 uColor, uColorDeep;
   varying vec3 vColor; varying float vAlpha;
   void main() {
@@ -240,10 +240,15 @@ const spVert = /* glsl */`
     float m = smoothstep(0.3, 0.7, s.g), b = smoothstep(0.08, 0.9, s.r);
     vec4 mv = modelViewMatrix * vec4((uv - 0.5) * uPlane, 0.0, 1.0);
     gl_Position = projectionMatrix * mv;
+    // mouse / finger: the dots under it part like water (pushed out with a little swirl), flare and grow, then settle back
+    vec2 dp = (gl_Position.xy / gl_Position.w - uPointer) * vec2(uAspect, 1.0);
+    float dl = length(dp), rip = smoothstep(0.26, 0.0, dl) * uPtr;
+    vec2 dir = dp / max(dl, 1e-4);
+    gl_Position.xy += (dir + vec2(-dir.y, dir.x) * 0.45 * sin(uTime * 3.0 + aH * 12.0)) * vec2(1.0 / uAspect, 1.0) * rip * (0.035 + 0.03 * aH) * gl_Position.w;
     float tw = 0.75 + 0.25 * sin(uTime * (2.0 + 5.0 * aH) + aH * 6.283);
-    vColor = mix(uColorDeep, uColor, b) * (0.8 + 0.6 * b) * tw;
-    vAlpha = m * (0.06 + 0.94 * b * b) * uOpacity;
-    gl_PointSize = max(1.0, uSize * uPixelRatio * (0.55 + 0.7 * b) / -mv.z);
+    vColor = mix(uColorDeep, uColor, b) * (0.8 + 0.6 * b) * tw * (1.0 + 1.1 * rip);
+    vAlpha = m * (0.06 + 0.94 * b * b + 0.35 * rip * b) * uOpacity;
+    gl_PointSize = max(1.0, uSize * uPixelRatio * (0.55 + 0.7 * b) * (1.0 + 0.6 * rip) / -mv.z);
     if (m < 0.05) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
   }`;
 const spFrag = /* glsl */`
@@ -488,6 +493,7 @@ export function mountBrainHero(root, opts = {}) {
   const layers = [];          // point-layer uniforms that follow the slice clip
   let capTex2, capData2, capZ2 = -1;
   const capTime = { value: 0 };   // the live cap's clock: stands still with reduced motion
+  const capPtr = { value: 0 };    // how strongly the mouse / finger stirs the slice dots (?cap=points)
   let dims, size, cap, capTex, capData, volData, capZ = -1, dust, shellU, raf = 0, destroyed = false;
 
   const S = {
@@ -573,7 +579,7 @@ export function mountBrainHero(root, opts = {}) {
       g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
       const sp = new THREE.Points(g, new THREE.ShaderMaterial({ vertexShader: spVert, fragmentShader: spFrag,
         uniforms: { uSlice: capU.uSlice, uSlice2: capU.uSlice2, uMix: capU.uMix, uTime: capTime, uSize: { value: C.dotSize * 1.15 }, uPixelRatio: layers[0].uPixelRatio,
-                    uOpacity: { value: 1.2 }, uPlane: { value: new THREE.Vector2(size.x, size.y) }, uColor: { value: new THREE.Color(C.gm) }, uColorDeep: { value: new THREE.Color(C.wm) } },
+                    uOpacity: { value: 1.2 }, uPointer: fx.uPointer, uAspect: fx.uAspect, uPtr: capPtr, uPlane: { value: new THREE.Vector2(size.x, size.y) }, uColor: { value: new THREE.Color(C.gm) }, uColorDeep: { value: new THREE.Color(C.wm) } },
         transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending }));
       sp.frustumCulled = false; sp.renderOrder = 4.5; sp.position.z = 0.0015; cap.add(sp);
     }
@@ -882,6 +888,7 @@ export function mountBrainHero(root, opts = {}) {
     if (capU) capU.uBeatPh.value = prefersReduced ? 1 : pulse.value * 0.72 - Math.floor(pulse.value * 0.72);
     S.pointerIdle += dt;
     fx.uPointerStrength.value = ease(fx.uPointerStrength.value, S.pointerOn * (S.pointerIdle < 0.5 ? 1 : 0), dt, 10, 1.6);
+    capPtr.value = ease(capPtr.value, prefersReduced ? 0 : S.pointerOn * (S.pointerIdle < 0.6 ? 1 : 0), dt, 7, 0.9);   // slice dots: rise fast, settle slower
     fx.uFocusDepth.value = camera.position.distanceTo(tilt.position) * Math.cos(S.pitch * 0.3);
 
     if (!S.navDrag && Math.abs(S.navVel) > 0.01) {                // scale inertia + snap to major ticks
