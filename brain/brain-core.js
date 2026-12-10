@@ -153,3 +153,45 @@ export function shellArrays(env, [X, Y, Z], size, edgeTable, triTable) {
   }
   return { P: new Float32Array(P), N: new Float32Array(Nn) };
 }
+
+/* one axial frame's brain mask: 1 inside, sulci closed and holes filled (dilate 2, flood the outside, erode 2) */
+export function capFrame(src, X, Y, out) {
+  const n = X * Y, m = new Uint8Array(n), dil = new Uint8Array(n), outside = new Uint8Array(n);
+  for (let i = 0; i < n; i++) m[i] = src[i] > 24 ? 1 : 0;
+  const R = 2;
+  for (let y = 0; y < Y; y++) for (let x = 0; x < X; x++) {
+    let on = 0;
+    for (let dy = -R; dy <= R && !on; dy++) for (let dx = -R; dx <= R; dx++) {
+      const xx = x + dx, yy = y + dy;
+      if (xx >= 0 && yy >= 0 && xx < X && yy < Y && m[yy * X + xx]) { on = 1; break; }
+    }
+    dil[y * X + x] = on;
+  }
+  const st = [];
+  for (let x = 0; x < X; x++) { st.push(x, (Y - 1) * X + x); }
+  for (let y = 0; y < Y; y++) { st.push(y * X, y * X + X - 1); }
+  while (st.length) {
+    const i = st.pop(); if (outside[i] || dil[i]) continue; outside[i] = 1;
+    const x = i % X, y = (i / X) | 0;
+    if (x > 0) st.push(i - 1); if (x < X - 1) st.push(i + 1); if (y > 0) st.push(i - X); if (y < Y - 1) st.push(i + X);
+  }
+  for (let y = 0; y < Y; y++) for (let x = 0; x < X; x++) {   // erode the filled mask back by R
+    let inside = 1;
+    for (let dy = -R; dy <= R && inside; dy++) for (let dx = -R; dx <= R; dx++) {
+      const xx = x + dx, yy = y + dy;
+      if (xx < 0 || yy < 0 || xx >= X || yy >= Y || outside[yy * X + xx]) { inside = 0; break; }
+    }
+    out[(y * X + x) * 2] = src[y * X + x]; out[(y * X + x) * 2 + 1] = inside || m[y * X + x] ? 255 : 0;
+  }
+}
+
+/* the masks of every axial frame (Z*X*Y, 0/1) and their union (X*Y): the cap draws a frame's dots only inside its mask,
+   and the slice dots are laid out once over the union. ~0.3 s on a laptop, so it runs in the worker with the rest. */
+export function sliceMasks({ data, dims: [X, Y, Z] }) {
+  const n = X * Y, mask = new Uint8Array(n * Z), union = new Uint8Array(n), tmp = new Uint8Array(n * 2);
+  for (let z = 0; z < Z; z++) {
+    capFrame(data.subarray(z * n, (z + 1) * n), X, Y, tmp);
+    for (let i = 0; i < n; i++) { const v = tmp[i * 2 + 1] ? 1 : 0; mask[z * n + i] = v; union[i] |= v; }
+  }
+  return { mask, union };
+}

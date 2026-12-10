@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Портфолио Артема</title>
-<meta name="description" content="Артем Ли, продуктовый дизайнер: 6 лет в MedTech, Life Sciences и Biotech. Кейсы НаПоправку и Syngenta, карьера и контакты.">
+<title>Артём Ли. Продуктовый дизайнер</title>
+<meta name="description" content="Артем Ли, продуктовый дизайнер с 7 годами опыта в MedTech, Life Sciences и Biotech. Кейсы НаПоправку и Syngenta, карьера и контакты.">
 <link rel="icon" href="favicon.ico?v=2" sizes="48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=2">
 <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png?v=2">
@@ -178,8 +178,9 @@ body::after {
   font-size: clamp(1.5rem, 2.05vw, 2.75rem); line-height: 1.3; letter-spacing: -0.01em;
 }
 .intro h1 .nw { white-space: nowrap; }
-.intro h1 { display: flex; flex-direction: column; align-items: flex-start; }  /* two lines: «Привет! Меня ⭐ зовут» / «Артём и я дизайнер» */
+.intro h1 { display: flex; flex-direction: column; align-items: flex-start; }  /* three lines: «Артём ⭐ Ли.» / «Продуктовый дизайнер» / «с 7 годами опыта» */
 .h1-l1 { display: block; white-space: nowrap; }
+.h1-l2 { display: flex; flex-direction: column; align-items: inherit; }  /* «Продуктовый дизайнер» / «с 7 годами опыта»: always two lines */
 .hello-badge { display: inline-block; width: 2.3em; height: 2.3em; margin: -0.3em 0.15em; vertical-align: middle; }  /* small enough not to touch «дизайнер» below */
 .hello-badge video {
   display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none;
@@ -759,8 +760,8 @@ body::after {
 
 <main class="content" id="top">
   <section class="intro" aria-labelledby="intro-title">
-    <h1 id="intro-title"><span class="h1-l1"><span class="nw">Привет! Меня</span> <span class="hello-badge" aria-hidden="true"><video src="media/star.mp4?v=2" poster="media/star-poster.jpg?v=2" width="640" height="640" autoplay muted loop playsinline disablepictureinpicture preload="auto"></video></span> <span class="nw">зовут</span></span> <span class="nw">Артём и я дизайнер</span></h1>
-    <p class="bio">Уже 6&nbsp;лет занимаюсь продуктовым дизайном, специализируюсь на&nbsp;MedTech, Life Sciences и&nbsp;Biotech. Работаю в&nbsp;компании по&nbsp;поиску врачей и&nbsp;телемеда <a class="co" href="https://napopravku.ru/" target="_blank" rel="noopener">НаПоправку<span class="co-icon" aria-hidden="true"><img src="logos/napopravku.svg" alt="" width="20" height="20" onerror="this.remove()"><b>Н</b></span></a>. До&nbsp;этого работал в&nbsp;LifeScience проекте <a class="co" href="https://www.syngentagroup.com/" target="_blank" rel="noopener">Syngenta<span class="co-icon" aria-hidden="true"><img src="logos/syngenta.svg" alt="" width="20" height="20" onerror="this.remove()"><b>S</b></span></a> в&nbsp;компании <a class="co" href="https://www.epam.com/" target="_blank" rel="noopener">EPAM<span class="co-icon" aria-hidden="true"><img src="logos/epam.svg" alt="" width="20" height="20" onerror="this.remove()"><b>E</b></span></a>. Создаю продукты и&nbsp;сервисы, которые удобны людям и&nbsp;помогают бизнесу достигать целей.</p>
+    <h1 id="intro-title"><span class="h1-l1"><span class="nw">Артём</span> <span class="hello-badge" aria-hidden="true"><video src="media/star.mp4?v=2" poster="media/star-poster.jpg?v=2" width="640" height="640" autoplay muted loop playsinline disablepictureinpicture preload="auto"></video></span> <span class="nw">Ли.</span></span> <span class="h1-l2"><span class="nw">Продуктовый дизайнер</span> <span class="nw">с&nbsp;7&nbsp;годами опыта</span></span></h1>
+    <p class="bio">Специализируюсь на&nbsp;MedTech, Life Sciences и&nbsp;Biotech. Сейчас работаю в&nbsp;<a class="co" href="https://napopravku.ru/" target="_blank" rel="noopener">НаПоправку<span class="co-icon" aria-hidden="true"><img src="logos/napopravku.svg" alt="" width="20" height="20" onerror="this.remove()"><b>Н</b></span></a>: поиск врачей и&nbsp;телемедицина. До&nbsp;этого работал в&nbsp;<a class="co" href="https://www.epam.com/" target="_blank" rel="noopener">EPAM<span class="co-icon" aria-hidden="true"><img src="logos/epam.svg" alt="" width="20" height="20" onerror="this.remove()"><b>E</b></span></a> на&nbsp;проектах <a class="co" href="https://www.syngentagroup.com/" target="_blank" rel="noopener">Syngenta<span class="co-icon" aria-hidden="true"><img src="logos/syngenta.svg" alt="" width="20" height="20" onerror="this.remove()"><b>S</b></span></a>. Создаю продукты, которые удобны людям и&nbsp;приносят пользу бизнесу.</p>
     <div class="brain-slot" aria-hidden="true"></div>  <!-- desktop: the brain's place under the bio; the brain (.brain-col) is laid over it -->
   </section>
 
@@ -1202,15 +1203,13 @@ body::after {
 </script>
 <script type="module">
   // BrainTM: scrolling the projects moves the axial slice from the top of the brain down.
-  import { mountBrainHero } from "./brain/brain-hero.js?v=30";
+  import { mountBrainHero } from "./brain/brain-hero.js?v=31";
   const root = document.getElementById("brain");
   const counter = document.getElementById("slice-counter");
   const tlN = document.getElementById("tl-n");
   // phones draw the brain smaller, so fewer dots give the same density (and a quicker start); both copies share them
   const dots = matchMedia("(min-width: 768px)").matches ? 400000 : 180000;
-  const motion = new URLSearchParams(location.search).get("slices") || "";  // prototype: ?slices=tilt,sweep,stack,probe
-  const cap = new URLSearchParams(location.search).get("cap") || "";  // prototype: ?cap=points etc., the popup brain gets it too
-  const hero = mountBrainHero(root, { dataUrl: "brain/data/", points: dots, motion, cap });
+  const hero = mountBrainHero(root, { dataUrl: "brain/data/", points: dots });
   let count = 0, last = 0;
   let miniHero = null, popFull = false, popF = 0;  // in the popup the slice follows its own timeline (popF 0 = whole brain), not the scroll
   const apply = () => { if (!count) return; const n = count - last * (count - 1); hero.setSlice(n); if (miniHero) miniHero.setSlice(popFull ? count - popF * (count - 1) : n); };
@@ -1282,7 +1281,7 @@ body::after {
   let colVisible = true, colAbove = false, isOpen = false, closeTimer = 0, popAnim = null;
   const ensureMini = () => {
     if (miniHero) return;
-    miniHero = mountBrainHero(mini, { dataUrl: "brain/data/", points: dots, intro: phone.matches, motion, cap });  // desktop: it only ever shows up in the popup, already assembled
+    miniHero = mountBrainHero(mini, { dataUrl: "brain/data/", points: dots, intro: phone.matches });  // desktop: it only ever shows up in the popup, already assembled
     miniHero.setPaused(true);  // loads now, starts drawing (and assembling) when it first appears
     apply();
   };
