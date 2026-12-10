@@ -218,12 +218,41 @@ const capFrag = /* glsl */`
       col *= 0.82 + 0.18 * (1.0 - behind * 0.6) + 0.55 * band;
       col += uTint * band * 0.12 + gr * 0.07 * (0.4 + g);
     }
-    if (uMode > 3.5) {                         // pulse: each heartbeat sends a faint wave of perfusion across the tissue
+    if (uMode > 4.5) { col = uDark + uTint * (0.04 * g + rim * 0.3); a = smoothstep(0.3, 0.7, s.g) * 0.92; }   // points: the plane only hides the inside
+    else if (uMode > 3.5) {                         // pulse: each heartbeat sends a faint wave of perfusion across the tissue
       float d = length((vUv - 0.5) * vec2(1.0, uTexel.x / uTexel.y));
       float rr = uBeatPh * 0.75, ring = exp(-pow((d - rr) / 0.05, 2.0)) * (1.0 - uBeatPh);
       col *= 1.0 + (0.35 * ring + 0.18 * uBeat) * smoothstep(0.25, 0.8, g);
     }
     gl_FragColor = vec4(col, a);
+  }`;
+
+// Slice points (prototype ?cap=points): the MRI frame drawn as dots like the cloud. Each dot has a fixed spot on the plane,
+// reads the frame (two neighbouring frames mixed) at it, and takes its size and brightness from the intensity there.
+const spVert = /* glsl */`
+  attribute vec2 aUv; attribute float aH;
+  uniform sampler2D uSlice, uSlice2; uniform float uMix, uTime, uSize, uPixelRatio, uOpacity; uniform vec2 uPlane;
+  uniform vec3 uColor, uColorDeep;
+  varying vec3 vColor; varying float vAlpha;
+  void main() {
+    vec2 uv = aUv + 0.0018 * vec2(sin(uTime * 0.7 + aH * 40.0), cos(uTime * 0.6 + aH * 25.0));
+    vec2 s = mix(texture(uSlice, uv).rg, texture(uSlice2, uv).rg, uMix);
+    float m = smoothstep(0.3, 0.7, s.g), b = smoothstep(0.08, 0.9, s.r);
+    vec4 mv = modelViewMatrix * vec4((uv - 0.5) * uPlane, 0.0, 1.0);
+    gl_Position = projectionMatrix * mv;
+    float tw = 0.75 + 0.25 * sin(uTime * (2.0 + 5.0 * aH) + aH * 6.283);
+    vColor = mix(uColorDeep, uColor, b) * (0.8 + 0.6 * b) * tw;
+    vAlpha = m * (0.06 + 0.94 * b * b) * uOpacity;
+    gl_PointSize = max(1.0, uSize * uPixelRatio * (0.55 + 0.7 * b) / -mv.z);
+    if (m < 0.05) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+  }`;
+const spFrag = /* glsl */`
+  precision mediump float;
+  varying vec3 vColor; varying float vAlpha;
+  void main() {
+    vec2 q = gl_PointCoord - 0.5; float r = dot(q, q) * 4.0;
+    if (r > 1.0) discard;
+    gl_FragColor = vec4(vColor, (1.0 - smoothstep(0.15, 1.0, r)) * vAlpha);
   }`;
 
 // Tone map of the summed dots: hue kept, brightness 1 - exp(-k * sum), the hottest spots lean to white. Premultiplied out.
@@ -535,7 +564,19 @@ export function mountBrainHero(root, opts = {}) {
     cap = new THREE.Mesh(new THREE.PlaneGeometry(size.x, size.y), capMat(capTex)); capU = cap.material.uniforms;
     capData2 = new Uint8Array(capData.length); capTex2 = new THREE.DataTexture(capData2, dims[0], dims[1], THREE.RGFormat, THREE.UnsignedByteType);
     capTex2.minFilter = capTex2.magFilter = THREE.LinearFilter; capTex2.unpackAlignment = 1; capU.uSlice2.value = capTex2;
-    capU.uMode.value = ({ dots: 1, scan: 2, morph: 3, pulse: 4 })[opts.cap] || 0;
+    capU.uMode.value = ({ dots: 1, scan: 2, morph: 3, pulse: 4, points: 5 })[opts.cap] || 0;
+    if (capU.uMode.value === 5) {
+      const n = Math.round((opts.points ?? 400000) * 0.3), uv = new Float32Array(n * 2), hh = new Float32Array(n);
+      for (let i = 0; i < n; i++) { uv[i * 2] = Math.random(); uv[i * 2 + 1] = Math.random(); hh[i] = Math.random(); }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('aUv', new THREE.BufferAttribute(uv, 2)); g.setAttribute('aH', new THREE.BufferAttribute(hh, 1));
+      g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+      const sp = new THREE.Points(g, new THREE.ShaderMaterial({ vertexShader: spVert, fragmentShader: spFrag,
+        uniforms: { uSlice: capU.uSlice, uSlice2: capU.uSlice2, uMix: capU.uMix, uTime: capTime, uSize: { value: C.dotSize * 1.15 }, uPixelRatio: layers[0].uPixelRatio,
+                    uOpacity: { value: 1.2 }, uPlane: { value: new THREE.Vector2(size.x, size.y) }, uColor: { value: new THREE.Color(C.gm) }, uColorDeep: { value: new THREE.Color(C.wm) } },
+        transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending }));
+      sp.frustumCulled = false; sp.renderOrder = 4.5; sp.position.z = 0.0015; cap.add(sp);
+    }
     cap.renderOrder = 4; cap.visible = false; frame.add(cap);
     for (let k = 0; k < 2; k++) {   // ghost frames: no depth test so they read through the dots, additive so they never darken them
       const data = new Uint8Array(dims[0] * dims[1] * 2), tex = new THREE.DataTexture(data, dims[0], dims[1], THREE.RGFormat, THREE.UnsignedByteType);
@@ -729,7 +770,7 @@ export function mountBrainHero(root, opts = {}) {
     cap.visible = true; cap.position.z = (zf - 0.5) * size.z - 0.0015;
     cap.updateWorldMatrix(true, false);
     cutPlane.setFromNormalAndCoplanarPoint(up.set(0, 0, 1).transformDirection(cap.matrixWorld).negate(), pt.setFromMatrixPosition(cap.matrixWorld));
-    if (capU.uMode.value === 3) {   // morph: the cap sits between two MRI frames and drifts ±0.7 of a frame, so the anatomy slowly shifts
+    if (capU.uMode.value === 3 || capU.uMode.value === 5) {   // morph: the cap sits between two MRI frames and drifts ±0.7 of a frame, so the anatomy slowly shifts
       const zc = THREE.MathUtils.clamp(zf * Z - 0.5 + (prefersReduced ? 0 : 0.7 * Math.sin(capTime.value * 0.9)), 0, Z - 1.001);
       const z0 = Math.floor(zc); capU.uMix.value = zc - z0;
       if (z0 !== capZ) { getFrame(z0, capData); capTex.needsUpdate = true; capZ = z0; }
