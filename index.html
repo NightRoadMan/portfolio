@@ -242,20 +242,19 @@ body::after {
 .cover.is-showcases { background: #f4f4f4; container-type: inline-size; }
 .sc-layer { position: absolute; inset: 0; width: 100%; height: 100%; }
 .sc-scr { position: absolute; overflow: hidden; width: 23.094%; height: 80.335%; border-radius: 12.687% / 5.835%; background: var(--sc-bg); }
-.sc-scr.is-dark { left: 48.901%; top: 6.869%; --sc-bg: #0d0d0d; --sc-glass: rgb(26 26 28 / 0.35); --sc-bar: rgb(26 26 26 / 0.72); }
-.sc-scr.is-light { left: 27.991%; top: 12.735%; --sc-bg: #f4f5f6; --sc-glass: rgb(244 245 246 / 0.45); --sc-bar: rgb(244 245 246 / 0.72); }
+.sc-scr.is-dark { left: 48.901%; top: 6.869%; --sc-bg: #0d0d0d; --sc-glass: rgb(26 26 28 / 0.35); }
+.sc-scr.is-light { left: 27.991%; top: 12.735%; --sc-bg: #f4f5f6; --sc-glass: rgb(244 245 246 / 0.45); }
 .sc-scr > img { position: absolute; left: 0; top: 0; width: 100%; height: auto; display: block; }
 .sc-scr > .sc-top { height: 100%; }
 .sc-feed { will-change: transform; animation: 16s linear infinite paused; }
 .is-dark .sc-feed { animation-name: sc-dark; }
 .is-light .sc-feed { animation-name: sc-light; }
 .cover.is-playing .sc-feed, .cover.is-playing .sc-bar { animation-play-state: running; }
-/* status bar: the time and icons are in the top layer, the band under them is translucent with a live blur.
-   It is screen-sized with the screen's own radius and clipped to the bar height: a blurred layer ignores
-   the parent's rounded clip, its own radius and clip-path it keeps. The light app shows it once the feed moves. */
-.sc-bar { position: absolute; inset: 0; border-radius: inherit; clip-path: inset(0 0 94.966% 0);
-  background: var(--sc-bar); -webkit-backdrop-filter: blur(10px) saturate(1.5); backdrop-filter: blur(10px) saturate(1.5); }
-.is-light .sc-bar { opacity: 0; animation: sc-light-bar 16s linear infinite paused; }
+/* the light app's status bar sits on its photo; once the feed moves, a solid band keeps the time readable.
+   No backdrop-filter here: a blurred layer escapes the screen's rounded clip and shows a square corner. */
+.sc-bar { position: absolute; left: 0; top: 0; width: 100%; height: 5.034%; opacity: 0;
+  background: rgb(244 245 246 / 0.97);
+  animation: sc-light-bar 16s linear infinite paused; }
 /* tab bar glass: the tint is in the top layer, the blur of what scrolls under it is live */
 .sc-glass { position: absolute; left: 1.866%; top: 90.13%; width: 96.27%; height: 7.094%; border-radius: 999px;
   background: var(--sc-glass); -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4); }
@@ -936,7 +935,7 @@ body::after {
             <div class="loyalty-themes"><span>Горящие<br>слоты</span><span>Запись<br>за баллы</span></div>
           </figure>` : p.cover === "showcases" ? `<figure class="cover is-showcases" aria-hidden="true">
             <img class="sc-layer" src="covers/showcases/base.webp" width="2400" height="1500" alt="" loading="lazy" decoding="async">
-            <div class="sc-scr is-dark"><img class="sc-feed" src="covers/showcases/dark-screen.webp" width="554" height="4836" alt="" loading="lazy" decoding="async"><div class="sc-bar"></div><div class="sc-glass"></div><img class="sc-top" src="covers/showcases/dark-top.webp?v=2" width="554" height="1205" alt="" loading="lazy" decoding="async"></div>
+            <div class="sc-scr is-dark"><img class="sc-feed" src="covers/showcases/dark-screen.webp" width="554" height="4836" alt="" loading="lazy" decoding="async"><div class="sc-glass"></div><img class="sc-top" src="covers/showcases/dark-top.webp" width="554" height="1205" alt="" loading="lazy" decoding="async"></div>
             <img class="sc-layer" src="covers/showcases/light-body.webp" width="2400" height="1500" alt="" loading="lazy" decoding="async">
             <div class="sc-scr is-light"><img class="sc-feed" src="covers/showcases/light-screen.webp" width="554" height="4765" alt="" loading="lazy" decoding="async"><div class="sc-bar"></div><div class="sc-glass"></div><img class="sc-top" src="covers/showcases/light-top.webp" width="554" height="1205" alt="" loading="lazy" decoding="async"></div>
             <img class="sc-layer" src="covers/showcases/cards.webp" width="2400" height="1500" alt="" loading="lazy" decoding="async">
