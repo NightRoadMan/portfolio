@@ -242,21 +242,22 @@ body::after {
 .cover.is-showcases { background: #f4f4f4; container-type: inline-size; }
 .sc-layer { position: absolute; inset: 0; width: 100%; height: 100%; }
 .sc-scr { position: absolute; overflow: hidden; width: 23.094%; height: 80.335%; border-radius: 12.687% / 5.835%; background: var(--sc-bg); }
-.sc-scr.is-dark { left: 48.901%; top: 6.869%; --sc-bg: #0d0d0d; }
-.sc-scr.is-light { left: 27.991%; top: 12.735%; --sc-bg: #f4f5f6; }
+.sc-scr.is-dark { left: 48.901%; top: 6.869%; --sc-bg: #0d0d0d; --sc-glass: rgb(26 26 28 / 0.35); }
+.sc-scr.is-light { left: 27.991%; top: 12.735%; --sc-bg: #f4f5f6; --sc-glass: rgb(244 245 246 / 0.45); }
 .sc-scr > img { position: absolute; left: 0; top: 0; width: 100%; height: auto; display: block; }
 .sc-scr > .sc-top { height: 100%; }
 .sc-feed { will-change: transform; animation: 16s linear infinite paused; }
 .is-dark .sc-feed { animation-name: sc-dark; }
 .is-light .sc-feed { animation-name: sc-light; }
 .cover.is-playing .sc-feed, .cover.is-playing .sc-bar { animation-play-state: running; }
-/* the light app's status bar sits on its photo; once the feed moves, a frosted band keeps the time readable */
+/* the light app's status bar sits on its photo; once the feed moves, a solid band keeps the time readable.
+   No backdrop-filter here: a blurred layer escapes the screen's rounded clip and shows a square corner. */
 .sc-bar { position: absolute; left: 0; top: 0; width: 100%; height: 5.034%; opacity: 0;
-  background: rgb(244 245 246 / 0.82); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  background: rgb(244 245 246 / 0.97);
   animation: sc-light-bar 16s linear infinite paused; }
 /* tab bar glass: the tint is in the top layer, the blur of what scrolls under it is live */
 .sc-glass { position: absolute; left: 1.866%; top: 90.13%; width: 96.27%; height: 7.094%; border-radius: 999px;
-  -webkit-backdrop-filter: blur(6px) saturate(1.3); backdrop-filter: blur(6px) saturate(1.3); }
+  background: var(--sc-glass); -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4); }
 /* iOS-like scroll: quick start, long settle (ease-out), then a pause on each block; back to top like a status-bar tap */
 @keyframes sc-dark {
   0%, 10% { transform: translateY(0); animation-timing-function: cubic-bezier(.3,0,.1,1); }
