@@ -380,6 +380,9 @@ export function mountBrainHero(root, opts = {}) {
   const el = { stage: q('[data-stage]'), loader: q('[data-loader]'), ticks: q('[data-ticks]'), handle: q('[data-handle]'), readout: q('[data-readout]'), reset: q('[data-reset]') };
   const prefersReduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   // touches borrowed from brain.jonny.design, all on; opts.features turns single ones off ({ beat: false, ... })
+  // slice motion (prototype): tilt = lean the cut towards the viewer, sweep = idle scanner pass, stack = lifted plates above the cut,
+  // probe = the slice under the mouse shows through the brain. opts.motion: 'tilt,sweep' etc.
+  const M = new Set(String(opts.motion || '').split(',').filter(Boolean));
   const L = { beat: true, flow: true, sharp: true, grey: false, perf: true, grab: true, breathe: true, dock: true, ghost: true, step: true, spin: true, ...(opts.features || {}) };
 
   if (!document.createElement('canvas').getContext('webgl2')) {
@@ -434,9 +437,18 @@ export function mountBrainHero(root, opts = {}) {
     intro: 0, pointerOn: 0, pointerIdle: 9,
     zoom: 1, zoomTarget: 1, follow: 0,
     grab: 1, calm: 0, mt: 0, wNext: 3, wT: 9, wN: 1, wDir: [0, 0], hover: -1, ghostIdx: -1, stepTarget: null, stepAcc: 0, stepFast: false, pend: null, lastInput: 0,
+    cutTilt: 0, sweepW: 0, sweepT: 0, sliceInT: 0, lastTgt: -1, sEff: 1, prevEff: 1,
     look: 0, lookIdle: 99, lookBlock: 0, px: 0, py: 0, lp: 0,   // look at the mouse: weight, time since the mouse moved, pause after a drag, pointer, pitch offset
   };
   let baseZ = 3.3, dotMul = 1;   // dotMul: live dot-size factor for transitions (setDot)
+  const frameCache = new Map();   // z -> RG frame, so a sweep or a stack never runs capFrame twice for one z
+  const getFrame = (z, out) => {
+    let f = frameCache.get(z);
+    if (!f) { f = new Uint8Array(out.length); capFrame(volData.subarray(z * dims[0] * dims[1], (z + 1) * dims[0] * dims[1]), dims[0], dims[1], f); frameCache.set(z, f); }
+    out.set(f);
+  };
+  const zOf = f => { const zf = 0.03 + f * 0.97; return [zf, Math.min(dims[2] - 1, Math.max(0, Math.round(zf * dims[2] - 0.5)))]; };
+  const stack = [];
   if (opts.intro === false) { S.intro = 3; fx.uAssemble.value = 0; }   // no assembly: the brain is simply there
 
   async function init() {
@@ -499,6 +511,13 @@ export function mountBrainHero(root, opts = {}) {
       ghost.push({ m, data, tex, idx: -1, a: 0, target: 0 });
     }
 
+    if (M.has('stack')) for (let k = 0; k < 4; k++) {   // plates: the last cut-off slices, lifted above the cut
+      const data = new Uint8Array(dims[0] * dims[1] * 2), tex = new THREE.DataTexture(data, dims[0], dims[1], THREE.RGFormat, THREE.UnsignedByteType);
+      tex.minFilter = tex.magFilter = THREE.LinearFilter; tex.unpackAlignment = 1;
+      const m = new THREE.Mesh(cap.geometry, capMat(tex)); m.material.blending = THREE.AdditiveBlending; m.material.depthTest = false;
+      m.renderOrder = 6; m.visible = false; frame.add(m);
+      stack.push({ m, data, tex, z: -1, lift: 0 });
+    }
     S.count = Math.round(dims[2] * vol.mm / 2.8);   // one tick per 2.8 mm, whatever the voxel size
     S.slice = S.sliceTarget = S.sliceFloat = S.prevSlice = S.count;
     buildTicks(); updateNav(); resize();
@@ -573,7 +592,18 @@ export function mountBrainHero(root, opts = {}) {
     onUp0();
   };
   const onUp0 = () => { if (S.dragging) { S.dragging = false; el.stage.classList.remove('dragging'); S.idle = 0; S.lookBlock = 1.2; if (performance.now() - S.lastT > 90) S.vel = 0; } };  // let a fling play out before the brain looks back at the mouse  // a pause before release stops the fling
-  const onLeave = () => { S.pointerOn = 0; };
+  const onLeave = () => { S.pointerOn = 0; if (M.has('probe')) S.hover = -1; };
+  const _a = new THREE.Vector3(), _b = new THREE.Vector3();
+  const onProbe = e => {
+    if (!M.has('probe') || e.pointerType !== 'mouse' || S.dragging || !cap) return;
+    const fr = cap.parent, r = el.stage.getBoundingClientRect();
+    _a.set(0, 0, (0.03 + 0.97 - 0.5) * size.z); _b.set(0, 0, (0.03 - 0.5) * size.z);   // top and bottom of the brain on screen
+    fr.localToWorld(_a).project(camera); fr.localToWorld(_b).project(camera);
+    const yt = r.top + (1 - _a.y) / 2 * r.height, yb = r.top + (1 - _b.y) / 2 * r.height;
+    const t = (e.clientY - yt) / (yb - yt);
+    S.hover = t < -0.04 || t > 1.04 ? -1 : Math.round((1 - THREE.MathUtils.clamp(t, 0, 1)) * (S.count - 1));
+  };
+  el.stage.addEventListener('pointermove', onProbe);
   const onKey = e => { if (e.key === 'ArrowLeft') S.yaw -= 0.15; if (e.key === 'ArrowRight') S.yaw += 0.15; };
   el.stage.addEventListener('pointerdown', onDown); el.stage.addEventListener('pointermove', onMove);
   el.stage.addEventListener('pointerup', onUp); el.stage.addEventListener('pointercancel', onUp);
@@ -665,7 +695,7 @@ export function mountBrainHero(root, opts = {}) {
     cap.visible = true; cap.position.z = (zf - 0.5) * size.z - 0.0015;
     cap.updateWorldMatrix(true, false);
     cutPlane.setFromNormalAndCoplanarPoint(up.set(0, 0, 1).transformDirection(cap.matrixWorld).negate(), pt.setFromMatrixPosition(cap.matrixWorld));
-    if (z !== capZ) { capFrame(volData.subarray(z * X * Y, (z + 1) * X * Y), X, Y, capData); capTex.needsUpdate = true; capZ = z; }
+    if (z !== capZ) { getFrame(z, capData); capTex.needsUpdate = true; capZ = z; }
   }
   // ghost: the slice under the mouse on the scale, translucent; when the mouse moves on, the old one fades out (~110 ms)
   function updateGhost(dt) {
@@ -676,7 +706,7 @@ export function mountBrainHero(root, opts = {}) {
       a.idx = want; a.a = want >= 0 ? Math.max(a.a * 0.5, 0) : 0; a.target = want >= 0 ? 1 : 0;
       if (want >= 0) {
         const [X, Y, Z] = dims, f = want / (S.count - 1), zf = 0.03 + f * 0.97, z = Math.min(Z - 1, Math.max(0, Math.round(zf * Z - 0.5)));
-        capFrame(volData.subarray(z * X * Y, (z + 1) * X * Y), X, Y, a.data); a.tex.needsUpdate = true; a.m.position.z = (zf - 0.5) * size.z;
+        getFrame(z, a.data); a.tex.needsUpdate = true; a.m.position.z = (zf - 0.5) * size.z;
       }
       S.ghostIdx = want;
     }
@@ -789,13 +819,46 @@ export function mountBrainHero(root, opts = {}) {
     }
     S.slice += (S.sliceTarget - S.slice) * Math.min(1, dt * (S.stepTarget != null ? 28 : 10));
     if (Math.abs(S.sliceTarget - S.slice) < 0.002) S.slice = S.sliceTarget;
-    const sv = (S.slice - S.prevSlice) / dt; S.prevSlice = S.slice;
+    // sweep: when the whole brain has sat still for 2.5 s, a scanner pass runs down through the brain and back (never with reduced motion)
+    if (S.sliceTarget !== S.lastTgt) { S.lastTgt = S.sliceTarget; S.sliceInT = now; }
+    let sEff = S.slice;
+    if (M.has('sweep') && !prefersReduced) {
+      const idle = now - S.sliceInT > 2500 && S.stepTarget == null && !S.navDrag && !S.dragging && S.sliceTarget >= S.count - 4 && Math.abs(S.sliceTarget - S.slice) < 0.01;   // only on the whole brain (hero): in the projects the cut is the scroll's
+      S.sweepW = ease(S.sweepW, idle ? 1 : 0, dt, 1.5, 8);
+      if (S.sweepW > 0.001) {
+        S.sweepT += dt;
+        const P = 11, ph = (S.sweepT % P) / P;                   // 11 s: down for ~5 s, back up, a short rest at the top
+        const w = ph < 0.85 ? 0.5 - 0.5 * Math.cos(Math.PI * 2 * ph / 0.85) : 0;
+        sEff = S.slice - S.sweepW * Math.min(S.slice - 1, S.count * 0.55) * w;
+      } else S.sweepT = 0;
+    }
+    S.sEff = sEff;
+    const sv = (sEff - S.prevSlice) / dt; S.prevSlice = sEff;
     S.sliceEnergy = ease(S.sliceEnergy, Math.min(1, Math.abs(sv) / 25), dt, 10, 1.3);
     fx.uSliceEnergy.value = THREE.MathUtils.smoothstep(S.sliceEnergy, 0, 1); fx.uSliceVel.value = sv;
-    const f = (S.slice - 1) / (S.count - 1), clipZ = f >= 0.999 ? 10 : (-0.47 + f * 0.97) * size.z;
+    const f = (sEff - 1) / (S.count - 1), clipZ = f >= 0.999 ? 10 : (-0.47 + f * 0.97) * size.z;
     for (const u of layers) u.uClipZ.value = clipZ;
     shellU.uClipZ.value = clipZ; shellU.uOpacity.value = C.shellOpacity * (renderer._bhG ?? 1) * (1 - fx.uAssemble.value);
+    if (M.has('tilt')) {   // lean the brain forward while it is cut, so the MRI frame faces the viewer instead of lying edge-on
+      const tgt = f < 0.999 ? 0.36 * THREE.MathUtils.smoothstep((S.count - sEff) / 4, 0, 1) : 0;
+      S.cutTilt += (tgt - S.cutTilt) * Math.min(1, dt * 2.2);
+      tilt.rotation.x += S.cutTilt;
+    }
     updateCap(f); updateNav(); updateGhost(dt);
+    if (stack.length) {    // the 4 slices above the cut (every 3rd), lifted apart; faster scrolling spreads them further
+      const on = f < 0.999, spread = 0.028 + 0.05 * fx.uSliceEnergy.value;
+      stack.forEach((p, k) => {
+        const s = sEff + (k + 1) * 3, ff = (s - 1) / (S.count - 1);
+        const vis = on && ff < 1;
+        p.lift += ((vis ? spread * (k + 1) : 0) - p.lift) * Math.min(1, dt * 6);
+        p.m.visible = vis;
+        if (!vis) return;
+        const [zf, z] = zOf(ff);
+        if (z !== p.z) { getFrame(z, p.data); p.tex.needsUpdate = true; p.z = z; }
+        p.m.position.z = (zf - 0.5) * size.z + p.lift;
+        const u = p.m.material.uniforms; u.uOpacity.value = 0.3 * (1 - k / 4.5) * THREE.MathUtils.smoothstep((S.count - sEff) / 3, 0, 1); u.uSharp.value = capU.uSharp.value;
+      });
+    }
 
     dust.rotation.y += dt * 0.02; dust.position.copy(tilt.position);
     draw();
