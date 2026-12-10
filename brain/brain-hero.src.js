@@ -887,7 +887,9 @@ export function mountBrainHero(root, opts = {}) {
     if (Math.abs(S.sliceTarget - S.slice) < 0.002) S.slice = S.sliceTarget;
     const sv = (S.slice - S.prevSlice) / dt; S.prevSlice = S.slice;
     S.sliceEnergy = ease(S.sliceEnergy, Math.min(1, Math.abs(sv) / 25), dt, 10, 1.3);
-    fx.uSliceEnergy.value = THREE.MathUtils.smoothstep(S.sliceEnergy, 0, 1); fx.uSliceVel.value = sv;
+    // the old scroll kick (dots by the cut flare and jump across it for ~1 s) made the cut's outline grow or vanish a second
+    // after scrolling stopped; with the slice drawn as dots it stays off, so the outline holds still
+    fx.uSliceEnergy.value = L.dotSlice ? 0 : THREE.MathUtils.smoothstep(S.sliceEnergy, 0, 1); fx.uSliceVel.value = sv;
     const f = (S.slice - 1) / (S.count - 1), clipZ = f >= 0.999 ? 10 : (-0.47 + f * 0.97) * size.z;
     for (const u of layers) u.uClipZ.value = clipZ;
     shellU.uClipZ.value = clipZ; shellU.uOpacity.value = C.shellOpacity * (renderer._bhG ?? 1) * (1 - fx.uAssemble.value);
