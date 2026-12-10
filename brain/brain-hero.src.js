@@ -179,11 +179,14 @@ const capVert = /* glsl */`
 // Slice cap: the axial MRI frame. R = intensity, G = filled brain mask (so the ventricles read black, not see-through).
 const capFrag = /* glsl */`
   precision mediump float;
-  uniform sampler2D uSlice; uniform vec3 uTint, uDark; uniform float uOpacity, uSharp, uGrey;
+  uniform sampler2D uSlice, uSlice2; uniform vec3 uTint, uDark; uniform float uOpacity, uSharp, uGrey;
   uniform vec2 uTexel;
+  uniform float uMode, uTime, uMix, uBeat, uBeatPh;   // live cap (prototype): 1 dots, 2 scan, 3 morph, 4 pulse
   varying vec2 vUv;
+  float h21(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
   void main() {
     vec2 s = texture2D(uSlice, vUv).rg;
+    if (uMode > 2.5 && uMode < 3.5) s = mix(s, texture2D(uSlice2, vUv).rg, uMix);   // morph: in between two MRI frames
     float a = smoothstep(0.3, 0.7, s.g) * uOpacity;
     if (a < 0.01) discard;
     // unsharp mask on 4 neighbours, the native frame reads crisp instead of soft
@@ -195,6 +198,31 @@ const capFrag = /* glsl */`
     vec3 col = mix(uDark, uTint, g * g * (3.0 - 2.0 * g)) + uTint * rim * 0.35;
     float gr = smoothstep(0.06, 0.92, r);
     col = mix(col, vec3(gr * gr * (3.0 - 2.0 * gr)) * 0.95 + vec3(0.02, 0.05, 0.04) * (1.0 - gr) + uTint * rim * 0.12, uGrey);   // plain grey, like the film
+    if (uMode > 0.5 && uMode < 1.5) {          // dots: the frame drawn in the cloud's own language, a stipple that twinkles
+      vec2 N = vec2(1.0 / uTexel.x, 1.0 / uTexel.y) * 0.4;
+      vec2 c = floor(vUv * N), q = fract(vUv * N) - 0.5;
+      vec2 cu = (c + 0.5) / N;
+      float ri = texture2D(uSlice, cu).r, h = h21(c);
+      vec2 jit = (vec2(h, h21(c + 7.3)) - 0.5) * 0.35 + 0.08 * vec2(sin(uTime * 1.3 + h * 40.0), cos(uTime * 1.1 + h * 30.0));
+      float rad = 0.16 + 0.34 * smoothstep(0.08, 0.9, ri);
+      float d = length(q - jit);
+      float dotm = 1.0 - smoothstep(rad - 0.12, rad + 0.04, d);
+      float tw = 0.7 + 0.3 * sin(uTime * (2.0 + 4.0 * h) + h * 6.283);
+      col = mix(uDark, uTint, smoothstep(0.05, 0.85, ri)) * (0.55 + 0.6 * dotm * tw) + uTint * rim * 0.35;
+      a *= 0.45 + 0.55 * dotm;
+    }
+    if (uMode > 1.5 && uMode < 2.5) {          // scan: live acquisition, grain refreshing at 24 fps and a readout band crossing the frame
+      float gr = h21(floor(vUv / uTexel) + floor(uTime * 24.0)) - 0.5;
+      float y = fract(uTime / 3.4) * 1.3 - 0.15, dy = vUv.y - y;
+      float band = exp(-dy * dy / 0.0012), behind = smoothstep(0.0, 0.25, -dy) * step(dy, 0.0);
+      col *= 0.82 + 0.18 * (1.0 - behind * 0.6) + 0.55 * band;
+      col += uTint * band * 0.12 + gr * 0.07 * (0.4 + g);
+    }
+    if (uMode > 3.5) {                         // pulse: each heartbeat sends a faint wave of perfusion across the tissue
+      float d = length((vUv - 0.5) * vec2(1.0, uTexel.x / uTexel.y));
+      float rr = uBeatPh * 0.75, ring = exp(-pow((d - rr) / 0.05, 2.0)) * (1.0 - uBeatPh);
+      col *= 1.0 + (0.35 * ring + 0.18 * uBeat) * smoothstep(0.25, 0.8, g);
+    }
     gl_FragColor = vec4(col, a);
   }`;
 
@@ -429,6 +457,8 @@ export function mountBrainHero(root, opts = {}) {
   const pulse = { value: 0 }, flow = { value: L.flow ? 1 : 0 };
   let ghost = [], capU;   // two ghost frames (current + fading trail) for the slice under the mouse
   const layers = [];          // point-layer uniforms that follow the slice clip
+  let capTex2, capData2, capZ2 = -1;
+  const capTime = { value: 0 };   // the live cap's clock: stands still with reduced motion
   let dims, size, cap, capTex, capData, volData, capZ = -1, dust, shellU, raf = 0, destroyed = false;
 
   const S = {
@@ -499,9 +529,13 @@ export function mountBrainHero(root, opts = {}) {
     const capMat = tex => new THREE.ShaderMaterial({
       vertexShader: capVert, fragmentShader: capFrag, transparent: true, depthWrite: false, side: THREE.DoubleSide,
       uniforms: { uSlice: { value: tex }, uTint: { value: new THREE.Color(C.cap) }, uDark: { value: new THREE.Vector3(...C.capDark) }, uOpacity: { value: C.capOpacity },
-                  uSharp: { value: L.sharp ? 1.1 : 0 }, uGrey: { value: L.grey ? 1 : 0 }, uTexel: { value: new THREE.Vector2(1 / dims[0], 1 / dims[1]) } },
+                  uSharp: { value: L.sharp ? 1.1 : 0 }, uGrey: { value: L.grey ? 1 : 0 }, uTexel: { value: new THREE.Vector2(1 / dims[0], 1 / dims[1]) },
+                  uSlice2: { value: tex }, uMode: { value: 0 }, uTime: capTime, uMix: { value: 0 }, uBeat: fx.uBeat, uBeatPh: { value: 0 } },
     });
     cap = new THREE.Mesh(new THREE.PlaneGeometry(size.x, size.y), capMat(capTex)); capU = cap.material.uniforms;
+    capData2 = new Uint8Array(capData.length); capTex2 = new THREE.DataTexture(capData2, dims[0], dims[1], THREE.RGFormat, THREE.UnsignedByteType);
+    capTex2.minFilter = capTex2.magFilter = THREE.LinearFilter; capTex2.unpackAlignment = 1; capU.uSlice2.value = capTex2;
+    capU.uMode.value = ({ dots: 1, scan: 2, morph: 3, pulse: 4 })[opts.cap] || 0;
     cap.renderOrder = 4; cap.visible = false; frame.add(cap);
     for (let k = 0; k < 2; k++) {   // ghost frames: no depth test so they read through the dots, additive so they never darken them
       const data = new Uint8Array(dims[0] * dims[1] * 2), tex = new THREE.DataTexture(data, dims[0], dims[1], THREE.RGFormat, THREE.UnsignedByteType);
@@ -695,6 +729,13 @@ export function mountBrainHero(root, opts = {}) {
     cap.visible = true; cap.position.z = (zf - 0.5) * size.z - 0.0015;
     cap.updateWorldMatrix(true, false);
     cutPlane.setFromNormalAndCoplanarPoint(up.set(0, 0, 1).transformDirection(cap.matrixWorld).negate(), pt.setFromMatrixPosition(cap.matrixWorld));
+    if (capU.uMode.value === 3) {   // morph: the cap sits between two MRI frames and drifts ±0.7 of a frame, so the anatomy slowly shifts
+      const zc = THREE.MathUtils.clamp(zf * Z - 0.5 + (prefersReduced ? 0 : 0.7 * Math.sin(capTime.value * 0.9)), 0, Z - 1.001);
+      const z0 = Math.floor(zc); capU.uMix.value = zc - z0;
+      if (z0 !== capZ) { getFrame(z0, capData); capTex.needsUpdate = true; capZ = z0; }
+      if (z0 + 1 !== capZ2) { getFrame(z0 + 1, capData2); capTex2.needsUpdate = true; capZ2 = z0 + 1; }
+      return;
+    }
     if (z !== capZ) { getFrame(z, capData); capTex.needsUpdate = true; capZ = z; }
   }
   // ghost: the slice under the mouse on the scale, translucent; when the mouse moves on, the old one fades out (~110 ms)
@@ -796,6 +837,8 @@ export function mountBrainHero(root, opts = {}) {
     fx.uSpinEnergy.value = THREE.MathUtils.smoothstep(S.spinEnergy, 0, 1);
     fx.uSpin.value = ease(fx.uSpin.value, THREE.MathUtils.clamp(extra / 3, -1, 1), dt, 8, 2.5);
     fx.uTime.value += dt; pulse.value += dt;
+    if (!prefersReduced) capTime.value += dt;
+    if (capU) capU.uBeatPh.value = prefersReduced ? 1 : pulse.value * 0.72 - Math.floor(pulse.value * 0.72);
     S.pointerIdle += dt;
     fx.uPointerStrength.value = ease(fx.uPointerStrength.value, S.pointerOn * (S.pointerIdle < 0.5 ? 1 : 0), dt, 10, 1.6);
     fx.uFocusDepth.value = camera.position.distanceTo(tilt.position) * Math.cos(S.pitch * 0.3);
