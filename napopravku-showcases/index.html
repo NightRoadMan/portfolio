@@ -235,7 +235,6 @@ figure { margin-block: 48px; }
 .fl-view .fl-scroll { top: calc(154 * var(--u)); }
 .fl-list::after { content: ""; position: absolute; inset: 0; z-index: 3; background: rgb(0 0 0 / .14); opacity: 0; pointer-events: none; }
 .fl-det { z-index: 4; background: var(--fl-det); transform: translateX(calc(100% + 40px)); box-shadow: calc(-6 * var(--u)) 0 calc(24 * var(--u)) rgb(0 0 0 / .14); }
-.fl-det .fl-full { top: 0; }
 .fl-hl { position: absolute; left: 0; right: 0; height: calc(86 * var(--u)); z-index: 1; background: var(--fl-hl); opacity: 0; }
 .fl-back { position: absolute; z-index: 3; left: calc(16 * var(--u)); top: calc(52 * var(--u)); width: calc(44 * var(--u)); height: calc(44 * var(--u)); border-radius: 50%; background: var(--fl-press); opacity: 0; }
 .fl-tap {
@@ -256,6 +255,7 @@ figure { margin-block: 48px; }
 .is-a .fl-list { animation-name: flA-list; }
 .is-a .fl-list::after { animation-name: flA-dim; }
 .is-a .fl-det { animation-name: flA-det; }
+.is-a .fl-det .fl-scroll { animation-name: flA-ds; }
 .is-a .fl-hl { animation-name: flA-hl; }
 .is-a .fl-tap.is-row { animation-name: flA-t1; }
 .is-a .fl-tap.is-back { animation-name: flA-t2; }
@@ -269,11 +269,12 @@ figure { margin-block: 48px; }
 .is-b .fl-tap.is-row { animation-name: flB-t1; }
 .is-b .fl-tap.is-back { animation-name: flB-t2; }
 .is-b .fl-back { animation-name: flB-back; }
-/* левый: скролл 1.2–3.0 с, тап 3.5, Move in 3.75–4.3, «назад» 8.6, обратно 8.85–9.4, наверх 10–11.4 */
+/* левый: скролл 1.2–3.0 с, тап 3.5, Move in 3.75–4.3, скролл дерматологов 4.9–6.0 и 6.6–7.8, «назад» 8.6, обратно 8.85–9.4, наверх 10–11.4 */
 @keyframes flA-ls { 0%, 7.5% { transform: none; animation-timing-function: cubic-bezier(.45, .05, .2, 1); } 18.75%, 62.5% { transform: translateY(-45.9%); animation-timing-function: cubic-bezier(.45, .05, .2, 1); } 71.25%, 100% { transform: none; } }
 @keyframes flA-list { 0%, 23.44% { transform: none; animation-timing-function: cubic-bezier(.32, .72, 0, 1); } 26.875%, 55.31% { transform: translateX(-30%); animation-timing-function: cubic-bezier(.32, .72, 0, 1); } 58.75%, 100% { transform: none; } }
 @keyframes flA-dim { 0%, 23.44% { opacity: 0; animation-timing-function: cubic-bezier(.32, .72, 0, 1); } 26.875%, 55.31% { opacity: 1; animation-timing-function: cubic-bezier(.32, .72, 0, 1); } 58.75%, 100% { opacity: 0; } }
 @keyframes flA-det { 0%, 23.44% { transform: translateX(calc(100% + 40px)); animation-timing-function: cubic-bezier(.32, .72, 0, 1); } 26.875%, 55.31% { transform: none; animation-timing-function: cubic-bezier(.32, .72, 0, 1); } 58.75%, 100% { transform: translateX(calc(100% + 40px)); } }
+@keyframes flA-ds { 0%, 30.625% { transform: none; animation-timing-function: cubic-bezier(.45, .05, .2, 1); } 37.5%, 41.25% { transform: translateY(-24.74%); animation-timing-function: cubic-bezier(.45, .05, .2, 1); } 48.75%, 58.75% { transform: translateY(-52.08%); } 58.8%, 100% { transform: none; } }
 @keyframes flA-hl { 0%, 21.56% { opacity: 0; } 22.19%, 58.75% { opacity: 1; } 61.25%, 100% { opacity: 0; } }
 @keyframes flA-t1 { 0%, 20.31% { opacity: 0; transform: scale(1.4); } 21.875% { opacity: 1; transform: scale(1); } 22.5% { opacity: 1; transform: scale(.8); } 23.125% { opacity: .9; transform: scale(.95); } 24.69%, 100% { opacity: 0; transform: scale(1.5); } }
 @keyframes flA-t2 { 0%, 52.19% { opacity: 0; transform: scale(1.4); } 53.75% { opacity: 1; transform: scale(1); } 54.375% { opacity: 1; transform: scale(.8); } 55% { opacity: .9; transform: scale(.95); } 56.56%, 100% { opacity: 0; transform: scale(1.5); } }
@@ -383,7 +384,7 @@ figure { margin-block: 48px; }
         <div class="fl-phone is-a"><span class="fl-btn" style="left: calc(0 * var(--u)); top: calc(160 * var(--u)); height: calc(29 * var(--u));"></span><span class="fl-btn" style="left: calc(0 * var(--u)); top: calc(216 * var(--u)); height: calc(52 * var(--u));"></span><span class="fl-btn" style="left: calc(0 * var(--u)); top: calc(283 * var(--u)); height: calc(52 * var(--u));"></span><span class="fl-btn" style="left: calc(418 * var(--u)); top: calc(229 * var(--u)); height: calc(70 * var(--u));"></span><span class="fl-btn" style="left: calc(418 * var(--u)); top: calc(605 * var(--u)); height: calc(55 * var(--u));"></span><span class="fl-body"></span><span class="fl-glass"></span>
           <div class="fl-screen">
             <div class="fl-view fl-list"><img class="fl-scroll" src="img/fl-light-doc.webp" srcset="img/fl-light-doc-1x.webp 402w, img/fl-light-doc.webp 804w" sizes="(min-width: 1000px) 322px, 34vw" width="804" height="2048" loading="lazy" decoding="async" alt="Экран «Врачи НаПоправку», светлая тема: список специальностей с числом врачей; список прокручивается до дерматолога"><span class="fl-hl"></span><img class="fl-hdr" src="img/fl-light-hdr-doc.webp" srcset="img/fl-light-hdr-doc-1x.webp 402w, img/fl-light-hdr-doc.webp 804w" sizes="(min-width: 1000px) 322px, 34vw" width="804" height="308" loading="lazy" decoding="async" alt=""></div>
-            <div class="fl-view fl-det"><img class="fl-full" src="img/fl-light-der.webp" srcset="img/fl-light-der-1x.webp 402w, img/fl-light-der.webp 804w" sizes="(min-width: 1000px) 322px, 34vw" width="804" height="1750" loading="lazy" decoding="async" alt="Список дерматологов: плашка «Все врачи из списка доступны по подписке» и карточки врачей"><span class="fl-back"></span></div>
+            <div class="fl-view fl-det"><img class="fl-scroll" src="img/fl-light-der.webp" srcset="img/fl-light-der-1x.webp 402w, img/fl-light-der.webp 804w" sizes="(min-width: 1000px) 322px, 34vw" width="804" height="3072" loading="lazy" decoding="async" alt="Список дерматологов: плашка «Все врачи из списка доступны по подписке» и карточки врачей"><img class="fl-hdr" src="img/fl-light-hdr-der.webp" srcset="img/fl-light-hdr-der-1x.webp 402w, img/fl-light-hdr-der.webp 804w" sizes="(min-width: 1000px) 322px, 34vw" width="804" height="308" loading="lazy" decoding="async" alt=""><span class="fl-back"></span></div>
             <span class="fl-tap is-row"></span><span class="fl-tap is-back"></span><span class="fl-home"></span>
           </div><span class="fl-island"></span>
         </div>
@@ -399,7 +400,7 @@ figure { margin-block: 48px; }
         <div class="fl-phone is-a"><span class="fl-btn" style="left: calc(0 * var(--u)); top: calc(160 * var(--u)); height: calc(29 * var(--u));"></span><span class="fl-btn" style="left: calc(0 * var(--u)); top: calc(216 * var(--u)); height: calc(52 * var(--u));"></span><span class="fl-btn" style="left: calc(0 * var(--u)); top: calc(283 * var(--u)); height: calc(52 * var(--u));"></span><span class="fl-btn" style="left: calc(418 * var(--u)); top: calc(229 * var(--u)); height: calc(70 * var(--u));"></span><span class="fl-btn" style="left: calc(418 * var(--u)); top: calc(605 * var(--u)); height: calc(55 * var(--u));"></span><span class="fl-body"></span><span class="fl-glass"></span>
           <div class="fl-screen">
             <div class="fl-view fl-list"><img class="fl-scroll" src="img/fl-dark-doc.webp" srcset="img/fl-dark-doc-1x.webp 402w, img/fl-dark-doc.webp 804w" sizes="(min-width: 1000px) 322px, 34vw" width="804" height="2048" loading="lazy" decoding="async" alt=""><span class="fl-hl"></span><img class="fl-hdr" src="img/fl-dark-hdr-doc.webp" srcset="img/fl-dark-hdr-doc-1x.webp 402w, img/fl-dark-hdr-doc.webp 804w" sizes="(min-width: 1000px) 322px, 34vw" width="804" height="308" loading="lazy" decoding="async" alt=""></div>
-            <div class="fl-view fl-det"><img class="fl-full" src="img/fl-dark-der.webp" srcset="img/fl-dark-der-1x.webp 402w, img/fl-dark-der.webp 804w" sizes="(min-width: 1000px) 322px, 34vw" width="804" height="1750" loading="lazy" decoding="async" alt=""><span class="fl-back"></span></div>
+            <div class="fl-view fl-det"><img class="fl-scroll" src="img/fl-dark-der.webp" srcset="img/fl-dark-der-1x.webp 402w, img/fl-dark-der.webp 804w" sizes="(min-width: 1000px) 322px, 34vw" width="804" height="3072" loading="lazy" decoding="async" alt=""><img class="fl-hdr" src="img/fl-dark-hdr-der.webp" srcset="img/fl-dark-hdr-der-1x.webp 402w, img/fl-dark-hdr-der.webp 804w" sizes="(min-width: 1000px) 322px, 34vw" width="804" height="308" loading="lazy" decoding="async" alt=""><span class="fl-back"></span></div>
             <span class="fl-tap is-row"></span><span class="fl-tap is-back"></span><span class="fl-home"></span>
           </div><span class="fl-island"></span>
         </div>
