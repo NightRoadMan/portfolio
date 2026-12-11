@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chemical Search and Ordering · Syngenta · Артем Ли</title>
+<meta name="description" content="Кейс Syngenta: Chemical Search and Ordering — одна платформа для поиска и заказа химических веществ на трёх площадках.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Chemical Search and Ordering · Syngenta">
+<meta property="og:description" content="Кейс Syngenta: Chemical Search and Ordering — одна платформа для поиска и заказа химических веществ на трёх площадках.">
+<meta property="og:locale" content="ru_RU">
+<meta name="theme-color" content="#050807">
+<link rel="icon" href="../favicon.ico?v=2" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="../icons/favicon-32.png?v=2">
+<link rel="icon" type="image/png" sizes="16x16" href="../icons/favicon-16.png?v=2">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png?v=2">
+<link rel="manifest" href="../site.webmanifest?v=2">
+<link rel="preload" href="../fonts/Unbounded-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Unbounded, Caveat: SIL OFL 1.1, self-hosted (were Google Fonts) */
+@font-face { font-family: "Unbounded"; src: url("../fonts/Unbounded-cyrillic.woff2") format("woff2"); font-weight: 300 700; font-style: normal; font-display: swap; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Unbounded"; src: url("../fonts/Unbounded-latin.woff2") format("woff2"); font-weight: 300 700; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Medeo Sans"; src: url("../fonts/MedeoSansVariable.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
+
+:root {
+  color-scheme: dark;
+  --bg: #050807;
+  --surface: #0e100f;
+  --line: rgba(255, 255, 255, 0.09);
+  --fg: #ececec;
+  --fg-2: #a3a3a3;
+  --fg-3: #7a7a7a;
+  --font-sans: "Medeo Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-head: "Unbounded", var(--font-sans);
+  /* the home page's type scale */
+  --t-display: clamp(1.75rem, 0.9rem + 2.2vw, 3.25rem);
+  --t-title: clamp(1.5rem, 1.2rem + 1.1vw, 2.25rem);
+  --t-lead: clamp(1.125rem, 1rem + 0.35vw, 1.3125rem);
+  --text: 640px;   /* reading column */
+  --wide: 960px;   /* illustrations */
+  --pad: clamp(20px, 5vw, 48px);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font: 1.0625rem/1.7 var(--font-sans); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+}
+a { color: inherit; }
+a:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; border-radius: 2px; }
+h1, h2, h3, p, figure, dl, dd { margin: 0; }
+
+.topbar {
+  position: fixed; z-index: 10; inset: calc(env(safe-area-inset-top, 0px) + 16px) 0 auto;
+  display: flex; justify-content: center; padding-inline: 16px; pointer-events: none;
+}
+.capsule {
+  pointer-events: auto; display: flex; align-items: center; gap: 16px;
+  height: 44px; padding: 0 20px 0 4px; border: 1px solid transparent; border-radius: 999px;  /* same capsule as on the home page */
+  background: rgba(24, 26, 25, .56);  /* same glass as the home page capsule */
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), inset 0 0 0 1px rgba(255, 255, 255, .08), 0 8px 24px rgb(0 0 0 / .3);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4);
+}
+.avatar { display: block; width: 34px; height: 34px; border-radius: 50%; background: var(--surface); }
+.back { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: .875rem; font-weight: 500; color: var(--fg-2); text-decoration: none; transition: color 150ms ease-out; }
+.back svg { width: 16px; height: 16px; flex: none; }
+/* soft fade under the floating header so text never runs under it */
+body::after {
+  content: ""; position: fixed; z-index: 9; inset: 0 0 auto;
+  height: calc(env(safe-area-inset-top, 0px) + 76px);
+  background: linear-gradient(var(--bg) 55%, transparent); pointer-events: none;
+}
+
+.case { padding: clamp(128px, 16vw, 200px) var(--pad) 96px; }
+.col { max-width: var(--text); margin-inline: auto; }
+.col-wide { max-width: var(--wide); margin-inline: auto; }
+
+.meta { color: var(--fg-3); font-size: .9375rem; }
+h1 {
+  margin-top: 20px; font-family: var(--font-head); font-weight: 300;
+  font-size: var(--t-display); line-height: 1.15; letter-spacing: -.02em; text-wrap: balance;
+}
+.lead { margin-top: 28px; color: var(--fg-2); font-size: var(--t-lead); line-height: 1.6; text-wrap: pretty; }
+
+.facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--line); font-size: .9375rem; line-height: 1.5; }
+.facts dt { color: var(--fg-3); }
+.facts dd { margin-top: 4px; }
+
+section { margin-top: clamp(96px, 12vw, 160px); }
+section.cont { margin-top: 0; }
+section.cont > h3:first-child { margin-top: 0; }
+h2 { font-family: var(--font-head); font-weight: 300; font-size: var(--t-title); line-height: 1.2; letter-spacing: -.02em; text-wrap: balance; }
+h3 { margin-top: 56px; font-size: 1.125rem; font-weight: 550; line-height: 1.4; }
+.col p { color: var(--fg-2); text-wrap: pretty; }
+h2 + p, h3 + p, p + p { margin-top: 16px; }
+
+figure { margin-block: 48px; }
+.shots { display: grid; gap: 16px; }
+.shots.x2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.shots.x3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.shot { display: grid; place-items: end start; min-width: 0; padding: 20px; border-radius: 16px; background: var(--surface); }
+.shots img { display: block; width: 100%; height: auto; border-radius: 16px; outline: 1px solid oklch(1 0 0 / 0.1); outline-offset: -1px; }
+.shot.r-21 { aspect-ratio: 2 / 1; }
+.shot.r-45 { aspect-ratio: 4 / 5; }
+.shot.r-43 { aspect-ratio: 4 / 3; }
+.shot.r-tall { aspect-ratio: 9 / 16; }
+.shot span { color: var(--fg-3); font-size: .8125rem; line-height: 1.4; }
+.brief { max-width: 56ch; margin-top: 12px; text-wrap: pretty; color: var(--fg-3); font-size: .875rem; line-height: 1.55; }
+.brief b { color: var(--fg-2); font-weight: 500; }
+.shots.x2-wide { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); align-items: end; }
+
+.quote { margin: 24px 0 0; padding-left: 20px; border-left: 2px solid var(--fg-3); color: var(--fg); font-size: var(--t-lead); line-height: 1.5; text-wrap: pretty; }
+.col .quote p { color: inherit; }
+.quote + p { margin-top: 24px; }
+.hypothesis { margin-top: 24px; padding: 24px; border-radius: 16px; background: var(--surface); }
+.col .hypothesis p { color: var(--fg); font-size: var(--t-lead); line-height: 1.5; }
+.hypothesis .label { display: block; margin-bottom: 8px; color: var(--fg-3); font-size: .8125rem; letter-spacing: .04em; text-transform: uppercase; }
+.hypothesis + p { margin-top: 24px; }
+.hypothesis + .hypothesis { margin-top: 12px; }
+.prompt { margin-top: 24px; padding: 20px; border-radius: 16px; background: var(--surface); color: var(--fg-2); font: .8125rem/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+.prompt b { display: block; margin-bottom: 4px; color: var(--fg-3); font-weight: 400; }
+.prompt b:not(:first-child) { margin-top: 16px; }
+.prompt + p { margin-top: 24px; }
+.sources { margin-top: 24px; font-size: .9375rem; }
+.sources a { color: var(--fg-3); text-underline-offset: .25em; text-decoration-thickness: from-font; text-decoration-color: var(--line); }
+.sources a + a { margin-left: 24px; }
+
+.footer { display: flex; justify-content: space-between; gap: 16px; margin-top: 160px; padding-top: 24px; border-top: 1px solid var(--line); color: var(--fg-3); font-size: .875rem; }
+.footer a { text-decoration: none; }
+@media (hover: hover) {
+  .sources a:hover, .footer a:hover, .back:hover { color: var(--fg); }
+}
+
+.results { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin: 40px 0 0; padding: 0; list-style: none; }
+.results li { display: grid; gap: 6px; align-content: start; }
+.results b { font-family: var(--font-head); font-weight: 300; font-size: var(--t-title); line-height: 1.1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.results span { color: var(--fg-2); font-size: .9375rem; line-height: 1.5; text-wrap: pretty; }
+.results.x2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.results.is-list { grid-template-columns: minmax(0, 1fr); gap: 20px; margin: 32px 0; }
+.results.is-list li { grid-template-columns: 5.5rem minmax(0, 1fr); align-items: baseline; gap: 16px; }
+.results.is-list b { font-size: 1.5rem; }
+
+@media (max-width: 767.98px) {
+  .results { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .results li { grid-template-columns: 5.5rem minmax(0, 1fr); align-items: baseline; gap: 16px; }
+  .results b { font-size: 1.5rem; }
+  .topbar { top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 16px); }
+  .case { padding-top: 64px; padding-bottom: 120px; }
+  .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .results.x2 { grid-template-columns: minmax(0, 1fr); }
+  body::after { display: none; }  /* the capsule sits at the bottom on phones */
+  .shots.x3 { grid-template-columns: minmax(0, 1fr); }
+  .shots.x3 .shot { aspect-ratio: 4 / 3; }
+  .shots.x2, .shots.x2-wide { grid-template-columns: minmax(0, 1fr); }
+  .shot.r-tall { aspect-ratio: 3 / 4; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <nav class="capsule" aria-label="Навигация по портфолио">
+    <a href="../" aria-label="Портфолио Артема Ли, главная"><img class="avatar" src="../avatar.jpg" width="34" height="34" alt=""></a>
+    <a class="back" href="../#cso"><svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 10H4M9 5l-5 5 5 5"/></svg>все проекты</a>
+  </nav>
+</header>
+
+
+<!--
+  Иллюстрации. Каждая заглушка — <div class="shot …"><span>…</span></div>.
+  Чтобы поставить картинку, замени заглушку на <img src="img/01a.webp" width="…" height="…" alt="…">
+  и удали абзац class="brief" под ней. Размеры в подписях указаны для экспорта в 2x.
+-->
+
+<main class="case">
+  <header class="col">
+    <p class="meta">Syngenta · EPAM, 2024–2025</p>
+    <h1>Chemical Search and Ordering: одна точка входа для заказа реактивов в&nbsp;трёх лабораториях</h1>
+    <p class="lead">Учёные Syngenta заказывали реактивы для исследований через склады трёх площадок: в&nbsp;Швейцарии, Великобритании и&nbsp;Индии. У&nbsp;каждой площадки был свой процесс и&nbsp;свои системы. Я&nbsp;вёл команду из&nbsp;трёх дизайнеров, и&nbsp;мы&nbsp;спроектировали Chemical Search and Ordering (CSO): одно приложение, где можно найти вещество, проверить, есть ли&nbsp;оно на&nbsp;складе, и&nbsp;заказать его. MVP запустили на&nbsp;всех трёх площадках за&nbsp;8 месяцев.</p>
+    <dl class="facts">
+      <div><dt>Платформа</dt><dd>Веб</dd></div>
+      <div><dt>Роль</dt><dd>Ведущий дизайнер, команда из&nbsp;трёх дизайнеров</dd></div>
+    </dl>
+    <ul class="results" aria-label="Результаты">
+      <li><b>+40%</b><span>внутренних заказов в&nbsp;месяц</span></li>
+      <li><b>+42%</b><span>поисковых запросов</span></li>
+      <li><b>+80%</b><span>запросов на&nbsp;закупку новых веществ</span></li>
+    </ul>
+  </header>
+
+  <figure class="col-wide">
+    <div class="shots"><div class="shot r-21"><span>00 · Обложка · 2400 × 1200</span></div></div>
+    <p class="brief"><b>Что показать:</b> два окна CSO внахлёст: форма поиска с&nbsp;вкладками площадок и&nbsp;очередь заявок.</p>
+  </figure>
+
+  <section id="start" class="col">
+    <h2>С&nbsp;чего началось</h2>
+    <p>Для исследований учёным нужны сырьевые вещества. Их&nbsp;закупают оптом и&nbsp;хранят на&nbsp;специализированных складах. Учёный может запросить нужное количество со&nbsp;склада или инициировать закупку на&nbsp;рынке.</p>
+    <p>В&nbsp;Syngenta этим занимались три площадки: Stein в&nbsp;Швейцарии, Jealott’s&nbsp;Hill в&nbsp;Великобритании и&nbsp;Goa в&nbsp;Индии. Задача была объединить их&nbsp;процессы в&nbsp;одну платформу: чтобы заявку было удобно подать, лишнее не&nbsp;закупали повторно, а&nbsp;с&nbsp;поставщиками было проще работать.</p>
+    <h3>Три площадки в&nbsp;одном приложении</h3>
+    <p>Нужно было оптимизировать закупки и&nbsp;наладить обмен веществами между локациями.</p>
+    <h3>Внешние системы</h3>
+    <p>CSO должна была без швов работать с&nbsp;AIRIM, Casandra, RAAV, Badmans и&nbsp;Ariba SAP.</p>
+    <h3>Роли и&nbsp;доступы</h3>
+    <p>Систему прав нужно было построить с&nbsp;учётом требований безопасности и&nbsp;разного уровня доступа пользователей.</p>
+  </section>
+
+  <section id="research" class="col">
+    <h2>Исследование на&nbsp;трёх площадках</h2>
+    <p>Сначала нужно было понять, как каждая площадка ищет, заказывает и&nbsp;обрабатывает вещества и&nbsp;где этот путь ломается. Мы&nbsp;поговорили с&nbsp;3–4 пользователями с&nbsp;каждой площадки: исследователями, инициаторами заявок и&nbsp;руководителями групп. Отдельно поговорили с&nbsp;1–2 администраторами системы с&nbsp;каждой площадки, которые сопровождают и&nbsp;модерируют заявки.</p>
+    <p>Из&nbsp;глубинных интервью мы&nbsp;собрали три персоны: учёного, руководителя группы и&nbsp;администратора. На&nbsp;них площадки договаривались о&nbsp;потребностях и&nbsp;решениях. На&nbsp;серии воркшопов с&nbsp;пользователями и&nbsp;стейкхолдерами разложили боли, барьеры и&nbsp;направления для улучшений, а&nbsp;подробная BPMN-схема показала, кто принимает решения и&nbsp;где в&nbsp;процессе подтверждения, эскалации и&nbsp;интеграции.</p>
+    <p>Статистика заявок с&nbsp;площадок показала, где процесс теряет время: заявки застревали на&nbsp;этапе подтверждения, дублировались, а&nbsp;повторные заказы оформлялись долго и&nbsp;неудобно.</p>
+  </section>
+
+  <figure class="col-wide">
+    <div class="shots x3">
+      <div class="shot r-43"><span>01а · Персоны и&nbsp;CJM · 1600 × 1200</span></div>
+      <div class="shot r-43"><span>01б · Карта болей и&nbsp;возможностей · 1600 × 1200</span></div>
+      <div class="shot r-43"><span>01в · BPMN-схема и&nbsp;статистика заявок · 1600 × 1200</span></div>
+    </div>
+    <p class="brief"><b>Что показать:</b> а&nbsp;— три персоны рядом с&nbsp;их&nbsp;картами пути; б&nbsp;— доска болей и&nbsp;возможностей по&nbsp;трём ролям; в&nbsp;— фрагмент BPMN 2.0 и&nbsp;графики заявок.</p>
+  </figure>
+
+  <section id="tests" class="col">
+    <h2>26 гипотез и&nbsp;два вида тестов</h2>
+    <p>Мы&nbsp;работали по&nbsp;Lean UX: формулировали гипотезы и&nbsp;проверяли их&nbsp;на&nbsp;реальных пользователях без долгой подготовки документации. Так мы&nbsp;держали фокус на&nbsp;ценности для пользователя, а&nbsp;не&nbsp;на&nbsp;фичах ради фич, и&nbsp;быстро отказывались от&nbsp;того, что не&nbsp;работает.</p>
+    <p>Каждую гипотезу мы&nbsp;записывали в&nbsp;одном формате: что меняем, какой ждём эффект и&nbsp;по&nbsp;какому признаку поймём, что оказались правы. Например:</p>
+    <div class="hypothesis"><span class="label">Подтвердилась</span><p>Если дать заказать до&nbsp;50 позиций за&nbsp;раз, это сэкономит время по&nbsp;сравнению с&nbsp;отдельными заявками.</p></div>
+    <div class="hypothesis"><span class="label">Подтвердилась</span><p>Кнопка «Reorder» с&nbsp;заполненными данными ускорит повторные заказы для тех, кто заказывает часто.</p></div>
+    <div class="hypothesis"><span class="label">Не&nbsp;подтвердилась</span><p>Автоматическая фильтрация опасных веществ уменьшит число ошибок при выборе.</p></div>
+    <div class="hypothesis"><span class="label">Не&nbsp;подтвердилась</span><p>Подсказки CAS-номеров при вводе помогут быстрее и&nbsp;точнее находить вещество.</p></div>
+    <p>Проверяли двумя способами. На&nbsp;модерируемых сессиях представители всех ролей проходили реальные сценарии: поиск, заявка, отправка. Так мы&nbsp;искали места, где интерфейс непонятен. Немодерируемые тесты в&nbsp;Maze дали количественные данные от&nbsp;пользователей всех трёх площадок: completion rate, мисклики, время на&nbsp;задачу и&nbsp;отказы. Сценарии были такие: найти вещество, оформить заявку, повторить заказ, обработать запрос.</p>
+    <p>Тесты показали, где люди путаются в&nbsp;навигации и&nbsp;в&nbsp;структуре формы заявки. Ещё выяснилось, что заказы пользователи предпочитают оформлять в&nbsp;табличном виде. Из&nbsp;26 гипотез подтвердились 16, на&nbsp;них мы&nbsp;и&nbsp;построили решения. Остальные 10 отбросили.</p>
+  </section>
+
+  <figure class="col-wide">
+    <div class="shots x2">
+      <div class="shot r-43"><span>02а · Карточки гипотез · 1600 × 1200</span></div>
+      <div class="shot r-43"><span>02б · Результаты Maze · 1600 × 1200</span></div>
+    </div>
+    <p class="brief"><b>Что показать:</b> а&nbsp;— карточки гипотез «We&nbsp;believe that…» с&nbsp;плашками Confirmed и&nbsp;Not confirmed; б&nbsp;— обзор миссии в&nbsp;Maze, время на&nbsp;экранах, доля мискликов и&nbsp;тепловые карты по&nbsp;экранам CSO.</p>
+  </figure>
+
+  <section id="mvp" class="col">
+    <h2>Каким будет MVP</h2>
+    <p>Когда требования были собраны, мы&nbsp;предложили начать с&nbsp;MVP, который закрывает базовые потребности всех трёх площадок. Стейкхолдерам мы&nbsp;показали четыре варианта, от&nbsp;минимального до&nbsp;самого функционального. Они различались объёмом, сроками и&nbsp;сложностью внедрения.</p>
+    <p>Я&nbsp;отстаивал функции, которые делают работу удобнее для учёных и&nbsp;администраторов. В&nbsp;итоге стейкхолдеры выбрали третий вариант: он&nbsp;лучше всего уравновешивал трудозатраты и&nbsp;качество опыта для пользователей.</p>
+  </section>
+
+  <figure class="col-wide">
+    <div class="shots"><div class="shot r-43"><span>03 · Сравнение вариантов MVP · 1600 × 1200</span></div></div>
+    <p class="brief"><b>Что показать:</b> таблица требований с&nbsp;колонками Option 1–4, отмеченные функции и&nbsp;выбранный третий вариант.</p>
+  </figure>
+
+  <section id="product" class="col">
+    <h2>Что вошло в&nbsp;продукт</h2>
+    <p>В&nbsp;CSO весь путь собран в&nbsp;одном месте: от&nbsp;поиска вещества до&nbsp;заявки и&nbsp;её&nbsp;обработки. У&nbsp;приложения шесть разделов: подача заявки, очередь, внутренние заказы, заказы и&nbsp;запросы цен, реестр соединений и&nbsp;панель администратора.</p>
+
+    <h3>Поиск сразу по&nbsp;трём складам</h3>
+    <p>В&nbsp;форме поиска можно вставить до&nbsp;50 кодов CSN или CAS за&nbsp;раз или искать по&nbsp;структуре молекулы. Результаты разложены по&nbsp;вкладкам площадок. По&nbsp;каждому веществу сразу видно, есть ли&nbsp;оно на&nbsp;складе, класс опасности и&nbsp;все образцы: где лежат, сколько их&nbsp;и&nbsp;свободны ли&nbsp;они.</p>
+
+    <h3>Очередь заявок</h3>
+    <p>Заявки живут в&nbsp;таблице, потому что именно табличный формат пользователи выбрали на&nbsp;тестах. В&nbsp;одной строке собрано всё, что нужно для решения: кто просит, структура вещества, количество, тип запроса, статус, предложения поставщиков и&nbsp;срочность. Для повторных заказов есть кнопка «Reorder».</p>
+
+    <h3>Особенности площадок</h3>
+    <p>При общем процессе у&nbsp;площадок остались свои особенности, и&nbsp;часть функций мы&nbsp;сделали под них. В&nbsp;Stein сотрудники получают письмо с&nbsp;координатами резервуаров: его можно открыть прямо с&nbsp;телефона на&nbsp;складе и&nbsp;не&nbsp;переписывать данные вручную. Для Goa мы&nbsp;предусмотрели бронирование резервуара заранее с&nbsp;датой использования, этот сценарий запланирован на&nbsp;вторую фазу.</p>
+  </section>
+
+  <figure class="col-wide">
+    <div class="shots x3">
+      <div class="shot r-43"><span>04а · Поиск и&nbsp;наличие на&nbsp;складах · 1600 × 1000</span></div>
+      <div class="shot r-43"><span>04б · Поиск по&nbsp;структуре · 1600 × 1000</span></div>
+      <div class="shot r-43"><span>04в · Очередь заявок · 1600 × 1000</span></div>
+    </div>
+    <p class="brief"><b>Что показать:</b> а&nbsp;— форма с&nbsp;несколькими кодами CSN и&nbsp;CAS, вкладки Jealott’s&nbsp;Hill, Stein и&nbsp;Goa, карточки веществ со&nbsp;статусом In&nbsp;Store или Out of&nbsp;Store и&nbsp;классом опасности; б&nbsp;— поиск по&nbsp;структуре с&nbsp;выбором Substructure или Exact Match; в&nbsp;— очередь заявок с&nbsp;кнопкой Reorder.</p>
+  </figure>
+
+  <section id="result" class="col">
+    <h2>Результат</h2>
+    <p>За&nbsp;8 месяцев мы&nbsp;выпустили MVP, который покрывает ключевые процессы всех трёх площадок. Оформление заказов стало единым, путь от&nbsp;поиска вещества до&nbsp;его получения стандартизирован, а&nbsp;данные из&nbsp;нескольких систем собраны в&nbsp;одном месте. У&nbsp;учёных появилась одна точка входа: проверить, есть ли&nbsp;вещество, понять, как его получить, и&nbsp;оформить заявку.</p>
+    <ul class="results is-list">
+      <li><b>+40%</b><span>внутренних заказов в&nbsp;месяц</span></li>
+      <li><b>+42%</b><span>поисковых запросов</span></li>
+      <li><b>+80%</b><span>запросов на&nbsp;закупку новых веществ</span></li>
+    </ul>
+  </section>
+
+  <figure class="col-wide">
+    <div class="shots"><div class="shot r-21"><span>05 · Финальные экраны · 2400 × 1200</span></div></div>
+    <p class="brief"><b>Что показать:</b> коллаж ключевых экранов CSO на&nbsp;фирменном зелёном фоне.</p>
+  </figure>
+
+  <footer class="footer col">
+    <span>© 2026 Артем Ли</span>
+    <a href="../#cso">Все проекты</a>
+  </footer>
+</main>
+</body>
+</html>
