@@ -76,6 +76,7 @@ body::after {
 .col-wide { max-width: var(--wide); margin-inline: auto; }
 
 .meta { color: var(--fg-3); font-size: .9375rem; }
+.case-logo { display: block; width: auto; height: 28px; color: var(--fg); }
 h1 {
   margin-top: 20px; font-family: var(--font-head); font-weight: 300;
   font-size: var(--t-display); line-height: 1.15; letter-spacing: -.02em; text-wrap: balance;
@@ -209,6 +210,93 @@ figure { margin-block: 48px; }
   .sp, .sp-card, .sp-knob, .sp.is-hint .sp-bar, .sp.is-hint .sp-stack.is-dark { transition: none; }
   .sp.is-tilt { transform: none; } .sp.is-tilt .sp-card { translate: none; }
 }
+/* Путь к врачу: два телефона проигрывают сценарии по кругу (16 с). Слева «Врачи НаПоправку» → скролл → тап по «Дерматолог» →
+   переход Move in → «назад». Справа «Список заболеваний» → «Головная боль» → «Невролог», скролл по врачам → «назад».
+   Обе темы — один и тот же таймлайн, поэтому слайдер сравнивает их кадр в кадр. Размеры в единицах макета 1200 × 750 (--u). */
+.flow { container-type: inline-size; background: linear-gradient(150deg, #f9f9fb 0%, #f3f2f8 56%, #eae8f3 100%); }
+.flow .sp-stack { --u: calc(100cqw / 1200); --fl-list: #fff; --fl-det: #f4f5f6; --fl-ink: #000; --fl-hl: rgba(0, 0, 0, .06); --fl-press: rgba(0, 0, 0, .1); }
+.flow .sp-stack.is-dark { --fl-list: #1a1a1a; --fl-det: #0d0d0d; --fl-ink: #fff; --fl-hl: rgba(255, 255, 255, .08); --fl-press: rgba(255, 255, 255, .16); }
+.fl-phone { position: absolute; top: calc(40 * var(--u)); width: calc(422 * var(--u)); height: calc(890 * var(--u)); transition: translate 500ms var(--ease); }
+.fl-phone.is-a { left: calc(138 * var(--u)); --d: 12; }
+.fl-phone.is-b { left: calc(640 * var(--u)); --d: 20; }
+.fl-phone > * { position: absolute; }
+.fl-btn { width: calc(4 * var(--u)); border-radius: calc(2 * var(--u)); background: linear-gradient(90deg, #232326, #56565a 50%, #242427); }
+.fl-body {
+  left: calc(2 * var(--u)); top: 0; width: calc(418 * var(--u)); height: 100%; border-radius: calc(61 * var(--u));
+  background: linear-gradient(90deg, #505055 0%, #28282c 2%, #66666b 14%, #414146 42%, #353539 78%, #55555a 98%, #232326 100%);
+  box-shadow: inset 0 0 0 calc(1 * var(--u)) #222226, 0 calc(24 * var(--u)) calc(56 * var(--u)) calc(-12 * var(--u)) rgb(40 30 80 / .28);
+}
+.fl-glass { left: calc(4.5 * var(--u)); top: calc(2.5 * var(--u)); width: calc(413 * var(--u)); height: calc(885 * var(--u)); border-radius: calc(58.5 * var(--u)); background: #08080a; box-shadow: inset 0 0 0 calc(.8 * var(--u)) rgb(141 141 148 / .35); }
+.fl-screen { left: calc(10 * var(--u)); top: calc(8 * var(--u)); width: calc(402 * var(--u)); height: calc(874 * var(--u)); border-radius: calc(51 * var(--u)); overflow: hidden; isolation: isolate; background: var(--fl-list); transform: translateZ(0); }
+.fl-island { left: calc(161.5 * var(--u)); top: calc(29 * var(--u)); width: calc(99 * var(--u)); height: calc(29 * var(--u)); border-radius: calc(14.5 * var(--u)); background: #08080a; }
+.fl-island::after { content: ""; position: absolute; left: calc(82.5 * var(--u)); top: calc(10.75 * var(--u)); width: calc(7.5 * var(--u)); height: calc(7.5 * var(--u)); border-radius: 50%; background: #11111a; box-shadow: inset 0 0 0 calc(.65 * var(--u)) rgb(33 35 51 / .7); }
+.fl-view { position: absolute; inset: 0; overflow: hidden; background: var(--fl-list); }
+.fl-view img { position: absolute; left: 0; width: 100%; height: auto; display: block; }
+.fl-view .fl-hdr { top: 0; z-index: 2; }
+.fl-view .fl-scroll { top: calc(154 * var(--u)); }
+.fl-list::after { content: ""; position: absolute; inset: 0; z-index: 3; background: rgb(0 0 0 / .14); opacity: 0; pointer-events: none; }
+.fl-det { z-index: 4; background: var(--fl-det); transform: translateX(calc(100% + 40px)); box-shadow: calc(-6 * var(--u)) 0 calc(24 * var(--u)) rgb(0 0 0 / .14); }
+.fl-hl { position: absolute; left: 0; right: 0; height: calc(86 * var(--u)); z-index: 1; background: var(--fl-hl); opacity: 0; }
+.fl-back { position: absolute; z-index: 3; left: calc(16 * var(--u)); top: calc(52 * var(--u)); width: calc(44 * var(--u)); height: calc(44 * var(--u)); border-radius: 50%; background: var(--fl-press); opacity: 0; }
+.fl-tap {
+  position: absolute; z-index: 6; width: calc(44 * var(--u)); height: calc(44 * var(--u)); border-radius: 50%; opacity: 0; pointer-events: none;
+  background: rgb(128 128 140 / .38); box-shadow: inset 0 0 0 calc(2 * var(--u)) rgb(255 255 255 / .75), 0 calc(2 * var(--u)) calc(10 * var(--u)) rgb(0 0 0 / .18);
+}
+.fl-tap.is-back { left: calc(16 * var(--u)); top: calc(52 * var(--u)); }
+.fl-home { position: absolute; z-index: 5; left: calc(134 * var(--u)); bottom: calc(8 * var(--u)); width: calc(134 * var(--u)); height: calc(5 * var(--u)); border-radius: 99px; background: var(--fl-ink); }
+.is-a .fl-hl { top: calc(544 * var(--u)); }
+.is-a .fl-tap.is-row { left: calc(148 * var(--u)); top: calc(565 * var(--u)); }
+.is-b .fl-hl { top: calc(334 * var(--u)); }
+.is-b .fl-tap.is-row { left: calc(148 * var(--u)); top: calc(355 * var(--u)); }
+.flow .fl-phone * { animation-duration: 16s; animation-iteration-count: infinite; animation-timing-function: linear; animation-fill-mode: both; animation-play-state: paused; }
+.flow .fl-list::after { animation-duration: 16s; animation-iteration-count: infinite; animation-timing-function: linear; animation-fill-mode: both; animation-play-state: paused; }
+.flow.is-playing .fl-phone * { animation-play-state: running; }
+.flow.is-playing .fl-list::after { animation-play-state: running; }
+.is-a .fl-list .fl-scroll { animation-name: flA-ls; }
+.is-a .fl-list { animation-name: flA-list; }
+.is-a .fl-list::after { animation-name: flA-dim; }
+.is-a .fl-det { animation-name: flA-det; }
+.is-a .fl-det .fl-scroll { animation-name: flA-ds; }
+.is-a .fl-hl { animation-name: flA-hl; }
+.is-a .fl-tap.is-row { animation-name: flA-t1; }
+.is-a .fl-tap.is-back { animation-name: flA-t2; }
+.is-a .fl-back { animation-name: flA-back; }
+.is-b .fl-list .fl-scroll { animation-name: flB-ls; }
+.is-b .fl-list { animation-name: flB-list; }
+.is-b .fl-list::after { animation-name: flB-dim; }
+.is-b .fl-det { animation-name: flB-det; }
+.is-b .fl-det .fl-scroll { animation-name: flB-ds; }
+.is-b .fl-hl { animation-name: flB-hl; }
+.is-b .fl-tap.is-row { animation-name: flB-t1; }
+.is-b .fl-tap.is-back { animation-name: flB-t2; }
+.is-b .fl-back { animation-name: flB-back; }
+/* левый: скролл 1.2–3.0 с, тап 3.5, Move in 3.75–4.3, скролл дерматологов 4.9–6.0 и 6.6–7.8, «назад» 8.6, обратно 8.85–9.4, наверх 10–11.4 */
+@keyframes flA-ls { 0%, 7.5% { transform: none; animation-timing-function: cubic-bezier(.45, .05, .2, 1); } 18.75%, 62.5% { transform: translateY(-45.9%); animation-timing-function: cubic-bezier(.45, .05, .2, 1); } 71.25%, 100% { transform: none; } }
+@keyframes flA-list { 0%, 23.44% { transform: none; animation-timing-function: cubic-bezier(.32, .72, 0, 1); } 26.875%, 55.31% { transform: translateX(-30%); animation-timing-function: cubic-bezier(.32, .72, 0, 1); } 58.75%, 100% { transform: none; } }
+@keyframes flA-dim { 0%, 23.44% { opacity: 0; animation-timing-function: cubic-bezier(.32, .72, 0, 1); } 26.875%, 55.31% { opacity: 1; animation-timing-function: cubic-bezier(.32, .72, 0, 1); } 58.75%, 100% { opacity: 0; } }
+@keyframes flA-det { 0%, 23.44% { transform: translateX(calc(100% + 40px)); animation-timing-function: cubic-bezier(.32, .72, 0, 1); } 26.875%, 55.31% { transform: none; animation-timing-function: cubic-bezier(.32, .72, 0, 1); } 58.75%, 100% { transform: translateX(calc(100% + 40px)); } }
+@keyframes flA-ds { 0%, 30.625% { transform: none; animation-timing-function: cubic-bezier(.45, .05, .2, 1); } 37.5%, 41.25% { transform: translateY(-24.74%); animation-timing-function: cubic-bezier(.45, .05, .2, 1); } 48.75%, 58.75% { transform: translateY(-52.08%); } 58.8%, 100% { transform: none; } }
+@keyframes flA-hl { 0%, 21.56% { opacity: 0; } 22.19%, 58.75% { opacity: 1; } 61.25%, 100% { opacity: 0; } }
+@keyframes flA-t1 { 0%, 20.31% { opacity: 0; transform: scale(1.4); } 21.875% { opacity: 1; transform: scale(1); } 22.5% { opacity: 1; transform: scale(.8); } 23.125% { opacity: .9; transform: scale(.95); } 24.69%, 100% { opacity: 0; transform: scale(1.5); } }
+@keyframes flA-t2 { 0%, 52.19% { opacity: 0; transform: scale(1.4); } 53.75% { opacity: 1; transform: scale(1); } 54.375% { opacity: 1; transform: scale(.8); } 55% { opacity: .9; transform: scale(.95); } 56.56%, 100% { opacity: 0; transform: scale(1.5); } }
+@keyframes flA-back { 0%, 53.44% { opacity: 0; } 53.75%, 55% { opacity: 1; } 56.25%, 100% { opacity: 0; } }
+/* правый: скролл 1.8–3.4 с, тап 4.1, Move in 4.35–4.9, скролл неврологов 5.6–6.8 и 7.4–8.6, «назад» 9.6, обратно 9.85–10.4, наверх 11–12.2 */
+@keyframes flB-ls { 0%, 11.25% { transform: none; animation-timing-function: cubic-bezier(.45, .05, .2, 1); } 21.25%, 68.75% { transform: translateY(-24.41%); animation-timing-function: cubic-bezier(.45, .05, .2, 1); } 76.25%, 100% { transform: none; } }
+@keyframes flB-list { 0%, 27.19% { transform: none; animation-timing-function: cubic-bezier(.32, .72, 0, 1); } 30.625%, 61.56% { transform: translateX(-30%); animation-timing-function: cubic-bezier(.32, .72, 0, 1); } 65%, 100% { transform: none; } }
+@keyframes flB-dim { 0%, 27.19% { opacity: 0; animation-timing-function: cubic-bezier(.32, .72, 0, 1); } 30.625%, 61.56% { opacity: 1; animation-timing-function: cubic-bezier(.32, .72, 0, 1); } 65%, 100% { opacity: 0; } }
+@keyframes flB-det { 0%, 27.19% { transform: translateX(calc(100% + 40px)); animation-timing-function: cubic-bezier(.32, .72, 0, 1); } 30.625%, 61.56% { transform: none; animation-timing-function: cubic-bezier(.32, .72, 0, 1); } 65%, 100% { transform: translateX(calc(100% + 40px)); } }
+@keyframes flB-ds { 0%, 35% { transform: none; animation-timing-function: cubic-bezier(.45, .05, .2, 1); } 42.5%, 46.25% { transform: translateY(-24.74%); animation-timing-function: cubic-bezier(.45, .05, .2, 1); } 53.75%, 65.625% { transform: translateY(-52.08%); } 65.7%, 100% { transform: none; } }
+@keyframes flB-hl { 0%, 25.31% { opacity: 0; } 25.94%, 65% { opacity: 1; } 67.5%, 100% { opacity: 0; } }
+@keyframes flB-t1 { 0%, 24.06% { opacity: 0; transform: scale(1.4); } 25.625% { opacity: 1; transform: scale(1); } 26.25% { opacity: 1; transform: scale(.8); } 26.875% { opacity: .9; transform: scale(.95); } 28.44%, 100% { opacity: 0; transform: scale(1.5); } }
+@keyframes flB-t2 { 0%, 58.44% { opacity: 0; transform: scale(1.4); } 60% { opacity: 1; transform: scale(1); } 60.625% { opacity: 1; transform: scale(.8); } 61.25% { opacity: .9; transform: scale(.95); } 62.81%, 100% { opacity: 0; transform: scale(1.5); } }
+@keyframes flB-back { 0%, 59.69% { opacity: 0; } 60%, 61.25% { opacity: 1; } 62.5%, 100% { opacity: 0; } }
+@media (hover: hover) and (pointer: fine) and (min-width: 768px) {
+  .sp.is-tilt .fl-phone { translate: calc(var(--px, 0) * var(--d, 0) * 1px) calc(var(--py, 0) * var(--d, 0) * 1px); transition-duration: 120ms; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flow .fl-phone *, .flow .fl-list::after { animation: none !important; }
+  .fl-phone { transition: none; } .sp.is-tilt .fl-phone { translate: none; }
+}
 </style>
 </head>
 <body>
@@ -228,7 +316,7 @@ figure { margin-block: 48px; }
 
 <main class="case">
   <header class="col">
-    <p class="meta">НаПоправку, 2026</p>
+    <svg class="case-logo" viewBox="0 0 203 44" role="img" aria-label="НаПоправку" xmlns="http://www.w3.org/2000/svg"><path d="M0 15.0861C0 9.8047 1.85426e-06 7.16497 1.02272 5.14854C1.921 3.37439 3.35786 1.93241 5.12331 1.02775C7.12985 0 9.75858 0 15.0122 0L28.7722 0C34.0277 0 36.6545 0 38.661 1.02775C40.4265 1.93046 41.8614 3.37439 42.7616 5.14854C43.7843 7.16497 43.7843 9.8047 43.7843 15.0861V28.9139C43.7843 34.1953 43.7843 36.835 42.7616 38.8515C41.8633 40.6256 40.4265 42.0676 38.661 42.9722C36.6545 44 34.0257 44 28.7722 44H15.0122C9.75664 44 7.12985 44 5.12331 42.9722C3.35786 42.0695 1.92294 40.6256 1.02272 38.8515C1.85426e-06 36.835 0 34.1933 0 28.9139L0 15.0861Z" fill="#FFB700"/> <path d="M8.06763 7.28688C9.52588 5.41308 11.7269 4.19971 14.5695 4.19971C18.079 4.19971 20.28 5.77456 21.8957 7.29665C23.5114 5.7726 25.7124 4.19971 29.2219 4.19971C32.0645 4.19971 34.2636 5.41504 35.7237 7.28688C37.1548 9.12551 37.8256 11.5288 37.8256 13.9145C37.8256 19.6395 33.2914 23.8716 28.8583 27.0956L22.8231 31.5993C21.7207 32.4219 21.4407 33.9597 22.1815 35.1203C22.9903 36.3903 24.6975 36.7147 25.9127 35.8276L31.5707 31.7029L33.0697 33.7799L27.4117 37.9046C25.0086 39.6572 21.6332 39.0164 20.0311 36.5036C18.567 34.2078 19.1211 31.1636 21.2988 29.538L27.3456 25.0244L27.3515 25.0186C31.8156 21.7731 35.2688 18.2268 35.2688 13.9126C35.2688 11.9763 34.7205 10.165 33.7094 8.86564C32.7256 7.60146 31.2615 6.76323 29.22 6.76323C26.111 6.76323 24.4291 8.34003 22.8037 9.99499C22.5645 10.2392 22.2359 10.378 21.8937 10.378C21.5515 10.378 21.2249 10.2412 20.9838 9.99499C19.3583 8.33808 17.6765 6.76323 14.5675 6.76323C12.526 6.76323 11.0619 7.60341 10.0781 8.86564C9.06702 10.163 8.51872 11.9763 8.51872 13.9126C8.51872 18.0978 11.8435 22.033 16.1074 25.0029C16.6868 25.4074 16.8307 26.2066 16.4302 26.7888C16.0277 27.3711 15.2325 27.5157 14.6531 27.1132C10.2356 24.0358 5.96582 19.4304 5.96582 13.9126C5.96582 11.5288 6.63661 9.12551 8.06763 7.28688Z" fill="#fff"/> <path d="M17.166 12.3814C17.166 12.2798 17.2477 12.1978 17.3488 12.1978H19.5381C19.6392 12.1978 19.7209 12.2798 19.7209 12.3814V15.8164C19.7209 15.918 19.8025 16.0001 19.9036 16.0001H23.8915C23.9926 16.0001 24.0742 15.918 24.0742 15.8164V12.3814C24.0742 12.2798 24.1559 12.1978 24.257 12.1978H26.4463C26.5474 12.1978 26.6291 12.2798 26.6291 12.3814V22.1861C26.6291 22.2877 26.5474 22.3698 26.4463 22.3698H24.257C24.1559 22.3698 24.0742 22.2877 24.0742 22.1861V18.7512C24.0742 18.6496 23.9926 18.5675 23.8915 18.5675H19.9036C19.8025 18.5675 19.7209 18.6496 19.7209 18.7512V22.1861C19.7209 22.2877 19.6392 22.3698 19.5381 22.3698H17.3488C17.2477 22.3698 17.166 22.2877 17.166 22.1861V12.3814Z" fill="#fff"/> <path d="M35.2976 28.9693C34.4732 28.9693 33.8063 29.6414 33.8063 30.4679C33.8063 31.2964 34.4752 31.9666 35.2976 31.9666C36.1201 31.9666 36.7889 31.2944 36.7889 30.4679C36.7889 29.6395 36.122 28.9693 35.2976 28.9693ZM31.2515 30.4679C31.2515 28.2229 33.0636 26.4019 35.2976 26.4019C37.5316 26.4019 39.3438 28.2229 39.3438 30.4679C39.3438 32.7149 37.5316 34.534 35.2976 34.534C33.0636 34.534 31.2515 32.7149 31.2515 30.4679Z" fill="#fff"/> <g fill="currentColor"> <path d="M55.7256 29.2215V13H57.5471V20.2066H66.8644V13H68.6859V29.2215H66.8644V21.9195H57.5471V29.2215H55.7256Z"/> <path d="M76.504 29.4766C75.2897 29.4766 74.2431 29.146 73.3688 28.4804C72.4923 27.817 72.0529 26.8895 72.0529 25.698C72.0529 24.4467 72.5143 23.4815 73.4372 22.8003C74.3601 22.1214 75.5966 21.7797 77.1509 21.7797C78.3807 21.7797 79.5951 21.9505 80.7962 22.29V21.9195C80.7962 20.87 80.4893 20.0646 79.8733 19.5099C79.2573 18.9552 78.3896 18.6756 77.2657 18.6756C76.0955 18.6756 74.89 18.9618 73.6448 19.5343L73.1149 18.0743C74.5898 17.3954 76.0359 17.0537 77.4512 17.0537C79.1424 17.0537 80.4252 17.4952 81.304 18.3761C82.1341 19.2103 82.5492 20.3841 82.5492 21.8995V29.2237H80.7962V27.4398C79.7342 28.7977 78.3034 29.4766 76.504 29.4766ZM76.8506 28.0411C77.959 28.0411 78.8952 27.7393 79.6657 27.138C80.4341 26.5345 80.8182 25.7624 80.8182 24.8216V23.7078C79.6503 23.3683 78.4889 23.1975 77.3364 23.1975C76.2435 23.1975 75.3912 23.4171 74.7774 23.8587C74.1614 24.298 73.8545 24.8971 73.8545 25.6559C73.8545 26.3836 74.1438 26.9627 74.72 27.3932C75.2941 27.8236 76.005 28.0411 76.8506 28.0411Z"/> <path d="M86.2605 29.2214V13H99.7287V29.2214H96.1762V16.2194H89.813V29.2214H86.2605Z"/> <path d="M114.087 27.6218C112.802 28.8732 111.208 29.4988 109.3 29.4988C107.392 29.4988 105.805 28.8754 104.538 27.6329C103.268 26.3903 102.634 24.855 102.634 23.0333C102.634 21.225 103.277 19.6963 104.56 18.4427C105.845 17.1891 107.439 16.5656 109.346 16.5656C111.254 16.5656 112.841 17.1869 114.109 18.4316C115.376 19.6741 116.012 21.2073 116.012 23.0311C116.012 24.8416 115.37 26.3704 114.087 27.6218ZM109.346 26.4636C110.316 26.4636 111.091 26.1352 111.676 25.4784C112.259 24.8217 112.552 24.0074 112.552 23.0333C112.552 22.0904 112.25 21.2827 111.64 20.6104C111.033 19.9382 110.254 19.6031 109.3 19.6031C108.331 19.6031 107.554 19.9315 106.971 20.5883C106.386 21.245 106.094 22.0593 106.094 23.0333C106.094 23.9763 106.397 24.784 107.006 25.4562C107.613 26.1263 108.393 26.4636 109.346 26.4636Z"/> <path d="M129.781 16.7985V29.2214H126.275V19.8116H122.053V29.2214H118.549V16.7985H129.781Z"/> <path d="M132.916 32.9313V16.7986H136.42V18.5825C137.404 17.2379 138.687 16.5656 140.273 16.5656C141.811 16.5656 143.132 17.1447 144.24 18.3029C145.348 19.4611 145.9 21.0364 145.9 23.0311C145.9 25.008 145.351 26.5745 144.251 27.7238C143.152 28.8732 141.825 29.45 140.273 29.45C138.736 29.45 137.451 28.8332 136.42 27.5974V32.9268L132.916 32.9313ZM137.241 25.5028C137.817 26.1441 138.528 26.4636 139.374 26.4636C140.22 26.4636 140.935 26.1441 141.518 25.5028C142.103 24.8616 142.394 24.0229 142.394 22.989C142.394 21.9861 142.103 21.1629 141.518 20.5217C140.933 19.8805 140.22 19.5587 139.374 19.5587C138.528 19.5587 137.817 19.8783 137.241 20.5217C136.665 21.1629 136.376 22.0016 136.376 23.0356C136.376 24.0384 136.665 24.8616 137.241 25.5028Z"/> <path d="M151.989 29.4544C150.775 29.4544 149.764 29.1149 148.956 28.4337C148.15 27.7548 147.744 26.8118 147.744 25.607C147.744 24.2935 148.194 23.3039 149.093 22.6405C149.991 21.9771 151.203 21.6443 152.727 21.6443C153.756 21.6443 154.765 21.8151 155.747 22.1546V21.946C155.747 20.4328 154.864 19.674 153.096 19.674C152.034 19.674 150.896 19.8981 149.682 20.3463L148.806 17.6571C150.314 16.9937 151.912 16.6609 153.603 16.6609C155.465 16.6609 156.856 17.1246 157.778 18.0521C158.67 18.9485 159.116 20.2686 159.116 22.0148V29.2236H155.727V27.879C154.787 28.9285 153.542 29.4544 151.989 29.4544ZM153.049 27.0204C153.864 27.0204 154.524 26.8162 155.032 26.4058C155.54 25.9975 155.794 25.4761 155.794 24.8415V24.2158C155.133 23.9074 154.387 23.7543 153.555 23.7543C152.786 23.7543 152.19 23.9052 151.769 24.2047C151.345 24.5065 151.133 24.9436 151.133 25.5138C151.133 25.9775 151.309 26.3436 151.663 26.6143C152.02 26.8872 152.482 27.0204 153.049 27.0204Z"/> <path d="M162.137 16.7985H168.918C170.178 16.7985 171.181 17.0781 171.927 17.6328C172.673 18.1875 173.047 18.9463 173.047 19.9048C173.047 21.2028 172.393 22.1369 171.086 22.7093C172.7 23.2041 173.508 24.2469 173.508 25.8378C173.508 26.8873 173.097 27.7149 172.274 28.3184C171.452 28.9219 170.324 29.2214 168.896 29.2214H162.137V16.7985ZM168.063 21.7819C168.54 21.7819 168.907 21.6665 169.158 21.4335C169.412 21.2028 169.54 20.901 169.54 20.5305C169.54 20.2066 169.419 19.9359 169.181 19.7206C168.942 19.5054 168.584 19.3967 168.107 19.3967H165.595V21.7819H168.063ZM165.597 26.4635H168.364C169.426 26.4635 169.955 26.0464 169.955 25.2121C169.955 24.4089 169.395 24.0073 168.271 24.0073H165.595L165.597 26.4635Z"/> <path d="M175.974 29.2214V16.7985H179.48V21.8973L183.909 16.7985H187.945L183.402 21.8973L188.522 29.2214H184.369L181.072 24.4932L179.48 26.2327V29.2214H175.974Z"/> <path d="M193.016 33C191.908 33 190.873 32.7138 189.903 32.1413L191.08 29.592C191.619 29.9159 192.118 30.0779 192.579 30.0779C193.133 30.0779 193.54 29.8072 193.8 29.268L188.956 16.7985H192.67L195.483 25.2587L198.181 16.7985H201.824L197.072 29.5232C196.595 30.8056 196.059 31.7065 195.458 32.2234C194.862 32.7404 194.048 33 193.016 33Z"/> </g></svg>
     <h1>Витрина врачей и&nbsp;витрина заболеваний: сначала врач, потом оплата</h1>
     <p class="lead">В&nbsp;НаПоправку+ можно получить онлайн-консультацию врача по&nbsp;подписке или разово. Экран сервиса начинался с&nbsp;тарифов, и&nbsp;люди уходили искать врача сами, ещё не&nbsp;решив, за&nbsp;что платят. Я&nbsp;спроектировал две витрины, по&nbsp;специальностям и&nbsp;по&nbsp;заболеваниям. Каждая ведёт в&nbsp;свой список врачей, и&nbsp;купить консультацию можно прямо из&nbsp;него. Витрину специальностей проверили в&nbsp;A/B-тесте и&nbsp;раскатили на&nbsp;всех пользователей.</p>
     <dl class="facts">
@@ -291,13 +379,44 @@ figure { margin-block: 48px; }
     <p>На&nbsp;карточке каждого врача я&nbsp;написал, что&nbsp;он доступен по&nbsp;подписке. Одной общей плашки над&nbsp;списком было бы мало: её легко пропустить, и&nbsp;цена на&nbsp;карточке читалась бы как&nbsp;доплата сверх подписки.</p>
   </section>
 
-  <figure class="col-wide">
-    <div class="shots x3">
-      <div class="shot r-tall"><span>01а · Витрина специальностей · 900 × 1600</span></div>
-      <div class="shot r-tall"><span>01б · Витрина заболеваний · 900 × 1600</span></div>
-      <div class="shot r-tall"><span>01в · Список врачей · 900 × 1600</span></div>
+  <figure class="col-wide spx">
+    <div class="sp flow" data-sp>
+      <div class="sp-stack is-light">
+        <div class="fl-phone is-a"><span class="fl-btn" style="left: calc(0 * var(--u)); top: calc(160 * var(--u)); height: calc(29 * var(--u));"></span><span class="fl-btn" style="left: calc(0 * var(--u)); top: calc(216 * var(--u)); height: calc(52 * var(--u));"></span><span class="fl-btn" style="left: calc(0 * var(--u)); top: calc(283 * var(--u)); height: calc(52 * var(--u));"></span><span class="fl-btn" style="left: calc(418 * var(--u)); top: calc(229 * var(--u)); height: calc(70 * var(--u));"></span><span class="fl-btn" style="left: calc(418 * var(--u)); top: calc(605 * var(--u)); height: calc(55 * var(--u));"></span><span class="fl-body"></span><span class="fl-glass"></span>
+          <div class="fl-screen">
+            <div class="fl-view fl-list"><img class="fl-scroll" src="img/fl-light-doc.webp" srcset="img/fl-light-doc-1x.webp 402w, img/fl-light-doc.webp 804w" sizes="(min-width: 1000px) 322px, 34vw" width="804" height="2048" loading="lazy" decoding="async" alt="Экран «Врачи НаПоправку», светлая тема: список специальностей с числом врачей; список прокручивается до дерматолога"><span class="fl-hl"></span><img class="fl-hdr" src="img/fl-light-hdr-doc.webp" srcset="img/fl-light-hdr-doc-1x.webp 402w, img/fl-light-hdr-doc.webp 804w" sizes="(min-width: 1000px) 322px, 34vw" width="804" height="308" loading="lazy" decoding="async" alt=""></div>
+            <div class="fl-view fl-det"><img class="fl-scroll" src="img/fl-light-der.webp" srcset="img/fl-light-der-1x.webp 402w, img/fl-light-der.webp 804w" sizes="(min-width: 1000px) 322px, 34vw" width="804" height="3072" loading="lazy" decoding="async" alt="Список дерматологов: плашка «Все врачи из списка доступны по подписке» и карточки врачей"><img class="fl-hdr" src="img/fl-light-hdr-der.webp" srcset="img/fl-light-hdr-der-1x.webp 402w, img/fl-light-hdr-der.webp 804w" sizes="(min-width: 1000px) 322px, 34vw" width="804" height="308" loading="lazy" decoding="async" alt=""><span class="fl-back"></span></div>
+            <span class="fl-tap is-row"></span><span class="fl-tap is-back"></span><span class="fl-home"></span>
+          </div><span class="fl-island"></span>
+        </div>
+        <div class="fl-phone is-b"><span class="fl-btn" style="left: calc(0 * var(--u)); top: calc(160 * var(--u)); height: calc(29 * var(--u));"></span><span class="fl-btn" style="left: calc(0 * var(--u)); top: calc(216 * var(--u)); height: calc(52 * var(--u));"></span><span class="fl-btn" style="left: calc(0 * var(--u)); top: calc(283 * var(--u)); height: calc(52 * var(--u));"></span><span class="fl-btn" style="left: calc(418 * var(--u)); top: calc(229 * var(--u)); height: calc(70 * var(--u));"></span><span class="fl-btn" style="left: calc(418 * var(--u)); top: calc(605 * var(--u)); height: calc(55 * var(--u));"></span><span class="fl-body"></span><span class="fl-glass"></span>
+          <div class="fl-screen">
+            <div class="fl-view fl-list"><img class="fl-scroll" src="img/fl-light-dis.webp" srcset="img/fl-light-dis-1x.webp 402w, img/fl-light-dis.webp 804w" sizes="(min-width: 1000px) 322px, 34vw" width="804" height="2048" loading="lazy" decoding="async" alt="Экран «Список заболеваний», светлая тема: симптомы с числом врачей; тап по «Головная боль»"><span class="fl-hl"></span><img class="fl-hdr" src="img/fl-light-hdr-dis.webp" srcset="img/fl-light-hdr-dis-1x.webp 402w, img/fl-light-hdr-dis.webp 804w" sizes="(min-width: 1000px) 322px, 34vw" width="804" height="308" loading="lazy" decoding="async" alt=""></div>
+            <div class="fl-view fl-det"><img class="fl-scroll" src="img/fl-light-neu.webp" srcset="img/fl-light-neu-1x.webp 402w, img/fl-light-neu.webp 804w" sizes="(min-width: 1000px) 322px, 34vw" width="804" height="3072" loading="lazy" decoding="async" alt="Список неврологов с карточками, отзывами, временем ответа и кнопкой «Купить консультацию»"><img class="fl-hdr" src="img/fl-light-hdr-neu.webp" srcset="img/fl-light-hdr-neu-1x.webp 402w, img/fl-light-hdr-neu.webp 804w" sizes="(min-width: 1000px) 322px, 34vw" width="804" height="308" loading="lazy" decoding="async" alt=""><span class="fl-back"></span></div>
+            <span class="fl-tap is-row"></span><span class="fl-tap is-back"></span><span class="fl-home"></span>
+          </div><span class="fl-island"></span>
+        </div>
+      </div>
+      <div class="sp-stack is-dark" aria-hidden="true">
+        <div class="fl-phone is-a"><span class="fl-btn" style="left: calc(0 * var(--u)); top: calc(160 * var(--u)); height: calc(29 * var(--u));"></span><span class="fl-btn" style="left: calc(0 * var(--u)); top: calc(216 * var(--u)); height: calc(52 * var(--u));"></span><span class="fl-btn" style="left: calc(0 * var(--u)); top: calc(283 * var(--u)); height: calc(52 * var(--u));"></span><span class="fl-btn" style="left: calc(418 * var(--u)); top: calc(229 * var(--u)); height: calc(70 * var(--u));"></span><span class="fl-btn" style="left: calc(418 * var(--u)); top: calc(605 * var(--u)); height: calc(55 * var(--u));"></span><span class="fl-body"></span><span class="fl-glass"></span>
+          <div class="fl-screen">
+            <div class="fl-view fl-list"><img class="fl-scroll" src="img/fl-dark-doc.webp" srcset="img/fl-dark-doc-1x.webp 402w, img/fl-dark-doc.webp 804w" sizes="(min-width: 1000px) 322px, 34vw" width="804" height="2048" loading="lazy" decoding="async" alt=""><span class="fl-hl"></span><img class="fl-hdr" src="img/fl-dark-hdr-doc.webp" srcset="img/fl-dark-hdr-doc-1x.webp 402w, img/fl-dark-hdr-doc.webp 804w" sizes="(min-width: 1000px) 322px, 34vw" width="804" height="308" loading="lazy" decoding="async" alt=""></div>
+            <div class="fl-view fl-det"><img class="fl-scroll" src="img/fl-dark-der.webp" srcset="img/fl-dark-der-1x.webp 402w, img/fl-dark-der.webp 804w" sizes="(min-width: 1000px) 322px, 34vw" width="804" height="3072" loading="lazy" decoding="async" alt=""><img class="fl-hdr" src="img/fl-dark-hdr-der.webp" srcset="img/fl-dark-hdr-der-1x.webp 402w, img/fl-dark-hdr-der.webp 804w" sizes="(min-width: 1000px) 322px, 34vw" width="804" height="308" loading="lazy" decoding="async" alt=""><span class="fl-back"></span></div>
+            <span class="fl-tap is-row"></span><span class="fl-tap is-back"></span><span class="fl-home"></span>
+          </div><span class="fl-island"></span>
+        </div>
+        <div class="fl-phone is-b"><span class="fl-btn" style="left: calc(0 * var(--u)); top: calc(160 * var(--u)); height: calc(29 * var(--u));"></span><span class="fl-btn" style="left: calc(0 * var(--u)); top: calc(216 * var(--u)); height: calc(52 * var(--u));"></span><span class="fl-btn" style="left: calc(0 * var(--u)); top: calc(283 * var(--u)); height: calc(52 * var(--u));"></span><span class="fl-btn" style="left: calc(418 * var(--u)); top: calc(229 * var(--u)); height: calc(70 * var(--u));"></span><span class="fl-btn" style="left: calc(418 * var(--u)); top: calc(605 * var(--u)); height: calc(55 * var(--u));"></span><span class="fl-body"></span><span class="fl-glass"></span>
+          <div class="fl-screen">
+            <div class="fl-view fl-list"><img class="fl-scroll" src="img/fl-dark-dis.webp" srcset="img/fl-dark-dis-1x.webp 402w, img/fl-dark-dis.webp 804w" sizes="(min-width: 1000px) 322px, 34vw" width="804" height="2048" loading="lazy" decoding="async" alt=""><span class="fl-hl"></span><img class="fl-hdr" src="img/fl-dark-hdr-dis.webp" srcset="img/fl-dark-hdr-dis-1x.webp 402w, img/fl-dark-hdr-dis.webp 804w" sizes="(min-width: 1000px) 322px, 34vw" width="804" height="308" loading="lazy" decoding="async" alt=""></div>
+            <div class="fl-view fl-det"><img class="fl-scroll" src="img/fl-dark-neu.webp" srcset="img/fl-dark-neu-1x.webp 402w, img/fl-dark-neu.webp 804w" sizes="(min-width: 1000px) 322px, 34vw" width="804" height="3072" loading="lazy" decoding="async" alt=""><img class="fl-hdr" src="img/fl-dark-hdr-neu.webp" srcset="img/fl-dark-hdr-neu-1x.webp 402w, img/fl-dark-hdr-neu.webp 804w" sizes="(min-width: 1000px) 322px, 34vw" width="804" height="308" loading="lazy" decoding="async" alt=""><span class="fl-back"></span></div>
+            <span class="fl-tap is-row"></span><span class="fl-tap is-back"></span><span class="fl-home"></span>
+          </div><span class="fl-island"></span>
+        </div>
+      </div>
+      <div class="sp-bar" aria-hidden="true"><span class="sp-knob"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5 10.5 8 6 12.5"/></svg></span></div>
+      <input class="sp-range" type="range" min="0" max="100" step="1" value="50" aria-label="Граница между светлой и тёмной темой">
     </div>
-    <p class="brief"><b>Что показать:</b> а&nbsp;— блок специальностей на&nbsp;экране НаПоправку+; б&nbsp;— короткая витрина заболеваний под&nbsp;ним; в&nbsp;— список врачей с&nbsp;карточками и&nbsp;пометкой о&nbsp;подписке.</p>
+    <figcaption>Путь от витрины к врачу</figcaption>
   </figure>
 
   <section id="tests" class="col">
@@ -438,6 +557,11 @@ document.querySelectorAll("[data-sp]").forEach((sp) => {
     }, { threshold: 0.6 });
     io.observe(sp);
   }
+});
+// Путь к врачу: анимация идёт, только пока картинка на экране
+document.querySelectorAll(".flow").forEach((el) => {
+  if (!("IntersectionObserver" in window)) { el.classList.add("is-playing"); return; }
+  new IntersectionObserver((es) => el.classList.toggle("is-playing", es[0].isIntersecting), { threshold: 0.25 }).observe(el);
 });
 </script>
 </body>
