@@ -82,7 +82,7 @@ h1 {
 }
 .lead { margin-top: 28px; color: var(--fg-2); font-size: var(--t-lead); line-height: 1.6; text-wrap: pretty; }
 
-.facts { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.25fr) minmax(0, .8fr) minmax(0, 1fr); gap: 24px; margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--line); font-size: .9375rem; line-height: 1.5; }
+.facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--line); font-size: .9375rem; line-height: 1.5; }
 .facts dt { color: var(--fg-3); }
 .facts dd { margin-top: 4px; }
 
@@ -109,6 +109,17 @@ figure { margin-block: 48px; }
 .brief b { color: var(--fg-2); font-weight: 500; }
 .shots.x2-wide { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); align-items: end; }
 
+.quote { margin: 24px 0 0; padding-left: 20px; border-left: 2px solid var(--fg-3); color: var(--fg); font-size: var(--t-lead); line-height: 1.5; text-wrap: pretty; }
+.col .quote p { color: inherit; }
+.quote + p { margin-top: 24px; }
+.hypothesis { margin-top: 24px; padding: 24px; border-radius: 16px; background: var(--surface); }
+.col .hypothesis p { color: var(--fg); font-size: var(--t-lead); line-height: 1.5; }
+.hypothesis .label { display: block; margin-bottom: 8px; color: var(--fg-3); font-size: .8125rem; letter-spacing: .04em; text-transform: uppercase; }
+.hypothesis + p { margin-top: 24px; }
+.prompt { margin-top: 24px; padding: 20px; border-radius: 16px; background: var(--surface); color: var(--fg-2); font: .8125rem/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+.prompt b { display: block; margin-bottom: 4px; color: var(--fg-3); font-weight: 400; }
+.prompt b:not(:first-child) { margin-top: 16px; }
+.prompt + p { margin-top: 24px; }
 .sources { margin-top: 24px; font-size: .9375rem; }
 .sources a { color: var(--fg-3); text-underline-offset: .25em; text-decoration-thickness: from-font; text-decoration-color: var(--line); }
 .sources a + a { margin-left: 24px; }
@@ -123,6 +134,7 @@ figure { margin-block: 48px; }
 .results li { display: grid; gap: 6px; align-content: start; }
 .results b { font-family: var(--font-head); font-weight: 300; font-size: var(--t-title); line-height: 1.1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .results span { color: var(--fg-2); font-size: .9375rem; line-height: 1.5; text-wrap: pretty; }
+.results.x2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .results.is-list { grid-template-columns: minmax(0, 1fr); gap: 20px; margin: 32px 0; }
 .results.is-list li { grid-template-columns: 5.5rem minmax(0, 1fr); align-items: baseline; gap: 16px; }
 .results.is-list b { font-size: 1.5rem; }
@@ -134,6 +146,7 @@ figure { margin-block: 48px; }
   .topbar { top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 16px); }
   .case { padding-top: 64px; padding-bottom: 120px; }
   .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .results.x2 { grid-template-columns: minmax(0, 1fr); }
   body::after { display: none; }  /* the capsule sits at the bottom on phones */
   .shots.x3 { grid-template-columns: minmax(0, 1fr); }
   .shots.x3 .shot { aspect-ratio: 4 / 3; }
@@ -164,15 +177,12 @@ figure { margin-block: 48px; }
     <h1>Витрина врачей и&nbsp;витрина заболеваний: сначала врач, потом оплата</h1>
     <p class="lead">В&nbsp;НаПоправку+ можно получить онлайн-консультацию врача по&nbsp;подписке или разово. Экран сервиса начинался с&nbsp;тарифов, и&nbsp;люди уходили искать врача сами, ещё не&nbsp;решив, за&nbsp;что платят. Я&nbsp;спроектировал две витрины, по&nbsp;специальностям и&nbsp;по&nbsp;заболеваниям. Обе ведут в&nbsp;один список врачей, и&nbsp;купить консультацию можно прямо оттуда. Витрину специальностей проверили в&nbsp;A/B-тесте и&nbsp;раскатили на&nbsp;всех пользователей.</p>
     <dl class="facts">
-      <div><dt>Роль</dt><dd>Ведущий продуктовый дизайнер: маршрут к&nbsp;врачу, прототипы для&nbsp;UX-тестов, финальные макеты, админка, дизайн-надзор</dd></div>
-      <div><dt>Команда</dt><dd>Продакты, CPO, аналитик, разработчики iOS, Android и&nbsp;веба, тестировщики</dd></div>
-      <div><dt>Платформы</dt><dd>iOS, Android, Web</dd></div>
+      <div><dt>Платформы</dt><dd>iOS, Android</dd></div>
       <div><dt>Сроки</dt><dd>Май — декабрь 2026</dd></div>
     </dl>
-    <ul class="results" aria-label="Результаты">
+    <ul class="results x2" aria-label="Результаты">
       <li><b>43%</b><span>пользователей экрана подписки открывают витрину специальностей</span></li>
       <li><b>−20%</b><span>уходов с&nbsp;экрана подписки искать врача в&nbsp;общей выдаче</span></li>
-      <li><b>15</b><span>вариантов прототипов на&nbsp;1&nbsp;300 прохождениях UX-тестов</span></li>
     </ul>
   </header>
 
@@ -184,8 +194,11 @@ figure { margin-block: 48px; }
   <section id="start" class="col">
     <h2>С&nbsp;чего началось</h2>
     <p>Человек приходил в&nbsp;НаПоправку+ с&nbsp;конкретной проблемой: сыпь, бессонница, температура у&nbsp;ребёнка. Экран сервиса сразу предлагал выбрать тариф: разовую консультацию дежурного врача, подписку или Премиум с&nbsp;выбором врача. Каких врачей он получит за&nbsp;эти деньги, экран не&nbsp;показывал. Больше трети пользователей, дошедших до&nbsp;экрана подписки, уходили искать врача в&nbsp;общей выдаче НаПоправку, рядом с&nbsp;клиниками и&nbsp;офлайн-приёмами. Там они чаще покупали разовую консультацию, а&nbsp;не&nbsp;подписку: больше 80% разовых консультаций с&nbsp;конкретным врачом покупали через общую выдачу. Средний чек падал, а&nbsp;продлений с&nbsp;разовых покупок не&nbsp;бывает.</p>
-    <p>Задачу CPO сформулировала так: сделать, чтобы пользователи не&nbsp;уходили в&nbsp;выдачу, а&nbsp;всё нашли в&nbsp;разделе НаПоправку+.</p>
-    <p>Вместе с&nbsp;продактом мы сформулировали гипотезы. Пользователь хочет сначала убедиться, что&nbsp;подходящий врач есть, и&nbsp;только потом выбирать, как&nbsp;платить. Информация о&nbsp;враче и&nbsp;о&nbsp;том, когда он подключится, повышает доверие к&nbsp;покупке. А&nbsp;пэйвол на&nbsp;входе выглядит как&nbsp;продажа раньше времени.</p>
+    <p>Задачу CPO сформулировала так:</p>
+    <blockquote class="quote"><p>«Сделать так, чтобы пользователи не&nbsp;уходили в&nbsp;выдачу, а&nbsp;всё находили в&nbsp;разделе НаПоправку+».</p></blockquote>
+    <p>Вместе с&nbsp;продактом мы сформулировали две гипотезы. Главная:</p>
+    <div class="hypothesis"><span class="label">Гипотеза</span><p>Пользователь хочет сначала убедиться, что&nbsp;подходящий врач есть, и&nbsp;только потом выбирать, как&nbsp;платить.</p></div>
+    <p>Вторая гипотеза: информация о&nbsp;враче и&nbsp;о&nbsp;том, когда он подключится, повышает доверие к&nbsp;покупке.</p>
   </section>
 
   <section id="concept" class="col">
@@ -224,7 +237,7 @@ figure { margin-block: 48px; }
       <div class="shot r-43"><span>02а · Варианты прототипов · 1600 × 1200</span></div>
       <div class="shot r-tall"><span>02б · Покупка из&nbsp;списка врачей · 900 × 1600</span></div>
     </div>
-    <p class="brief"><b>Что показать:</b> а&nbsp;— несколько вариантов из&nbsp;UX-теста рядом, с&nbsp;подписями, что&nbsp;проверяли, включая короткую и&nbsp;длинную витрину заболеваний; б&nbsp;— нижняя панель с&nbsp;выбором между разовой консультацией и&nbsp;подпиской.</p>
+    <p class="brief"><b>Что показать:</b> а&nbsp;— несколько вариантов из&nbsp;UX-теста рядом, с&nbsp;подписями, что&nbsp;проверяли, включая короткую и&nbsp;длинную витрину заболеваний, и&nbsp;скриншоты результатов из&nbsp;Pathway; б&nbsp;— нижняя панель с&nbsp;выбором между разовой консультацией и&nbsp;подпиской.</p>
   </figure>
 
   <section id="diseases" class="col">
@@ -235,7 +248,22 @@ figure { margin-block: 48px; }
 
   <section id="build" class="col">
     <h2>Разработка</h2>
-    <p>Первую версию витрины решили выпустить, не&nbsp;дожидаясь конца UX-тестов, и&nbsp;я&nbsp;сделал её финальные макеты, клиентские и&nbsp;для&nbsp;админки. Дальше витрина росла итерациями. Фильтры в&nbsp;списке врачей я&nbsp;заменил входом через витрину: специальность уже задаёт выборку, а&nbsp;«Любимых» врачей вынес в&nbsp;чипсы. Нарисовал недостающие иконки специальностей и&nbsp;добавил их в&nbsp;общую библиотеку иллюстраций.</p>
+    <p>Первую версию витрины решили выпустить, не&nbsp;дожидаясь конца UX-тестов, и&nbsp;я&nbsp;сделал её финальные макеты, клиентские и&nbsp;для&nbsp;админки. Дальше витрина росла итерациями. Фильтры в&nbsp;списке врачей я&nbsp;заменил входом через витрину: специальность уже задаёт выборку, а&nbsp;«Любимых» врачей вынес в&nbsp;чипсы.</p>
+
+    <h3>Как я<h3>Иконки с&nbsp;нейросетями</h3>nbsp;генерировал иконки</h3>
+    <p>Все иконки витрин я&nbsp;сгенерировал. С&nbsp;Claude Opus 5.5 мы подбирали для&nbsp;каждой специальности и&nbsp;заболевания понятную метафору, а&nbsp;саму иллюстрацию рисовала Nano Banana 2.1 в&nbsp;Higgsfield. Чтобы иконки были похожи друг на&nbsp;друга и&nbsp;на&nbsp;стиль приложения, я&nbsp;написал универсальный промпт и&nbsp;собрал библиотеку готовых иконок, на&nbsp;которые модель опиралась как&nbsp;на&nbsp;образцы.</p>
+    <pre class="prompt"><b>Промпт</b>3D rendered icon of {SUBJECT}, soft clay style, smooth rounded puffy shapes, {MATERIAL: matte plastic surface} with subtle glossy highlights, soft subsurface scattering, pastel color palette ({COLORS}), gentle studio lighting, centered composition, cute friendly minimal design, high detail, octane render, solid light grey background (#F4F5F6), soft diffused shadow directly on the background, isolated floating object<b>Negative prompt</b>{EXTRA_NEGATIVES}, text, letters, cropped object, object cut off by frame, object extending beyond frame, white rounded square, app icon tile, icon background plate, squircle badge, rounded rectangle behind object, iOS icon frame, card, panel, sticker border, white platform, floor plane, container shape, drop shadow box, any background shape other than flat grey, border, frame, outline</pre>
+  </section>
+
+  <figure class="col-wide">
+    <div class="shots x2-wide">
+      <div class="shot r-43"><span>03а · Иконки специальностей и&nbsp;заболеваний · 1600 × 1200</span></div>
+      <div class="shot r-tall"><span>03б · Список врачей с&nbsp;чипсами · 900 × 1600</span></div>
+    </div>
+    <p class="brief"><b>Что показать:</b> а&nbsp;— сетка сгенерированных иконок специальностей и&nbsp;заболеваний; б&nbsp;— список врачей после входа через витрину: без&nbsp;фильтров, «Любимые» в&nbsp;чипсах.</p>
+  </figure>
+
+  <section class="col cont">
 
     <h3>Сценарий покупки, который меняется без&nbsp;релиза</h3>
     <p>После тестов осталось три сильных сценария покупки: вернуться к&nbsp;тарифам, купить разовую консультацию с&nbsp;карточки врача или выбрать в&nbsp;нижней панели между разовой консультацией и&nbsp;месяцем Премиума. Я&nbsp;спроектировал все три и&nbsp;перенёс их настройку внутрь блоков обеих витрин. Теперь продукт переключает сценарий в&nbsp;админке для&nbsp;каждой витрины отдельно, без&nbsp;выпуска новой версии приложения.</p>
@@ -243,9 +271,9 @@ figure { margin-block: 48px; }
 
   <figure class="col-wide">
     <div class="shots x3">
-      <div class="shot r-tall"><span>03а · Возврат к&nbsp;тарифам · 900 × 1600</span></div>
-      <div class="shot r-tall"><span>03б · Покупка с&nbsp;карточки · 900 × 1600</span></div>
-      <div class="shot r-tall"><span>03в · Разовая или Премиум · 900 × 1600</span></div>
+      <div class="shot r-tall"><span>04а · Возврат к&nbsp;тарифам · 900 × 1600</span></div>
+      <div class="shot r-tall"><span>04б · Покупка с&nbsp;карточки · 900 × 1600</span></div>
+      <div class="shot r-tall"><span>04в · Разовая или Премиум · 900 × 1600</span></div>
     </div>
     <p class="brief"><b>Что показать:</b> три сценария покупки из&nbsp;списка врачей. В&nbsp;третьем — нижняя панель с&nbsp;выбором, месяц Премиума выбран по&nbsp;умолчанию.</p>
   </figure>
@@ -256,16 +284,10 @@ figure { margin-block: 48px; }
     <ul class="results is-list">
       <li><b>43%</b><span>пользователей, открывших экран подписки, переходят в&nbsp;витрину специальностей. Её действительно используют, чтобы выбрать врача</span></li>
       <li><b>−20%</b><span>уходов с&nbsp;экрана подписки искать врача в&nbsp;общей выдаче. Люди находят врача внутри сервиса и&nbsp;не&nbsp;теряются по&nbsp;дороге</span></li>
-      <li><b>100%</b><span>пользователей получили витрину специальностей по&nbsp;итогам A/B-теста</span></li>
       <li><b>10%</b><span>входов в&nbsp;список врачей идут через витрину заболеваний. Эти люди пришли с&nbsp;проблемой, а&nbsp;не&nbsp;с&nbsp;названием специальности</span></li>
-      <li><b>2</b><span>витрины работают на&nbsp;одном сценарии покупки: с&nbsp;1&nbsp;декабря выбор между разовой консультацией и&nbsp;месяцем Премиума стал общим для&nbsp;обеих</span></li>
     </ul>
   </section>
 
-  <section id="lessons" class="col">
-    <h2>Что я&nbsp;сделал бы иначе</h2>
-    <p>Короткая витрина заболеваний лучше всех объясняла, с&nbsp;чем прийти к&nbsp;врачу. Но&nbsp;в&nbsp;этом же варианте участники чаще выбирали «Записаться к&nbsp;врачу в&nbsp;клинику»: список проблем напоминал им обычную запись, а&nbsp;не&nbsp;онлайн-консультацию. Подпись, что&nbsp;консультация проходит онлайн в&nbsp;чате, стоило проверить в&nbsp;той же волне, а&nbsp;не&nbsp;откладывать.</p>
-  </section>
 
   <footer class="footer col">
     <span>© 2026&nbsp;Артем Ли</span>
