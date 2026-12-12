@@ -320,13 +320,13 @@ figure { margin-block: 48px; }
 .more { margin-top: 24px; }
 .more summary {
   display: inline-flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; list-style: none;
-  color: var(--fg-2); font-size: .9375rem; font-weight: 500; transition: color 150ms ease-out;
+  color: var(--fg); font-size: .9375rem; font-weight: 500; transition: opacity 150ms ease-out;
 }
 .more summary::-webkit-details-marker { display: none; }
 .more summary svg { width: 14px; height: 14px; transition: rotate 200ms ease-out; }
 .more[open] summary svg { rotate: 90deg; }
 .more summary:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; border-radius: 4px; }
-@media (hover: hover) { .more summary:hover { color: var(--fg); } }
+@media (hover: hover) { .more summary:hover { opacity: .8; } }
 .more .prompt { margin-top: 8px; }
 .more + p { margin-top: 24px; }
 
