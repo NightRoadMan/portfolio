@@ -316,7 +316,7 @@ figure { margin-block: 48px; }
 .flow.is-paused .fl-phone *, .flow.is-paused .fl-list::after { animation-play-state: paused !important; }
 @media (prefers-reduced-motion: reduce) { .sp-pause { display: none; } }
 
-/* Тарифы: один телефон из обложки 664 × 1180 (--u). 16 с: тап «3 месяца» → прокрутка к кнопке → «С выбором врача» →
+/* Тарифы: один телефон из обложки 664 × 1180 (--u), без прокрутки. 16 с: тап «3 месяца» → «С выбором врача» →
    «12 месяцев» → «Автоподбор врача» → возврат. Состояния — слои поверх друг друга, каждый проявляется на своём тапе. */
 .shot.tf { position: relative; display: block; padding: 0; overflow: hidden; container-type: inline-size; aspect-ratio: 664 / 1180; background: #f4f4f4; }
 .tf .tf-phone { --u: calc(100cqw / 664); position: absolute; left: calc(131 * var(--u)); top: calc(76 * var(--u)); width: calc(402 * var(--u)); height: calc(1028 * var(--u)); border-radius: calc(40 * var(--u)); box-shadow: 0 0 0 calc(8 * var(--u)) #08080a; }
@@ -331,19 +331,17 @@ figure { margin-block: 48px; }
 .tf .tf-tab { left: 0; bottom: 0; width: 100%; height: auto; z-index: 3; }
 .tf .tf-glass { left: calc(8 * var(--u)); top: calc(941 * var(--u)); width: calc(386 * var(--u)); height: calc(62 * var(--u)); border-radius: calc(31 * var(--u)); z-index: 2; -webkit-backdrop-filter: blur(calc(6 * var(--u))); backdrop-filter: blur(calc(6 * var(--u))); }
 .tf .tf-island { left: calc(161.5 * var(--u)); top: calc(29 * var(--u)); width: calc(99 * var(--u)); height: calc(29 * var(--u)); border-radius: calc(14.5 * var(--u)); background: #08080a; z-index: 5; }
-.tf .fl-tap { --u: calc(100cqw / 664); }
+.tf .fl-tap { --u: calc(100cqw / 664); width: calc(52 * var(--u)); height: calc(52 * var(--u)); margin: calc(-4 * var(--u)) 0 0 calc(-4 * var(--u)); background: rgb(40 40 56 / .32); box-shadow: inset 0 0 0 calc(2.5 * var(--u)) rgb(255 255 255 / .9), 0 0 0 calc(1 * var(--u)) rgb(0 0 0 / .12), 0 calc(3 * var(--u)) calc(12 * var(--u)) rgb(0 0 0 / .22); }
 .tf-t1 { left: calc(118 * var(--u)); top: calc(705 * var(--u)); }
-.tf-t2 { left: calc(271 * var(--u)); top: calc(272 * var(--u)); }
-.tf-t3 { left: calc(118 * var(--u)); top: calc(761 * var(--u)); }
-.tf-t4 { left: calc(87 * var(--u)); top: calc(272 * var(--u)); }
-.tf .tf-page, .tf .tf-st, .tf .fl-tap { animation-duration: 16s; animation-iteration-count: infinite; animation-timing-function: linear; animation-fill-mode: both; animation-play-state: paused; }
-.tf.is-playing .tf-page, .tf.is-playing .tf-st, .tf.is-playing .fl-tap { animation-play-state: running; }
-.tf.is-paused .tf-page, .tf.is-paused .tf-st, .tf.is-paused .fl-tap { animation-play-state: paused !important; }
+.tf-t2 { left: calc(271 * var(--u)); top: calc(412 * var(--u)); }
+.tf-t3 { left: calc(118 * var(--u)); top: calc(881 * var(--u)); }
+.tf-t4 { left: calc(87 * var(--u)); top: calc(412 * var(--u)); }
+.tf .tf-st, .tf .fl-tap { animation-duration: 16s; animation-iteration-count: infinite; animation-timing-function: linear; animation-fill-mode: both; animation-play-state: paused; }
+.tf.is-playing .tf-st, .tf.is-playing .fl-tap { animation-play-state: running; }
+.tf.is-paused .tf-st, .tf.is-paused .fl-tap { animation-play-state: paused !important; }
 .tf .tf-st.is-s0 { animation: none; }
-.tf-page { animation-name: tf-scroll; }
 .tf-st.is-s1 { animation-name: tf-s1; } .tf-st.is-s2 { animation-name: tf-s2; } .tf-st.is-s3 { animation-name: tf-s3; } .tf-st.is-s4 { animation-name: tf-s4; }
 .tf-t1 { animation-name: tf-t1; } .tf-t2 { animation-name: tf-t2; } .tf-t3 { animation-name: tf-t3; } .tf-t4 { animation-name: tf-t4; }
-@keyframes tf-scroll { 0%, 15% { transform: none; animation-timing-function: cubic-bezier(.45, .05, .2, 1); } 21%, 82% { transform: translateY(calc(-140 * var(--u))); animation-timing-function: cubic-bezier(.45, .05, .2, 1); } 89%, 100% { transform: none; } }
 @keyframes tf-s1 { 0%, 9.4% { opacity: 0; } 10.6%, 82% { opacity: 1; } 85%, 100% { opacity: 0; } }
 @keyframes tf-s2 { 0%, 28.4% { opacity: 0; } 29.6%, 82% { opacity: 1; } 85%, 100% { opacity: 0; } }
 @keyframes tf-s3 { 0%, 45.4% { opacity: 0; } 46.6%, 82% { opacity: 1; } 85%, 100% { opacity: 0; } }
@@ -357,7 +355,7 @@ figure { margin-block: 48px; }
   .shots.x3 .shot.tf { aspect-ratio: 664 / 1180; width: min(100%, 360px); justify-self: center; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .tf .tf-page, .tf .tf-st, .tf .fl-tap { animation: none !important; }
+  .tf .tf-st, .tf .fl-tap { animation: none !important; }
 }
 
 /* Промпт иконок спрятан в раскрывающийся блок */
@@ -660,7 +658,7 @@ section[id] { scroll-margin-top: 96px; }
     <div class="shots x3">
       <div class="shot r-tall flow tf" role="img" aria-label="Экран тарифов: тап по тарифу на 3 месяца, переключение на «С выбором врача» — цены меняются на Премиум, выбор 12 месяцев и возврат к «Автоподбору врача»">
         <div class="tf-phone"><div class="tf-screen">
-          <div class="tf-page"><img class="tf-top" src="img/tf-top-1x.webp" srcset="img/tf-top-1x.webp 402w, img/tf-top-2x.webp 603w" sizes="(max-width: 767.98px) 60vw, 200px" width="603" height="612" loading="lazy" decoding="async" alt=""><img class="tf-st is-s0" src="img/tf-s0-1x.webp" srcset="img/tf-s0-1x.webp 402w, img/tf-s0-2x.webp 603w" sizes="(max-width: 767.98px) 60vw, 200px" width="603" height="1146" loading="lazy" decoding="async" alt=""><img class="tf-st is-s1" src="img/tf-s1-1x.webp" srcset="img/tf-s1-1x.webp 402w, img/tf-s1-2x.webp 603w" sizes="(max-width: 767.98px) 60vw, 200px" width="603" height="1146" loading="lazy" decoding="async" alt=""><img class="tf-st is-s2" src="img/tf-s2-1x.webp" srcset="img/tf-s2-1x.webp 402w, img/tf-s2-2x.webp 603w" sizes="(max-width: 767.98px) 60vw, 200px" width="603" height="1146" loading="lazy" decoding="async" alt=""><img class="tf-st is-s3" src="img/tf-s3-1x.webp" srcset="img/tf-s3-1x.webp 402w, img/tf-s3-2x.webp 603w" sizes="(max-width: 767.98px) 60vw, 200px" width="603" height="1146" loading="lazy" decoding="async" alt=""><img class="tf-st is-s4" src="img/tf-s4-1x.webp" srcset="img/tf-s4-1x.webp 402w, img/tf-s4-2x.webp 603w" sizes="(max-width: 767.98px) 60vw, 200px" width="603" height="1146" loading="lazy" decoding="async" alt=""></div>
+          <div class="tf-page"><img class="tf-top" src="img/tf-top-1x.webp" srcset="img/tf-top-1x.webp 402w, img/tf-top-2x.webp 603w" sizes="(max-width: 767.98px) 60vw, 200px" width="603" height="612" loading="lazy" decoding="async" alt=""><img class="tf-st is-s0" src="img/tf-s0-1x.webp" srcset="img/tf-s0-1x.webp 402w, img/tf-s0-2x.webp 603w" sizes="(max-width: 767.98px) 60vw, 200px" width="603" height="930" loading="lazy" decoding="async" alt=""><img class="tf-st is-s1" src="img/tf-s1-1x.webp" srcset="img/tf-s1-1x.webp 402w, img/tf-s1-2x.webp 603w" sizes="(max-width: 767.98px) 60vw, 200px" width="603" height="930" loading="lazy" decoding="async" alt=""><img class="tf-st is-s2" src="img/tf-s2-1x.webp" srcset="img/tf-s2-1x.webp 402w, img/tf-s2-2x.webp 603w" sizes="(max-width: 767.98px) 60vw, 200px" width="603" height="930" loading="lazy" decoding="async" alt=""><img class="tf-st is-s3" src="img/tf-s3-1x.webp" srcset="img/tf-s3-1x.webp 402w, img/tf-s3-2x.webp 603w" sizes="(max-width: 767.98px) 60vw, 200px" width="603" height="930" loading="lazy" decoding="async" alt=""><img class="tf-st is-s4" src="img/tf-s4-1x.webp" srcset="img/tf-s4-1x.webp 402w, img/tf-s4-2x.webp 603w" sizes="(max-width: 767.98px) 60vw, 200px" width="603" height="930" loading="lazy" decoding="async" alt=""></div>
           <img class="tf-status" src="img/tf-status-1x.webp" srcset="img/tf-status-1x.webp 402w, img/tf-status-2x.webp 603w" sizes="(max-width: 767.98px) 60vw, 200px" width="603" height="66" loading="lazy" decoding="async" alt=""><span class="tf-glass"></span><img class="tf-tab" src="img/tf-tab-1x.webp" srcset="img/tf-tab-1x.webp 402w, img/tf-tab-2x.webp 603w" sizes="(max-width: 767.98px) 60vw, 200px" width="603" height="162" loading="lazy" decoding="async" alt="">
           <span class="fl-tap tf-t1"></span><span class="fl-tap tf-t2"></span><span class="fl-tap tf-t3"></span><span class="fl-tap tf-t4"></span><span class="tf-island"></span>
         </div></div>
