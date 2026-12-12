@@ -414,36 +414,36 @@ figure { margin-block: 48px; }
 
 /* Оглавление — хронология, как шкала у мозга на главной: засечка на каждый раздел, между ними мелкие,
    белая ручка идёт за скроллом. Шкалу можно тянуть, по клику на раздел — прыжок к нему.
-   ≥1360px: слева, с подписями. 768–1359: слева, только засечки, подпись при наведении и перетаскивании.
+   ≥1360px: справа, как шкала на главной, с подписями. 768–1359: справа, только засечки, подпись при наведении и перетаскивании.
    Телефон: у правого края, как линейка на главной; подпись раздела появляется, пока тянешь. */
 .toc {
   --toc-h: min(52vh, 440px);
-  position: fixed; z-index: 8; left: clamp(16px, 2.4vw, 40px); top: calc(50% - var(--toc-h) / 2); height: var(--toc-h); width: 168px;
+  position: fixed; z-index: 8; right: clamp(16px, 2.4vw, 40px); top: calc(50% - var(--toc-h) / 2); height: var(--toc-h); width: 168px;
   touch-action: none; -webkit-user-select: none; user-select: none;
   opacity: 0; transition: opacity 300ms ease-out;
 }
 .toc.is-ready { opacity: 1; }
-.toc::before { content: ""; position: absolute; inset: -12px auto -12px -16px; width: 72px; cursor: grab; }  /* зона захвата шкалы */
+.toc::before { content: ""; position: absolute; inset: -12px -16px -12px auto; width: 72px; cursor: grab; }  /* зона захвата шкалы */
 .toc.is-dragging, .toc.is-dragging::before { cursor: grabbing; }
 .toc ol { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
-.toc-tick { position: absolute; left: 0; height: 1px; width: 12px; background: var(--fg-3); opacity: .45; pointer-events: none; }
+.toc-tick { position: absolute; right: 0; height: 1px; width: 12px; background: var(--fg-3); opacity: .45; pointer-events: none; }
 .toc li { position: absolute; left: 0; right: 0; height: 20px; margin-top: -10px; }  /* полоса 20px вокруг засечки ловит наведение */
-.toc li::before { content: ""; position: absolute; left: 0; top: 50%; height: 1px; width: 18px; background: var(--fg-3); transition: width 200ms ease-out, background 200ms ease-out; }
+.toc li::before { content: ""; position: absolute; right: 0; top: 50%; height: 1px; width: 18px; background: var(--fg-3); transition: width 200ms ease-out, background 200ms ease-out; }
 .toc li.is-active::before { width: 26px; background: var(--fg-2); }
 .toc a {
-  position: absolute; left: 36px; top: 50%; translate: 0 -50%; padding: 6px 8px; margin-left: -8px; border-radius: 8px;
+  position: absolute; right: 36px; top: 50%; translate: 0 -50%; padding: 6px 8px; margin-right: -8px; border-radius: 8px;
   color: var(--fg-3); font-size: .875rem; line-height: 1.2; white-space: nowrap; text-decoration: none; transition: color 150ms ease-out, opacity 150ms ease-out;
 }
 .toc li.is-active a { color: var(--fg); }
 .toc a:focus-visible { outline: 2px solid var(--fg); outline-offset: 0; }
 @media (hover: hover) { .toc a:hover { color: var(--fg); } }
-/* наведение как у шкалы мозга на главной: засечки вокруг курсора плавно вытягиваются, подписи отъезжают вправо */
+/* наведение как у шкалы мозга на главной: засечки вокруг курсора плавно вытягиваются, подписи отъезжают влево */
 .toc.is-dock .toc-tick { width: var(--tw); opacity: .6; transition: width 120ms cubic-bezier(.2, .7, .2, 1); }
 .toc.is-dock li::before { width: var(--tw); transition: width 120ms cubic-bezier(.2, .7, .2, 1), background 200ms ease-out; }
-.toc.is-dock a { left: max(36px, calc(var(--tw) + 12px)); transition: color 150ms ease-out, opacity 150ms ease-out, left 120ms cubic-bezier(.2, .7, .2, 1); }
+.toc.is-dock a { right: max(36px, calc(var(--tw) + 12px)); transition: color 150ms ease-out, opacity 150ms ease-out, right 120ms cubic-bezier(.2, .7, .2, 1); }
 .toc-tick { transition: width 350ms cubic-bezier(.2, .7, .2, 1), opacity 350ms; }
-.toc a { transition: color 150ms ease-out, opacity 150ms ease-out, left 350ms cubic-bezier(.2, .7, .2, 1); }
-.toc-handle { position: absolute; left: 0; top: 0; width: 32px; height: 2px; margin-top: -.5px; border-radius: 2px; background: var(--fg); pointer-events: none; will-change: transform; }
+.toc a { transition: color 150ms ease-out, opacity 150ms ease-out, right 350ms cubic-bezier(.2, .7, .2, 1); }
+.toc-handle { position: absolute; right: 0; top: 0; width: 32px; height: 2px; margin-top: -.5px; border-radius: 2px; background: var(--fg); pointer-events: none; will-change: transform; }
 section[id] { scroll-margin-top: 96px; }
 #intro { scroll-margin-top: 100vh; }  /* «Начало» ведёт на самый верх страницы */
 
@@ -453,7 +453,7 @@ section[id] { scroll-margin-top: 96px; }
   .toc a {
     opacity: 0; pointer-events: none; color: var(--fg); background: rgba(24, 26, 25, .72);
     -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4);
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1); margin-left: 0;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1); margin-right: 0;
   }
   .toc li a:focus-visible, .toc.is-dragging li.is-active a { opacity: 1; }
   @media (hover: hover) { .toc:hover li.is-active a, .toc li:hover a { opacity: 1; } .toc:has(li:hover) li.is-active:not(:hover) a { opacity: 0; } }
