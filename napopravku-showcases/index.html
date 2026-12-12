@@ -390,6 +390,41 @@ figure { margin-block: 48px; }
   .tf.pc .pc-list, .pc .pc-b, .pc .pc-c, .tf.pc .pc-sber, .tf.pc .fl-tap { animation: none !important; }
 }
 
+/* Разовая или Премиум: тот же телефон (600 × 1044, --u). 12 с: прокрутка списка неврологов до Ковалёва → тап «Купить» →
+   фон затемняется, снизу выезжает панель выбора (Премиум выбран) → тап «Купить 1 месяц консультаций» → «Оформление» въезжает
+   справа → тап «Оплатить 2 489 ₽» → въезжает экран успеха → возврат. */
+.ps .ps-a, .ps .ps-b, .ps .ps-c { position: absolute; inset: 0; overflow: hidden; }
+.ps .ps-a { background: #f4f5f6; }
+.tf.ps .tf-screen img { left: 0; top: 0; width: 100%; height: auto; }
+.ps .ps-head { z-index: 2; }
+.tf.ps .tf-screen .ps-dim { inset: 0; background: rgb(0 0 0 / .15); z-index: 3; opacity: 0; }
+.tf.ps .tf-screen .ps-sheet { top: calc(353 * var(--u)); z-index: 4; border-radius: calc(24 * var(--u)) calc(24 * var(--u)) 0 0; transform: translateY(100%); }
+.ps .ps-b, .ps .ps-c { z-index: 5; box-shadow: calc(-6 * var(--u)) 0 calc(24 * var(--u)) rgb(0 0 0 / .14); transform: translateX(100%); }
+.ps .ps-c { z-index: 6; background: #fff; }
+.tf.ps .fl-tap { z-index: 8; }
+.tf.ps .tf-island, .ps .pc-home { z-index: 9; }
+.ps .pc-home { left: calc(134 * var(--u)); bottom: calc(8 * var(--u)); width: calc(134 * var(--u)); height: calc(5 * var(--u)); border-radius: 99px; background: #000; }
+.ps-t1 { left: calc(179 * var(--u)); top: calc(568 * var(--u)); }
+.ps-t2 { left: calc(179 * var(--u)); top: calc(779 * var(--u)); }
+.ps-t3 { left: calc(179 * var(--u)); top: calc(648 * var(--u)); }
+.tf.ps .ps-list, .tf.ps .ps-dim, .tf.ps .ps-sheet, .ps .ps-b, .ps .ps-c, .tf.ps .fl-tap { animation-duration: 12s; animation-iteration-count: infinite; animation-timing-function: linear; animation-fill-mode: both; animation-play-state: paused; }
+.tf.ps.is-playing .ps-list, .tf.ps.is-playing .ps-dim, .tf.ps.is-playing .ps-sheet, .ps.is-playing .ps-b, .ps.is-playing .ps-c, .tf.ps.is-playing .fl-tap { animation-play-state: running; }
+.tf.ps.is-paused .ps-list, .tf.ps.is-paused .ps-dim, .tf.ps.is-paused .ps-sheet, .ps.is-paused .ps-b, .ps.is-paused .ps-c, .tf.ps.is-paused .fl-tap { animation-play-state: paused !important; }
+.tf.ps .ps-list { animation-name: ps-scroll; } .tf.ps .ps-dim { animation-name: ps-dim; } .tf.ps .ps-sheet { animation-name: ps-sheet; }
+.ps .ps-b { animation-name: ps-b; } .ps .ps-c { animation-name: ps-c; }
+.tf.ps .ps-t1 { animation-name: ps-t1; } .tf.ps .ps-t2 { animation-name: ps-t2; } .tf.ps .ps-t3 { animation-name: ps-t3; }
+@keyframes ps-scroll { 0%, 6% { transform: none; animation-timing-function: cubic-bezier(.45, .05, .2, 1); } 17%, 85% { transform: translateY(calc(-634 * var(--u))); } 85.1%, 100% { transform: none; } }
+@keyframes ps-dim { 0%, 23% { opacity: 0; } 27%, 85% { opacity: 1; } 85.1%, 100% { opacity: 0; } }
+@keyframes ps-sheet { 0%, 23% { transform: translateY(100%); animation-timing-function: cubic-bezier(.2, .7, .2, 1); } 28.5%, 85% { transform: none; } 85.1%, 100% { transform: translateY(100%); } }
+@keyframes ps-b { 0%, 39% { transform: translateX(100%); opacity: 1; animation-timing-function: cubic-bezier(.2, .7, .2, 1); } 44%, 85% { transform: none; opacity: 1; } 85.1%, 100% { transform: translateX(100%); opacity: 0; } }
+@keyframes ps-c { 0%, 57% { transform: translateX(100%); opacity: 1; animation-timing-function: cubic-bezier(.2, .7, .2, 1); } 62%, 85% { transform: none; opacity: 1; } 90% { transform: none; opacity: 0; } 90.1%, 100% { transform: translateX(100%); opacity: 0; } }
+@keyframes ps-t1 { 0%, 17.5% { opacity: 0; transform: scale(1.4); } 20% { opacity: 1; transform: scale(1); } 21% { opacity: 1; transform: scale(.8); } 22% { opacity: .9; transform: scale(.95); } 24.5%, 100% { opacity: 0; transform: scale(1.5); } }
+@keyframes ps-t2 { 0%, 33.5% { opacity: 0; transform: scale(1.4); } 36% { opacity: 1; transform: scale(1); } 37% { opacity: 1; transform: scale(.8); } 38% { opacity: .9; transform: scale(.95); } 40.5%, 100% { opacity: 0; transform: scale(1.5); } }
+@keyframes ps-t3 { 0%, 51.5% { opacity: 0; transform: scale(1.4); } 54% { opacity: 1; transform: scale(1); } 55% { opacity: 1; transform: scale(.8); } 56% { opacity: .9; transform: scale(.95); } 58.5%, 100% { opacity: 0; transform: scale(1.5); } }
+@media (prefers-reduced-motion: reduce) {
+  .tf.ps .ps-list, .tf.ps .ps-dim, .tf.ps .ps-sheet, .ps .ps-b, .ps .ps-c, .tf.ps .fl-tap { animation: none !important; }
+}
+
 /* Промпт иконок спрятан в раскрывающийся блок */
 .more { margin-top: 24px; }
 .more summary {
@@ -713,9 +748,17 @@ section[id] { scroll-margin-top: 96px; }
         </div></div>
         <button class="sp-pause" type="button" aria-pressed="false" aria-label="Остановить анимацию"><svg class="i-pause" viewBox="0 0 14 14" aria-hidden="true" fill="currentColor"><rect x="3" y="2" width="2.6" height="10" rx="1"/><rect x="8.4" y="2" width="2.6" height="10" rx="1"/></svg><svg class="i-play" viewBox="0 0 14 14" aria-hidden="true" fill="currentColor"><path d="M4 2.6v8.8a.8.8 0 0 0 1.2.7l7-4.4a.8.8 0 0 0 0-1.4l-7-4.4A.8.8 0 0 0 4 2.6Z"/></svg></button>
       </div>
-      <div class="shot r-tall"><span>04в · Разовая или Премиум · 900 × 1600</span></div>
+      <div class="shot r-tall flow tf ps" role="img" aria-label="Разовая или Премиум: прокрутка списка неврологов до Ковалёва Дмитрия Сергеевича, тап «Купить консультацию», снизу выезжает панель выбора с месяцем Премиума по умолчанию, тап «Купить 1 месяц консультаций», экран оформления, тап «Оплатить 2 489 ₽» и экран «Консультация оплачена»">
+        <div class="tf-phone"><div class="tf-screen">
+          <div class="ps-a"><img class="ps-list" src="img/ps-list-1x.webp" srcset="img/ps-list-1x.webp 402w, img/ps-list-2x.webp 603w" sizes="(max-width: 767.98px) 241px, 240px" width="603" height="2264" loading="lazy" decoding="async" alt=""><img class="ps-head" src="img/pc-head-1x.webp" srcset="img/pc-head-1x.webp 402w, img/pc-head-2x.webp 603w" sizes="(max-width: 767.98px) 241px, 240px" width="603" height="231" loading="lazy" decoding="async" alt=""></div>
+          <span class="ps-dim"></span><img class="ps-sheet" src="img/ps-sheet-1x.webp" srcset="img/ps-sheet-1x.webp 402w, img/ps-sheet-2x.webp 603w" sizes="(max-width: 767.98px) 241px, 240px" width="603" height="783" loading="lazy" decoding="async" alt="">
+          <div class="ps-b"><img class="ps-s2" src="img/ps-s2-1x.webp" srcset="img/ps-s2-1x.webp 402w, img/ps-s2-2x.webp 603w" sizes="(max-width: 767.98px) 241px, 240px" width="603" height="1313" loading="lazy" decoding="async" alt=""></div>
+          <div class="ps-c"><img class="ps-s3" src="img/pc-s3-1x.webp?v=2" srcset="img/pc-s3-1x.webp?v=2 402w, img/pc-s3-2x.webp?v=2 603w" sizes="(max-width: 767.98px) 241px, 240px" width="603" height="1313" loading="lazy" decoding="async" alt=""></div>
+          <span class="fl-tap ps-t1"></span><span class="fl-tap ps-t2"></span><span class="fl-tap ps-t3"></span><span class="tf-island"></span><span class="pc-home"></span>
+        </div></div>
+        <button class="sp-pause" type="button" aria-pressed="false" aria-label="Остановить анимацию"><svg class="i-pause" viewBox="0 0 14 14" aria-hidden="true" fill="currentColor"><rect x="3" y="2" width="2.6" height="10" rx="1"/><rect x="8.4" y="2" width="2.6" height="10" rx="1"/></svg><svg class="i-play" viewBox="0 0 14 14" aria-hidden="true" fill="currentColor"><path d="M4 2.6v8.8a.8.8 0 0 0 1.2.7l7-4.4a.8.8 0 0 0 0-1.4l-7-4.4A.8.8 0 0 0 4 2.6Z"/></svg></button>
+      </div>
     </div>
-    <p class="brief"><b>Что показать:</b> три сценария покупки из&nbsp;списка врачей. В&nbsp;третьем — нижняя панель с&nbsp;выбором, месяц Премиума выбран по&nbsp;умолчанию.</p>
   </figure>
 
   <section id="result" class="col">
