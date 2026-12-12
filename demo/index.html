@@ -2,9 +2,9 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>Сначала врач, потом оплата · НаПоправку · Артём Ли</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Витрина врачей и заболеваний · НаПоправку · Артем Ли</title>
 <meta name="description" content="Кейс НаПоправку: витрины врачей и заболеваний в онлайн-консультациях — сначала подходящий врач, потом оплата.">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Витрина врачей и заболеваний · НаПоправку">
@@ -299,101 +299,177 @@ figure { margin-block: 48px; }
   .fl-phone { transition: none; } .sp.is-tilt .fl-phone { translate: none; }
 }
 
-:root{--fg-2:#c2c8c5;--fg-3:#9ba49f;--accent:#ffbf36;--t-display:clamp(1.75rem,5vw,3rem);--text:680px}
-.case{padding-top:112px}
-.case>header{max-width:820px}
-.lead{max-width:660px;margin-top:20px;line-height:1.5}
-.facts{margin-top:30px;padding-top:16px;grid-template-columns:1.25fr 1fr 1.15fr}
-.spx{margin-block:36px 0}
-.spx figcaption{color:var(--fg-3);font-size:14px}
-section{margin-top:clamp(76px,9vw,116px);scroll-margin-top:94px}
-.col p{font-size:clamp(17px,1.7vw,18px);line-height:1.62}
-.col .lead{font-size:var(--t-lead)}
-strong{color:var(--fg);font-weight:600}
-h3{font-size:clamp(19px,2vw,22px);margin-top:40px}
-.num{display:block;color:var(--accent);font-size:14px;margin-bottom:12px;font-weight:550}
-.index{display:flex;justify-content:center;gap:12px 24px;flex-wrap:wrap;font-size:15px;margin-top:44px;padding-block:12px;border-block:1px solid var(--line)}
-.index a,.next{text-decoration:none}
-.index a:hover,.next:hover,summary:hover{color:var(--accent)}
-.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:26px 0}
-.panel,.chart{background:#121615;border:1px solid #252b28;border-radius:20px;padding:24px}
-.panel small,.chart small{display:block;color:var(--fg-3);font-size:14px}
-.panel b{display:block;margin:10px 0;font-weight:550;font-size:20px;line-height:1.4}
-.panel.good{background:#11221d;border-color:#1d4035}
-.good small,.good b{color:#83ecc1}
-.chart{margin-top:24px}
-.bar{margin:18px 0 0;display:grid;grid-template-columns:1fr auto;gap:6px}
-.bar i{grid-column:1/-1;background:linear-gradient(to right,var(--fill,#88928d) var(--val),#2c322f var(--val));height:9px;border-radius:8px}
-.bar:first-of-type{--fill:#83ecc1}
-details{margin-top:24px;padding:16px 0;border-block:1px solid var(--line)}
-summary{cursor:pointer;font-size:18px}
-details p{margin-top:12px}
-button{color:var(--fg);background:#161b19;border:1px solid #39403d;cursor:pointer;font:inherit;padding:8px 16px;border-radius:40px;min-height:44px}
-button:hover{border-color:var(--accent)}
-.flow.paused *,.flow.paused *::after,.flow.paused *::before{animation-play-state:paused!important}
-.next{display:block;border-top:1px solid var(--line);margin-top:72px;padding-top:24px;font-size:22px}
-.next small{display:block;color:var(--fg-3);font-size:14px}
-.footer{margin-top:72px}
-.progress{position:fixed;inset:0 0 auto;height:2px;z-index:20;background:var(--accent);transform-origin:left;transform:scaleX(0)}
-@supports(animation-timeline:scroll()){.progress{animation:reading linear both;animation-timeline:scroll(root)}@keyframes reading{to{transform:scaleX(1)}}}
-@media(max-width:767.98px){
-.case{padding-top:42px}
-.facts{grid-template-columns:1fr 1fr;gap:12px;font-size:14px}
-.facts div:last-child{grid-column:1/-1;display:flex;align-items:baseline;gap:12px}
-.pair{grid-template-columns:1fr}
-.panel,.chart{padding:18px}
-.index{gap:6px 16px}
-.index a{padding:7px 0}
-.spx figcaption{padding-inline:16px}
-section{scroll-margin-top:28px}
-h1{font-size:clamp(24px,7vw,32px)}
+/* Пауза зацикленной анимации телефонов (WCAG 2.2.2): маленькая стеклянная кнопка в углу картинки */
+.spx { position: relative; }
+.sp-pause {
+  position: absolute; z-index: 4; top: 12px; right: 12px; display: grid; place-items: center;
+  width: 40px; height: 40px; padding: 0; border: 0; border-radius: 999px; color: #ececec; cursor: pointer;
+  background: rgba(24, 26, 25, .56);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), inset 0 0 0 1px rgba(255, 255, 255, .1), 0 8px 24px rgba(0, 0, 0, .18);
+  transition: scale .2s var(--ease, ease);
 }
-@media(prefers-reduced-motion:reduce){.progress,#pause{display:none}}
+.sp-pause svg { width: 14px; height: 14px; }
+.sp-pause .i-play, .sp-pause[aria-pressed="true"] .i-pause { display: none; }
+.sp-pause[aria-pressed="true"] .i-play { display: block; }
+.sp-pause:focus-visible { outline: 2px solid #3df5af; outline-offset: 3px; }
+@media (hover: hover) { .sp-pause:hover { scale: 1.06; } }
+.flow.is-paused .fl-phone *, .flow.is-paused .fl-list::after { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) { .sp-pause { display: none; } }
+
+/* Промпт иконок спрятан в раскрывающийся блок */
+.more { margin-top: 24px; }
+.more summary {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; list-style: none;
+  color: var(--fg-2); font-size: .9375rem; font-weight: 500; transition: color 150ms ease-out;
+}
+.more summary::-webkit-details-marker { display: none; }
+.more summary svg { width: 14px; height: 14px; transition: rotate 200ms ease-out; }
+.more[open] summary svg { rotate: 90deg; }
+.more summary:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; border-radius: 4px; }
+@media (hover: hover) { .more summary:hover { color: var(--fg); } }
+.more .prompt { margin-top: 8px; }
+.more + p { margin-top: 24px; }
+
+/* Следующий кейс */
+.next { display: block; margin-top: 160px; padding-top: 24px; border-top: 1px solid var(--line); text-decoration: none; }
+.next small { display: block; color: var(--fg-3); font-size: .875rem; transition: color 150ms ease-out; }
+.next span { display: block; margin-top: 8px; font-family: var(--font-head); font-weight: 300; font-size: var(--t-title); line-height: 1.2; letter-spacing: -.02em; text-wrap: balance; transition: color 150ms ease-out; }
+.next span::after { content: " →"; }
+@media (hover: hover) { .next:hover span, .next:hover small { color: #3df5af; } }
+.next + .footer { margin-top: 48px; }
+
+/* Оглавление — хронология, как шкала у мозга на главной: засечка на каждый раздел, между ними мелкие,
+   белая ручка идёт за скроллом. Шкалу можно тянуть, по клику на раздел — прыжок к нему.
+   ≥1360px: слева, с подписями. 768–1359: слева, только засечки, подпись при наведении и перетаскивании.
+   Телефон: у правого края, как линейка на главной; подпись раздела появляется, пока тянешь. */
+.toc {
+  --toc-h: min(52vh, 440px);
+  position: fixed; z-index: 8; left: clamp(16px, 2.4vw, 40px); top: calc(50% - var(--toc-h) / 2); height: var(--toc-h); width: 168px;
+  touch-action: none; -webkit-user-select: none; user-select: none;
+  opacity: 0; transition: opacity 300ms ease-out;
+}
+.toc.is-ready { opacity: 1; }
+.toc::before { content: ""; position: absolute; inset: -12px auto -12px -16px; width: 72px; cursor: grab; }  /* зона захвата шкалы */
+.toc.is-dragging, .toc.is-dragging::before { cursor: grabbing; }
+.toc ol { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
+.toc-tick { position: absolute; left: 0; height: 1px; width: 12px; background: var(--fg-3); opacity: .45; pointer-events: none; }
+.toc li { position: absolute; left: 0; right: 0; height: 20px; margin-top: -10px; }  /* полоса 20px вокруг засечки ловит наведение */
+.toc li::before { content: ""; position: absolute; left: 0; top: 50%; height: 1px; width: 18px; background: var(--fg-3); transition: width 200ms ease-out, background 200ms ease-out; }
+.toc li.is-active::before { width: 26px; background: var(--fg-2); }
+.toc a {
+  position: absolute; left: 36px; top: 50%; translate: 0 -50%; padding: 6px 8px; margin-left: -8px; border-radius: 8px;
+  color: var(--fg-3); font-size: .875rem; line-height: 1.2; white-space: nowrap; text-decoration: none; transition: color 150ms ease-out, opacity 150ms ease-out;
+}
+.toc li.is-active a { color: var(--fg); }
+.toc a:focus-visible { outline: 2px solid var(--fg); outline-offset: 0; }
+@media (hover: hover) { .toc a:hover { color: var(--fg); } }
+.toc-handle { position: absolute; left: 0; top: 0; width: 32px; height: 2px; margin-top: -.5px; border-radius: 2px; background: var(--fg); pointer-events: none; will-change: transform; }
+section[id] { scroll-margin-top: 96px; }
+
+/* 768–1359: подписи прячутся, видна только шкала; подпись раздела — стеклянная плашка при наведении/фокусе/перетаскивании */
+@media (max-width: 1359.98px) {
+  .toc { width: 40px; }
+  .toc a {
+    opacity: 0; pointer-events: none; color: var(--fg); background: rgba(24, 26, 25, .72);
+    -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1); margin-left: 0;
+  }
+  .toc li a:focus-visible, .toc.is-dragging li.is-active a { opacity: 1; }
+  @media (hover: hover) { .toc:hover li.is-active a, .toc li:hover a { opacity: 1; } .toc:has(li:hover) li.is-active:not(:hover) a { opacity: 0; } }
+}
+@media (min-width: 768px) and (max-width: 1359.98px) { .toc a { pointer-events: auto; } }
+@media (max-width: 767.98px) {
+  .toc { --toc-h: 40vh; left: auto; right: 2px; top: 30vh; width: 22px; }
+  @supports (height: 1svh) { .toc { --toc-h: 40svh; top: 30svh; } }
+  .toc::before { inset: -8px -2px -8px -14px; width: auto; }
+  .toc-tick, .toc li::before, .toc-handle { left: auto; right: 4px; }
+  .toc-tick { width: 6px; }
+  .toc li::before { width: 10px; }
+  .toc li.is-active::before { width: 12px; }
+  .toc-handle { width: 18px; }
+  .toc a { left: auto; right: 30px; }
+  section[id] { scroll-margin-top: 24px; }
+}
+@media (prefers-reduced-motion: reduce) { .toc, .toc li::before, .toc a { transition: none; } }
+
+/* Стена исследования: карточки на своей глубине. Скролл сдвигает ближние сильнее дальних (--sy от 1 внизу экрана до −1 вверху),
+   с мышью — наклон к курсору, как у слайдеров тем выше. Размеры в процентах кадра 1200 × 750. */
+.wall {
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  container-type: inline-size; position: relative; aspect-ratio: 1200 / 750; overflow: hidden; border-radius: 24px; background: #f4f5f6;
+  transition: transform 500ms var(--ease), box-shadow 500ms var(--ease);
+}
+.wall-card {
+  position: absolute; height: auto; max-width: none; pointer-events: none; user-select: none; -webkit-user-select: none;
+  translate: calc(var(--px, 0) * var(--d) * 1px) calc(var(--sy, 0) * var(--d) * .16cqw + var(--py, 0) * var(--d) * 1px);
+}
+@media (hover: hover) and (pointer: fine) and (min-width: 768px) {
+  .wall.is-tilt { transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(1.02); box-shadow: 0 30px 60px rgb(0 0 0 / .45); transition-duration: 120ms; }
+}
+@media (max-width: 767.98px) { .wall { border-radius: 16px; } }
+@media (prefers-reduced-motion: reduce) { .wall { transition: none; } .wall.is-tilt { transform: none; } .wall-card { translate: none; } }
 </style>
 </head>
-<body><div class="progress" aria-hidden="true"></div>
+<body>
 <header class="topbar">
   <nav class="capsule" aria-label="Навигация по портфолио">
-    <a href="../" aria-label="Портфолио Артёма Ли, главная"><img class="avatar" src="../avatar.jpg" width="34" height="34" alt=""></a>
+    <a href="../" aria-label="Портфолио Артема Ли, главная"><img class="avatar" src="../avatar.jpg" width="34" height="34" alt=""></a>
     <a class="back" href="../#napopravku-showcases"><svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 10H4M9 5l-5 5 5 5"/></svg>все проекты</a>
   </nav>
 </header>
 
 
+<!--
+  Иллюстрации. Каждая заглушка — <div class="shot …"><span>…</span></div>.
+  Чтобы поставить картинку, замени заглушку на <img src="../napopravku-showcases/img/01a.webp" width="…" height="…" alt="…">
+  и удали абзац class="brief" под ней. Размеры в подписях указаны для экспорта в 2x.
+-->
 
+<nav class="toc" id="toc" aria-label="Разделы кейса">
+  <ol>
+    <li><a href="#start">Задача</a></li>
+    <li><a href="#concept">Два входа</a></li>
+    <li><a href="#tests">Прототипы</a></li>
+    <li><a href="#diseases">Заболевания</a></li>
+    <li><a href="#build">Разработка</a></li>
+    <li><a href="#result">Результат</a></li>
+  </ol>
+  <span class="toc-handle" aria-hidden="true"></span>
+</nav>
 
 <main class="case">
   <header class="col">
     <svg class="case-logo" viewBox="0 0 203 44" role="img" aria-label="НаПоправку" xmlns="http://www.w3.org/2000/svg"><path d="M0 15.0861C0 9.8047 1.85426e-06 7.16497 1.02272 5.14854C1.921 3.37439 3.35786 1.93241 5.12331 1.02775C7.12985 0 9.75858 0 15.0122 0L28.7722 0C34.0277 0 36.6545 0 38.661 1.02775C40.4265 1.93046 41.8614 3.37439 42.7616 5.14854C43.7843 7.16497 43.7843 9.8047 43.7843 15.0861V28.9139C43.7843 34.1953 43.7843 36.835 42.7616 38.8515C41.8633 40.6256 40.4265 42.0676 38.661 42.9722C36.6545 44 34.0257 44 28.7722 44H15.0122C9.75664 44 7.12985 44 5.12331 42.9722C3.35786 42.0695 1.92294 40.6256 1.02272 38.8515C1.85426e-06 36.835 0 34.1933 0 28.9139L0 15.0861Z" fill="#FFB700"/> <path d="M8.06763 7.28688C9.52588 5.41308 11.7269 4.19971 14.5695 4.19971C18.079 4.19971 20.28 5.77456 21.8957 7.29665C23.5114 5.7726 25.7124 4.19971 29.2219 4.19971C32.0645 4.19971 34.2636 5.41504 35.7237 7.28688C37.1548 9.12551 37.8256 11.5288 37.8256 13.9145C37.8256 19.6395 33.2914 23.8716 28.8583 27.0956L22.8231 31.5993C21.7207 32.4219 21.4407 33.9597 22.1815 35.1203C22.9903 36.3903 24.6975 36.7147 25.9127 35.8276L31.5707 31.7029L33.0697 33.7799L27.4117 37.9046C25.0086 39.6572 21.6332 39.0164 20.0311 36.5036C18.567 34.2078 19.1211 31.1636 21.2988 29.538L27.3456 25.0244L27.3515 25.0186C31.8156 21.7731 35.2688 18.2268 35.2688 13.9126C35.2688 11.9763 34.7205 10.165 33.7094 8.86564C32.7256 7.60146 31.2615 6.76323 29.22 6.76323C26.111 6.76323 24.4291 8.34003 22.8037 9.99499C22.5645 10.2392 22.2359 10.378 21.8937 10.378C21.5515 10.378 21.2249 10.2412 20.9838 9.99499C19.3583 8.33808 17.6765 6.76323 14.5675 6.76323C12.526 6.76323 11.0619 7.60341 10.0781 8.86564C9.06702 10.163 8.51872 11.9763 8.51872 13.9126C8.51872 18.0978 11.8435 22.033 16.1074 25.0029C16.6868 25.4074 16.8307 26.2066 16.4302 26.7888C16.0277 27.3711 15.2325 27.5157 14.6531 27.1132C10.2356 24.0358 5.96582 19.4304 5.96582 13.9126C5.96582 11.5288 6.63661 9.12551 8.06763 7.28688Z" fill="#fff"/> <path d="M17.166 12.3814C17.166 12.2798 17.2477 12.1978 17.3488 12.1978H19.5381C19.6392 12.1978 19.7209 12.2798 19.7209 12.3814V15.8164C19.7209 15.918 19.8025 16.0001 19.9036 16.0001H23.8915C23.9926 16.0001 24.0742 15.918 24.0742 15.8164V12.3814C24.0742 12.2798 24.1559 12.1978 24.257 12.1978H26.4463C26.5474 12.1978 26.6291 12.2798 26.6291 12.3814V22.1861C26.6291 22.2877 26.5474 22.3698 26.4463 22.3698H24.257C24.1559 22.3698 24.0742 22.2877 24.0742 22.1861V18.7512C24.0742 18.6496 23.9926 18.5675 23.8915 18.5675H19.9036C19.8025 18.5675 19.7209 18.6496 19.7209 18.7512V22.1861C19.7209 22.2877 19.6392 22.3698 19.5381 22.3698H17.3488C17.2477 22.3698 17.166 22.2877 17.166 22.1861V12.3814Z" fill="#fff"/> <path d="M35.2976 28.9693C34.4732 28.9693 33.8063 29.6414 33.8063 30.4679C33.8063 31.2964 34.4752 31.9666 35.2976 31.9666C36.1201 31.9666 36.7889 31.2944 36.7889 30.4679C36.7889 29.6395 36.122 28.9693 35.2976 28.9693ZM31.2515 30.4679C31.2515 28.2229 33.0636 26.4019 35.2976 26.4019C37.5316 26.4019 39.3438 28.2229 39.3438 30.4679C39.3438 32.7149 37.5316 34.534 35.2976 34.534C33.0636 34.534 31.2515 32.7149 31.2515 30.4679Z" fill="#fff"/> <g fill="currentColor"> <path d="M55.7256 29.2215V13H57.5471V20.2066H66.8644V13H68.6859V29.2215H66.8644V21.9195H57.5471V29.2215H55.7256Z"/> <path d="M76.504 29.4766C75.2897 29.4766 74.2431 29.146 73.3688 28.4804C72.4923 27.817 72.0529 26.8895 72.0529 25.698C72.0529 24.4467 72.5143 23.4815 73.4372 22.8003C74.3601 22.1214 75.5966 21.7797 77.1509 21.7797C78.3807 21.7797 79.5951 21.9505 80.7962 22.29V21.9195C80.7962 20.87 80.4893 20.0646 79.8733 19.5099C79.2573 18.9552 78.3896 18.6756 77.2657 18.6756C76.0955 18.6756 74.89 18.9618 73.6448 19.5343L73.1149 18.0743C74.5898 17.3954 76.0359 17.0537 77.4512 17.0537C79.1424 17.0537 80.4252 17.4952 81.304 18.3761C82.1341 19.2103 82.5492 20.3841 82.5492 21.8995V29.2237H80.7962V27.4398C79.7342 28.7977 78.3034 29.4766 76.504 29.4766ZM76.8506 28.0411C77.959 28.0411 78.8952 27.7393 79.6657 27.138C80.4341 26.5345 80.8182 25.7624 80.8182 24.8216V23.7078C79.6503 23.3683 78.4889 23.1975 77.3364 23.1975C76.2435 23.1975 75.3912 23.4171 74.7774 23.8587C74.1614 24.298 73.8545 24.8971 73.8545 25.6559C73.8545 26.3836 74.1438 26.9627 74.72 27.3932C75.2941 27.8236 76.005 28.0411 76.8506 28.0411Z"/> <path d="M86.2605 29.2214V13H99.7287V29.2214H96.1762V16.2194H89.813V29.2214H86.2605Z"/> <path d="M114.087 27.6218C112.802 28.8732 111.208 29.4988 109.3 29.4988C107.392 29.4988 105.805 28.8754 104.538 27.6329C103.268 26.3903 102.634 24.855 102.634 23.0333C102.634 21.225 103.277 19.6963 104.56 18.4427C105.845 17.1891 107.439 16.5656 109.346 16.5656C111.254 16.5656 112.841 17.1869 114.109 18.4316C115.376 19.6741 116.012 21.2073 116.012 23.0311C116.012 24.8416 115.37 26.3704 114.087 27.6218ZM109.346 26.4636C110.316 26.4636 111.091 26.1352 111.676 25.4784C112.259 24.8217 112.552 24.0074 112.552 23.0333C112.552 22.0904 112.25 21.2827 111.64 20.6104C111.033 19.9382 110.254 19.6031 109.3 19.6031C108.331 19.6031 107.554 19.9315 106.971 20.5883C106.386 21.245 106.094 22.0593 106.094 23.0333C106.094 23.9763 106.397 24.784 107.006 25.4562C107.613 26.1263 108.393 26.4636 109.346 26.4636Z"/> <path d="M129.781 16.7985V29.2214H126.275V19.8116H122.053V29.2214H118.549V16.7985H129.781Z"/> <path d="M132.916 32.9313V16.7986H136.42V18.5825C137.404 17.2379 138.687 16.5656 140.273 16.5656C141.811 16.5656 143.132 17.1447 144.24 18.3029C145.348 19.4611 145.9 21.0364 145.9 23.0311C145.9 25.008 145.351 26.5745 144.251 27.7238C143.152 28.8732 141.825 29.45 140.273 29.45C138.736 29.45 137.451 28.8332 136.42 27.5974V32.9268L132.916 32.9313ZM137.241 25.5028C137.817 26.1441 138.528 26.4636 139.374 26.4636C140.22 26.4636 140.935 26.1441 141.518 25.5028C142.103 24.8616 142.394 24.0229 142.394 22.989C142.394 21.9861 142.103 21.1629 141.518 20.5217C140.933 19.8805 140.22 19.5587 139.374 19.5587C138.528 19.5587 137.817 19.8783 137.241 20.5217C136.665 21.1629 136.376 22.0016 136.376 23.0356C136.376 24.0384 136.665 24.8616 137.241 25.5028Z"/> <path d="M151.989 29.4544C150.775 29.4544 149.764 29.1149 148.956 28.4337C148.15 27.7548 147.744 26.8118 147.744 25.607C147.744 24.2935 148.194 23.3039 149.093 22.6405C149.991 21.9771 151.203 21.6443 152.727 21.6443C153.756 21.6443 154.765 21.8151 155.747 22.1546V21.946C155.747 20.4328 154.864 19.674 153.096 19.674C152.034 19.674 150.896 19.8981 149.682 20.3463L148.806 17.6571C150.314 16.9937 151.912 16.6609 153.603 16.6609C155.465 16.6609 156.856 17.1246 157.778 18.0521C158.67 18.9485 159.116 20.2686 159.116 22.0148V29.2236H155.727V27.879C154.787 28.9285 153.542 29.4544 151.989 29.4544ZM153.049 27.0204C153.864 27.0204 154.524 26.8162 155.032 26.4058C155.54 25.9975 155.794 25.4761 155.794 24.8415V24.2158C155.133 23.9074 154.387 23.7543 153.555 23.7543C152.786 23.7543 152.19 23.9052 151.769 24.2047C151.345 24.5065 151.133 24.9436 151.133 25.5138C151.133 25.9775 151.309 26.3436 151.663 26.6143C152.02 26.8872 152.482 27.0204 153.049 27.0204Z"/> <path d="M162.137 16.7985H168.918C170.178 16.7985 171.181 17.0781 171.927 17.6328C172.673 18.1875 173.047 18.9463 173.047 19.9048C173.047 21.2028 172.393 22.1369 171.086 22.7093C172.7 23.2041 173.508 24.2469 173.508 25.8378C173.508 26.8873 173.097 27.7149 172.274 28.3184C171.452 28.9219 170.324 29.2214 168.896 29.2214H162.137V16.7985ZM168.063 21.7819C168.54 21.7819 168.907 21.6665 169.158 21.4335C169.412 21.2028 169.54 20.901 169.54 20.5305C169.54 20.2066 169.419 19.9359 169.181 19.7206C168.942 19.5054 168.584 19.3967 168.107 19.3967H165.595V21.7819H168.063ZM165.597 26.4635H168.364C169.426 26.4635 169.955 26.0464 169.955 25.2121C169.955 24.4089 169.395 24.0073 168.271 24.0073H165.595L165.597 26.4635Z"/> <path d="M175.974 29.2214V16.7985H179.48V21.8973L183.909 16.7985H187.945L183.402 21.8973L188.522 29.2214H184.369L181.072 24.4932L179.48 26.2327V29.2214H175.974Z"/> <path d="M193.016 33C191.908 33 190.873 32.7138 189.903 32.1413L191.08 29.592C191.619 29.9159 192.118 30.0779 192.579 30.0779C193.133 30.0779 193.54 29.8072 193.8 29.268L188.956 16.7985H192.67L195.483 25.2587L198.181 16.7985H201.824L197.072 29.5232C196.595 30.8056 196.059 31.7065 195.458 32.2234C194.862 32.7404 194.048 33 193.016 33Z"/> </g></svg>
-    <h1>Сначала врач,<br>потом оплата</h1>
-<p class="lead">Больше трети пользователей уходили с экрана подписки НаПоправку+ искать врача в общем каталоге. Я спроектировал два способа найти врача внутри сервиса и добавил выбор тарифа прямо в список врачей.</p>
-<dl class="facts"><div><dt>Моя роль</dt><dd>Продуктовый дизайнер</dd></div><div><dt>Платформы</dt><dd>iOS, Android</dd></div><div><dt>Сроки</dt><dd>Май — декабрь 2026</dd></div></dl></header>
-<figure class="col-wide spx">
+    <h1>Сначала врач, потом оплата</h1>
+    <p class="lead">Больше трети пользователей уходили с&nbsp;экрана подписки НаПоправку+ искать врача в&nbsp;общей выдаче: экран начинался с&nbsp;тарифов, и&nbsp;было непонятно, за&nbsp;что платишь. Я&nbsp;спроектировал две витрины, по&nbsp;специальностям и&nbsp;по&nbsp;заболеваниям. Каждая ведёт в&nbsp;свой список врачей, и&nbsp;купить консультацию можно прямо из&nbsp;него. Витрину специальностей проверили в&nbsp;A/B-тесте и&nbsp;раскатили на&nbsp;всех пользователей.</p>
+    <dl class="facts">
+      <div><dt>Платформы</dt><dd>iOS, Android</dd></div>
+      <div><dt>Сроки</dt><dd>Май — декабрь 2026</dd></div>
+    </dl>
+    <ul class="results x2" aria-label="Результаты">
+      <li><b>43%</b><span>пользователей экрана подписки открывают витрину специальностей</span></li>
+      <li><b>−20%</b><span>уходов с&nbsp;экрана подписки искать врача в&nbsp;общей выдаче</span></li>
+    </ul>
+  </header>
+
+  <figure class="col-wide spx">
     <div class="sp" data-sp>
       <div class="sp-stack is-light">
-        <img class="sp-card is-a" src="../napopravku-showcases/img/sp-light-0.webp" srcset="../napopravku-showcases/img/sp-light-0-1x.webp 375w, ../napopravku-showcases/img/sp-light-0.webp 750w" sizes="(min-width: 1060px) 300px, 31vw" width="750" height="1148" loading="eager" decoding="async" alt="Витрина специальностей, светлая тема, вкладка «Взрослым»: 12 специальностей с 3D-иллюстрациями и кнопка «Посмотреть все»">
-        <img class="sp-card is-b" src="../napopravku-showcases/img/sp-light-1.webp" srcset="../napopravku-showcases/img/sp-light-1-1x.webp 375w, ../napopravku-showcases/img/sp-light-1.webp 750w" sizes="(min-width: 1060px) 300px, 31vw" width="750" height="1148" loading="eager" decoding="async" alt="Та же витрина, вкладка «Детям»: педиатр, аллерголог, инфекционист и другие">
+        <img class="sp-card is-a" src="../napopravku-showcases/img/sp-light-0.webp" srcset="../napopravku-showcases/img/sp-light-0-1x.webp 375w, ../napopravku-showcases/img/sp-light-0.webp 750w" sizes="(min-width: 1060px) 300px, 31vw" width="750" height="1148" loading="lazy" decoding="async" alt="Витрина специальностей, светлая тема, вкладка «Взрослым»: 12 специальностей с 3D-иллюстрациями и кнопка «Посмотреть все»">
+        <img class="sp-card is-b" src="../napopravku-showcases/img/sp-light-1.webp" srcset="../napopravku-showcases/img/sp-light-1-1x.webp 375w, ../napopravku-showcases/img/sp-light-1.webp 750w" sizes="(min-width: 1060px) 300px, 31vw" width="750" height="1148" loading="lazy" decoding="async" alt="Та же витрина, вкладка «Детям»: педиатр, аллерголог, инфекционист и другие">
       </div>
       <div class="sp-stack is-dark" aria-hidden="true">
-        <img class="sp-card is-a" src="../napopravku-showcases/img/sp-dark-0.webp" srcset="../napopravku-showcases/img/sp-dark-0-1x.webp 375w, ../napopravku-showcases/img/sp-dark-0.webp 750w" sizes="(min-width: 1060px) 300px, 31vw" width="750" height="1148" loading="eager" decoding="async" alt="">
-        <img class="sp-card is-b" src="../napopravku-showcases/img/sp-dark-1.webp" srcset="../napopravku-showcases/img/sp-dark-1-1x.webp 375w, ../napopravku-showcases/img/sp-dark-1.webp 750w" sizes="(min-width: 1060px) 300px, 31vw" width="750" height="1148" loading="eager" decoding="async" alt="">
+        <img class="sp-card is-a" src="../napopravku-showcases/img/sp-dark-0.webp" srcset="../napopravku-showcases/img/sp-dark-0-1x.webp 375w, ../napopravku-showcases/img/sp-dark-0.webp 750w" sizes="(min-width: 1060px) 300px, 31vw" width="750" height="1148" loading="lazy" decoding="async" alt="">
+        <img class="sp-card is-b" src="../napopravku-showcases/img/sp-dark-1.webp" srcset="../napopravku-showcases/img/sp-dark-1-1x.webp 375w, ../napopravku-showcases/img/sp-dark-1.webp 750w" sizes="(min-width: 1060px) 300px, 31vw" width="750" height="1148" loading="lazy" decoding="async" alt="">
       </div>
       <div class="sp-bar" aria-hidden="true"><span class="sp-knob"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5 10.5 8 6 12.5"/></svg></span></div>
       <input class="sp-range" type="range" min="0" max="100" step="1" value="50" aria-label="Граница между светлой и тёмной темой">
     </div>
-    <figcaption>Витрина специальностей · Потяните разделитель, чтобы сравнить темы</figcaption>
+    <figcaption>Витрина специальностей</figcaption>
   </figure>
-<div class="col"><ul class="results x2"><li><b>−20%</b><span>переходов с экрана подписки в общий каталог для поиска врача</span></li><li><b>43%</b><span>пользователей экрана подписки открывают витрину специальностей</span></li></ul>
-<nav class="index" aria-label="Разделы кейса"><a href="#start">Задача</a><a href="#concept">Витрины</a><a href="#tests">UX-тесты</a><a href="#build">Реализация</a><a href="#result">Итоги</a></nav></div>
-<section class="col" id="start"><span class="num">01 / Задача</span>
-<h2>За что я плачу?</h2>
-<p>Человек приходил с конкретной проблемой, например с сыпью у ребёнка. Сервис сразу предлагал выбрать разовую консультацию, подписку или Премиум. Увидеть, кто сможет помочь и как скоро врач подключится, было нельзя.</p>
-<p>В общем каталоге рядом с клиниками и очными приёмами люди чаще выбирали разовую консультацию. Через каталог проходило <strong>больше 80% разовых покупок у конкретного врача</strong>. Это снижало средний чек и оставляло меньше возможностей для продления подписки.</p>
-<p>Мы с продактом решили проверить, поможет ли людям выбор врача до оплаты. Я отвечал за сценарии, прототипы, мобильные интерфейсы и настройки в админке.</p></section>
-<section class="col" id="concept"><span class="num">02 / Решение</span><h2>Два пути к одному врачу</h2>
-<div class="pair"><div class="panel"><small>По специальности</small><b>«Мне нужен дерматолог»</b>Дерматология → Список врачей</div><div class="panel"><small>По жалобе</small><b>«У меня появилась сыпь»</b>Прыщи, акне и сыпь → Список врачей</div></div>
-<p>Я сохранил привычные названия специальностей для тех, кто знает, к кому обратиться. Для остальных предложил отдельную витрину заболеваний. В ней можно искать по знакомым словам, даже если диагноз пока неизвестен.</p></section>
-<figure class="col-wide spx">
+
+  <figure class="col-wide spx">
     <div class="sp" data-sp>
       <div class="sp-stack is-light">
         <img class="sp-card is-a" style="top: 12.8%; border-radius: 6.4% / 4.013%;" src="../napopravku-showcases/img/ds-light-0.webp" srcset="../napopravku-showcases/img/ds-light-0-1x.webp 375w, ../napopravku-showcases/img/ds-light-0.webp 750w" sizes="(min-width: 1060px) 300px, 31vw" width="750" height="1196" loading="lazy" decoding="async" alt="Витрина заболеваний, светлая тема, вкладка «Взрослым»: «Какие вопросы о здоровье можно решить онлайн» и 12 симптомов с 3D-иллюстрациями">
@@ -408,8 +484,26 @@ h1{font-size:clamp(24px,7vw,32px)}
     </div>
     <figcaption>Витрина заболеваний</figcaption>
   </figure>
-<div class="col"><h3>Как понять, кто доступен сейчас</h3><p>Первыми показываем врачей на смене. Дальше учитываем время подключения, рейтинг и отзывы. В каждой карточке я повторил, что врач доступен по подписке. Общую плашку над списком легко пропустить, и тогда цена выглядит как доплата.</p></div>
-<figure class="col-wide spx">
+
+
+  <section id="start" class="col">
+    <h2>Сначала тарифы, а&nbsp;врачей не&nbsp;видно</h2>
+    <p>Человек приходил в&nbsp;НаПоправку+ с&nbsp;конкретной проблемой: сыпь, бессонница, температура у&nbsp;ребёнка. Экран сервиса сразу предлагал выбрать тариф: разовую консультацию дежурного врача, подписку или Премиум с&nbsp;выбором врача. Каких врачей он получит за&nbsp;эти деньги, экран не&nbsp;показывал. Больше трети пользователей, дошедших до&nbsp;экрана подписки, уходили искать врача в&nbsp;общей выдаче НаПоправку, рядом с&nbsp;клиниками и&nbsp;офлайн-приёмами. Там они чаще покупали разовую консультацию, а&nbsp;не&nbsp;подписку: больше 80% разовых консультаций с&nbsp;конкретным врачом покупали через общую выдачу. Средний чек падал, а&nbsp;продлений с&nbsp;разовых покупок не&nbsp;бывает.</p>
+    <p>Задачу CPO сформулировала так:</p>
+    <blockquote class="quote"><p>«Сделать так, чтобы пользователи не&nbsp;уходили в&nbsp;выдачу, а&nbsp;всё находили в&nbsp;разделе НаПоправку+».</p></blockquote>
+    <p>Вместе с&nbsp;продактом мы сформулировали две гипотезы.</p>
+    <div class="hypothesis"><span class="label">Гипотеза 1</span><p>Пользователь хочет сначала убедиться, что&nbsp;подходящий врач есть, и&nbsp;только потом выбирать, как&nbsp;платить.</p></div>
+    <div class="hypothesis"><span class="label">Гипотеза 2</span><p>Информация о&nbsp;враче и&nbsp;о&nbsp;том, когда он подключится, повышает доверие к&nbsp;покупке.</p></div>
+  </section>
+
+  <section id="concept" class="col">
+    <h2>Два входа к&nbsp;врачу</h2>
+    <p>Люди ищут врача по-разному. Кто-то знает, что&nbsp;ему нужен дерматолог. Кто-то знает только, что&nbsp;у&nbsp;него сыпь. Поэтому я&nbsp;предложил не&nbsp;одну витрину, а&nbsp;два входа: по&nbsp;специальностям и&nbsp;по&nbsp;заболеваниям. Каждая ведёт в&nbsp;свой список врачей. В&nbsp;списках врачи на&nbsp;смене стоят первыми, дальше сортировка по&nbsp;времени подключения, рейтингу и&nbsp;отзывам.</p>
+    <p>У&nbsp;витрин разные задачи. Специальности показывают широту сервиса: в&nbsp;подписке есть даже узкие врачи, и&nbsp;это главный аргумент за&nbsp;покупку. Заболевания помогают тем, кто не&nbsp;знает, к&nbsp;кому идти.</p>
+    <p>На&nbsp;карточке каждого врача я&nbsp;написал, что&nbsp;он доступен по&nbsp;подписке. Одной общей плашки над&nbsp;списком было бы мало: её легко пропустить, и&nbsp;цена на&nbsp;карточке читалась бы как&nbsp;доплата сверх подписки.</p>
+  </section>
+
+  <figure class="col-wide spx">
     <div class="sp flow" data-sp>
       <div class="sp-stack is-light">
         <div class="fl-phone is-a"><span class="fl-btn" style="left: calc(0 * var(--u)); top: calc(160 * var(--u)); height: calc(29 * var(--u));"></span><span class="fl-btn" style="left: calc(0 * var(--u)); top: calc(216 * var(--u)); height: calc(52 * var(--u));"></span><span class="fl-btn" style="left: calc(0 * var(--u)); top: calc(283 * var(--u)); height: calc(52 * var(--u));"></span><span class="fl-btn" style="left: calc(418 * var(--u)); top: calc(229 * var(--u)); height: calc(70 * var(--u));"></span><span class="fl-btn" style="left: calc(418 * var(--u)); top: calc(605 * var(--u)); height: calc(55 * var(--u));"></span><span class="fl-body"></span><span class="fl-glass"></span>
@@ -446,38 +540,103 @@ h1{font-size:clamp(24px,7vw,32px)}
       <div class="sp-bar" aria-hidden="true"><span class="sp-knob"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5 10.5 8 6 12.5"/></svg></span></div>
       <input class="sp-range" type="range" min="0" max="100" step="1" value="50" aria-label="Граница между светлой и тёмной темой">
     </div>
-    <figcaption>От витрины к списку врачей<br><button type="button" id="pause" style="margin-top:12px">Приостановить показ</button></figcaption>
+    <button class="sp-pause" type="button" aria-pressed="false" aria-label="Остановить анимацию"><svg class="i-pause" viewBox="0 0 14 14" aria-hidden="true" fill="currentColor"><rect x="3" y="2" width="2.6" height="10" rx="1"/><rect x="8.4" y="2" width="2.6" height="10" rx="1"/></svg><svg class="i-play" viewBox="0 0 14 14" aria-hidden="true" fill="currentColor"><path d="M4 2.6v8.8a.8.8 0 0 0 1.2.7l7-4.4a.8.8 0 0 0 0-1.4l-7-4.4A.8.8 0 0 0 4 2.6Z"/></svg></button>
+    <figcaption>Путь от витрины к врачу</figcaption>
   </figure>
-<section id="tests" class="col"><span class="num">03 / UX-тесты</span>
-<h2>Каждый пятый застревал между врачами и тарифами</h2>
-<p>Я собрал <strong>15 прототипов</strong>. В двух волнах тестов в Pathway мы с продактами получили <strong>1 300 прохождений</strong>. Участники покупали консультацию из-за сыпи, оформляли подписку для лечения акне и выбирали выгодный тариф. Те же задания они выполняли на прежнем экране.</p>
-<p>В одном из сценариев человек находил дерматолога, но купить консультацию в списке было нельзя. Он возвращался к тарифам, потом снова открывал список. Изменение кнопки «Назад» не помогло.</p>
-<div class="pair"><div class="panel"><small>Первый прототип</small><b>Список врачей<br>↓<br>Экран тарифов<br>↩ Снова к врачам</b></div><div class="panel good"><small>Прототип без цикла</small><b>Список врачей<br>↓<br>Выбор тарифа<br>↓ Оплата</b></div></div>
-<p>Цикл исчез в прототипе с покупкой из списка. Чтобы сохранить место для информации о враче, я вынес варианты оплаты в нижнюю панель. Она открывалась после выбора врача.</p>
-<h3>Как название тарифа меняло понимание</h3>
-<p>«Дежурный врач» звучало так, будто специальность нужно выбрать самому. С названием «1 консультация с автоподбором врача» <strong>78% участников</strong> поняли, что доступны все специальности. В других вариантах это поняли 42–64%.</p>
-<p>Условия семейной подписки терялись в длинном описании. Я вынес главное в название «Безлимит для всей семьи».</p>
-<h3>Сколько заболеваний показать</h3>
-<p>Мы сравнили компактный блок под специальностями и список на весь экран. Проверяли, какие проблемы участники считают подходящими для онлайн-консультации.</p>
-<div class="chart"><small>Доля участников, назвавших бессонницу</small>
-<div class="bar">Компактный блок<strong>78%</strong><i style="--val:78%"></i></div>
-<div class="bar">Длинный список<strong>58%</strong><i style="--val:58%"></i></div>
-<div class="bar">Без витрины<strong>48–68%</strong><i style="background:linear-gradient(to right,#88928d 48%,#515e58 48% 68%,#2c322f 68%)"></i></div></div>
-<p style="margin-top:16px">С компактным блоком бессонницу называли на 20 процентных пунктов чаще, чем с длинным списком. Компактный вариант занимал меньше места на экране.</p></section>
-<section class="col" id="build"><span class="num">04 / Реализация</span>
-<h2>Как менять сценарий покупки без релиза</h2>
-<p>Я спроектировал три варианта перехода к оплате. Команда может выбрать свой вариант для каждой витрины в админке, не дожидаясь обновления приложения.</p>
-<ol><li>Вернуть пользователя к тарифам.</li><li>Предложить разовую консультацию в карточке врача.</li><li>Открыть нижнюю панель с выбором между разовой консультацией и месяцем Премиума.</li></ol>
-<h3>Как связать жалобы со специальностями</h3>
-<p>В админке у каждого заболевания есть специальность, возраст пациента и заголовок списка врачей. Например, «Головная боль» ведёт к неврологам. Если отдельного специалиста в сервисе нет, описываем область лечения, чтобы не обещать консультацию недоступного врача.</p>
-<details><summary>Как я создавал иконки для двух витрин</summary><p>Для каждой специальности и жалобы я подбирал визуальную метафору с помощью Claude. Затем генерировал иллюстрации в Higgsfield. Общий промпт помог сохранить единый стиль иконок в обеих витринах.</p></details></section>
-<section class="col" id="result"><span class="num">05 / Итоги</span>
-<h2>Пользователи реже уходили в общий каталог</h2>
-<p>С 30 июля по 10 сентября 2026 года мы сравнивали экран с витриной специальностей и прежний экран в A/B-тесте. После шести недель теста команда открыла витрину всем пользователям.</p>
-<ul class="results x2"><li><b>−20%</b><span>переходов с экрана подписки в общий каталог для поиска врача</span></li><li><b>43%</b><span>пользователей экрана подписки открывают витрину специальностей</span></li></ul>
-<h3>Как используют витрину заболеваний</h3><p>Через неё происходит <strong>10% входов в список врачей</strong>. Это отдельный показатель использования второго пути поиска.</p>
-<a class="next" href="../napopravku-home/"><small>Следующий проект · НаПоправку</small>Новый главный экран ↗</a></section><footer class="footer col">
-    <span>© 2026&nbsp;Артём Ли</span>
+
+  <section id="tests" class="col">
+    <h2>Каждый пятый застревал между врачами и&nbsp;тарифами</h2>
+    <p>Вариантов, как&nbsp;соединить витрину, список врачей и&nbsp;тарифы, было много, и&nbsp;каждый менял путь к&nbsp;оплате. Я&nbsp;собрал 15 кликабельных прототипов, и&nbsp;вместе с&nbsp;продактами мы проверили их на&nbsp;Pathway в&nbsp;двух волнах, всего 1&nbsp;300 прохождений. Задания были такие: купить разовую консультацию из-за&nbsp;сыпи, оформить подписку для&nbsp;долгого лечения акне и&nbsp;выбрать самый выгодный тариф. Каждый вариант сравнивали с&nbsp;текущим экраном на&nbsp;тех же заданиях.</p>
+
+    <h3>Покупка прямо из&nbsp;списка врачей</h3>
+    <p>Тест нашёл проблему, которую на&nbsp;макетах не&nbsp;видно. Около четверти участников шли с&nbsp;витрины в&nbsp;список дерматологов. Купить там было нечего, и&nbsp;они возвращались к&nbsp;тарифам, потом снова в&nbsp;список, и&nbsp;так по&nbsp;несколько раз. В&nbsp;этом цикле застревал каждый пятый участник. Исправленная кнопка «назад» не&nbsp;помогла. Цикл исчез только в&nbsp;варианте, где консультацию можно купить прямо из&nbsp;списка врачей.</p>
+    <p>Для&nbsp;покупки я&nbsp;предложил не&nbsp;две кнопки на&nbsp;каждой карточке, а&nbsp;нижнюю панель с&nbsp;выбором тарифа: так карточки остаются лёгкими, а&nbsp;выбор понятным.</p>
+
+    <h3>Слова, которые мешали покупать</h3>
+    <p>Тариф «Дежурный врач» люди не&nbsp;понимали: думали, что&nbsp;специальность нужно выбирать самим. С&nbsp;названием «1&nbsp;консультация с&nbsp;автоподбором врача» 78% участников поняли, что&nbsp;доступны врачи всех специальностей. В&nbsp;остальных вариантах таких было 42–64%. Длинное описание подписки не&nbsp;читали, и&nbsp;никто не&nbsp;замечал, что&nbsp;она для&nbsp;всей семьи. Короткая формулировка «Безлимит для&nbsp;всей семьи» это исправила.</p>
+
+    <h3>Короткая витрина заболеваний</h3>
+    <p>Витрину заболеваний мы проверяли в&nbsp;двух версиях: компактный блок под&nbsp;специальностями и&nbsp;длинный список на&nbsp;весь экран. Компактная выиграла. С&nbsp;ней участники лучше понимали, с&nbsp;чем можно прийти к&nbsp;врачу онлайн: например, бессонницу назвали 78% против 48–68% без&nbsp;витрины и&nbsp;58% с&nbsp;длинным списком. Длинный список ничего не&nbsp;добавлял и&nbsp;перегружал экран.</p>
+  </section>
+
+  <figure class="col-wide spx">
+    <div class="wall" data-wall role="img" aria-label="Материалы исследования в Pathway: матрица ответов участников, успешность и время заданий, пути участников по экранам, тепловые карты кликов по тарифам и витрине заболеваний, сравнение короткой и длинной витрины. 15 вариантов, 1 300 прохождений">
+      <img class="wall-card" style="left: -3.750%; top: -6.000%; width: 36.917%; --d: 6;" src="../napopravku-showcases/img/wall-matrix-1x.webp" srcset="../napopravku-showcases/img/wall-matrix-1x.webp 354w, ../napopravku-showcases/img/wall-matrix-2x.webp 709w" sizes="(max-width: 767.98px) 29.6vw, (min-width: 1060px) 354px, 35.1vw" width="709" height="611" loading="lazy" decoding="async" alt="">
+      <img class="wall-card" style="left: 25.333%; top: -6.000%; width: 74.083%; --d: 5;" src="../napopravku-showcases/img/wall-tasks-1x.webp" srcset="../napopravku-showcases/img/wall-tasks-1x.webp 711w, ../napopravku-showcases/img/wall-tasks-2x.webp 1422w" sizes="(max-width: 767.98px) 59.3vw, (min-width: 1060px) 711px, 70.4vw" width="1422" height="211" loading="lazy" decoding="async" alt="">
+      <img class="wall-card" style="left: -3.750%; top: 26.000%; width: 42.542%; --d: 9;" src="../napopravku-showcases/img/wall-paths-1x.webp" srcset="../napopravku-showcases/img/wall-paths-1x.webp 408w, ../napopravku-showcases/img/wall-paths-2x.webp 817w" sizes="(max-width: 767.98px) 34.0vw, (min-width: 1060px) 408px, 40.4vw" width="817" height="665" loading="lazy" decoding="async" alt="">
+      <img class="wall-card" style="left: -1.542%; top: 68.267%; width: 46.458%; --d: 11;" src="../napopravku-showcases/img/wall-single-1x.webp" srcset="../napopravku-showcases/img/wall-single-1x.webp 446w, ../napopravku-showcases/img/wall-single-2x.webp 892w" sizes="(max-width: 767.98px) 37.1vw, (min-width: 1060px) 446px, 44.1vw" width="892" height="453" loading="lazy" decoding="async" alt="">
+      <img class="wall-card" style="left: 70.125%; top: -6.000%; width: 33.625%; --d: 9;" src="../napopravku-showcases/img/wall-length-1x.webp" srcset="../napopravku-showcases/img/wall-length-1x.webp 323w, ../napopravku-showcases/img/wall-length-2x.webp 646w" sizes="(max-width: 767.98px) 26.9vw, (min-width: 1060px) 323px, 31.9vw" width="646" height="965" loading="lazy" decoding="async" alt="">
+      <img class="wall-card" style="left: 42.208%; top: 83.067%; width: 45.708%; --d: 7;" src="../napopravku-showcases/img/wall-answers-1x.webp" srcset="../napopravku-showcases/img/wall-answers-1x.webp 439w, ../napopravku-showcases/img/wall-answers-2x.webp 878w" sizes="(max-width: 767.98px) 36.5vw, (min-width: 1060px) 439px, 43.4vw" width="878" height="275" loading="lazy" decoding="async" alt="">
+      <img class="wall-card" style="left: 29.167%; top: -3.000%; width: 54.208%; --d: 18;" src="../napopravku-showcases/img/wall-clicks-1x.webp" srcset="../napopravku-showcases/img/wall-clicks-1x.webp 520w, ../napopravku-showcases/img/wall-clicks-2x.webp 1041w" sizes="(max-width: 767.98px) 43.4vw, (min-width: 1060px) 520px, 51.5vw" width="1041" height="1250" loading="lazy" decoding="async" alt="">
+      <img class="wall-card" style="left: 80.208%; top: 64.067%; width: 23.542%; --d: 14;" src="../napopravku-showcases/img/wall-volume-1x.webp" srcset="../napopravku-showcases/img/wall-volume-1x.webp 226w, ../napopravku-showcases/img/wall-volume-2x.webp 452w" sizes="(max-width: 767.98px) 18.9vw, (min-width: 1060px) 226px, 22.4vw" width="452" height="279" loading="lazy" decoding="async" alt="">
+    </div>
+    <figcaption>Две волны UX-тестов в&nbsp;Pathway</figcaption>
+  </figure>
+
+
+  <figure class="col-wide">
+    <div class="shots x2-wide">
+      <div class="shot r-43"><span>02а · Варианты прототипов · 1600 × 1200</span></div>
+      <div class="shot r-tall"><span>02б · Покупка из&nbsp;списка врачей · 900 × 1600</span></div>
+    </div>
+    <p class="brief"><b>Что показать:</b> а&nbsp;— несколько вариантов из&nbsp;UX-теста рядом, с&nbsp;подписями, что&nbsp;проверяли, включая короткую и&nbsp;длинную витрину заболеваний, и&nbsp;скриншоты результатов из&nbsp;Pathway; б&nbsp;— нижняя панель с&nbsp;выбором между разовой консультацией и&nbsp;подпиской.</p>
+  </figure>
+
+  <section id="diseases" class="col">
+    <h2>Заболевания без&nbsp;обмана</h2>
+    <p>В&nbsp;команде обсуждали, не&nbsp;переименовать ли часть специальностей в&nbsp;понятные проблемы: «Болезни ЖКТ» вместо гастроэнтерологии, «Питание и&nbsp;вес» вместо диетологии. Но&nbsp;в&nbsp;алфавитном списке специальностей человек ищет «гастроэнтеролога», а&nbsp;не&nbsp;«ЖКТ». Я&nbsp;предложил развести эти задачи: специальности остаются специальностями, а&nbsp;проблемы живут в&nbsp;отдельной витрине заболеваний.</p>
+    <p>Для&nbsp;её наполнения я&nbsp;сформулировал правило: «Если специальности нет, но&nbsp;лечить умеем, делать описание со&nbsp;стороны области лечения». Так витрина не&nbsp;обещает врача, которого в&nbsp;сервисе нет, и&nbsp;одинаково работает для&nbsp;взрослых и&nbsp;детей. Каждое заболевание в&nbsp;админке связано со&nbsp;специальностью, возрастом и&nbsp;своим заголовком для&nbsp;списка врачей. Например, «Прыщи, акне и&nbsp;сыпь» ведёт к&nbsp;дерматологам, а&nbsp;«Головная боль» — к&nbsp;неврологам.</p>
+  </section>
+
+  <section id="build" class="col">
+    <h2>Витрина вышла до&nbsp;конца тестов</h2>
+    <p>Первую версию витрины решили выпустить, не&nbsp;дожидаясь конца UX-тестов, и&nbsp;я&nbsp;сделал её финальные макеты, клиентские и&nbsp;для&nbsp;админки. Дальше витрина росла итерациями. Фильтры в&nbsp;списке врачей я&nbsp;заменил входом через витрину: специальность уже задаёт выборку, а&nbsp;«Любимых» врачей вынес в&nbsp;чипсы.</p>
+
+    <h3>Как я&nbsp;генерировал иконки</h3>
+    <p>Все иконки витрин я&nbsp;сгенерировал. С&nbsp;Claude Opus 5.5 мы подбирали для&nbsp;каждой специальности и&nbsp;заболевания понятную метафору, а&nbsp;саму иллюстрацию рисовала Nano Banana 2.1 в&nbsp;Higgsfield. Чтобы иконки были похожи друг на&nbsp;друга и&nbsp;на&nbsp;стиль приложения, я&nbsp;написал универсальный промпт и&nbsp;собрал библиотеку готовых иконок, на&nbsp;которые модель опиралась как&nbsp;на&nbsp;образцы.</p>
+    <details class="more"><summary><svg viewBox="0 0 14 14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2.5 9.5 7 5 11.5"/></svg>Промпт для&nbsp;иконок</summary>
+    <pre class="prompt"><b>Промпт</b>3D rendered icon of {SUBJECT}, soft clay style, smooth rounded puffy shapes, {MATERIAL: matte plastic surface} with subtle glossy highlights, soft subsurface scattering, pastel color palette ({COLORS}), gentle studio lighting, centered composition, cute friendly minimal design, high detail, octane render, solid light grey background (#F4F5F6), soft diffused shadow directly on the background, isolated floating object<b>Negative prompt</b>{EXTRA_NEGATIVES}, text, letters, cropped object, object cut off by frame, object extending beyond frame, white rounded square, app icon tile, icon background plate, squircle badge, rounded rectangle behind object, iOS icon frame, card, panel, sticker border, white platform, floor plane, container shape, drop shadow box, any background shape other than flat grey, border, frame, outline</pre>
+    </details>
+  </section>
+
+  <figure class="col-wide">
+    <div class="shots x2-wide">
+      <div class="shot r-43"><span>03а · Иконки специальностей и&nbsp;заболеваний · 1600 × 1200</span></div>
+      <div class="shot r-tall"><span>03б · Список врачей с&nbsp;чипсами · 900 × 1600</span></div>
+    </div>
+    <p class="brief"><b>Что показать:</b> а&nbsp;— сетка сгенерированных иконок специальностей и&nbsp;заболеваний; б&nbsp;— список врачей после входа через витрину: без&nbsp;фильтров, «Любимые» в&nbsp;чипсах.</p>
+  </figure>
+
+  <section class="col cont">
+
+    <h3>Сценарий покупки, который меняется без&nbsp;релиза</h3>
+    <p>После тестов осталось три сильных сценария покупки: вернуться к&nbsp;тарифам, купить разовую консультацию с&nbsp;карточки врача или выбрать в&nbsp;нижней панели между разовой консультацией и&nbsp;месяцем Премиума. Я&nbsp;спроектировал все три и&nbsp;перенёс их настройку внутрь блоков обеих витрин. Теперь продукт переключает сценарий в&nbsp;админке для&nbsp;каждой витрины отдельно, без&nbsp;выпуска новой версии приложения.</p>
+  </section>
+
+  <figure class="col-wide">
+    <div class="shots x3">
+      <div class="shot r-tall"><span>04а · Возврат к&nbsp;тарифам · 900 × 1600</span></div>
+      <div class="shot r-tall"><span>04б · Покупка с&nbsp;карточки · 900 × 1600</span></div>
+      <div class="shot r-tall"><span>04в · Разовая или Премиум · 900 × 1600</span></div>
+    </div>
+    <p class="brief"><b>Что показать:</b> три сценария покупки из&nbsp;списка врачей. В&nbsp;третьем — нижняя панель с&nbsp;выбором, месяц Премиума выбран по&nbsp;умолчанию.</p>
+  </figure>
+
+  <section id="result" class="col">
+    <h2>Результат</h2>
+    <p>Витрина специальностей шесть недель, с&nbsp;30&nbsp;июля по&nbsp;10&nbsp;сентября 2026&nbsp;года, проходила A/B-тест против прежнего экрана. По&nbsp;его итогам её раскатили на&nbsp;всех пользователей.</p>
+    <ul class="results is-list">
+      <li><b>43%</b><span>пользователей, открывших экран подписки, переходят в&nbsp;витрину специальностей. Её действительно используют, чтобы выбрать врача</span></li>
+      <li><b>−20%</b><span>уходов с&nbsp;экрана подписки искать врача в&nbsp;общей выдаче. Люди находят врача внутри сервиса и&nbsp;не&nbsp;теряются по&nbsp;дороге</span></li>
+      <li><b>10%</b><span>входов в&nbsp;список врачей идут через витрину заболеваний. Эти люди пришли с&nbsp;проблемой, а&nbsp;не&nbsp;с&nbsp;названием специальности</span></li>
+    </ul>
+  </section>
+
+
+  <a class="next col" href="../napopravku-home/"><small>Следующий кейс</small><span>Новый главный экран: всё приложение на&nbsp;одном экране</span></a>
+
+  <footer class="footer col">
+    <span>© 2026&nbsp;Артем Ли</span>
     <a href="../#napopravku-showcases">Все проекты</a>
   </footer>
 </main>
@@ -548,10 +707,109 @@ document.querySelectorAll(".flow").forEach((el) => {
   if (!("IntersectionObserver" in window)) { el.classList.add("is-playing"); return; }
   new IntersectionObserver((es) => el.classList.toggle("is-playing", es[0].isIntersecting), { threshold: 0.25 }).observe(el);
 });
-const pauseButton = document.getElementById('pause');
-pauseButton.addEventListener('click', () => {
-  const paused = document.querySelector('.flow').classList.toggle('paused');
-  pauseButton.textContent = paused ? 'Продолжить показ' : 'Приостановить показ';
+
+// Пауза анимации «Путь к врачу»
+document.querySelectorAll(".sp-pause").forEach((b) => {
+  const flow = b.closest("figure").querySelector(".flow");
+  b.addEventListener("click", () => {
+    const on = flow.classList.toggle("is-paused");
+    b.setAttribute("aria-pressed", on);
+    b.setAttribute("aria-label", on ? "Запустить анимацию" : "Остановить анимацию");
+  });
+});
+// Оглавление-хронология. Шкала делится на равные отрезки: вступление, шесть разделов (засечка на начале каждого) и хвост
+// до конца страницы. Внутри отрезка ручка идёт пропорционально скроллу, поэтому подписи никогда не наезжают друг на друга.
+(() => {
+  const toc = document.getElementById("toc");
+  if (!toc) return;
+  const items = [...toc.querySelectorAll("li")];
+  const secs = items.map((li) => document.querySelector(li.querySelector("a").getAttribute("href")));
+  const handle = toc.querySelector(".toc-handle");
+  const n = items.length, segs = n + 1, MINOR = 3;
+  // засечки: мажорная на начале каждого раздела, между ними по три мелкие
+  const frag = document.createDocumentFragment();
+  for (let k = 0; k <= segs * (MINOR + 1); k++) {
+    if (k % (MINOR + 1) === 0) continue;
+    const t = document.createElement("i"); t.className = "toc-tick"; t.style.top = (k / (segs * (MINOR + 1)) * 100) + "%"; frag.append(t);
+  }
+  toc.prepend(frag);
+  items.forEach((li, i) => { li.style.top = ((i + 1) / segs * 100) + "%"; });
+  let ys = [], max = 1, h = 1, active = -1;
+  const measure = () => {
+    max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+    const line = innerHeight * 0.35;  // раздел становится текущим, когда его заголовок поднялся до трети экрана
+    ys = [0];
+    secs.forEach((s) => ys.push(Math.min(max - 1, Math.max(ys[ys.length - 1] + 1, s.getBoundingClientRect().top + scrollY - line))));
+    ys.push(Math.max(max, ys[ys.length - 1] + 1));
+    h = toc.clientHeight;
+    update();
+  };
+  const toT = (y) => {
+    for (let k = 0; k < segs; k++) if (y < ys[k + 1] || k === segs - 1) return (k + Math.min(1, Math.max(0, (y - ys[k]) / (ys[k + 1] - ys[k])))) / segs;
+  };
+  const toY = (t) => { const x = Math.min(1, Math.max(0, t)) * segs, k = Math.min(segs - 1, Math.floor(x)); return ys[k] + (x - k) * (ys[k + 1] - ys[k]); };
+  const update = () => {
+    const y = scrollY;
+    handle.style.transform = `translateY(${(toT(y) * h).toFixed(1)}px)`;
+    let a = -1; for (let i = 0; i < n; i++) if (y >= ys[i + 1] - 1) a = i;
+    if (a !== active) {
+      items.forEach((li, i) => { li.classList.toggle("is-active", i === a); li.querySelector("a").toggleAttribute("aria-current", i === a); });
+      if (a >= 0) items[a].querySelector("a").setAttribute("aria-current", "location");
+      active = a;
+    }
+  };
+  // перетаскивание: шкала — это полоса прокрутки страницы; клик без движения по подписи — обычный переход по якорю
+  let drag = null;
+  const yAt = (e) => { const r = toc.getBoundingClientRect(); return (e.clientY - r.top) / r.height; };
+  toc.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0) return;
+    drag = { id: e.pointerId, y0: e.clientY, moved: false, link: e.target.closest("a") };
+    if (!drag.link) { e.preventDefault(); toc.setPointerCapture(e.pointerId); toc.classList.add("is-dragging"); scrollTo({ top: toY(yAt(e)), behavior: "instant" }); drag.moved = true; }
+  });
+  toc.addEventListener("pointermove", (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    if (!drag.moved) { if (Math.abs(e.clientY - drag.y0) < 4) return; drag.moved = true; toc.setPointerCapture(e.pointerId); toc.classList.add("is-dragging"); }
+    scrollTo({ top: toY(yAt(e)), behavior: "instant" });
+  });
+  const end = () => { if (drag && drag.moved) { toc.classList.remove("is-dragging"); toc.addEventListener("click", (ev) => ev.preventDefault(), { once: true, capture: true }); setTimeout(() => { drag = null; }, 0); } else drag = null; };
+  toc.addEventListener("pointerup", end); toc.addEventListener("pointercancel", end);
+  addEventListener("scroll", update, { passive: true });
+  addEventListener("resize", measure);
+  addEventListener("load", measure);
+  if ("ResizeObserver" in window) new ResizeObserver(measure).observe(document.body);
+  measure();
+  toc.classList.add("is-ready");
+})();
+
+// Стена исследования: параллакс по скроллу (пока кадр на экране) и наклон к курсору
+document.querySelectorAll("[data-wall]").forEach((w) => {
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const fine = window.matchMedia("(hover: hover) and (pointer: fine) and (min-width: 768px)");
+  let on = false, raf = 0;
+  const scroll = () => {
+    raf = 0;
+    const r = w.getBoundingClientRect();
+    const sy = ((r.top + r.height / 2) - innerHeight / 2) / (innerHeight / 2 + r.height / 2);
+    w.style.setProperty("--sy", Math.max(-1, Math.min(1, sy)).toFixed(4));
+  };
+  const req = () => { if (on && !raf && !reduce.matches) raf = requestAnimationFrame(scroll); };
+  if ("IntersectionObserver" in window) new IntersectionObserver((es) => { on = es[0].isIntersecting; req(); }).observe(w);
+  else on = true;
+  addEventListener("scroll", req, { passive: true }); addEventListener("resize", req);
+  req();
+  let tx = 0, ty = 0, x = 0, y = 0, traf = 0;
+  const put = () => {
+    w.style.setProperty("--rx", (-y * 8).toFixed(2) + "deg"); w.style.setProperty("--ry", (x * 10).toFixed(2) + "deg");
+    w.style.setProperty("--px", (x * 2).toFixed(3)); w.style.setProperty("--py", (y * 2).toFixed(3));
+  };
+  const step = () => { x += (tx - x) * 0.28; y += (ty - y) * 0.28; put(); traf = Math.abs(tx - x) + Math.abs(ty - y) > 0.002 ? requestAnimationFrame(step) : 0; };
+  w.addEventListener("pointermove", (e) => {
+    if (e.pointerType !== "mouse" || !fine.matches || reduce.matches) return;
+    const r = w.getBoundingClientRect(); tx = (e.clientX - r.left) / r.width - 0.5; ty = (e.clientY - r.top) / r.height - 0.5;
+    if (!w.classList.contains("is-tilt")) { x = tx; y = ty; put(); w.classList.add("is-tilt"); }
+    if (!traf) traf = requestAnimationFrame(step);
+  });
+  w.addEventListener("pointerleave", () => { w.classList.remove("is-tilt"); tx = ty = 0; if (!traf) traf = requestAnimationFrame(step); });
 });
 </script>
 </body>
