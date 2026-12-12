@@ -332,10 +332,10 @@ figure { margin-block: 48px; }
 
 /* Следующий кейс */
 .next { display: block; margin-top: 160px; padding-top: 24px; border-top: 1px solid var(--line); text-decoration: none; }
-.next small { display: block; color: var(--fg-3); font-size: .875rem; }
+.next small { display: block; color: var(--fg-3); font-size: .875rem; transition: color 150ms ease-out; }
 .next span { display: block; margin-top: 8px; font-family: var(--font-head); font-weight: 300; font-size: var(--t-title); line-height: 1.2; letter-spacing: -.02em; text-wrap: balance; transition: color 150ms ease-out; }
 .next span::after { content: " →"; }
-@media (hover: hover) { .next:hover span { color: #fff; } .next:hover small { color: var(--fg-2); } }
+@media (hover: hover) { .next:hover span, .next:hover small { color: #3df5af; } }
 .next + .footer { margin-top: 48px; }
 
 /* Оглавление — хронология, как шкала у мозга на главной: засечка на каждый раздел, между ними мелкие,
@@ -391,6 +391,23 @@ section[id] { scroll-margin-top: 96px; }
   section[id] { scroll-margin-top: 24px; }
 }
 @media (prefers-reduced-motion: reduce) { .toc, .toc li::before, .toc a { transition: none; } }
+
+/* Стена исследования: карточки на своей глубине. Скролл сдвигает ближние сильнее дальних (--sy от 1 внизу экрана до −1 вверху),
+   с мышью — наклон к курсору, как у слайдеров тем выше. Размеры в процентах кадра 1200 × 750. */
+.wall {
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  container-type: inline-size; position: relative; aspect-ratio: 1200 / 750; overflow: hidden; border-radius: 24px; background: #f4f5f6;
+  transition: transform 500ms var(--ease), box-shadow 500ms var(--ease);
+}
+.wall-card {
+  position: absolute; height: auto; max-width: none; pointer-events: none; user-select: none; -webkit-user-select: none;
+  translate: calc(var(--px, 0) * var(--d) * 1px) calc(var(--sy, 0) * var(--d) * .16cqw + var(--py, 0) * var(--d) * 1px);
+}
+@media (hover: hover) and (pointer: fine) and (min-width: 768px) {
+  .wall.is-tilt { transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(1.02); box-shadow: 0 30px 60px rgb(0 0 0 / .45); transition-duration: 120ms; }
+}
+@media (max-width: 767.98px) { .wall { border-radius: 16px; } }
+@media (prefers-reduced-motion: reduce) { .wall { transition: none; } .wall.is-tilt { transform: none; } .wall-card { translate: none; } }
 </style>
 </head>
 <body>
@@ -541,6 +558,21 @@ section[id] { scroll-margin-top: 96px; }
     <p>Витрину заболеваний мы проверяли в&nbsp;двух версиях: компактный блок под&nbsp;специальностями и&nbsp;длинный список на&nbsp;весь экран. Компактная выиграла. С&nbsp;ней участники лучше понимали, с&nbsp;чем можно прийти к&nbsp;врачу онлайн: например, бессонницу назвали 78% против 48–68% без&nbsp;витрины и&nbsp;58% с&nbsp;длинным списком. Длинный список ничего не&nbsp;добавлял и&nbsp;перегружал экран.</p>
   </section>
 
+  <figure class="col-wide spx">
+    <div class="wall" data-wall role="img" aria-label="Материалы исследования в Pathway: матрица ответов участников, успешность и время заданий, пути участников по экранам, тепловые карты кликов по тарифам и витрине заболеваний, сравнение короткой и длинной витрины. 15 вариантов, 1 300 прохождений">
+      <img class="wall-card" style="left: -3.750%; top: -6.000%; width: 36.917%; --d: 6;" src="img/wall-matrix-1x.webp" srcset="img/wall-matrix-1x.webp 354w, img/wall-matrix-2x.webp 709w" sizes="(max-width: 767.98px) 29.6vw, (min-width: 1060px) 354px, 35.1vw" width="709" height="611" loading="lazy" decoding="async" alt="">
+      <img class="wall-card" style="left: 25.333%; top: -6.000%; width: 74.083%; --d: 5;" src="img/wall-tasks-1x.webp" srcset="img/wall-tasks-1x.webp 711w, img/wall-tasks-2x.webp 1422w" sizes="(max-width: 767.98px) 59.3vw, (min-width: 1060px) 711px, 70.4vw" width="1422" height="211" loading="lazy" decoding="async" alt="">
+      <img class="wall-card" style="left: -3.750%; top: 26.000%; width: 42.542%; --d: 9;" src="img/wall-paths-1x.webp" srcset="img/wall-paths-1x.webp 408w, img/wall-paths-2x.webp 817w" sizes="(max-width: 767.98px) 34.0vw, (min-width: 1060px) 408px, 40.4vw" width="817" height="665" loading="lazy" decoding="async" alt="">
+      <img class="wall-card" style="left: -1.542%; top: 68.267%; width: 46.458%; --d: 11;" src="img/wall-single-1x.webp" srcset="img/wall-single-1x.webp 446w, img/wall-single-2x.webp 892w" sizes="(max-width: 767.98px) 37.1vw, (min-width: 1060px) 446px, 44.1vw" width="892" height="453" loading="lazy" decoding="async" alt="">
+      <img class="wall-card" style="left: 70.125%; top: -6.000%; width: 33.625%; --d: 9;" src="img/wall-length-1x.webp" srcset="img/wall-length-1x.webp 323w, img/wall-length-2x.webp 646w" sizes="(max-width: 767.98px) 26.9vw, (min-width: 1060px) 323px, 31.9vw" width="646" height="965" loading="lazy" decoding="async" alt="">
+      <img class="wall-card" style="left: 42.208%; top: 83.067%; width: 45.708%; --d: 7;" src="img/wall-answers-1x.webp" srcset="img/wall-answers-1x.webp 439w, img/wall-answers-2x.webp 878w" sizes="(max-width: 767.98px) 36.5vw, (min-width: 1060px) 439px, 43.4vw" width="878" height="275" loading="lazy" decoding="async" alt="">
+      <img class="wall-card" style="left: 29.167%; top: -3.000%; width: 54.208%; --d: 18;" src="img/wall-clicks-1x.webp" srcset="img/wall-clicks-1x.webp 520w, img/wall-clicks-2x.webp 1041w" sizes="(max-width: 767.98px) 43.4vw, (min-width: 1060px) 520px, 51.5vw" width="1041" height="1250" loading="lazy" decoding="async" alt="">
+      <img class="wall-card" style="left: 80.208%; top: 64.067%; width: 23.542%; --d: 14;" src="img/wall-volume-1x.webp" srcset="img/wall-volume-1x.webp 226w, img/wall-volume-2x.webp 452w" sizes="(max-width: 767.98px) 18.9vw, (min-width: 1060px) 226px, 22.4vw" width="452" height="279" loading="lazy" decoding="async" alt="">
+    </div>
+    <figcaption>Две волны UX-тестов в&nbsp;Pathway</figcaption>
+  </figure>
+
+
   <figure class="col-wide">
     <div class="shots x2-wide">
       <div class="shot r-43"><span>02а · Варианты прототипов · 1600 × 1200</span></div>
@@ -600,7 +632,7 @@ section[id] { scroll-margin-top: 96px; }
   </section>
 
 
-  <a class="next col" href="../napopravku-home/"><small>Следующий кейс · НаПоправку</small><span>Новый главный экран: всё приложение на&nbsp;одном экране</span></a>
+  <a class="next col" href="../napopravku-home/"><small>Следующий кейс</small><span>Новый главный экран: всё приложение на&nbsp;одном экране</span></a>
 
   <footer class="footer col">
     <span>© 2026&nbsp;Артем Ли</span>
@@ -747,6 +779,37 @@ document.querySelectorAll(".sp-pause").forEach((b) => {
   measure();
   toc.classList.add("is-ready");
 })();
+
+// Стена исследования: параллакс по скроллу (пока кадр на экране) и наклон к курсору
+document.querySelectorAll("[data-wall]").forEach((w) => {
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const fine = window.matchMedia("(hover: hover) and (pointer: fine) and (min-width: 768px)");
+  let on = false, raf = 0;
+  const scroll = () => {
+    raf = 0;
+    const r = w.getBoundingClientRect();
+    const sy = ((r.top + r.height / 2) - innerHeight / 2) / (innerHeight / 2 + r.height / 2);
+    w.style.setProperty("--sy", Math.max(-1, Math.min(1, sy)).toFixed(4));
+  };
+  const req = () => { if (on && !raf && !reduce.matches) raf = requestAnimationFrame(scroll); };
+  if ("IntersectionObserver" in window) new IntersectionObserver((es) => { on = es[0].isIntersecting; req(); }).observe(w);
+  else on = true;
+  addEventListener("scroll", req, { passive: true }); addEventListener("resize", req);
+  req();
+  let tx = 0, ty = 0, x = 0, y = 0, traf = 0;
+  const put = () => {
+    w.style.setProperty("--rx", (-y * 8).toFixed(2) + "deg"); w.style.setProperty("--ry", (x * 10).toFixed(2) + "deg");
+    w.style.setProperty("--px", (x * 2).toFixed(3)); w.style.setProperty("--py", (y * 2).toFixed(3));
+  };
+  const step = () => { x += (tx - x) * 0.28; y += (ty - y) * 0.28; put(); traf = Math.abs(tx - x) + Math.abs(ty - y) > 0.002 ? requestAnimationFrame(step) : 0; };
+  w.addEventListener("pointermove", (e) => {
+    if (e.pointerType !== "mouse" || !fine.matches || reduce.matches) return;
+    const r = w.getBoundingClientRect(); tx = (e.clientX - r.left) / r.width - 0.5; ty = (e.clientY - r.top) / r.height - 0.5;
+    if (!w.classList.contains("is-tilt")) { x = tx; y = ty; put(); w.classList.add("is-tilt"); }
+    if (!traf) traf = requestAnimationFrame(step);
+  });
+  w.addEventListener("pointerleave", () => { w.classList.remove("is-tilt"); tx = ty = 0; if (!traf) traf = requestAnimationFrame(step); });
+});
 </script>
 </body>
 </html>
