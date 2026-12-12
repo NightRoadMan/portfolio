@@ -363,6 +363,33 @@ figure { margin-block: 48px; }
   .tf .tf-page, .tf .tf-st, .tf .fl-tap, .tf .tf-status { animation: none !important; }
 }
 
+/* Покупка с карточки врача: тот же телефон, что в тарифах (600 × 1044, --u). 10 с: небольшая прокрутка списка неврологов →
+   тап «Купить» у Воронцовой → «Оформление консультации» въезжает справа (Move in) → тап Sber Pay → въезжает экран успеха → возврат. */
+.pc .pc-a, .pc .pc-b, .pc .pc-c { position: absolute; inset: 0; overflow: hidden; }
+.pc .pc-a { background: #f4f5f6; }
+.pc .pc-b, .pc .pc-c { z-index: 2; box-shadow: calc(-6 * var(--u)) 0 calc(24 * var(--u)) rgb(0 0 0 / .14); transform: translateX(100%); }
+.pc .pc-c { z-index: 3; background: #fff; }
+.tf.pc .tf-screen img { left: 0; top: 0; width: 100%; height: auto; }
+.pc .pc-head { z-index: 2; }
+.tf.pc .tf-screen .pc-sber { left: auto; right: 0; top: calc(496 * var(--u)); width: calc(60 * var(--u)); opacity: 0; }
+.pc .pc-home { left: calc(134 * var(--u)); bottom: calc(8 * var(--u)); width: calc(134 * var(--u)); height: calc(5 * var(--u)); border-radius: 99px; background: #000; z-index: 5; }
+.pc-t1 { left: calc(175 * var(--u)); top: calc(552 * var(--u)); }
+.pc-t2 { left: calc(352 * var(--u)); top: calc(506 * var(--u)); }
+.tf.pc .pc-list, .pc .pc-b, .pc .pc-c, .tf.pc .pc-sber, .tf.pc .fl-tap { animation-duration: 10s; animation-iteration-count: infinite; animation-timing-function: linear; animation-fill-mode: both; animation-play-state: paused; }
+.tf.pc.is-playing .pc-list, .pc.is-playing .pc-b, .pc.is-playing .pc-c, .tf.pc.is-playing .pc-sber, .tf.pc.is-playing .fl-tap { animation-play-state: running; }
+.tf.pc.is-paused .pc-list, .pc.is-paused .pc-b, .pc.is-paused .pc-c, .tf.pc.is-paused .pc-sber, .tf.pc.is-paused .fl-tap { animation-play-state: paused !important; }
+.tf.pc .pc-list { animation-name: pc-scroll; } .pc .pc-b { animation-name: pc-b; } .pc .pc-c { animation-name: pc-c; } .tf.pc .pc-sber { animation-name: pc-sber; }
+.tf.pc .pc-t1 { animation-name: pc-t1; } .tf.pc .pc-t2 { animation-name: pc-t2; }
+@keyframes pc-scroll { 0%, 8% { transform: none; animation-timing-function: cubic-bezier(.45, .05, .2, 1); } 15%, 85% { transform: translateY(calc(-180 * var(--u))); } 85.1%, 100% { transform: none; } }
+@keyframes pc-b { 0%, 23% { transform: translateX(100%); opacity: 1; animation-timing-function: cubic-bezier(.2, .7, .2, 1); } 28%, 85% { transform: none; opacity: 1; } 85.1%, 100% { transform: translateX(100%); opacity: 0; } }
+@keyframes pc-c { 0%, 48% { transform: translateX(100%); opacity: 1; animation-timing-function: cubic-bezier(.2, .7, .2, 1); } 53%, 85% { transform: none; opacity: 1; } 90% { transform: none; opacity: 0; } 90.1%, 100% { transform: translateX(100%); opacity: 0; } }
+@keyframes pc-sber { 0%, 39.5% { opacity: 0; } 40.5%, 100% { opacity: 1; } }
+@keyframes pc-t1 { 0%, 17% { opacity: 0; transform: scale(1.4); } 19.5% { opacity: 1; transform: scale(1); } 20.5% { opacity: 1; transform: scale(.8); } 21.5% { opacity: .9; transform: scale(.95); } 24%, 100% { opacity: 0; transform: scale(1.5); } }
+@keyframes pc-t2 { 0%, 36% { opacity: 0; transform: scale(1.4); } 38.5% { opacity: 1; transform: scale(1); } 39.5% { opacity: 1; transform: scale(.8); } 40.5% { opacity: .9; transform: scale(.95); } 43%, 100% { opacity: 0; transform: scale(1.5); } }
+@media (prefers-reduced-motion: reduce) {
+  .tf.pc .pc-list, .pc .pc-b, .pc .pc-c, .tf.pc .pc-sber, .tf.pc .fl-tap { animation: none !important; }
+}
+
 /* Промпт иконок спрятан в раскрывающийся блок */
 .more { margin-top: 24px; }
 .more summary {
@@ -677,7 +704,15 @@ section[id] { scroll-margin-top: 96px; }
         </div></div>
         <button class="sp-pause" type="button" aria-pressed="false" aria-label="Остановить анимацию"><svg class="i-pause" viewBox="0 0 14 14" aria-hidden="true" fill="currentColor"><rect x="3" y="2" width="2.6" height="10" rx="1"/><rect x="8.4" y="2" width="2.6" height="10" rx="1"/></svg><svg class="i-play" viewBox="0 0 14 14" aria-hidden="true" fill="currentColor"><path d="M4 2.6v8.8a.8.8 0 0 0 1.2.7l7-4.4a.8.8 0 0 0 0-1.4l-7-4.4A.8.8 0 0 0 4 2.6Z"/></svg></button>
       </div>
-      <div class="shot r-tall"><span>04б · Покупка с&nbsp;карточки · 900 × 1600</span></div>
+      <div class="shot r-tall flow tf pc" role="img" aria-label="Покупка с карточки врача: прокрутка списка неврологов, тап «Купить консультацию» у Воронцовой Елены Игоревны, экран оформления, выбор Sber Pay и экран «Консультация оплачена»">
+        <div class="tf-phone"><div class="tf-screen">
+          <div class="pc-a"><img class="pc-list" src="img/pc-list-1x.webp" srcset="img/pc-list-1x.webp 402w, img/pc-list-2x.webp 603w" sizes="(max-width: 767.98px) 241px, 240px" width="603" height="1613" loading="lazy" decoding="async" alt=""><img class="pc-head" src="img/pc-head-1x.webp" srcset="img/pc-head-1x.webp 402w, img/pc-head-2x.webp 603w" sizes="(max-width: 767.98px) 241px, 240px" width="603" height="231" loading="lazy" decoding="async" alt=""></div>
+          <div class="pc-b"><img class="pc-s2" src="img/pc-s2-1x.webp" srcset="img/pc-s2-1x.webp 402w, img/pc-s2-2x.webp 603w" sizes="(max-width: 767.98px) 241px, 240px" width="603" height="1313" loading="lazy" decoding="async" alt=""><img class="pc-sber" src="img/pc-sber-1x.webp" srcset="img/pc-sber-1x.webp 60w, img/pc-sber-2x.webp 90w" sizes="(max-width: 767.98px) 36px, 36px" width="90" height="252" loading="lazy" decoding="async" alt=""></div>
+          <div class="pc-c"><img class="pc-s3" src="img/pc-s3-1x.webp" srcset="img/pc-s3-1x.webp 402w, img/pc-s3-2x.webp 603w" sizes="(max-width: 767.98px) 241px, 240px" width="603" height="1313" loading="lazy" decoding="async" alt=""></div>
+          <span class="fl-tap pc-t1"></span><span class="fl-tap pc-t2"></span><span class="tf-island"></span><span class="pc-home"></span>
+        </div></div>
+        <button class="sp-pause" type="button" aria-pressed="false" aria-label="Остановить анимацию"><svg class="i-pause" viewBox="0 0 14 14" aria-hidden="true" fill="currentColor"><rect x="3" y="2" width="2.6" height="10" rx="1"/><rect x="8.4" y="2" width="2.6" height="10" rx="1"/></svg><svg class="i-play" viewBox="0 0 14 14" aria-hidden="true" fill="currentColor"><path d="M4 2.6v8.8a.8.8 0 0 0 1.2.7l7-4.4a.8.8 0 0 0 0-1.4l-7-4.4A.8.8 0 0 0 4 2.6Z"/></svg></button>
+      </div>
       <div class="shot r-tall"><span>04в · Разовая или Премиум · 900 × 1600</span></div>
     </div>
     <p class="brief"><b>Что показать:</b> три сценария покупки из&nbsp;списка врачей. В&nbsp;третьем — нижняя панель с&nbsp;выбором, месяц Премиума выбран по&nbsp;умолчанию.</p>
@@ -771,7 +806,7 @@ document.querySelectorAll(".flow").forEach((el) => {
 
 // Пауза анимации «Путь к врачу»
 document.querySelectorAll(".sp-pause").forEach((b) => {
-  const flow = b.closest("figure").querySelector(".flow");
+  const flow = b.closest(".flow") || b.closest("figure").querySelector(".flow");
   b.addEventListener("click", () => {
     const on = flow.classList.toggle("is-paused");
     b.setAttribute("aria-pressed", on);
