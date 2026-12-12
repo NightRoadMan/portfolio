@@ -409,6 +409,15 @@ section[id] { scroll-margin-top: 96px; }
 .wall.is-icons { background: #fff; }
 @media (max-width: 767.98px) { .wall { border-radius: 16px; } }
 @media (prefers-reduced-motion: reduce) { .wall { transition: none; } .wall.is-tilt { transform: none; } .wall-card { translate: none; } }
+
+/* ссылки на инструменты с логотипом после названия, как компании в био на главной */
+.co { color: var(--fg); font-weight: 500; white-space: nowrap; text-decoration: none; transition: opacity 150ms ease-out; }
+.co-icon {
+  position: relative; display: inline-block; vertical-align: -0.2em;
+  width: 1.1em; height: 1.1em; margin-left: 0.3em; border-radius: 0.28em; overflow: hidden; background: #3a3a3c;
+}
+.co-icon img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+@media (hover: hover) { .co:hover { opacity: 0.8; } }
 </style>
 </head>
 <body>
@@ -584,7 +593,7 @@ section[id] { scroll-margin-top: 96px; }
     <p>Первую версию витрины решили выпустить, не&nbsp;дожидаясь конца UX-тестов, и&nbsp;я&nbsp;сделал её финальные макеты, клиентские и&nbsp;для&nbsp;админки. Дальше витрина росла итерациями. Фильтры в&nbsp;списке врачей я&nbsp;заменил входом через витрину: специальность уже задаёт выборку, а&nbsp;«Любимых» врачей вынес в&nbsp;чипсы.</p>
 
     <h3>Как я&nbsp;генерировал иконки</h3>
-    <p>Все иконки витрин я&nbsp;сгенерировал. С&nbsp;Claude Opus 5.5 мы подбирали для&nbsp;каждой специальности и&nbsp;заболевания понятную метафору, а&nbsp;саму иллюстрацию рисовала Nano Banana 2.1 в&nbsp;Higgsfield. Чтобы иконки были похожи друг на&nbsp;друга и&nbsp;на&nbsp;стиль приложения, я&nbsp;написал универсальный промпт и&nbsp;собрал библиотеку готовых иконок, на&nbsp;которые модель опиралась как&nbsp;на&nbsp;образцы.</p>
+    <p>Все иконки витрин я&nbsp;сгенерировал. С&nbsp;<a class="co" href="https://www.anthropic.com/claude" target="_blank" rel="noopener">Claude Opus 5.5<span class="co-icon" aria-hidden="true"><img src="../logos/claude.svg" alt="" width="20" height="20"></span></a> мы подбирали для&nbsp;каждой специальности и&nbsp;заболевания понятную метафору, а&nbsp;саму иллюстрацию рисовала Nano Banana 2.1 в&nbsp;<a class="co" href="https://higgsfield.ai/" target="_blank" rel="noopener">Higgsfield<span class="co-icon" aria-hidden="true"><img src="../logos/higgsfield.svg" alt="" width="20" height="20"></span></a>. Чтобы иконки были похожи друг на&nbsp;друга и&nbsp;на&nbsp;стиль приложения, я&nbsp;написал универсальный промпт и&nbsp;собрал библиотеку готовых иконок, на&nbsp;которые модель опиралась как&nbsp;на&nbsp;образцы.</p>
     <details class="more"><summary><svg viewBox="0 0 14 14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2.5 9.5 7 5 11.5"/></svg>Промпт для&nbsp;иконок</summary>
     <pre class="prompt"><b>Промпт</b>3D rendered icon of {SUBJECT}, soft clay style, smooth rounded puffy shapes, {MATERIAL: matte plastic surface} with subtle glossy highlights, soft subsurface scattering, pastel color palette ({COLORS}), gentle studio lighting, centered composition, cute friendly minimal design, high detail, octane render, solid light grey background (#F4F5F6), soft diffused shadow directly on the background, isolated floating object<b>Negative prompt</b>{EXTRA_NEGATIVES}, text, letters, cropped object, object cut off by frame, object extending beyond frame, white rounded square, app icon tile, icon background plate, squircle badge, rounded rectangle behind object, iOS icon frame, card, panel, sticker border, white platform, floor plane, container shape, drop shadow box, any background shape other than flat grey, border, frame, outline</pre>
     </details>
