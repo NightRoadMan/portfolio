@@ -425,6 +425,25 @@ figure { margin-block: 48px; }
   .tf.ps .ps-list, .tf.ps .ps-dim, .tf.ps .ps-sheet, .ps .ps-b, .ps .ps-c, .tf.ps .fl-tap { animation: none !important; }
 }
 
+/* Лента анимаций покупки: на всю ширину окна (телефоны не обрезаются колонкой), листается драгом мышью и пальцем.
+   Параллакс: телефон смещается внутри карточки по положению карточки в окне (по горизонтали и вертикали). */
+.rail-fig { margin-inline: calc(var(--pad) * -1); }
+.shots.rail {
+  --rail-pad: max(var(--pad), calc(50% - var(--wide) / 2));
+  display: flex; gap: 24px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+  padding: 4px var(--rail-pad) 8px; cursor: grab;
+}
+.shots.rail::-webkit-scrollbar { display: none; }
+.shots.rail.is-drag { cursor: grabbing; user-select: none; -webkit-user-select: none; }
+.shots.rail.is-drag * { pointer-events: none; }
+.shots.rail:focus-visible { outline: 2px solid #3df5af; outline-offset: -2px; }
+.rail .shot.tf { flex: 0 0 auto; width: min(440px, 78vw, calc((100svh - 140px) * 600 / 1044)); }
+.rail .tf .tf-phone { transform: translate(calc(var(--ox, 0) * -44 * var(--u)), calc(var(--sy, 0) * 40 * var(--u))); will-change: transform; }
+.rail-fig figcaption { max-width: var(--wide); margin: 16px auto 0; padding-inline: var(--pad); color: var(--fg-3); font-size: .875rem; line-height: 1.55; }
+@media (min-width: 1060px) { .rail-fig figcaption { padding-inline: 0; } }
+@media (max-width: 767.98px) { .shots.rail { gap: 12px; } }
+@media (prefers-reduced-motion: reduce) { .rail .tf .tf-phone { transform: none; } }
+
 /* Промпт иконок спрятан в раскрывающийся блок */
 .more { margin-top: 24px; }
 .more summary {
@@ -458,6 +477,7 @@ figure { margin-block: 48px; }
   opacity: 0; transition: opacity 300ms ease-out;
 }
 .toc.is-ready { opacity: 1; }
+.toc.is-ready.is-under-rail { opacity: 0; pointer-events: none; }  /* лента анимаций покупки идёт до края окна и прошла бы под шкалой */
 .toc::before { content: ""; position: absolute; inset: -12px -16px -12px auto; width: 72px; cursor: grab; }  /* зона захвата шкалы */
 .toc.is-dragging, .toc.is-dragging::before { cursor: grabbing; }
 .toc ol { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
@@ -729,8 +749,8 @@ section[id] { scroll-margin-top: 96px; }
     <p>После тестов осталось три сильных сценария покупки: вернуться к&nbsp;тарифам, купить разовую консультацию с&nbsp;карточки врача или выбрать в&nbsp;нижней панели между разовой консультацией и&nbsp;месяцем Премиума. Я&nbsp;спроектировал все три и&nbsp;перенёс их настройку внутрь блоков обеих витрин. Теперь продукт переключает сценарий в&nbsp;админке для&nbsp;каждой витрины отдельно, без&nbsp;выпуска новой версии приложения.</p>
   </section>
 
-  <figure class="col-wide">
-    <div class="shots x3">
+  <figure class="rail-fig">
+    <div class="shots rail" data-rail tabindex="0" role="group" aria-label="Три сценария покупки, лента листается вбок">
       <div class="shot r-tall flow tf" role="img" aria-label="Экран тарифов: тап по тарифу на 3 месяца, переключение на «С выбором врача» — цены меняются на Премиум, выбор 12 месяцев и возврат к «Автоподбору врача»">
         <div class="tf-phone"><div class="tf-screen">
           <div class="tf-page"><img class="tf-top" src="img/tf-top-1x.webp" srcset="img/tf-top-1x.webp 402w, img/tf-top-2x.webp 603w" sizes="(max-width: 767.98px) 241px, 240px" width="603" height="612" loading="lazy" decoding="async" alt=""><img class="tf-st is-s0" src="img/tf-s0-1x.webp" srcset="img/tf-s0-1x.webp 402w, img/tf-s0-2x.webp 603w" sizes="(max-width: 767.98px) 241px, 240px" width="603" height="1116" loading="lazy" decoding="async" alt=""><img class="tf-st is-s1" src="img/tf-s1-1x.webp" srcset="img/tf-s1-1x.webp 402w, img/tf-s1-2x.webp 603w" sizes="(max-width: 767.98px) 241px, 240px" width="603" height="1116" loading="lazy" decoding="async" alt=""><img class="tf-st is-s2" src="img/tf-s2-1x.webp" srcset="img/tf-s2-1x.webp 402w, img/tf-s2-2x.webp 603w" sizes="(max-width: 767.98px) 241px, 240px" width="603" height="1116" loading="lazy" decoding="async" alt=""><img class="tf-st is-s3" src="img/tf-s3-1x.webp" srcset="img/tf-s3-1x.webp 402w, img/tf-s3-2x.webp 603w" sizes="(max-width: 767.98px) 241px, 240px" width="603" height="1116" loading="lazy" decoding="async" alt=""><img class="tf-st is-s4" src="img/tf-s4-1x.webp" srcset="img/tf-s4-1x.webp 402w, img/tf-s4-2x.webp 603w" sizes="(max-width: 767.98px) 241px, 240px" width="603" height="1116" loading="lazy" decoding="async" alt=""></div>
@@ -759,6 +779,7 @@ section[id] { scroll-margin-top: 96px; }
         <button class="sp-pause" type="button" aria-pressed="false" aria-label="Остановить анимацию"><svg class="i-pause" viewBox="0 0 14 14" aria-hidden="true" fill="currentColor"><rect x="3" y="2" width="2.6" height="10" rx="1"/><rect x="8.4" y="2" width="2.6" height="10" rx="1"/></svg><svg class="i-play" viewBox="0 0 14 14" aria-hidden="true" fill="currentColor"><path d="M4 2.6v8.8a.8.8 0 0 0 1.2.7l7-4.4a.8.8 0 0 0 0-1.4l-7-4.4A.8.8 0 0 0 4 2.6Z"/></svg></button>
       </div>
     </div>
+    <figcaption>Три сценария покупки: тарифы, покупка с&nbsp;карточки врача, разовая или Премиум. Ленту можно тянуть вбок</figcaption>
   </figure>
 
   <section id="result" class="col">
@@ -932,6 +953,64 @@ document.querySelectorAll(".sp-pause").forEach((b) => {
   measure();
   toc.classList.add("is-ready");
 })();
+
+// Лента анимаций покупки: драг мышью с инерцией (палец листает сам) и параллакс телефонов
+document.querySelectorAll("[data-rail]").forEach((rail) => {
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const cards = [...rail.querySelectorAll(".shot")];
+  let raf = 0;
+  const par = () => {
+    raf = 0;
+    const W = innerWidth, H = innerHeight;
+    cards.forEach((c) => {
+      const r = c.getBoundingClientRect();
+      const ox = ((r.left + r.width / 2) - W / 2) / (W / 2 + r.width / 2);
+      const sy = ((r.top + r.height / 2) - H / 2) / (H / 2 + r.height / 2);
+      c.style.setProperty("--ox", Math.max(-1, Math.min(1, ox)).toFixed(4));
+      c.style.setProperty("--sy", Math.max(-1, Math.min(1, sy)).toFixed(4));
+    });
+  };
+  let on = true;
+  const req = () => { if (on && !raf && !reduce.matches) raf = requestAnimationFrame(par); };
+  if ("IntersectionObserver" in window) new IntersectionObserver((es) => { on = es[0].isIntersecting; req(); }).observe(rail);
+  rail.addEventListener("scroll", req, { passive: true });
+  const toc = document.querySelector(".toc");
+  if (toc && "IntersectionObserver" in window) new IntersectionObserver((es) => toc.classList.toggle("is-under-rail", es[0].isIntersecting), { rootMargin: "-20% 0px -20% 0px" }).observe(rail);
+  addEventListener("scroll", req, { passive: true }); addEventListener("resize", req);
+  req();
+
+  let down = false, moved = false, sx = 0, sl = 0, lx = 0, lt = 0, v = 0, glide = 0;
+  rail.addEventListener("pointerdown", (e) => {
+    if (e.pointerType !== "mouse" || e.button !== 0 || e.target.closest("button")) return;
+    cancelAnimationFrame(glide); down = true; moved = false; sx = lx = e.clientX; sl = rail.scrollLeft; lt = performance.now(); v = 0;
+  });
+  rail.addEventListener("pointermove", (e) => {
+    if (!down) return;
+    const dx = e.clientX - sx;
+    if (!moved && Math.abs(dx) > 4) { moved = true; rail.classList.add("is-drag"); rail.setPointerCapture(e.pointerId); }
+    if (!moved) return;
+    const now = performance.now(), dt = Math.max(1, now - lt);
+    v = 0.8 * ((lx - e.clientX) / dt) + 0.2 * v; lx = e.clientX; lt = now;
+    rail.scrollLeft = sl - dx;
+  });
+  const end = () => {
+    if (!down) return; down = false;
+    if (!moved) return;
+    rail.classList.remove("is-drag");
+    if (reduce.matches) return;
+    let last = performance.now();
+    const go = (t) => {
+      const dt = t - last; last = t;
+      rail.scrollLeft += v * dt; v *= Math.pow(0.94, dt / 16);
+      if (Math.abs(v) > 0.02) glide = requestAnimationFrame(go);
+    };
+    glide = requestAnimationFrame(go);
+  };
+  rail.addEventListener("pointerup", end); rail.addEventListener("pointercancel", end);
+  rail.addEventListener("click", (e) => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+  rail.addEventListener("dragstart", (e) => e.preventDefault());
+  rail.addEventListener("wheel", () => cancelAnimationFrame(glide), { passive: true });
+});
 
 // Стена исследования: параллакс по скроллу (пока кадр на экране) и наклон к курсору
 document.querySelectorAll("[data-wall]").forEach((w) => {
