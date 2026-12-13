@@ -115,7 +115,7 @@ h1 {
 .shot-frame.is-trio::before { inset: 12% 64% -6% 6%; }
 .shot-frame.is-trio::after { content: ""; position: absolute; inset: 12% 6% -6% 64%; background: #161817; border: 1px solid var(--line); border-bottom: 0; border-radius: 28px 28px 0 0; }
 .shot-frame.is-trio i { position: absolute; inset: 6% 38% -6%; background: #1a1d1c; border: 1px solid var(--line-strong); border-bottom: 0; border-radius: 28px 28px 0 0; }
-.shot-frame .mono { position: absolute; left: var(--s-4); bottom: var(--s-3); color: var(--fg-3); }
+.shot-frame .mono { position: absolute; z-index: 1; left: var(--s-4); bottom: var(--s-3); max-width: calc(100% - 32px); color: var(--fg-3); }
 .shot figcaption { margin-top: var(--s-3); color: var(--fg-3); }
 .hero-shot { margin-top: var(--s-16); }
 
@@ -132,7 +132,8 @@ h1 {
   font-family: var(--font-head); font-size: var(--t-meta); font-weight: 300; letter-spacing: 0.02em; text-transform: lowercase; color: var(--fg-3);
 }
 h2 { margin: 0; font-family: var(--font-head); font-weight: 300; font-size: clamp(1.375rem, 1.1rem + 0.9vw, 2rem); line-height: 1.25; letter-spacing: -0.01em; text-wrap: balance; }
-h3 { margin: 0; font-family: var(--font-head); font-weight: 300; font-size: clamp(1rem, 0.92rem + 0.25vw, 1.2rem); line-height: 1.3; }
+h3 { margin: 0; font-family: var(--font-head); font-weight: 300; font-size: clamp(1rem, 0.92rem + 0.25vw, 1.2rem); line-height: 1.3; text-wrap: balance; }
+.nowrap { white-space: nowrap; }
 .prose { display: grid; gap: var(--s-4); margin-top: var(--s-6); }
 .prose p { margin: 0; color: var(--fg-2); }
 .prose p strong { color: var(--fg); font-weight: inherit; }
@@ -165,7 +166,7 @@ h3 { margin: 0; font-family: var(--font-head); font-weight: 300; font-size: clam
 .next-title { font-family: var(--font-head); font-weight: 300; font-size: clamp(1.75rem, 1.2rem + 2vw, 3rem); line-height: 1.15; letter-spacing: -0.015em; }
 .next-title span { display: inline-block; transition: transform 200ms var(--ease); }
 .next:hover { color: var(--accent); }
-.next:hover .next-title span { transform: translateX(8px); }
+.next:hover .next-title span[aria-hidden="true"] { transform: translateX(8px); }
 .foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--s-2); padding-top: var(--s-8); color: var(--fg-3); }
 
 /* ---------- phones: islands on the grey page, capsule at the bottom ---------- */
@@ -216,7 +217,7 @@ h3 { margin: 0; font-family: var(--font-head); font-weight: 300; font-size: clam
       <dl class="meta">
         <div><dt>годы</dt><dd>2025 — сейчас</dd></div>
         <div><dt>платформы</dt><dd>iOS, Android</dd></div>
-        <div><dt>команда</dt><dd>продакт, 6 разработчиков, аналитик</dd></div>
+        <div><dt>команда</dt><dd>продакт, 6&nbsp;разработчиков, аналитик</dd></div>
         <div><dt>мой вклад</dt><dd>исследование, UX, UI, тесты</dd></div>
       </dl>
     </div>
@@ -239,7 +240,7 @@ h3 { margin: 0; font-family: var(--font-head); font-weight: 300; font-size: clam
       <h2>Предприниматели открывали банк, чтобы сделать одно дело, и терялись среди сорока</h2>
       <div class="prose">
         <p>Главный экран вырос из витрины продуктов: кредиты, депозиты, акции партнёров. А клиенты заходили за тремя вещами: <strong>оплатить счёт, проверить поступления и выставить счёт</strong> своему клиенту.</p>
-        <p>Оплата счёта занимала в среднем 2 минуты 40 секунд и проходила через 11 экранов. В поддержку каждую неделю приходили сотни вопросов «где найти платёжку».</p>
+        <p>Оплата счёта занимала в среднем 2&nbsp;минуты 40&nbsp;секунд и проходила через 11&nbsp;экранов. В поддержку каждую неделю приходили сотни вопросов «где найти платёжку».</p>
       </div>
     </div>
   </section>
@@ -260,10 +261,10 @@ h3 { margin: 0; font-family: var(--font-head); font-weight: 300; font-size: clam
       <h2 class="label" id="process-title"><span>процесс</span><span>03</span></h2>
       <h2>Начал не с экранов, а с того, как люди на самом деле платят</h2>
       <ol class="steps">
-        <li><div><h3>Интервью и наблюдения</h3><p>Поговорил с 14 предпринимателями и посмотрел, как они платят по счетам на своих телефонах. Почти все сначала искали платёжку в почте, а потом вручную переносили реквизиты.</p><span class="out">→ 3 главных сценария вместо 40 разделов</span></div></li>
-        <li><div><h3>Аналитика воронки</h3><p>Вместе с аналитиком разобрал, где люди бросают оплату. Больше всего отваливались на шаге выбора счёта списания и на подтверждении.</p><span class="out">→ 2 шага, где теряли 60% отказов</span></div></li>
-        <li><div><h3>Прототипы и тесты</h3><p>Собрал три варианта главного экрана и проверил их на 10 клиентах. Победил самый скучный: три большие кнопки и лента операций.</p><span class="out">→ задача решалась за 1:39 вместо 2:40</span></div></li>
-        <li><div><h3>Запуск по частям</h3><p>Выкатывали новый экран на 10%, 30% и 100% клиентов и сравнивали с контрольной группой.</p><span class="out">→ без просадки продаж продуктов</span></div></li>
+        <li><div><h3>Интервью и наблюдения</h3><p>Поговорил с 14&nbsp;предпринимателями и посмотрел, как они платят по счетам на своих телефонах. Почти все сначала искали платёжку в почте, а потом вручную переносили реквизиты.</p><span class="out">→ 3&nbsp;главных сценария вместо 40&nbsp;разделов</span></div></li>
+        <li><div><h3>Аналитика воронки</h3><p>Вместе с аналитиком разобрал, где люди бросают оплату. Больше всего отваливались на шаге выбора счёта списания и на подтверждении.</p><span class="out">→ 2&nbsp;шага, где теряли 60%&nbsp;отказов</span></div></li>
+        <li><div><h3>Прототипы и тесты</h3><p>Собрал три варианта главного экрана и проверил их на 10&nbsp;клиентах. Победил самый скучный: три большие кнопки и лента операций.</p><span class="out">→ задача решалась за 1:39 вместо 2:40</span></div></li>
+        <li><div><h3>Запуск по частям</h3><p>Выкатывали новый экран на 10%, 30% и 100%&nbsp;клиентов и сравнивали с контрольной группой.</p><span class="out">→ без просадки продаж продуктов</span></div></li>
       </ol>
     </div>
   </section>
@@ -282,8 +283,8 @@ h3 { margin: 0; font-family: var(--font-head); font-weight: 300; font-size: clam
         </div>
       </div>
       <div class="sol">
-        <div class="block"><h3>Оплата счёта из фото или PDF</h3><p>Реквизиты распознаются из фото или файла, счёт списания подставляется сам. Вместо 11 экранов осталось 5.</p></div>
-        <figure class="shot wide"><div class="shot-frame is-trio"><i></i><span class="mono">сценарий оплаты, 3 экрана</span></div></figure>
+        <div class="block"><h3>Оплата счёта из фото или PDF</h3><p>Реквизиты распознаются из фото или файла, счёт списания подставляется сам. Вместо 11&nbsp;экранов осталось 5.</p></div>
+        <figure class="shot wide"><div class="shot-frame is-trio"><i></i><span class="mono">сценарий оплаты, 3&nbsp;экрана</span></div></figure>
       </div>
       <div class="sol">
         <div class="block"><h3>Выставление счёта</h3><p>Счёт собирается из шаблона за минуту и уходит клиенту ссылкой. Статус оплаты видно в той же ленте.</p></div>
@@ -311,7 +312,7 @@ h3 { margin: 0; font-family: var(--font-head); font-weight: 300; font-size: clam
     <div class="block">
       <a class="next" href="../#polosa-ds">
         <span class="mono">следующий кейс · 2025 · Полоса</span>
-        <span class="next-title">Дизайн-система «Грань» <span aria-hidden="true">→</span></span>
+        <span class="next-title">Дизайн-система <span class="nowrap">«Грань» <span aria-hidden="true">→</span></span></span>
       </a>
       <div class="foot mono"><span>© 2026 Артем Ли</span><span>контент временный</span></div>
     </div>

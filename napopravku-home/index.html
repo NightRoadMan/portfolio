@@ -84,7 +84,7 @@ section { margin-top: clamp(96px, 12vw, 160px); }
 section.cont { margin-top: 0; }
 section.cont > h3:first-child { margin-top: 0; }
 h2 { font-family: var(--font-head); font-weight: 300; font-size: var(--t-title); line-height: 1.2; letter-spacing: -.02em; text-wrap: balance; }
-h3 { margin-top: 56px; font-size: 1.125rem; font-weight: 550; line-height: 1.4; }
+h3 { margin-top: 56px; font-size: 1.125rem; font-weight: 550; line-height: 1.4; text-wrap: balance; }
 .col p { color: var(--fg-2); text-wrap: pretty; }
 h2 + p, h3 + p, p + p { margin-top: 16px; }
 
@@ -107,8 +107,8 @@ figure { margin-block: 48px; }
 .sources a { color: var(--fg-3); text-underline-offset: .25em; text-decoration-thickness: from-font; text-decoration-color: var(--line); }
 .sources a + a { margin-left: 24px; }
 
-.footer { display: flex; justify-content: space-between; gap: 16px; margin-top: 160px; padding-top: 24px; border-top: 1px solid var(--line); color: var(--fg-3); font-size: .875rem; }
-.footer a { text-decoration: none; }
+.footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 160px; padding-top: 24px; border-top: 1px solid var(--line); color: var(--fg-3); font-size: .875rem; }
+.footer a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
 @media (hover: hover) {
   .sources a:hover, .footer a:hover, .back:hover { color: var(--fg); }
 }
@@ -159,7 +159,7 @@ figure { margin-block: 48px; }
       <div><dt>Роль</dt><dd>Ведущий продуктовый дизайнер: концепции, прототипы и&nbsp;UX-тесты, финальные макеты, админка, дизайн-надзор</dd></div>
       <div><dt>Команда</dt><dd>Продакты, аналитик, разработчики iOS и&nbsp;Android, тестировщики</dd></div>
       <div><dt>Платформы</dt><dd>iOS, Android</dd></div>
-      <div><dt>Сроки</dt><dd>Февраль — июль 2026<br>Персонализация — с&nbsp;октября</dd></div>
+      <div><dt>Сроки</dt><dd>Февраль&nbsp;— июль&nbsp;2026<br>Персонализация — с&nbsp;октября</dd></div>
     </dl>
     <ul class="results" aria-label="Результаты A/B-теста">
       <li><b>+16%</b><span>конверсии в&nbsp;подписку в&nbsp;городах, где главная была только про&nbsp;запись</span></li>
@@ -199,14 +199,14 @@ figure { margin-block: 48px; }
     <p>Спорить о&nbsp;названиях и&nbsp;порядке блоков на&nbsp;встречах можно бесконечно, поэтому мы с&nbsp;продактами проверили варианты в&nbsp;двух итерациях UX-тестов на&nbsp;Pathway. Участвовали и&nbsp;пользователи НаПоправку, и&nbsp;люди, которые приложением не&nbsp;пользуются. Им нужно было записаться к&nbsp;врачу, найти диагностику и&nbsp;онлайн-консультацию, загрузить анализы в&nbsp;медкарту. Каждый новый вариант я&nbsp;сравнивал с&nbsp;текущим экраном на&nbsp;тех же заданиях.</p>
 
     <h3>Что изменилось по&nbsp;итогам тестов</h3>
-    <p>Раздел «Диагностика» путали с&nbsp;медуслугами. Подпись «МРТ, УЗИ, КТ…» и&nbsp;горизонтальная карусель путаницу сняли. «Чат с&nbsp;врачом» люди понимали как&nbsp;бесплатный быстрый вопрос, поэтому раздел стал называться «Онлайн-консультации». Надпись «от&nbsp;15&nbsp;минут» 60% участников прочитали как&nbsp;длительность приёма, и&nbsp;она превратилась в&nbsp;«Ответ врача через 15+&nbsp;мин».</p>
+    <p>Раздел «Диагностика» путали с&nbsp;медуслугами. Подпись «МРТ, УЗИ, КТ…» и&nbsp;горизонтальная карусель путаницу сняли. «Чат с&nbsp;врачом» люди понимали как&nbsp;бесплатный быстрый вопрос, поэтому раздел стал называться «Онлайн-консультации». Надпись «от&nbsp;15&nbsp;минут» 60%&nbsp;участников прочитали как&nbsp;длительность приёма, и&nbsp;она превратилась в&nbsp;«Ответ врача через 15+&nbsp;мин».</p>
     <p>Выяснилось и&nbsp;другое: когда разделы понятны, к&nbsp;поиску почти не&nbsp;прибегают, а&nbsp;просмотренных врачей ищут на&nbsp;главной, а&nbsp;не&nbsp;в&nbsp;истории поиска. Это стало основой следующей итерации.</p>
 
     <h3>Результат тестов</h3>
     <p>В&nbsp;лучших вариантах задание «записаться к&nbsp;врачу» занимало в&nbsp;4,5&nbsp;раза меньше времени, чем на&nbsp;текущем экране, а&nbsp;поиск онлайн-консультации — втрое меньше. Доля участников, которые понимали, что&nbsp;через приложение можно записаться на&nbsp;лечение кариеса, выросла с&nbsp;44% до&nbsp;70%, на&nbsp;анализ крови — с&nbsp;48% до&nbsp;67%.</p>
 
     <h3>Что я&nbsp;сделал бы иначе</h3>
-    <p>В&nbsp;первой итерации я&nbsp;дал участникам интерактивные прототипы даже для&nbsp;простых вопросов «куда бы вы нажали». Каждый грузился 10–20 секунд, и&nbsp;до&nbsp;конца анкеты дошли меньше 40% участников. Для&nbsp;таких вопросов хватило бы картинки. Во&nbsp;второй итерации мы это учли.</p>
+    <p>В&nbsp;первой итерации я&nbsp;дал участникам интерактивные прототипы даже для&nbsp;простых вопросов «куда бы вы нажали». Каждый грузился 10–20&nbsp;секунд, и&nbsp;до&nbsp;конца анкеты дошли меньше 40%&nbsp;участников. Для&nbsp;таких вопросов хватило бы картинки. Во&nbsp;второй итерации мы это учли.</p>
   </section>
 
   <figure class="col-wide">
