@@ -64,12 +64,6 @@ h1, h2, h3, p, figure, dl, dd { margin: 0; }
 .avatar { display: block; width: 34px; height: 34px; border-radius: 50%; background: var(--surface); }
 .back { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: .875rem; font-weight: 500; color: var(--fg-2); text-decoration: none; transition: color 150ms ease-out; }
 .back svg { width: 16px; height: 16px; flex: none; }
-/* soft fade under the floating header so text never runs under it */
-body::after {
-  content: ""; position: fixed; z-index: 9; inset: 0 0 auto;
-  height: calc(env(safe-area-inset-top, 0px) + 76px);
-  background: linear-gradient(var(--bg) 55%, transparent); pointer-events: none;
-}
 
 .case { padding: clamp(128px, 16vw, 200px) var(--pad) 96px; }
 .col { max-width: var(--text); margin-inline: auto; }
@@ -134,7 +128,6 @@ figure { margin-block: 48px; }
   .topbar { top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 16px); }
   .case { padding-top: 64px; padding-bottom: 120px; }
   .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-  body::after { display: none; }  /* the capsule sits at the bottom on phones */
   .shots.x3 { grid-template-columns: minmax(0, 1fr); }
   .shots.x3 .shot { aspect-ratio: 4 / 3; }
   .shots.x2, .shots.x2-wide { grid-template-columns: minmax(0, 1fr); }
