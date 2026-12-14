@@ -1071,7 +1071,7 @@ a { color: inherit; text-decoration: none; }
   } else {
     // desktop: on a laptop the note often starts below the fold (the brain sits under the bio), so it used to be
     // skipped for good. Now it waits: it draws itself once it is fully on screen while the brain is still in the hero,
-    // stays 10 s, and leaves quickly as soon as the brain starts sliding into its lane beside the projects,
+    // stays 10 s, and leaves quickly half-way through the brain's slide into its lane beside the projects,
     // so it never rides over the project column. Cut short by scrolling, it may show again back in the hero.
     let noteReady = false, noteDone = false, noteTimer = 0;
     const work = document.querySelector(".work");
@@ -1083,8 +1083,9 @@ a { color: inherit; text-decoration: none; }
     };
     const noteCheck = () => {
       if (!noteReady || !wide.matches) return;
-      // the brain leaves the hero once the page passes its dock point; keep a margin from the projects as well
-      const inHero = window.scrollY < heroFit().dock - 8;
+      // the note rides along with the brain as it glides towards the projects (it follows --bx/--bs) and leaves half-way
+      // through that glide (the glide takes 35vh of scroll after the dock point); keep a margin from the projects as well
+      const inHero = window.scrollY < heroFit().dock + window.innerHeight * 0.35 * 0.5;
       const r = note.getBoundingClientRect(), w = work.getBoundingClientRect();
       const clear = r.bottom + 24 < w.top;
       if (note.classList.contains("is-on")) { if (!inHero || !clear) noteHide(true); return; }
