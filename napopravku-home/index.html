@@ -266,24 +266,6 @@ section[id] { scroll-margin-top: 96px; }
 }
 @media (prefers-reduced-motion: reduce) { .cc, .shots .cc img { transition: none; } .cc.is-tilt { transform: none; } .cc.is-tilt img { translate: none; } }
 
-/* Выбранный вариант: два телефона веером на фиолетовом фоне. С мышью картинка наклоняется к курсору,
-   телефоны сдвигаются на своей глубине (светлый впереди), фон стоит на месте. */
-.fan {
-  --ease: cubic-bezier(0.2, 0, 0, 1);
-  position: relative; aspect-ratio: 1200 / 750; overflow: hidden; border-radius: 24px; background: #7f37fb;
-  transition: transform 500ms var(--ease), box-shadow 500ms var(--ease);
-}
-.fan-bg { position: absolute; inset: 0; width: 100%; height: 100%; }
-/* слои вырезаны из кадра 2400×1500 вместе с тенью */
-.fan-phone { position: absolute; top: 8.2667%; height: auto; transition: translate 500ms var(--ease); }
-.fan-phone.is-dark { left: 41.5%; width: 45.6667%; --d: 12; }
-.fan-phone.is-light { left: 13.6667%; width: 45.8333%; --d: 22; }
-@media (hover: hover) and (pointer: fine) and (min-width: 768px) {
-  .fan.is-tilt { transform: perspective(1200px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(1.02); box-shadow: 0 30px 60px rgb(0 0 0 / .45); transition-duration: 120ms; }
-  .fan.is-tilt .fan-phone { translate: calc(var(--px, 0) * var(--d, 0) * 1px) calc(max(var(--py, 0), 0) * var(--d, 0) * 1px);  /* телефоны обрезаны низом кадра: вверх не сдвигаем, чтобы не показать срез */ transition-duration: 120ms; }
-}
-@media (max-width: 767.98px) { .fan { border-radius: 16px; } }
-@media (prefers-reduced-motion: reduce) { .fan, .fan-phone { transition: none; } .fan.is-tilt { transform: none; } .fan.is-tilt .fan-phone { translate: none; } }
 /* Обложка «До → После»: светлая и тёмная тема одной картинкой, как витрина специальностей в кейсе витрины.
    Тёмный слой обрезан по --pos, шторку тянут мышью или пальцем (вертикальный скролл на телефоне не перехватывается), с клавиатуры стрелками.
    С мышью наклоняется вся обложка, а телефоны сдвигаются на своей глубине. Фон с полосой и надписи «До/После» стоят на месте. */
@@ -301,6 +283,8 @@ section[id] { scroll-margin-top: 96px; }
 .sp-phone { position: absolute; top: 1.3333%; width: 36.6667%; height: auto; transition: translate 500ms var(--ease); }
 .sp-phone.is-before { left: 8.3333%; --d: 14; }
 .sp-phone.is-after { left: 58.3333%; --d: 22; }
+/* «Выбранный вариант»: телефон и три блока, вырезаны из кадра 2400×1500 вместе с тенью; позиции и глубина в style */
+.sp-el { position: absolute; height: auto; transition: translate 500ms var(--ease); }
 .sp-bar { position: absolute; z-index: 3; top: 0; bottom: 0; left: var(--pos); width: 0; pointer-events: none; }
 .sp-bar::before {
   content: ""; position: absolute; top: 0; bottom: 0; left: -1px; width: 2px;
@@ -323,7 +307,7 @@ section[id] { scroll-margin-top: 96px; }
 .sp.is-hint .sp-stack.is-dark { transition: clip-path 700ms var(--ease); }
 @media (hover: hover) and (pointer: fine) and (min-width: 768px) {
   .sp.is-tilt { transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(1.02); box-shadow: 0 30px 60px rgb(0 0 0 / .45); transition-duration: 120ms; }
-  .sp.is-tilt .sp-phone { translate: calc(var(--px, 0) * var(--d, 0) * 1px) calc(max(var(--py, 0), 0) * var(--d, 0) * 1px);  /* тень доходит до низа кадра: вверх не сдвигаем */ transition-duration: 120ms; }
+  .sp.is-tilt .sp-phone, .sp.is-tilt .sp-el { translate: calc(var(--px, 0) * var(--d, 0) * 1px) calc(max(var(--py, 0), 0) * var(--d, 0) * 1px);  /* тень доходит до низа кадра: вверх не сдвигаем */ transition-duration: 120ms; }
 }
 @media (max-width: 767.98px) {
   .spx { margin-inline: calc(var(--pad) * -1 + 8px); }
@@ -331,8 +315,8 @@ section[id] { scroll-margin-top: 96px; }
   .sp-knob { width: 44px; height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .sp, .sp-phone, .sp-knob, .sp.is-hint .sp-bar, .sp.is-hint .sp-stack.is-dark { transition: none; }
-  .sp.is-tilt { transform: none; } .sp.is-tilt .sp-phone { translate: none; }
+  .sp, .sp-phone, .sp-el, .sp-knob, .sp.is-hint .sp-bar, .sp.is-hint .sp-stack.is-dark { transition: none; }
+  .sp.is-tilt { transform: none; } .sp.is-tilt .sp-phone, .sp.is-tilt .sp-el { translate: none; }
 }
 </style>
 </head>
@@ -446,11 +430,24 @@ section[id] { scroll-margin-top: 96px; }
     <p>Этот вариант выбрали не&nbsp;только по&nbsp;тестам. Его было дешевле разработать, и&nbsp;его&nbsp;можно быстро откатить, если в&nbsp;A/B-тесте что-то пойдёт не&nbsp;так.</p>
   </section>
 
-  <figure class="col-wide">
-    <div class="fan" data-tilt>
-      <img class="fan-bg" src="img/fan-bg.webp" srcset="img/fan-bg-1x.webp 960w, img/fan-bg.webp 1920w" sizes="(min-width: 1060px) 960px, 100vw" width="1920" height="1200" loading="lazy" decoding="async" alt="">
-      <img class="fan-phone is-dark" src="img/fan-dark.webp" srcset="img/fan-dark-1x.webp 438w, img/fan-dark.webp 876w" sizes="(min-width: 1060px) 440px, 46vw" width="876" height="1100" loading="lazy" decoding="async" alt="Выбранный вариант главного экрана в тёмной теме">
-      <img class="fan-phone is-light" src="img/fan-light.webp" srcset="img/fan-light-1x.webp 440w, img/fan-light.webp 880w" sizes="(min-width: 1060px) 440px, 46vw" width="880" height="1100" loading="lazy" decoding="async" alt="Выбранный вариант главного экрана в светлой теме: «Запись в клиники Санкт-Петербурга» с шестью категориями (приёмы врачей, диагностика, мед. услуги, сдача анализов, стоматология, косметология), ниже онлайн-консультации, Хэлси, инструменты здоровья и другие сервисы">
+  <figure class="col-wide spx">
+    <div class="sp" data-sp>
+      <div class="sp-stack is-light">
+        <img class="sp-bg" src="img/orb-light-bg.webp" srcset="img/orb-light-bg-1x.webp 960w, img/orb-light-bg.webp 1920w" sizes="(min-width: 1060px) 960px, 100vw" width="1920" height="1200" loading="lazy" decoding="async" alt="">
+        <img class="sp-el" style="left: 54.4583%; top: 6.5333%; width: 42.8333%; --d: 10" src="img/orb-light-phone.webp" srcset="img/orb-light-phone-1x.webp 411w, img/orb-light-phone.webp 822w" sizes="(min-width: 1060px) 411px, 43vw" width="822" height="1374" loading="lazy" decoding="async" alt="Новый главный экран в приложении: поиск, «Запись в клиники Санкт-Петербурга», онлайн-консультации и Хэлси, инструменты здоровья и другие сервисы">
+        <img class="sp-el" style="left: 19.3333%; top: 7.5113%; width: 42.4167%; --d: 16" src="img/orb-light-b1.webp" srcset="img/orb-light-b1-1x.webp 407w, img/orb-light-b1.webp 814w" sizes="(min-width: 1060px) 407px, 42vw" width="814" height="545" loading="lazy" decoding="async" alt="Блок «Запись в клиники»: приёмы врачей, диагностика, мед. услуги, сдача анализов, стоматология, косметология">
+        <img class="sp-el" style="left: 18.6667%; top: 36.4107%; width: 44.5%; --d: 20" src="img/orb-light-b2.webp" srcset="img/orb-light-b2-1x.webp 427w, img/orb-light-b2.webp 854w" sizes="(min-width: 1060px) 427px, 44vw" width="854" height="460" loading="lazy" decoding="async" alt="Карточки «Онлайн-консультации» от 1 290 ₽ и «Хэлси — трекер здоровья»">
+        <img class="sp-el" style="left: 19.3333%; top: 56.3947%; width: 42.4167%; --d: 24" src="img/orb-light-b3.webp" srcset="img/orb-light-b3-1x.webp 407w, img/orb-light-b3.webp 814w" sizes="(min-width: 1060px) 407px, 42vw" width="814" height="648" loading="lazy" decoding="async" alt="Блок «Инструменты здоровья» и «Ещё сервисы»: ИИ-врач, консилиум врачей, дневники здоровья, медкарта, калькулятор ИМТ">
+      </div>
+      <div class="sp-stack is-dark" aria-hidden="true">
+        <img class="sp-bg" src="img/orb-dark-bg.webp" srcset="img/orb-dark-bg-1x.webp 960w, img/orb-dark-bg.webp 1920w" sizes="(min-width: 1060px) 960px, 100vw" width="1920" height="1200" loading="lazy" decoding="async" alt="">
+        <img class="sp-el" style="left: 54.4583%; top: 6.5333%; width: 42.8333%; --d: 10" src="img/orb-dark-phone.webp" srcset="img/orb-dark-phone-1x.webp 411w, img/orb-dark-phone.webp 822w" sizes="(min-width: 1060px) 411px, 43vw" width="822" height="1374" loading="lazy" decoding="async" alt="">
+        <img class="sp-el" style="left: 19.3333%; top: 7.5113%; width: 42.4167%; --d: 16" src="img/orb-dark-b1.webp" srcset="img/orb-dark-b1-1x.webp 407w, img/orb-dark-b1.webp 814w" sizes="(min-width: 1060px) 407px, 42vw" width="814" height="545" loading="lazy" decoding="async" alt="">
+        <img class="sp-el" style="left: 18.6667%; top: 36.4107%; width: 44.5%; --d: 20" src="img/orb-dark-b2.webp" srcset="img/orb-dark-b2-1x.webp 427w, img/orb-dark-b2.webp 854w" sizes="(min-width: 1060px) 427px, 44vw" width="854" height="460" loading="lazy" decoding="async" alt="">
+        <img class="sp-el" style="left: 19.3333%; top: 56.3947%; width: 42.4167%; --d: 24" src="img/orb-dark-b3.webp" srcset="img/orb-dark-b3-1x.webp 407w, img/orb-dark-b3.webp 814w" sizes="(min-width: 1060px) 407px, 42vw" width="814" height="648" loading="lazy" decoding="async" alt="">
+      </div>
+      <div class="sp-bar" aria-hidden="true"><span class="sp-knob"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5 10.5 8 6 12.5"/></svg></span></div>
+      <input class="sp-range" type="range" min="0" max="100" step="1" value="50" aria-label="Граница между светлой и тёмной темой">
     </div>
   </figure>
 
