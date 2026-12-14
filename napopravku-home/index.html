@@ -259,10 +259,10 @@ section[id] { scroll-margin-top: 96px; }
 .sp-stack { position: absolute; inset: 0; }
 .sp-stack.is-dark { clip-path: inset(0 0 0 var(--pos)); }
 .sp-bg { position: absolute; inset: 0; width: 100%; height: 100%; }
-/* телефоны вырезаны из кадра 1200×750 с тенью: x 40/790, y 40, 410×710 */
-.sp-phone { position: absolute; top: 5.3333%; width: 34.1667%; height: auto; transition: translate 500ms var(--ease); }
-.sp-phone.is-before { left: 3.3333%; --d: 14; }
-.sp-phone.is-after { left: 65.8333%; --d: 22; }
+/* телефоны вырезаны из кадра 1200×750 с тенью: x 110/710, y 20, 420×730 */
+.sp-phone { position: absolute; top: 2.6667%; width: 35%; height: auto; transition: translate 500ms var(--ease); }
+.sp-phone.is-before { left: 9.1667%; --d: 14; }
+.sp-phone.is-after { left: 59.1667%; --d: 22; }
 .sp-bar { position: absolute; z-index: 3; top: 0; bottom: 0; left: var(--pos); width: 0; pointer-events: none; }
 .sp-bar::before {
   content: ""; position: absolute; top: 0; bottom: 0; left: -1px; width: 2px;
@@ -270,7 +270,7 @@ section[id] { scroll-margin-top: 96px; }
 }
 /* ручка: та же стеклянная пилюля, что «Смотреть кейс» на обложках (blur + тёмная подложка + светлый кант) */
 .sp-knob {
-  position: absolute; top: 86%;  /* ниже надписей «До/После», которые стоят по центру */ left: 0; display: flex; align-items: center; justify-content: center; gap: 2px;
+  position: absolute; top: 50%; left: 0; display: flex; align-items: center; justify-content: center; gap: 2px;
   width: 52px; height: 52px; border-radius: 999px; color: #ececec;
   background: rgba(24, 26, 25, .56);
   -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4);
@@ -342,13 +342,13 @@ section[id] { scroll-margin-top: 96px; }
     <div class="sp" data-sp>
       <div class="sp-stack is-light">
         <img class="sp-bg" src="img/cv-light-bg.webp" srcset="img/cv-light-bg-1x.webp 960w, img/cv-light-bg.webp 1920w" sizes="(min-width: 1060px) 960px, 100vw" width="1920" height="1200" decoding="async" alt="">
-        <img class="sp-phone is-before" src="img/cv-light-before.webp" srcset="img/cv-light-before-1x.webp 328w, img/cv-light-before.webp 656w" sizes="(min-width: 1060px) 328px, 34vw" width="656" height="1136" decoding="async" alt="До: старый главный экран, светлая тема. Поиск, «Приём в клинике» со списком врачей и ценами, баннер онлайн-консультаций и «Диагностика»">
-        <img class="sp-phone is-after" src="img/cv-light-after.webp" srcset="img/cv-light-after-1x.webp 328w, img/cv-light-after.webp 656w" sizes="(min-width: 1060px) 328px, 34vw" width="656" height="1136" decoding="async" alt="После: новый главный экран, светлая тема. «Запись в клиники» по категориям, онлайн-консультации, Хэлси, инструменты здоровья и другие сервисы">
+        <img class="sp-phone is-before" src="img/cv-light-before.webp" srcset="img/cv-light-before-1x.webp 336w, img/cv-light-before.webp 672w" sizes="(min-width: 1060px) 336px, 35vw" width="672" height="1168" decoding="async" alt="До: старый главный экран, светлая тема. Поиск, «Приём в клинике» со списком врачей и ценами, баннер онлайн-консультаций и «Диагностика»">
+        <img class="sp-phone is-after" src="img/cv-light-after.webp" srcset="img/cv-light-after-1x.webp 336w, img/cv-light-after.webp 672w" sizes="(min-width: 1060px) 336px, 35vw" width="672" height="1168" decoding="async" alt="После: новый главный экран, светлая тема. «Запись в клиники» по категориям, онлайн-консультации, Хэлси, инструменты здоровья и другие сервисы">
       </div>
       <div class="sp-stack is-dark" aria-hidden="true">
         <img class="sp-bg" src="img/cv-dark-bg.webp" srcset="img/cv-dark-bg-1x.webp 960w, img/cv-dark-bg.webp 1920w" sizes="(min-width: 1060px) 960px, 100vw" width="1920" height="1200" decoding="async" alt="">
-        <img class="sp-phone is-before" src="img/cv-dark-before.webp" srcset="img/cv-dark-before-1x.webp 328w, img/cv-dark-before.webp 656w" sizes="(min-width: 1060px) 328px, 34vw" width="656" height="1136" decoding="async" alt="">
-        <img class="sp-phone is-after" src="img/cv-dark-after.webp" srcset="img/cv-dark-after-1x.webp 328w, img/cv-dark-after.webp 656w" sizes="(min-width: 1060px) 328px, 34vw" width="656" height="1136" decoding="async" alt="">
+        <img class="sp-phone is-before" src="img/cv-dark-before.webp" srcset="img/cv-dark-before-1x.webp 336w, img/cv-dark-before.webp 672w" sizes="(min-width: 1060px) 336px, 35vw" width="672" height="1168" decoding="async" alt="">
+        <img class="sp-phone is-after" src="img/cv-dark-after.webp" srcset="img/cv-dark-after-1x.webp 336w, img/cv-dark-after.webp 672w" sizes="(min-width: 1060px) 336px, 35vw" width="672" height="1168" decoding="async" alt="">
       </div>
       <div class="sp-bar" aria-hidden="true"><span class="sp-knob"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5 10.5 8 6 12.5"/></svg></span></div>
       <input class="sp-range" type="range" min="0" max="100" step="1" value="50" aria-label="Граница между светлой и тёмной темой">
