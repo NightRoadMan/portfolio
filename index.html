@@ -541,9 +541,9 @@ a { color: inherit; text-decoration: none; }
 .brain-note:not(.is-on) .head  { transition: opacity 180ms ease-in, stroke-dashoffset 0s linear 180ms; }
 .brain-note:not(.is-on) .shaft { transition: stroke-dashoffset 800ms cubic-bezier(.7,0,.4,.95) 120ms, opacity 0s linear 920ms; }
 .brain-note:not(.is-on) .brain-note-text { transition: clip-path 1500ms cubic-bezier(.45,.05,.55,.9) 900ms; }
-/* scrolled away from the hero: just fade out fast, no slow un-drawing while the brain slides over to the projects */
-.brain-note.is-quick:not(.is-on) { transition: opacity 150ms var(--ease), visibility 0s linear 150ms; }
-.brain-note.is-quick:not(.is-on) .shaft, .brain-note.is-quick:not(.is-on) .head, .brain-note.is-quick:not(.is-on) .brain-note-text { transition-delay: 150ms; }
+/* the projects came up to it: a calm fade (not the slow un-drawing), quick enough that it never sits on the project column */
+.brain-note.is-quick:not(.is-on) { transition: opacity 350ms var(--ease), visibility 0s linear 350ms; }
+.brain-note.is-quick:not(.is-on) .shaft, .brain-note.is-quick:not(.is-on) .head, .brain-note.is-quick:not(.is-on) .brain-note-text { transition-delay: 350ms; }
 @media (prefers-reduced-motion: reduce) {
   .brain-note-arrow path { stroke-dashoffset: 0; }
   .brain-note-arrow path { opacity: 1; }
@@ -1071,8 +1071,8 @@ a { color: inherit; text-decoration: none; }
   } else {
     // desktop: on a laptop the note often starts below the fold (the brain sits under the bio), so it used to be
     // skipped for good. Now it waits: it draws itself once it is fully on screen while the brain is still in the hero,
-    // stays 10 s, and leaves quickly half-way through the brain's slide into its lane beside the projects,
-    // so it never rides over the project column. Cut short by scrolling, it may show again back in the hero.
+    // stays ~10 s after it has written itself, rides along as the brain slides into its lane, and fades once the
+    // projects come up to it, so it never rides over the project column. Cut short by scrolling, it may show again back in the hero.
     let noteReady = false, noteDone = false, noteTimer = 0;
     const work = document.querySelector(".work");
     const noteHide = (quick) => {
@@ -1083,16 +1083,18 @@ a { color: inherit; text-decoration: none; }
     };
     const noteCheck = () => {
       if (!noteReady || !wide.matches) return;
-      // the note rides along with the brain as it glides towards the projects (it follows --bx/--bs) and leaves half-way
-      // through that glide (the glide takes 35vh of scroll after the dock point); keep a margin from the projects as well
-      const inHero = window.scrollY < heroFit().dock + window.innerHeight * 0.35 * 0.5;
+      // the note rides along with the brain (it follows --bx/--bs) all the way into its lane, and leaves only when the
+      // projects come up to it (40px short of the «Проекты» column): a normal scroll gives it ~2× the room it had.
+      // It starts drawing only while the brain has not docked yet, so it never appears out of nowhere beside the projects.
       const r = note.getBoundingClientRect(), w = work.getBoundingClientRect();
-      const clear = r.bottom + 24 < w.top;
-      if (note.classList.contains("is-on")) { if (!inHero || !clear) noteHide(true); return; }
-      if (noteDone || !inHero || !clear || !placeNote()) return;
+      const clear = r.bottom + 40 < w.top;
+      if (note.classList.contains("is-on")) { if (!clear) noteHide(true); return; }
+      const beforeLane = window.scrollY < heroFit().dock + window.innerHeight * 0.35;
+      if (noteDone || !beforeLane || !clear || !placeNote()) return;
       note.classList.remove("is-quick");
       note.classList.add("is-on");
-      noteTimer = setTimeout(() => { noteDone = true; noteHide(false); }, 10000);
+      // 10 s to read, counted from when it has finished writing itself (text 1.65 s, then the arrow, ~2.5 s in all)
+      noteTimer = setTimeout(() => { noteDone = true; noteHide(false); }, 12500);
     };
     setTimeout(() => { noteReady = true; noteCheck(); }, 1200);
     window.addEventListener("scroll", noteCheck, { passive: true });
