@@ -240,6 +240,56 @@ section[id] { scroll-margin-top: 96px; }
   font-size: clamp(1.25rem, 1rem + 0.9vw, 1.75rem); line-height: 1.3; letter-spacing: -.01em; text-wrap: balance;
 }
 
+/* Обложка «До → После»: светлая и тёмная тема одной картинкой, как витрина специальностей в кейсе витрины.
+   Тёмный слой обрезан по --pos, шторку тянут мышью или пальцем (вертикальный скролл на телефоне не перехватывается), с клавиатуры стрелками.
+   С мышью наклоняется вся обложка, а телефоны сдвигаются на своей глубине. Фон с полосой и надписи «До/После» стоят на месте. */
+.spx { perspective: 1200px; }
+.sp {
+  --pos: 50%; --ease: cubic-bezier(0.2, 0, 0, 1);
+  position: relative; aspect-ratio: 1200 / 750; overflow: hidden; border-radius: 24px; background: #dcceff;
+  touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: ew-resize;
+  transition: transform 500ms var(--ease), box-shadow 500ms var(--ease);
+}
+.sp-stack { position: absolute; inset: 0; }
+.sp-stack.is-dark { clip-path: inset(0 0 0 var(--pos)); }
+.sp-bg { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* телефоны вырезаны из кадра 1200×750 с тенью: x 40/790, y 40, 410×710 */
+.sp-phone { position: absolute; top: 5.3333%; width: 34.1667%; height: auto; transition: translate 500ms var(--ease); }
+.sp-phone.is-before { left: 3.3333%; --d: 14; }
+.sp-phone.is-after { left: 65.8333%; --d: 22; }
+.sp-bar { position: absolute; z-index: 3; top: 0; bottom: 0; left: var(--pos); width: 0; pointer-events: none; }
+.sp-bar::before {
+  content: ""; position: absolute; top: 0; bottom: 0; left: -1px; width: 2px;
+  background: rgba(255, 255, 255, .9); box-shadow: 0 0 0 .5px rgba(0, 0, 0, .12), 0 0 12px rgba(0, 0, 0, .18);
+}
+/* ручка: та же стеклянная пилюля, что «Смотреть кейс» на обложках (blur + тёмная подложка + светлый кант) */
+.sp-knob {
+  position: absolute; top: 86%;  /* ниже надписей «До/После», которые стоят по центру */ left: 0; display: flex; align-items: center; justify-content: center; gap: 2px;
+  width: 52px; height: 52px; border-radius: 999px; color: #ececec;
+  background: rgba(24, 26, 25, .56);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), inset 0 0 0 1px rgba(255, 255, 255, .1), 0 8px 24px rgba(0, 0, 0, .18);
+  translate: -50% -50%; scale: 1; transition: scale .5s cubic-bezier(0.34, 1.55, 0.5, 1);
+}
+.sp-knob svg { width: 16px; height: 16px; flex: none; }
+.sp.is-drag .sp-knob { scale: 1.05; transition-duration: .16s; transition-timing-function: cubic-bezier(0.2, 0, 0.2, 1); }
+.sp-range { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
+.sp:has(.sp-range:focus-visible) .sp-knob { outline: 2px solid #3df5af; outline-offset: 4px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), inset 0 0 0 1px rgba(255, 255, 255, .1), 0 0 0 1px #3df5af; }
+.sp.is-hint .sp-bar { transition: left 700ms var(--ease); }
+.sp.is-hint .sp-stack.is-dark { transition: clip-path 700ms var(--ease); }
+@media (hover: hover) and (pointer: fine) and (min-width: 768px) {
+  .sp.is-tilt { transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(1.02); box-shadow: 0 30px 60px rgb(0 0 0 / .45); transition-duration: 120ms; }
+  .sp.is-tilt .sp-phone { translate: calc(var(--px, 0) * var(--d, 0) * 1px) calc(var(--py, 0) * var(--d, 0) * 1px); transition-duration: 120ms; }
+}
+@media (max-width: 767.98px) {
+  .spx { margin-inline: calc(var(--pad) * -1 + 8px); }
+  .sp { border-radius: 16px; }
+  .sp-knob { width: 44px; height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sp, .sp-phone, .sp-knob, .sp.is-hint .sp-bar, .sp.is-hint .sp-stack.is-dark { transition: none; }
+  .sp.is-tilt { transform: none; } .sp.is-tilt .sp-phone { translate: none; }
+}
 </style>
 </head>
 <body>
@@ -282,9 +332,21 @@ section[id] { scroll-margin-top: 96px; }
     </ul>
   </header>
 
-  <figure class="col-wide">
-    <div class="shots"><div class="shot r-21"><span>00 · Обложка · 2400 × 1200</span></div></div>
-    <p class="brief"><b>Что показать:</b> старый и&nbsp;новый главный экран рядом. Слева&nbsp;— поиск, баннер и&nbsp;рекомендации услуг, справа&nbsp;— запись в&nbsp;клиники по&nbsp;категориям, онлайн-консультации, Хэлси и&nbsp;инструменты здоровья.</p>
+  <figure class="col-wide spx">
+    <div class="sp" data-sp>
+      <div class="sp-stack is-light">
+        <img class="sp-bg" src="img/cv-light-bg.webp" srcset="img/cv-light-bg-1x.webp 960w, img/cv-light-bg.webp 1920w" sizes="(min-width: 1060px) 960px, 100vw" width="1920" height="1200" decoding="async" alt="">
+        <img class="sp-phone is-before" src="img/cv-light-before.webp" srcset="img/cv-light-before-1x.webp 328w, img/cv-light-before.webp 656w" sizes="(min-width: 1060px) 328px, 34vw" width="656" height="1136" decoding="async" alt="До: старый главный экран, светлая тема. Поиск, «Приём в клинике» со списком врачей и ценами, баннер онлайн-консультаций и «Диагностика»">
+        <img class="sp-phone is-after" src="img/cv-light-after.webp" srcset="img/cv-light-after-1x.webp 328w, img/cv-light-after.webp 656w" sizes="(min-width: 1060px) 328px, 34vw" width="656" height="1136" decoding="async" alt="После: новый главный экран, светлая тема. «Запись в клиники» по категориям, онлайн-консультации, Хэлси, инструменты здоровья и другие сервисы">
+      </div>
+      <div class="sp-stack is-dark" aria-hidden="true">
+        <img class="sp-bg" src="img/cv-dark-bg.webp" srcset="img/cv-dark-bg-1x.webp 960w, img/cv-dark-bg.webp 1920w" sizes="(min-width: 1060px) 960px, 100vw" width="1920" height="1200" decoding="async" alt="">
+        <img class="sp-phone is-before" src="img/cv-dark-before.webp" srcset="img/cv-dark-before-1x.webp 328w, img/cv-dark-before.webp 656w" sizes="(min-width: 1060px) 328px, 34vw" width="656" height="1136" decoding="async" alt="">
+        <img class="sp-phone is-after" src="img/cv-dark-after.webp" srcset="img/cv-dark-after-1x.webp 328w, img/cv-dark-after.webp 656w" sizes="(min-width: 1060px) 328px, 34vw" width="656" height="1136" decoding="async" alt="">
+      </div>
+      <div class="sp-bar" aria-hidden="true"><span class="sp-knob"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5 10.5 8 6 12.5"/></svg></span></div>
+      <input class="sp-range" type="range" min="0" max="100" step="1" value="50" aria-label="Граница между светлой и тёмной темой">
+    </div>
   </figure>
 
   <section id="start" class="col">
@@ -457,6 +519,69 @@ section[id] { scroll-margin-top: 96px; }
   measure();
   toc.classList.add("is-ready");
 })();
+</script>
+<script>
+// Слайдер тем: тянем за любую точку картинки (pointer capture), клавиатура — через скрытый range.
+// Наклон обложки и глубина телефонов — только с мышью, как у обложки на главной.
+document.querySelectorAll("[data-sp]").forEach((sp) => {
+  const range = sp.querySelector(".sp-range");
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const fine = window.matchMedia("(hover: hover) and (pointer: fine) and (min-width: 768px)");
+  let pos = 50, drag = false, sx = 0, sy = 0, decided = false;
+  const set = (v) => {
+    pos = Math.min(100, Math.max(0, v));
+    sp.style.setProperty("--pos", pos.toFixed(2) + "%");
+    range.value = Math.round(pos);
+  };
+  const fromX = (x) => { const r = sp.getBoundingClientRect(); return (x - r.left) / r.width * 100; };
+  sp.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0) return;
+    sp.classList.remove("is-hint");
+    drag = true; decided = e.pointerType === "mouse"; sx = e.clientX; sy = e.clientY;
+    if (decided) { sp.setPointerCapture(e.pointerId); sp.classList.add("is-drag"); set(fromX(e.clientX)); e.preventDefault(); }
+  });
+  sp.addEventListener("pointermove", (e) => {
+    if (fine.matches && e.pointerType === "mouse") tilt(e);
+    if (!drag) return;
+    if (!decided) {  // палец: решаем по первому движению, это свайп по ручке или скролл страницы
+      const dx = Math.abs(e.clientX - sx), dy = Math.abs(e.clientY - sy);
+      if (dx + dy < 6) return;
+      if (dy > dx) { drag = false; return; }
+      decided = true; sp.setPointerCapture(e.pointerId); sp.classList.add("is-drag");
+    }
+    set(fromX(e.clientX));
+  });
+  const end = () => { drag = false; sp.classList.remove("is-drag"); };
+  sp.addEventListener("pointerup", end); sp.addEventListener("pointercancel", end);
+  range.addEventListener("input", () => { sp.classList.remove("is-hint"); set(+range.value); });
+  // наклон к курсору: до 4° по вертикали и 5° по горизонтали, глубина карточек через --px/--py
+  let tx = 0, ty = 0, x = 0, y = 0, raf = 0;
+  const put = () => {
+    sp.style.setProperty("--rx", (-y * 8).toFixed(2) + "deg"); sp.style.setProperty("--ry", (x * 10).toFixed(2) + "deg");
+    sp.style.setProperty("--px", (x * 2).toFixed(3)); sp.style.setProperty("--py", (y * 2).toFixed(3));
+  };
+  const step = () => { const k = reduce.matches ? 1 : 0.28; x += (tx - x) * k; y += (ty - y) * k; put(); raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.002 ? requestAnimationFrame(step) : 0; };
+  const tilt = (e) => {
+    if (reduce.matches) return;
+    const r = sp.getBoundingClientRect(); tx = (e.clientX - r.left) / r.width - 0.5; ty = (e.clientY - r.top) / r.height - 0.5;
+    if (!sp.classList.contains("is-tilt")) { x = tx; y = ty; put(); sp.classList.add("is-tilt"); }
+    if (!raf) raf = requestAnimationFrame(step);
+  };
+  sp.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse" && !drag) sp.classList.remove("is-tilt"); });
+  sp.addEventListener("lostpointercapture", () => { if (!sp.matches(":hover")) sp.classList.remove("is-tilt"); });
+  set(50);
+  // подсказка: при первом появлении граница один раз съезжает вправо и возвращается
+  if (!reduce.matches && "IntersectionObserver" in window) {
+    const io = new IntersectionObserver((es) => {
+      if (!es[0].isIntersecting) return; io.disconnect();
+      sp.classList.add("is-hint");
+      setTimeout(() => { if (sp.classList.contains("is-hint")) set(62); }, 400);
+      setTimeout(() => { if (sp.classList.contains("is-hint")) set(50); }, 1200);
+      setTimeout(() => sp.classList.remove("is-hint"), 2000);
+    }, { threshold: 0.6 });
+    io.observe(sp);
+  }
+});
 </script>
 </body>
 </html>
