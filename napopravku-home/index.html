@@ -244,8 +244,46 @@ section[id] { scroll-margin-top: 96px; }
 @media (max-width: 767.98px) {
   .shots.x3.concepts { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 72%; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; margin-inline: calc(var(--pad) * -1); padding-inline: var(--pad); scroll-padding-inline: var(--pad); }
   .shots.x3.concepts::-webkit-scrollbar { display: none; }
-  .shots.x3.concepts img { scroll-snap-align: start; }
+  .shots.x3.concepts .cc { scroll-snap-align: start; }
 }
+/* Три концепции: фон, телефон и подпись отдельными слоями (кадр 600×1044, слои вырезаны с тенью).
+   С мышью карточка наклоняется, телефон и фон сдвигаются на разной глубине, подпись стоит. */
+.cc {
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  position: relative; aspect-ratio: 600 / 1044; overflow: hidden; border-radius: 16px;
+  outline: 1px solid oklch(1 0 0 / 0.1); outline-offset: -1px;
+  transition: transform 500ms var(--ease), box-shadow 500ms var(--ease);
+}
+.shots .cc img { position: absolute; border-radius: 0; outline: 0; height: auto; transition: translate 500ms var(--ease); }
+.shots .cc .cc-bg { inset: -4%; width: 108%; height: 108%; max-width: none; --d: -6; }
+.shots .cc .cc-phone { top: 10.1533%; --d: 14; }
+.shots .cc .cc-text { top: 93.4866%; }
+@media (hover: hover) and (pointer: fine) and (min-width: 768px) {
+  .cc.is-tilt { transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(1.02); box-shadow: 0 30px 60px rgb(0 0 0 / .45); transition-duration: 120ms; }
+  .cc.is-tilt .cc-bg, .cc.is-tilt .cc-phone { transition-duration: 120ms; translate: calc(var(--px, 0) * var(--d, 0) * 1px) calc(var(--py, 0) * var(--d, 0) * 1px); }
+  /* телефон обрезан низом кадра: вверх не сдвигаем, чтобы не показать срез */
+  .cc.is-tilt .cc-phone { translate: calc(var(--px, 0) * var(--d, 0) * 1px) calc(max(var(--py, 0), 0) * var(--d, 0) * 1px); }
+}
+@media (prefers-reduced-motion: reduce) { .cc, .shots .cc img { transition: none; } .cc.is-tilt { transform: none; } .cc.is-tilt img { translate: none; } }
+
+/* Выбранный вариант: два телефона веером на фиолетовом фоне. С мышью картинка наклоняется к курсору,
+   телефоны сдвигаются на своей глубине (светлый впереди), фон стоит на месте. */
+.fan {
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  position: relative; aspect-ratio: 1200 / 750; overflow: hidden; border-radius: 24px; background: #7f37fb;
+  transition: transform 500ms var(--ease), box-shadow 500ms var(--ease);
+}
+.fan-bg { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* слои вырезаны из кадра 2400×1500 вместе с тенью */
+.fan-phone { position: absolute; top: 8.2667%; height: auto; transition: translate 500ms var(--ease); }
+.fan-phone.is-dark { left: 41.5%; width: 45.6667%; --d: 12; }
+.fan-phone.is-light { left: 13.6667%; width: 45.8333%; --d: 22; }
+@media (hover: hover) and (pointer: fine) and (min-width: 768px) {
+  .fan.is-tilt { transform: perspective(1200px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(1.02); box-shadow: 0 30px 60px rgb(0 0 0 / .45); transition-duration: 120ms; }
+  .fan.is-tilt .fan-phone { translate: calc(var(--px, 0) * var(--d, 0) * 1px) calc(max(var(--py, 0), 0) * var(--d, 0) * 1px);  /* телефоны обрезаны низом кадра: вверх не сдвигаем, чтобы не показать срез */ transition-duration: 120ms; }
+}
+@media (max-width: 767.98px) { .fan { border-radius: 16px; } }
+@media (prefers-reduced-motion: reduce) { .fan, .fan-phone { transition: none; } .fan.is-tilt { transform: none; } .fan.is-tilt .fan-phone { translate: none; } }
 /* Обложка «До → После»: светлая и тёмная тема одной картинкой, как витрина специальностей в кейсе витрины.
    Тёмный слой обрезан по --pos, шторку тянут мышью или пальцем (вертикальный скролл на телефоне не перехватывается), с клавиатуры стрелками.
    С мышью наклоняется вся обложка, а телефоны сдвигаются на своей глубине. Фон с полосой и надписи «До/После» стоят на месте. */
@@ -259,10 +297,10 @@ section[id] { scroll-margin-top: 96px; }
 .sp-stack { position: absolute; inset: 0; }
 .sp-stack.is-dark { clip-path: inset(0 0 0 var(--pos)); }
 .sp-bg { position: absolute; inset: 0; width: 100%; height: 100%; }
-/* телефоны вырезаны из кадра 1200×750 с тенью: x 110/710, y 20, 420×730 */
-.sp-phone { position: absolute; top: 2.6667%; width: 35%; height: auto; transition: translate 500ms var(--ease); }
-.sp-phone.is-before { left: 9.1667%; --d: 14; }
-.sp-phone.is-after { left: 59.1667%; --d: 22; }
+/* телефоны вырезаны из кадра 1200×750 вместе со всей тенью: x 100/700, y 10, 440×740 */
+.sp-phone { position: absolute; top: 1.3333%; width: 36.6667%; height: auto; transition: translate 500ms var(--ease); }
+.sp-phone.is-before { left: 8.3333%; --d: 14; }
+.sp-phone.is-after { left: 58.3333%; --d: 22; }
 .sp-bar { position: absolute; z-index: 3; top: 0; bottom: 0; left: var(--pos); width: 0; pointer-events: none; }
 .sp-bar::before {
   content: ""; position: absolute; top: 0; bottom: 0; left: -1px; width: 2px;
@@ -285,7 +323,7 @@ section[id] { scroll-margin-top: 96px; }
 .sp.is-hint .sp-stack.is-dark { transition: clip-path 700ms var(--ease); }
 @media (hover: hover) and (pointer: fine) and (min-width: 768px) {
   .sp.is-tilt { transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(1.02); box-shadow: 0 30px 60px rgb(0 0 0 / .45); transition-duration: 120ms; }
-  .sp.is-tilt .sp-phone { translate: calc(var(--px, 0) * var(--d, 0) * 1px) calc(var(--py, 0) * var(--d, 0) * 1px); transition-duration: 120ms; }
+  .sp.is-tilt .sp-phone { translate: calc(var(--px, 0) * var(--d, 0) * 1px) calc(max(var(--py, 0), 0) * var(--d, 0) * 1px);  /* тень доходит до низа кадра: вверх не сдвигаем */ transition-duration: 120ms; }
 }
 @media (max-width: 767.98px) {
   .spx { margin-inline: calc(var(--pad) * -1 + 8px); }
@@ -342,13 +380,13 @@ section[id] { scroll-margin-top: 96px; }
     <div class="sp" data-sp>
       <div class="sp-stack is-light">
         <img class="sp-bg" src="img/cv-light-bg.webp" srcset="img/cv-light-bg-1x.webp 960w, img/cv-light-bg.webp 1920w" sizes="(min-width: 1060px) 960px, 100vw" width="1920" height="1200" decoding="async" alt="">
-        <img class="sp-phone is-before" src="img/cv-light-before.webp" srcset="img/cv-light-before-1x.webp 336w, img/cv-light-before.webp 672w" sizes="(min-width: 1060px) 336px, 35vw" width="672" height="1168" decoding="async" alt="До: старый главный экран, светлая тема. Поиск, «Приём в клинике» со списком врачей и ценами, баннер онлайн-консультаций и «Диагностика»">
-        <img class="sp-phone is-after" src="img/cv-light-after.webp" srcset="img/cv-light-after-1x.webp 336w, img/cv-light-after.webp 672w" sizes="(min-width: 1060px) 336px, 35vw" width="672" height="1168" decoding="async" alt="После: новый главный экран, светлая тема. «Запись в клиники» по категориям, онлайн-консультации, Хэлси, инструменты здоровья и другие сервисы">
+        <img class="sp-phone is-before" src="img/cv-light-before.webp" srcset="img/cv-light-before-1x.webp 352w, img/cv-light-before.webp 704w" sizes="(min-width: 1060px) 352px, 37vw" width="704" height="1184" decoding="async" alt="До: старый главный экран, светлая тема. Поиск, «Приём в клинике» со списком врачей и ценами, баннер онлайн-консультаций и «Диагностика»">
+        <img class="sp-phone is-after" src="img/cv-light-after.webp" srcset="img/cv-light-after-1x.webp 352w, img/cv-light-after.webp 704w" sizes="(min-width: 1060px) 352px, 37vw" width="704" height="1184" decoding="async" alt="После: новый главный экран, светлая тема. «Запись в клиники» по категориям, онлайн-консультации, Хэлси, инструменты здоровья и другие сервисы">
       </div>
       <div class="sp-stack is-dark" aria-hidden="true">
         <img class="sp-bg" src="img/cv-dark-bg.webp" srcset="img/cv-dark-bg-1x.webp 960w, img/cv-dark-bg.webp 1920w" sizes="(min-width: 1060px) 960px, 100vw" width="1920" height="1200" decoding="async" alt="">
-        <img class="sp-phone is-before" src="img/cv-dark-before.webp" srcset="img/cv-dark-before-1x.webp 336w, img/cv-dark-before.webp 672w" sizes="(min-width: 1060px) 336px, 35vw" width="672" height="1168" decoding="async" alt="">
-        <img class="sp-phone is-after" src="img/cv-dark-after.webp" srcset="img/cv-dark-after-1x.webp 336w, img/cv-dark-after.webp 672w" sizes="(min-width: 1060px) 336px, 35vw" width="672" height="1168" decoding="async" alt="">
+        <img class="sp-phone is-before" src="img/cv-dark-before.webp" srcset="img/cv-dark-before-1x.webp 352w, img/cv-dark-before.webp 704w" sizes="(min-width: 1060px) 352px, 37vw" width="704" height="1184" decoding="async" alt="">
+        <img class="sp-phone is-after" src="img/cv-dark-after.webp" srcset="img/cv-dark-after-1x.webp 352w, img/cv-dark-after.webp 704w" sizes="(min-width: 1060px) 352px, 37vw" width="704" height="1184" decoding="async" alt="">
       </div>
       <div class="sp-bar" aria-hidden="true"><span class="sp-knob"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5 10.5 8 6 12.5"/></svg></span></div>
       <input class="sp-range" type="range" min="0" max="100" step="1" value="50" aria-label="Граница между светлой и тёмной темой">
@@ -371,9 +409,21 @@ section[id] { scroll-margin-top: 96px; }
 
   <figure class="col-wide">
     <div class="shots x3 concepts">
-      <img src="img/concept-tile.webp" srcset="img/concept-tile-1x.webp 450w, img/concept-tile.webp 900w" sizes="(max-width: 767.98px) 72vw, (min-width: 1060px) 310px, 33vw" width="900" height="1566" loading="lazy" decoding="async" alt="Концепция «Плитка»: блоки «Консультации и приём» и «Контроль здоровья» из одинаковых карточек, ниже пакеты консультаций">
-      <img src="img/concept-bento.webp" srcset="img/concept-bento-1x.webp 450w, img/concept-bento.webp 900w" sizes="(max-width: 767.98px) 72vw, (min-width: 1060px) 310px, 33vw" width="900" height="1566" loading="lazy" decoding="async" alt="Концепция «Бенто»: запись в клиники и врачи онлайн крупными карточками, остальные сервисы мельче, ниже «Приём в клинике»">
-      <img src="img/concept-islands.webp" srcset="img/concept-islands-1x.webp 450w, img/concept-islands.webp 900w" sizes="(max-width: 767.98px) 72vw, (min-width: 1060px) 310px, 33vw" width="900" height="1566" loading="lazy" decoding="async" alt="Концепция «Островки»: сервисы сгруппированы по задачам, крупные карточки записи, врачей онлайн и трекера здоровья, ниже «Приём в клинике»">
+      <div class="cc" data-tilt>
+        <img class="cc-bg" src="img/concept-tile-bg.webp" srcset="img/concept-tile-bg-1x.webp 450w, img/concept-tile-bg.webp 900w" sizes="(max-width: 767.98px) 72vw, (min-width: 1060px) 310px, 33vw" width="900" height="1566" loading="lazy" decoding="async" alt="">
+        <img class="cc-phone" style="left: 16.6667%; width: 83.3333%" src="img/concept-tile-phone.webp" srcset="img/concept-tile-phone-1x.webp 375w, img/concept-tile-phone.webp 750w" sizes="(max-width: 767.98px) 60vw, (min-width: 1060px) 258px, 28vw" width="750" height="1407" loading="lazy" decoding="async" alt="Концепция «Плитка»: блоки «Консультации и приём» и «Контроль здоровья» из одинаковых карточек, ниже пакеты консультаций">
+        <img class="cc-text" style="left: 37.3333%; width: 25.3333%" src="img/concept-tile-text.webp" width="228" height="42" loading="lazy" decoding="async" alt="">
+      </div>
+      <div class="cc" data-tilt>
+        <img class="cc-bg" src="img/concept-bento-bg.webp" srcset="img/concept-bento-bg-1x.webp 450w, img/concept-bento-bg.webp 900w" sizes="(max-width: 767.98px) 72vw, (min-width: 1060px) 310px, 33vw" width="900" height="1566" loading="lazy" decoding="async" alt="">
+        <img class="cc-phone" style="left: 17.0%; width: 83.0%" src="img/concept-bento-phone.webp" srcset="img/concept-bento-phone-1x.webp 374w, img/concept-bento-phone.webp 747w" sizes="(max-width: 767.98px) 60vw, (min-width: 1060px) 258px, 28vw" width="747" height="1407" loading="lazy" decoding="async" alt="Концепция «Бенто»: запись в клиники и врачи онлайн крупными карточками, остальные сервисы мельче, ниже «Приём в клинике»">
+        <img class="cc-text" style="left: 40.0%; width: 20.0%" src="img/concept-bento-text.webp" width="180" height="42" loading="lazy" decoding="async" alt="">
+      </div>
+      <div class="cc" data-tilt>
+        <img class="cc-bg" src="img/concept-islands-bg.webp" srcset="img/concept-islands-bg-1x.webp 450w, img/concept-islands-bg.webp 900w" sizes="(max-width: 767.98px) 72vw, (min-width: 1060px) 310px, 33vw" width="900" height="1566" loading="lazy" decoding="async" alt="">
+        <img class="cc-phone" style="left: 16.6667%; width: 83.3333%" src="img/concept-islands-phone.webp" srcset="img/concept-islands-phone-1x.webp 375w, img/concept-islands-phone.webp 750w" sizes="(max-width: 767.98px) 60vw, (min-width: 1060px) 258px, 28vw" width="750" height="1407" loading="lazy" decoding="async" alt="Концепция «Островки»: сервисы сгруппированы по задачам, крупные карточки записи, врачей онлайн и трекера здоровья, ниже «Приём в клинике»">
+        <img class="cc-text" style="left: 33.3333%; width: 33.3333%" src="img/concept-islands-text.webp" width="300" height="51" loading="lazy" decoding="async" alt="">
+      </div>
     </div>
   </figure>
 
@@ -397,8 +447,11 @@ section[id] { scroll-margin-top: 96px; }
   </section>
 
   <figure class="col-wide">
-    <div class="shots x1-tall"><div class="shot r-tall"><span>02б · Выбранный вариант · 900 × 1600</span></div></div>
-    <p class="brief"><b>Что показать:</b> выбранный вариант с&nbsp;расширенными категориями записи.</p>
+    <div class="fan" data-tilt>
+      <img class="fan-bg" src="img/fan-bg.webp" srcset="img/fan-bg-1x.webp 960w, img/fan-bg.webp 1920w" sizes="(min-width: 1060px) 960px, 100vw" width="1920" height="1200" loading="lazy" decoding="async" alt="">
+      <img class="fan-phone is-dark" src="img/fan-dark.webp" srcset="img/fan-dark-1x.webp 438w, img/fan-dark.webp 876w" sizes="(min-width: 1060px) 440px, 46vw" width="876" height="1100" loading="lazy" decoding="async" alt="Выбранный вариант главного экрана в тёмной теме">
+      <img class="fan-phone is-light" src="img/fan-light.webp" srcset="img/fan-light-1x.webp 440w, img/fan-light.webp 880w" sizes="(min-width: 1060px) 440px, 46vw" width="880" height="1100" loading="lazy" decoding="async" alt="Выбранный вариант главного экрана в светлой теме: «Запись в клиники Санкт-Петербурга» с шестью категориями (приёмы врачей, диагностика, мед. услуги, сдача анализов, стоматология, косметология), ниже онлайн-консультации, Хэлси, инструменты здоровья и другие сервисы">
+    </div>
   </figure>
 
   <section class="col cont">
@@ -586,6 +639,26 @@ document.querySelectorAll("[data-sp]").forEach((sp) => {
     }, { threshold: 0.6 });
     io.observe(sp);
   }
+});
+</script>
+<script>
+// Наклон к курсору для картинок с data-tilt: до 4° по вертикали и 5° по горизонтали, глубина слоёв через --px/--py
+document.querySelectorAll("[data-tilt]").forEach((el) => {
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const fine = window.matchMedia("(hover: hover) and (pointer: fine) and (min-width: 768px)");
+  let tx = 0, ty = 0, x = 0, y = 0, raf = 0;
+  const put = () => {
+    el.style.setProperty("--rx", (-y * 8).toFixed(2) + "deg"); el.style.setProperty("--ry", (x * 10).toFixed(2) + "deg");
+    el.style.setProperty("--px", (x * 2).toFixed(3)); el.style.setProperty("--py", (y * 2).toFixed(3));
+  };
+  const step = () => { x += (tx - x) * 0.28; y += (ty - y) * 0.28; put(); raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.002 ? requestAnimationFrame(step) : 0; };
+  el.addEventListener("pointermove", (e) => {
+    if (e.pointerType !== "mouse" || !fine.matches || reduce.matches) return;
+    const r = el.getBoundingClientRect(); tx = (e.clientX - r.left) / r.width - 0.5; ty = (e.clientY - r.top) / r.height - 0.5;
+    if (!el.classList.contains("is-tilt")) { x = tx; y = ty; put(); el.classList.add("is-tilt"); }
+    if (!raf) raf = requestAnimationFrame(step);
+  });
+  el.addEventListener("pointerleave", () => el.classList.remove("is-tilt"));
 });
 </script>
 </body>
