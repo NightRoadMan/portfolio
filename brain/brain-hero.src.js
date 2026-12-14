@@ -607,7 +607,8 @@ export function mountBrainHero(root, opts = {}) {
     // and let --brain-glow (0..1) dim the dots and the glass
     renderer._bhK = Math.min(1, Math.max(0.15, Math.min(w, h) / 720)) * (parseFloat(cs.getPropertyValue('--brain-dot')) || 1);  // floor 0.15: the page's small bubble brain; --brain-dot multiplies the dot size
     const glow = parseFloat(cs.getPropertyValue('--brain-glow')); renderer._bhG = glow >= 0 ? glow : 1;
-    S.auto = prefersReduced ? 0 : 0.14 * (parseFloat(cs.getPropertyValue('--brain-spin')) || 1);  // idle spin speed, --brain-spin multiplies it
+    const spin = parseFloat(cs.getPropertyValue('--brain-spin'));
+    S.auto = prefersReduced ? 0 : 0.14 * (spin >= 0 ? spin : 1);  // idle spin speed, --brain-spin multiplies it (0 = no idle spin)
     for (const u of layers) { u.uPixelRatio.value = renderer.getPixelRatio() * renderer._bhK * dotMul; if (u._o != null) u.uOpacity.value = u._o * renderer._bhG; }
     fitSliceDots();
     if (hdr) { renderer.getDrawingBufferSize(_buf); dotsRT.setSize(_buf.x, _buf.y); }
