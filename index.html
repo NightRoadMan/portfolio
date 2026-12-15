@@ -241,6 +241,13 @@ a { color: inherit; text-decoration: none; }
 .is-home > .hm-phone { position: absolute; width: 49.7917%; height: auto; display: block; }
 .is-home > .hm-phone.is-dark { left: 43.2083%; top: -14.2667%; }
 .is-home > .hm-phone.is-light { left: 6.7917%; top: 6.2667%; }
+/* На телефонах у «Витрины» и «Главного экрана» своя квадратная обложка 1:1 одной картинкой (Figma 1282:14407, 1282:19531) */
+.cover > .cover-m { display: none; }
+@media (max-width: 767.98px) {
+  .cover.is-showcases, .cover.is-home { aspect-ratio: 1 / 1; }
+  .cover.is-showcases > *, .cover.is-home > * { display: none; }
+  .cover.is-showcases > .cover-m, .cover.is-home > .cover-m { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
+}
 .cover figcaption { position: absolute; left: var(--s-4); bottom: var(--s-3); color: var(--fg-3); font-size: var(--t-secondary); }
 .cover.is-loyalty {
   display: grid; grid-template-rows: auto 1fr; container-type: inline-size; isolation: isolate;
@@ -961,6 +968,7 @@ a { color: inherit; text-decoration: none; }
             <ul class="loyalty-stats"><li><b>+60%</b> записей со&nbsp;скидкой</li><li><b>×2,7</b> записей за&nbsp;баллы</li><li><b>63%</b> вернулись снова</li></ul>
             <div class="loyalty-themes"><span>Горящие<br>слоты</span><span>Запись<br>за баллы</span></div>
           </figure>` : p.cover === "showcases" ? `<figure class="cover is-showcases" aria-hidden="true">
+            <img class="cover-m" src="covers/showcases/mobile.webp" srcset="covers/showcases/mobile-1x.webp 600w, covers/showcases/mobile.webp 1200w" sizes="(max-width: 767.98px) 90vw, 1px" width="1200" height="1200" alt="" loading="lazy" decoding="async" fetchpriority="low">
             <img class="sc-layer" src="covers/showcases/base.webp" srcset="covers/showcases/base-1x.webp 1200w, covers/showcases/base.webp 2400w" sizes="(max-width: 767.98px) 90vw, 51vw" width="2400" height="1500" alt="" loading="lazy" decoding="async" fetchpriority="low">
             <div class="sc-scr is-dark"><img class="sc-feed" src="covers/showcases/dark-screen.webp" srcset="covers/showcases/dark-screen-1x.webp 277w, covers/showcases/dark-screen.webp 554w" sizes="(max-width: 767.98px) 21vw, 12vw" width="554" height="4836" alt="" loading="lazy" decoding="async" fetchpriority="low"><div class="sc-glass"></div><img class="sc-top" src="covers/showcases/dark-top.webp" srcset="covers/showcases/dark-top-1x.webp 277w, covers/showcases/dark-top.webp 554w" sizes="(max-width: 767.98px) 21vw, 12vw" width="554" height="1205" alt="" loading="lazy" decoding="async" fetchpriority="low"></div>
             <img class="sc-light-body" src="covers/showcases/light-body.webp" srcset="covers/showcases/light-body-1x.webp 444w, covers/showcases/light-body.webp 888w" sizes="(max-width: 767.98px) 33vw, 19vw" width="888" height="1354" alt="" loading="lazy" decoding="async" fetchpriority="low">
@@ -968,6 +976,7 @@ a { color: inherit; text-decoration: none; }
             <img class="sc-card is-left" src="covers/showcases/card-left.webp" srcset="covers/showcases/card-left-1x.webp 338w, covers/showcases/card-left.webp 676w" sizes="(max-width: 767.98px) 26vw, 15vw" width="676" height="886" alt="" loading="lazy" decoding="async" fetchpriority="low">
             <img class="sc-card is-right" src="covers/showcases/card-right.webp" srcset="covers/showcases/card-right-1x.webp 346w, covers/showcases/card-right.webp 692w" sizes="(max-width: 767.98px) 26vw, 15vw" width="692" height="924" alt="" loading="lazy" decoding="async" fetchpriority="low">
           </figure>` : p.cover === "home" ? `<figure class="cover is-home" aria-hidden="true">
+            <img class="cover-m" src="covers/home/mobile.webp" srcset="covers/home/mobile-1x.webp 600w, covers/home/mobile.webp 1200w" sizes="(max-width: 767.98px) 90vw, 1px" width="1200" height="1200" alt="" loading="lazy" decoding="async" fetchpriority="low">
             <img class="hm-bg" src="covers/home/bg.webp" srcset="covers/home/bg-1x.webp 1200w, covers/home/bg.webp 2400w" sizes="(max-width: 767.98px) 90vw, 51vw" width="2400" height="1500" alt="" loading="lazy" decoding="async" fetchpriority="low">
             <img class="hm-phone is-dark" src="covers/home/dark.webp" srcset="covers/home/dark-1x.webp 597w, covers/home/dark.webp 1195w" sizes="(max-width: 767.98px) 45vw, 26vw" width="1195" height="1852" alt="" loading="lazy" decoding="async" fetchpriority="low">
             <img class="hm-phone is-light" src="covers/home/light.webp" srcset="covers/home/light-1x.webp 597w, covers/home/light.webp 1195w" sizes="(max-width: 767.98px) 45vw, 26vw" width="1195" height="1852" alt="" loading="lazy" decoding="async" fetchpriority="low">
