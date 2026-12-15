@@ -284,6 +284,7 @@ section[id] { scroll-margin-top: 96px; }
 .sp-phone.is-before { left: 8.3333%; --d: 14; }
 .sp-phone.is-after { left: 58.3333%; --d: 22; }
 /* «Выбранный вариант»: телефон и три блока, вырезаны из кадра 2400×1500 вместе с тенью; позиции и глубина в style */
+.sp.is-menu { aspect-ratio: 594 / 568; max-width: 640px; margin-inline: auto; background: #fff; }
 .sp-el { position: absolute; height: auto; transition: translate 500ms var(--ease); }
 .sp-bar { position: absolute; z-index: 3; top: 0; bottom: 0; left: var(--pos); width: 0; pointer-events: none; }
 .sp-bar::before {
@@ -458,13 +459,19 @@ section[id] { scroll-margin-top: 96px; }
     <p>Финальный экран я&nbsp;собрал в&nbsp;светлой и&nbsp;тёмной теме и&nbsp;сразу подготовил версию под&nbsp;Liquid Glass для&nbsp;новой iOS. Иллюстрации к&nbsp;сервисам я&nbsp;подготовил с&nbsp;помощью генерации в&nbsp;связке <a class="co" href="https://www.anthropic.com/claude" target="_blank" rel="noopener">Claude Opus<span class="co-icon" aria-hidden="true"><img src="../logos/claude.svg" alt="" width="20" height="20"></span></a> и&nbsp;<a class="co" href="https://higgsfield.ai/" target="_blank" rel="noopener">Higgsfield<span class="co-icon" aria-hidden="true"><img src="../logos/higgsfield.svg" alt="" width="20" height="20"></span></a>. В&nbsp;этом проекте я&nbsp;предложил новый дизайн-стиль наших иллюстраций, а&nbsp;именно 3D soft plastic. С&nbsp;помощью Opus мы&nbsp;придумывали метафоры, а&nbsp;с&nbsp;помощью Nano Banana я&nbsp;создавал иллюстрации. Консистентность поддерживалась за&nbsp;счёт единого шаблона промпта и&nbsp;папки с&nbsp;полученными ранее иллюстрациями. Это&nbsp;позволило создать группы иллюстраций в&nbsp;едином стиле.</p>
   </section>
 
-  <figure class="col-wide">
-    <div class="shots x3">
-      <div class="shot r-tall"><span>03а · Тёмная тема · 900 × 1600</span></div>
-      <div class="shot r-tall"><span>03б · Светлая тема · 900 × 1600</span></div>
-      <div class="shot r-tall"><span>03в · Liquid Glass · 900 × 1600</span></div>
+  <figure class="col-wide spx">
+    <div class="sp is-menu" data-sp>
+      <div class="sp-stack is-light">
+        <img class="sp-bg" src="img/menu-light-bg.webp" srcset="img/menu-light-bg-1x.webp 594w, img/menu-light-bg.webp 1188w" sizes="(min-width: 768px) 640px, 100vw" width="1188" height="1136" loading="lazy" decoding="async" alt="Финальное меню главного экрана в светлой теме: запись в клиники по шести категориям, онлайн-консультации и Хэлси, ниже 11 сервисов иконками: ИИ-врач, консилиум врачей, дневники здоровья, медицинские опросники, медкарта, калькулятор ИМТ, избранное, квизы, программа лояльности, пригласить друга, статьи">
+        <img class="sp-el" style="left: 11.4478%; top: 5.6338%; width: 77.1044%; --d: 16" src="img/menu-light-block.webp" srcset="img/menu-light-block-1x.webp 458w, img/menu-light-block.webp 916w" sizes="(min-width: 768px) 494px, 78vw" width="916" height="560" loading="lazy" decoding="async" alt="">
+      </div>
+      <div class="sp-stack is-dark" aria-hidden="true">
+        <img class="sp-bg" src="img/menu-dark-bg.webp" srcset="img/menu-dark-bg-1x.webp 594w, img/menu-dark-bg.webp 1188w" sizes="(min-width: 768px) 640px, 100vw" width="1188" height="1136" loading="lazy" decoding="async" alt="">
+        <img class="sp-el" style="left: 11.4478%; top: 5.6338%; width: 77.1044%; --d: 16" src="img/menu-dark-block.webp" srcset="img/menu-dark-block-1x.webp 458w, img/menu-dark-block.webp 916w" sizes="(min-width: 768px) 494px, 78vw" width="916" height="560" loading="lazy" decoding="async" alt="">
+      </div>
+      <div class="sp-bar" aria-hidden="true"><span class="sp-knob"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5 10.5 8 6 12.5"/></svg></span></div>
+      <input class="sp-range" type="range" min="0" max="100" step="1" value="50" aria-label="Граница между светлой и тёмной темой">
     </div>
-    <p class="brief"><b>Что показать:</b> финальный экран в&nbsp;трёх версиях. Classic Design в&nbsp;тёмной и&nbsp;светлой теме, Liquid Glass в&nbsp;тёмной.</p>
   </figure>
 
   <section id="result" class="col">
