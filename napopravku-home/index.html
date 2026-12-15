@@ -278,13 +278,15 @@ section[id] { scroll-margin-top: 96px; }
 }
 .sp-stack { position: absolute; inset: 0; }
 .sp-stack.is-dark { clip-path: inset(0 0 0 var(--pos)); }
+/* светлый слой режем по шторке, чтобы при наклоне его край не просвечивал по скруглению тёмной стороны */
+.sp-stack.is-light { clip-path: inset(0 calc(100% - var(--pos)) 0 0); }
 .sp-bg { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* телефоны вырезаны из кадра 1200×750 вместе со всей тенью: x 100/700, y 10, 440×740 */
 .sp-phone { position: absolute; top: 1.3333%; width: 36.6667%; height: auto; transition: translate 500ms var(--ease); }
 .sp-phone.is-before { left: 8.3333%; --d: 14; }
 .sp-phone.is-after { left: 58.3333%; --d: 22; }
 /* «Выбранный вариант»: телефон и три блока, вырезаны из кадра 2400×1500 вместе с тенью; позиции и глубина в style */
-.sp.is-menu { aspect-ratio: 594 / 568; max-width: 640px; margin-inline: auto; background: #fff; }
+.sp.is-menu { aspect-ratio: 594 / 568; max-width: 640px; margin-inline: auto; background: linear-gradient(90deg, #fff var(--pos), #1a1a1a var(--pos)); }
 .sp-el { position: absolute; height: auto; transition: translate 500ms var(--ease); }
 .sp-bar { position: absolute; z-index: 3; top: 0; bottom: 0; left: var(--pos); width: 0; pointer-events: none; }
 .sp-bar::before {
@@ -463,11 +465,11 @@ section[id] { scroll-margin-top: 96px; }
     <div class="sp is-menu" data-sp>
       <div class="sp-stack is-light">
         <img class="sp-bg" src="img/menu-light-bg.webp" srcset="img/menu-light-bg-1x.webp 594w, img/menu-light-bg.webp 1188w" sizes="(min-width: 768px) 640px, 100vw" width="1188" height="1136" loading="lazy" decoding="async" alt="Финальное меню главного экрана в светлой теме: запись в клиники по шести категориям, онлайн-консультации и Хэлси, ниже 11 сервисов иконками: ИИ-врач, консилиум врачей, дневники здоровья, медицинские опросники, медкарта, калькулятор ИМТ, избранное, квизы, программа лояльности, пригласить друга, статьи">
-        <img class="sp-el" style="left: 11.4478%; top: 5.6338%; width: 77.1044%; --d: 16" src="img/menu-light-block.webp" srcset="img/menu-light-block-1x.webp 458w, img/menu-light-block.webp 916w" sizes="(min-width: 768px) 494px, 78vw" width="916" height="560" loading="lazy" decoding="async" alt="">
+        <img class="sp-el" style="left: 11.4478%; top: 5.6338%; width: 77.1044%; --d: 0" src="img/menu-light-block.webp" srcset="img/menu-light-block-1x.webp 458w, img/menu-light-block.webp 916w" sizes="(min-width: 768px) 494px, 78vw" width="916" height="560" loading="lazy" decoding="async" alt="">
       </div>
       <div class="sp-stack is-dark" aria-hidden="true">
         <img class="sp-bg" src="img/menu-dark-bg.webp" srcset="img/menu-dark-bg-1x.webp 594w, img/menu-dark-bg.webp 1188w" sizes="(min-width: 768px) 640px, 100vw" width="1188" height="1136" loading="lazy" decoding="async" alt="">
-        <img class="sp-el" style="left: 11.4478%; top: 5.6338%; width: 77.1044%; --d: 16" src="img/menu-dark-block.webp" srcset="img/menu-dark-block-1x.webp 458w, img/menu-dark-block.webp 916w" sizes="(min-width: 768px) 494px, 78vw" width="916" height="560" loading="lazy" decoding="async" alt="">
+        <img class="sp-el" style="left: 11.4478%; top: 5.6338%; width: 77.1044%; --d: 0" src="img/menu-dark-block.webp" srcset="img/menu-dark-block-1x.webp 458w, img/menu-dark-block.webp 916w" sizes="(min-width: 768px) 494px, 78vw" width="916" height="560" loading="lazy" decoding="async" alt="">
       </div>
       <div class="sp-bar" aria-hidden="true"><span class="sp-knob"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5 10.5 8 6 12.5"/></svg></span></div>
       <input class="sp-range" type="range" min="0" max="100" step="1" value="50" aria-label="Граница между светлой и тёмной темой">
