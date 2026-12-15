@@ -266,6 +266,53 @@ section[id] { scroll-margin-top: 96px; }
 }
 @media (prefers-reduced-motion: reduce) { .cc, .shots .cc img { transition: none; } .cc.is-tilt { transform: none; } .cc.is-tilt img { translate: none; } }
 
+/* «Что дальше»: два телефона (светлая и тёмная тема) листают главную. Слайд 1200×750, все размеры в единицах макета (--u).
+   Слои: фон, корпус, лента экрана с двумя каруселями, шапка поверх (таб-бар ниже края слайда, его не грузим). 18 с по кругу, играет, пока слайд на экране. */
+.pz {
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  position: relative; aspect-ratio: 1200 / 750; overflow: hidden; border-radius: 16px; container-type: inline-size;
+  outline: 1px solid oklch(1 0 0 / 0.1); outline-offset: -1px;
+  transition: transform 500ms var(--ease), box-shadow 500ms var(--ease);
+}
+.pz-in { position: absolute; inset: 0; --u: calc(100cqw / 1200); }
+.pz img { position: absolute; display: block; max-width: none; border-radius: 0; }
+.pz .pz-bg { inset: -4%; width: 108%; height: 108%; --d: -6; transition: translate 500ms var(--ease); }
+.pz-ph { position: absolute; top: calc(var(--u) * 40); width: calc(var(--u) * 422); height: calc(var(--u) * 890); --d: 14; transition: translate 500ms var(--ease); }
+.pz-ph.is-l { left: calc(var(--u) * 138); }
+.pz-ph.is-r { left: calc(var(--u) * 640); }
+.pz .pz-shell { inset: 0; width: 100%; height: 100%; }
+.pz-scr { position: absolute; left: calc(var(--u) * 10); top: calc(var(--u) * 8); width: calc(var(--u) * 402); height: calc(var(--u) * 874); border-radius: calc(var(--u) * 51); overflow: hidden; background: #f4f5f6; isolation: isolate; }
+.pz-ph.is-r .pz-scr { background: #0e0e0e; }
+.pz-feed { position: absolute; left: 0; top: 0; width: 100%; height: calc(var(--u) * 1800); }
+.pz .pz-feed > img { inset: 0; width: 100%; height: 100%; }
+.pz-band { position: absolute; left: 0; width: 100%; overflow: hidden; border-radius: 0 0 calc(var(--u) * 16) calc(var(--u) * 16); }
+.pz-band.is-1 { top: calc(var(--u) * 172); height: calc(var(--u) * 336); }
+.pz-band.is-2 { top: calc(var(--u) * 560); height: calc(var(--u) * 264); }
+.pz .pz-band img { top: 0; left: 0; height: 100%; }
+.pz .pz-band.is-1 img { width: calc(var(--u) * 688); }
+.pz .pz-band.is-2 img { width: calc(var(--u) * 1036); }
+.pz .pz-head { top: 0; left: 0; width: 100%; height: calc(var(--u) * 128); }
+.pz-island { position: absolute; left: calc(var(--u) * 162); top: calc(var(--u) * 29); width: calc(var(--u) * 99); height: calc(var(--u) * 29); border-radius: calc(var(--u) * 15); background: #000; }
+/* сценарий: слева листается «Вы интересовались»; справа лента опускается к «Обратитесь к неврологу онлайн» и листается она;
+   потом обе ленты доезжают до пунктов меню и возвращаются наверх */
+.pz-feed, .pz-band img { animation: 18s cubic-bezier(0.65, 0, 0.35, 1) infinite paused; }
+.pz.is-playing .pz-feed, .pz.is-playing .pz-band img { animation-play-state: running; }
+.pz-ph.is-l .pz-feed { animation-name: pz-feed-l; }
+.pz-ph.is-r .pz-feed { animation-name: pz-feed-r; }
+.pz-ph.is-l .pz-band.is-1 img { animation-name: pz-row-l; }
+.pz-ph.is-r .pz-band.is-2 img { animation-name: pz-row-r; }
+@keyframes pz-feed-l { 0%, 36% { translate: 0 0; } 44%, 64% { translate: 0 calc(var(--u) * -640); } 74%, 100% { translate: 0 0; } }
+@keyframes pz-feed-r { 0%, 8% { translate: 0 0; } 18%, 36% { translate: 0 calc(var(--u) * -300); } 44%, 64% { translate: 0 calc(var(--u) * -640); } 74%, 100% { translate: 0 0; } }
+@keyframes pz-row-l { 0%, 8% { translate: 0 0; } 18%, 78% { translate: calc(var(--u) * -286) 0; } 88%, 100% { translate: 0 0; } }
+@keyframes pz-row-r { 0%, 20% { translate: 0 0; } 28%, 78% { translate: calc(var(--u) * -332) 0; } 88%, 100% { translate: 0 0; } }
+@media (hover: hover) and (pointer: fine) and (min-width: 768px) {
+  .pz.is-tilt { transform: perspective(1200px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(1.02); box-shadow: 0 30px 60px rgb(0 0 0 / .45); transition-duration: 120ms; }
+  .pz.is-tilt .pz-bg { transition-duration: 120ms; translate: calc(var(--px, 0) * var(--d, 0) * 1px) calc(var(--py, 0) * var(--d, 0) * 1px); }
+  /* телефоны обрезаны низом слайда: вверх не сдвигаем, чтобы не показать срез */
+  .pz.is-tilt .pz-ph { transition-duration: 120ms; translate: calc(var(--px, 0) * var(--d, 0) * 1px) calc(max(var(--py, 0), 0) * var(--d, 0) * 1px); }
+}
+@media (prefers-reduced-motion: reduce) { .pz, .pz-ph, .pz .pz-bg { transition: none; } .pz.is-tilt { transform: none; } .pz.is-tilt .pz-bg, .pz.is-tilt .pz-ph { translate: none; } .pz-feed, .pz-band img { animation: none; } }
+
 /* Слайды с тестами: лента на всю ширину окна, листается драгом мышью и пальцем, без параллакса */
 .rail-fig { margin-inline: calc(var(--pad) * -1); }
 /* захват скролла: фигура вытянута по высоте на длину ленты, лента прилипает к середине экрана */
@@ -529,11 +576,35 @@ section[id] { scroll-margin-top: 96px; }
   </section>
 
   <figure class="col-wide">
-    <div class="shots x2">
-      <div class="shot r-tall"><span>04а · Вы&nbsp;искали · 900 × 1600</span></div>
-      <div class="shot r-tall"><span>04б · Вы&nbsp;интересовались · 900 × 1600</span></div>
+    <div class="pz" data-tilt role="img" aria-label="Главная в светлой и тёмной теме: блок «Вы интересовались» с просмотренными врачами и их свободными окнами, ниже консультации невролога онлайн и пункты меню">
+      <div class="pz-in">
+        <img class="pz-bg" src="img/pz-bg.webp" srcset="img/pz-bg-1x.webp 1200w, img/pz-bg.webp 2400w" sizes="calc(min(960px, 100vw - 32px) * 1.0000)" width="2400" height="1500" loading="lazy" decoding="async" alt="">
+      <div class="pz-ph is-l">
+        <img class="pz-shell" src="img/pz-shell.webp" srcset="img/pz-shell-1x.webp 422w, img/pz-shell.webp 844w" sizes="calc(min(960px, 100vw - 32px) * 0.3517)" width="844" height="1780" loading="lazy" decoding="async" alt="">
+        <div class="pz-scr">
+          <div class="pz-feed">
+            <img class="" src="img/pz-light-feed.webp" srcset="img/pz-light-feed-1x.webp 402w, img/pz-light-feed.webp 804w" sizes="calc(min(960px, 100vw - 32px) * 0.3350)" width="804" height="3600" loading="lazy" decoding="async" alt="">
+            <div class="pz-band is-1"><img class="" src="img/pz-light-band1.webp" srcset="img/pz-light-band1-1x.webp 688w, img/pz-light-band1.webp 1376w" sizes="calc(min(960px, 100vw - 32px) * 0.5733)" width="1376" height="672" loading="lazy" decoding="async" alt=""></div>
+            <div class="pz-band is-2"><img class="" src="img/pz-light-band2.webp" srcset="img/pz-light-band2-1x.webp 1036w, img/pz-light-band2.webp 2072w" sizes="calc(min(960px, 100vw - 32px) * 0.8633)" width="2072" height="528" loading="lazy" decoding="async" alt=""></div>
+          </div>
+          <img class="pz-head" src="img/pz-light-head.webp" srcset="img/pz-light-head-1x.webp 402w, img/pz-light-head.webp 804w" sizes="calc(min(960px, 100vw - 32px) * 0.3350)" width="804" height="256" loading="lazy" decoding="async" alt="">
+        </div>
+        <div class="pz-island"></div>
+      </div>
+      <div class="pz-ph is-r">
+        <img class="pz-shell" src="img/pz-shell.webp" srcset="img/pz-shell-1x.webp 422w, img/pz-shell.webp 844w" sizes="calc(min(960px, 100vw - 32px) * 0.3517)" width="844" height="1780" loading="lazy" decoding="async" alt="">
+        <div class="pz-scr">
+          <div class="pz-feed">
+            <img class="" src="img/pz-dark-feed.webp" srcset="img/pz-dark-feed-1x.webp 402w, img/pz-dark-feed.webp 804w" sizes="calc(min(960px, 100vw - 32px) * 0.3350)" width="804" height="3600" loading="lazy" decoding="async" alt="">
+            <div class="pz-band is-1"><img class="" src="img/pz-dark-band1.webp" srcset="img/pz-dark-band1-1x.webp 688w, img/pz-dark-band1.webp 1376w" sizes="calc(min(960px, 100vw - 32px) * 0.5733)" width="1376" height="672" loading="lazy" decoding="async" alt=""></div>
+            <div class="pz-band is-2"><img class="" src="img/pz-dark-band2.webp" srcset="img/pz-dark-band2-1x.webp 1036w, img/pz-dark-band2.webp 2072w" sizes="calc(min(960px, 100vw - 32px) * 0.8633)" width="2072" height="528" loading="lazy" decoding="async" alt=""></div>
+          </div>
+          <img class="pz-head" src="img/pz-dark-head.webp" srcset="img/pz-dark-head-1x.webp 402w, img/pz-dark-head.webp 804w" sizes="calc(min(960px, 100vw - 32px) * 0.3350)" width="804" height="256" loading="lazy" decoding="async" alt="">
+        </div>
+        <div class="pz-island"></div>
+      </div>
+      </div>
     </div>
-    <p class="brief"><b>Что показать:</b> а&nbsp;— главная пациента, который искал услугу и&nbsp;не&nbsp;записался, с&nbsp;блоком возврата к&nbsp;выдаче; б&nbsp;— блок просмотренных врачей со&nbsp;свободными окнами.</p>
   </figure>
 
   <a class="next col" href="../napopravku-loyalty/"><small>Следующий кейс</small><span>Итоговая цена до&nbsp;записи: горящие слоты и&nbsp;баллы</span></a>
@@ -697,6 +768,12 @@ document.querySelectorAll("[data-tilt]").forEach((el) => {
     if (!raf) raf = requestAnimationFrame(step);
   });
   el.addEventListener("pointerleave", () => el.classList.remove("is-tilt"));
+});
+
+// Слайд «Что дальше»: анимация телефонов идёт, только пока слайд на экране
+document.querySelectorAll(".pz").forEach((el) => {
+  if (!("IntersectionObserver" in window)) { el.classList.add("is-playing"); return; }
+  new IntersectionObserver((es) => el.classList.toggle("is-playing", es[0].isIntersecting), { threshold: 0.2 }).observe(el);
 });
 
 // Лента слайдов: драг мышью с инерцией, на тач-экранах родной скролл
