@@ -278,6 +278,9 @@ section[id] { scroll-margin-top: 96px; }
 .shots.rail.is-drag * { pointer-events: none; }
 .shots.rail:focus-visible { outline: 2px solid #3df5af; outline-offset: -2px; }
 .rail .slide { flex: 0 0 auto; width: min(760px, 86vw); height: auto; border-radius: 24px; }
+/* на телефонах свои вертикальные слайды 9:16 (Figma 1280:14406, 1280:14981) */
+.rail .slide.is-m { display: none; }
+@media (max-width: 767.98px) { .rail .slide:not(.is-m) { display: none; } .rail .slide.is-m { display: block; width: min(78vw, calc((100svh - 160px) * 9 / 16)); } .shots.rail.slides { padding-inline: calc((100vw - min(78vw, calc((100svh - 160px) * 9 / 16))) / 2); scroll-padding-inline: 0; } }
 @media (max-width: 767.98px) { .shots.rail { gap: 12px; scroll-snap-type: x mandatory; } .rail .slide { border-radius: 16px; scroll-snap-align: center; } }
 
 /* Обложка «До → После»: светлая и тёмная тема одной картинкой, как витрина специальностей в кейсе витрины.
@@ -441,7 +444,9 @@ section[id] { scroll-margin-top: 96px; }
   <figure class="rail-fig">
     <div class="shots rail slides" data-rail tabindex="0" role="group" aria-label="Два слайда с результатами тестов, лента листается вбок">
       <img class="slide" src="img/tests-pathway.webp" srcset="img/tests-pathway-1x.webp 960w, img/tests-pathway.webp 1920w" sizes="(max-width: 767.98px) 86vw, 760px" width="1920" height="1200" loading="lazy" decoding="async" draggable="false" alt="Pathway в цифрах: 23 отчёта, 980 анкет, 2 итерации. Вокруг тепловые карты кликов по прототипам, таблицы времени заданий и график среднего времени онлайн-консультации">
+      <img class="slide is-m" src="img/tests-pathway-m.webp" srcset="img/tests-pathway-m-1x.webp 360w, img/tests-pathway-m.webp 720w" sizes="(max-width: 767.98px) 78vw, 1px" width="720" height="1280" loading="lazy" decoding="async" draggable="false" alt="Pathway в цифрах: 23 отчёта, 980 анкет, 2 итерации. Вокруг тепловые карты кликов по прототипам, таблицы времени заданий и график среднего времени онлайн-консультации">
       <img class="slide" src="img/tests-numbers.webp" srcset="img/tests-numbers-1x.webp 960w, img/tests-numbers.webp 1920w" sizes="(max-width: 767.98px) 86vw, 760px" width="1920" height="1200" loading="lazy" decoding="async" draggable="false" alt="Запись к врачу: среднее время 40,31 с на прежнем экране и 8,91 с в варианте «Острова», в 4,5 раза быстрее. Куда можно записаться до и после показа расширенных категорий: лечение кариеса 44→70%, ферритин 48→67%, психолог 60→76%, рентген 53→66%">
+      <img class="slide is-m" src="img/tests-numbers-m.webp" srcset="img/tests-numbers-m-1x.webp 360w, img/tests-numbers-m.webp 720w" sizes="(max-width: 767.98px) 78vw, 1px" width="720" height="1280" loading="lazy" decoding="async" draggable="false" alt="Запись к врачу: среднее время 40,31 с на прежнем экране и 8,91 с в варианте «Острова», в 4,5 раза быстрее. Куда можно записаться до и после показа расширенных категорий: лечение кариеса 44→70%, ферритин 48→67%, психолог 60→76%, рентген 53→66%">
     </div>
   </figure>
 
