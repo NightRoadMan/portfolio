@@ -266,6 +266,20 @@ section[id] { scroll-margin-top: 96px; }
 }
 @media (prefers-reduced-motion: reduce) { .cc, .shots .cc img { transition: none; } .cc.is-tilt { transform: none; } .cc.is-tilt img { translate: none; } }
 
+/* Слайды с тестами: лента на всю ширину окна, листается драгом мышью и пальцем, без параллакса */
+.rail-fig { margin-inline: calc(var(--pad) * -1); }
+.shots.rail {
+  display: flex; gap: 16px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+  padding-inline: max(var(--pad), calc((100vw - 760px) / 2)); scroll-padding-inline: max(var(--pad), calc((100vw - 760px) / 2));
+  cursor: grab;
+}
+.shots.rail::-webkit-scrollbar { display: none; }
+.shots.rail.is-drag { cursor: grabbing; user-select: none; -webkit-user-select: none; }
+.shots.rail.is-drag * { pointer-events: none; }
+.shots.rail:focus-visible { outline: 2px solid #3df5af; outline-offset: -2px; }
+.rail .slide { flex: 0 0 auto; width: min(760px, 86vw); height: auto; border-radius: 24px; }
+@media (max-width: 767.98px) { .shots.rail { gap: 12px; scroll-snap-type: x mandatory; } .rail .slide { border-radius: 16px; scroll-snap-align: center; } }
+
 /* Обложка «До → После»: светлая и тёмная тема одной картинкой, как витрина специальностей в кейсе витрины.
    Тёмный слой обрезан по --pos, шторку тянут мышью или пальцем (вертикальный скролл на телефоне не перехватывается), с клавиатуры стрелками.
    С мышью наклоняется вся обложка, а телефоны сдвигаются на своей глубине. Фон с полосой и надписи «До/После» стоят на месте. */
@@ -422,6 +436,16 @@ section[id] { scroll-margin-top: 96px; }
     <p>Выяснилось и&nbsp;другое: когда разделы понятны, к&nbsp;поиску почти не&nbsp;прибегают, а&nbsp;просмотренных врачей ищут на&nbsp;главной, а&nbsp;не&nbsp;в&nbsp;истории поиска. Это&nbsp;стало основой следующей итерации.</p>
     <h3>Результат тестов</h3>
     <p>В&nbsp;лучших вариантах задание «записаться к&nbsp;врачу» занимало в&nbsp;4,5&nbsp;раза меньше времени, чем&nbsp;на&nbsp;текущем экране, а&nbsp;поиск онлайн-консультации&nbsp;— втрое меньше. Доля участников, которые понимали, что&nbsp;через приложение можно записаться на&nbsp;лечение кариеса, выросла с&nbsp;44%&nbsp;до&nbsp;70%, на&nbsp;анализ крови&nbsp;— с&nbsp;48%&nbsp;до&nbsp;67%.</p>
+  </section>
+
+  <figure class="rail-fig">
+    <div class="shots rail slides" data-rail tabindex="0" role="group" aria-label="Два слайда с результатами тестов, лента листается вбок">
+      <img class="slide" src="img/tests-pathway.webp" srcset="img/tests-pathway-1x.webp 960w, img/tests-pathway.webp 1920w" sizes="(max-width: 767.98px) 86vw, 760px" width="1920" height="1200" loading="lazy" decoding="async" draggable="false" alt="Pathway в цифрах: 23 отчёта, 980 анкет, 2 итерации. Вокруг тепловые карты кликов по прототипам, таблицы времени заданий и график среднего времени онлайн-консультации">
+      <img class="slide" src="img/tests-numbers.webp" srcset="img/tests-numbers-1x.webp 960w, img/tests-numbers.webp 1920w" sizes="(max-width: 767.98px) 86vw, 760px" width="1920" height="1200" loading="lazy" decoding="async" draggable="false" alt="Запись к врачу: среднее время 40,31 с на прежнем экране и 8,91 с в варианте «Острова», в 4,5 раза быстрее. Куда можно записаться до и после показа расширенных категорий: лечение кариеса 44→70%, ферритин 48→67%, психолог 60→76%, рентген 53→66%">
+    </div>
+  </figure>
+
+  <section class="col cont">
     <h3>Что я&nbsp;сделал бы&nbsp;иначе</h3>
     <p>В&nbsp;первой итерации я&nbsp;дал участникам интерактивные прототипы даже для&nbsp;простых вопросов «куда бы&nbsp;вы&nbsp;нажали». Каждый грузился 10–20&nbsp;секунд, и&nbsp;до&nbsp;конца анкеты дошли меньше 40%&nbsp;участников. Для таких вопросов хватило бы&nbsp;картинки. Во&nbsp;второй итерации мы&nbsp;это&nbsp;учли.</p>
     <p>Сейчас же&nbsp;все прототипы собираем сразу в&nbsp;коде, что&nbsp;сокращает время на&nbsp;создание прототипа. Это&nbsp;позволяет поддерживать более гибкие сценарии, при&nbsp;этом не&nbsp;теряя в&nbsp;информативности метрик (тепловые карты, скорость прохождения, клики мимо).</p>
@@ -665,6 +689,40 @@ document.querySelectorAll("[data-tilt]").forEach((el) => {
     if (!raf) raf = requestAnimationFrame(step);
   });
   el.addEventListener("pointerleave", () => el.classList.remove("is-tilt"));
+});
+
+// Лента слайдов: драг мышью с инерцией, на тач-экранах родной скролл
+document.querySelectorAll("[data-rail]").forEach((rail) => {
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let down = false, moved = false, sx = 0, sl = 0, lx = 0, lt = 0, v = 0, glide = 0;
+  rail.addEventListener("pointerdown", (e) => {
+    if (e.pointerType !== "mouse" || e.button !== 0) return;
+    cancelAnimationFrame(glide); down = true; moved = false; sx = lx = e.clientX; sl = rail.scrollLeft; lt = performance.now(); v = 0;
+  });
+  rail.addEventListener("pointermove", (e) => {
+    if (!down) return;
+    const dx = e.clientX - sx;
+    if (!moved && Math.abs(dx) > 4) { moved = true; rail.classList.add("is-drag"); rail.setPointerCapture(e.pointerId); }
+    if (!moved) return;
+    const now = performance.now(), dt = Math.max(1, now - lt);
+    v = 0.8 * ((lx - e.clientX) / dt) + 0.2 * v; lx = e.clientX; lt = now;
+    rail.scrollLeft = sl - dx;
+  });
+  const end = () => {
+    if (!down) return; down = false;
+    if (!moved) return;
+    rail.classList.remove("is-drag");
+    if (reduce.matches) return;
+    let last = performance.now();
+    const go = (t) => { const dt = t - last; last = t; rail.scrollLeft += v * dt; v *= Math.pow(0.94, dt / 16); if (Math.abs(v) > 0.02) glide = requestAnimationFrame(go); };
+    glide = requestAnimationFrame(go);
+  };
+  rail.addEventListener("pointerup", end); rail.addEventListener("pointercancel", end);
+  rail.addEventListener("click", (e) => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+  // оглавление справа прячется, пока лента в середине экрана: она идёт до края окна
+  const toc = document.querySelector(".toc");
+  if (toc && "IntersectionObserver" in window) new IntersectionObserver((es) => toc.classList.toggle("is-under-rail", es[0].isIntersecting), { rootMargin: "-20% 0px -20% 0px" }).observe(rail);
+  rail.addEventListener("dragstart", (e) => e.preventDefault());
 });
 </script>
 </body>
