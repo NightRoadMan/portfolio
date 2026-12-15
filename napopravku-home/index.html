@@ -278,13 +278,15 @@ section[id] { scroll-margin-top: 96px; }
 }
 .sp-stack { position: absolute; inset: 0; }
 .sp-stack.is-dark { clip-path: inset(0 0 0 var(--pos)); }
+/* светлый слой режем по шторке, чтобы при наклоне его край не просвечивал по скруглению тёмной стороны */
+.sp-stack.is-light { clip-path: inset(0 calc(100% - var(--pos)) 0 0); }
 .sp-bg { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* телефоны вырезаны из кадра 1200×750 вместе со всей тенью: x 100/700, y 10, 440×740 */
 .sp-phone { position: absolute; top: 1.3333%; width: 36.6667%; height: auto; transition: translate 500ms var(--ease); }
 .sp-phone.is-before { left: 8.3333%; --d: 14; }
 .sp-phone.is-after { left: 58.3333%; --d: 22; }
 /* «Выбранный вариант»: телефон и три блока, вырезаны из кадра 2400×1500 вместе с тенью; позиции и глубина в style */
-.sp.is-menu { aspect-ratio: 594 / 568; max-width: 640px; margin-inline: auto; background: #fff; }
+.sp.is-menu { aspect-ratio: 594 / 568; max-width: 640px; margin-inline: auto; background: linear-gradient(90deg, #fff var(--pos), #1a1a1a var(--pos)); }
 .sp-el { position: absolute; height: auto; transition: translate 500ms var(--ease); }
 .sp-bar { position: absolute; z-index: 3; top: 0; bottom: 0; left: var(--pos); width: 0; pointer-events: none; }
 .sp-bar::before {
