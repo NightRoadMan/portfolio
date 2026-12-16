@@ -749,7 +749,7 @@ a { color: inherit; text-decoration: none; }
     padding: var(--s-8) var(--gutter);
   }
   /* intro island: heading and bio, the brain card continues it below (so no bottom corners here) */
-  .intro { min-height: 0; gap: var(--s-6); padding: var(--s-6) var(--s-6) 1px; border-radius: var(--island-r) var(--island-r) 0 0; }
+  .intro { min-height: 0; gap: var(--s-6); padding: var(--s-6) var(--s-6) calc(1px + var(--s-8)); border-radius: var(--island-r) var(--island-r) 0 0; }  /* +32px under the bio: air before the MRI note and the brain */
   /* phones (Figma «H1» 7:375): the star on its own row above the two lines, twice the Figma size (136px) */
   .h1-l1 { display: grid; grid-template-columns: auto auto; justify-content: start; column-gap: 0.3em; }
   /* «Продуктовый дизайнер» never wraps and is ~14.1em wide: below ~386px it would push the page wider than the screen,
