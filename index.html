@@ -650,6 +650,7 @@ a { color: inherit; text-decoration: none; }
     display: block; position: fixed; z-index: 30; left: 50%; top: calc(var(--safe-t) + 12px);
     width: var(--bubble-d); height: var(--bubble-d); margin-left: calc(var(--bubble-d) / -2);
     border-radius: 50%; overflow: hidden; cursor: pointer; -webkit-tap-highlight-color: transparent; transform-origin: 50% 0;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;  /* a drag or long press turns the brain, never selects it */
     transform: translateY(calc(-100% - var(--safe-t) - 24px)) scale(.7); opacity: 0; visibility: hidden;
     transition: transform 320ms cubic-bezier(.5, 0, .75, 0), opacity 160ms linear 160ms, visibility 0s 320ms, scale 220ms var(--ease);
   }
