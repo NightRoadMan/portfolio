@@ -660,7 +660,7 @@ a { color: inherit; text-decoration: none; }
   /* no ring: a very light tint + blur under the brain, on its own layer so it can fade in after the popup closes */
   .brain-bubble::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: rgb(5 8 7 / .2); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); transition: opacity 280ms var(--ease); }
   .brain-bubble.is-popped::before, .brain-bubble.is-landing::before { opacity: 0; transition: none; }
-  .brain-bubble.is-touch { scale: calc(175 / 150); }  /* under the finger the bubble grows to 175px; it grows downwards (origin at its top), so it never goes off the top edge */
+  .brain-bubble.is-touch { scale: 1.1667; }  /* under the finger the bubble grows to 175px; it grows downwards (origin at its top), so it never goes off the top edge */
   .brain-bubble #brain-mini { --brain-dpr: 1.5; }  /* the small bubble needs fewer pixels: less battery */
   .brain-bubble.is-popped { visibility: hidden; transition: none; }  /* while the popup is open its brain is in the popup */
   .brain-bubble, .brain-bubble #brain-mini, .brain-bubble #brain-mini .bh-stage { pointer-events: auto; touch-action: none; }  /* any drag turns the bubble brain (with pan-y the browser took every drag that started a little vertical and cancelled the turn), a tap opens the popup */
