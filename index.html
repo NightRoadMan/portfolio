@@ -634,7 +634,7 @@ a { color: inherit; text-decoration: none; }
   /* the brain lives at the bottom of the intro island (Figma «Mobile — 390»), big, and scrolls away with it.
      Once that card is off the screen, a second brain flies in from the top in a small translucent bubble (top centre);
      tapping the bubble opens the brain full width in a popup. The timeline is a vertical ruler fixed at the right edge. */
-  :root { --safe-t: env(safe-area-inset-top, 0px); --card-pt: 24px; --card-pb: 40px; --brain-slot: calc(76.5vw - 48px);  /* brain area = 76.5vw, so the brain spans ~70% of the screen width; pb 40 = 16px more air under it */ --bubble-d: 134px; }  /* 112 × 1.2: the bubble brain 20% bigger */
+  :root { --safe-t: env(safe-area-inset-top, 0px); --card-pt: 24px; --card-pb: 40px; --brain-slot: calc(76.5vw - 48px);  /* brain area = 76.5vw, so the brain spans ~70% of the screen width; pb 40 = 16px more air under it */ --bubble-d: 180px; }  /* Артем: 180px */
   .brain-col {
     position: relative; z-index: 2; inset: auto; width: auto;
     height: calc(var(--card-pt) + var(--brain-slot) + var(--card-pb));
@@ -649,7 +649,7 @@ a { color: inherit; text-decoration: none; }
   .brain-bubble {
     display: block; position: fixed; z-index: 30; left: 50%; top: calc(var(--safe-t) + 12px);
     width: var(--bubble-d); height: var(--bubble-d); margin-left: calc(var(--bubble-d) / -2);
-    border-radius: 50%; overflow: hidden; cursor: pointer; -webkit-tap-highlight-color: transparent;
+    border-radius: 50%; overflow: hidden; cursor: pointer; -webkit-tap-highlight-color: transparent; transform-origin: 50% 0;
     transform: translateY(calc(-100% - var(--safe-t) - 24px)) scale(.7); opacity: 0; visibility: hidden;
     transition: transform 320ms cubic-bezier(.5, 0, .75, 0), opacity 160ms linear 160ms, visibility 0s 320ms, scale 220ms var(--ease);
   }
@@ -660,7 +660,7 @@ a { color: inherit; text-decoration: none; }
   /* no ring: a very light tint + blur under the brain, on its own layer so it can fade in after the popup closes */
   .brain-bubble::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: rgb(5 8 7 / .2); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); transition: opacity 280ms var(--ease); }
   .brain-bubble.is-popped::before, .brain-bubble.is-landing::before { opacity: 0; transition: none; }
-  .brain-bubble.is-touch { scale: 1.1; }  /* under the finger the bubble grows a little more */
+  .brain-bubble.is-touch { scale: 1.25; }  /* under the finger the bubble grows by 25%; it grows downwards (origin at its top), so it never goes off the top edge */
   .brain-bubble #brain-mini { --brain-dpr: 1.5; }  /* the small bubble needs fewer pixels: less battery */
   .brain-bubble.is-popped { visibility: hidden; transition: none; }  /* while the popup is open its brain is in the popup */
   .brain-bubble, .brain-bubble #brain-mini, .brain-bubble #brain-mini .bh-stage { pointer-events: auto; touch-action: none; }  /* any drag turns the bubble brain (with pan-y the browser took every drag that started a little vertical and cancelled the turn), a tap opens the popup */
