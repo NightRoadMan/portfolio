@@ -634,7 +634,7 @@ a { color: inherit; text-decoration: none; }
   /* the brain lives at the bottom of the intro island (Figma «Mobile — 390»), big, and scrolls away with it.
      Once that card is off the screen, a second brain flies in from the top in a small translucent bubble (top centre);
      tapping the bubble opens the brain full width in a popup. The timeline is a vertical ruler fixed at the right edge. */
-  :root { --safe-t: env(safe-area-inset-top, 0px); --card-pt: 24px; --card-pb: 40px; --brain-slot: calc(76.5vw - 48px);  /* brain area = 76.5vw, so the brain spans ~70% of the screen width; pb 40 = 16px more air under it */ --bubble-d: 112px; }
+  :root { --safe-t: env(safe-area-inset-top, 0px); --card-pt: 24px; --card-pb: 40px; --brain-slot: calc(76.5vw - 48px);  /* brain area = 76.5vw, so the brain spans ~70% of the screen width; pb 40 = 16px more air under it */ --bubble-d: 134px; }  /* 112 × 1.2: the bubble brain 20% bigger */
   .brain-col {
     position: relative; z-index: 2; inset: auto; width: auto;
     height: calc(var(--card-pt) + var(--brain-slot) + var(--card-pb));
@@ -651,20 +651,19 @@ a { color: inherit; text-decoration: none; }
     width: var(--bubble-d); height: var(--bubble-d); margin-left: calc(var(--bubble-d) / -2);
     border-radius: 50%; overflow: hidden; cursor: pointer; -webkit-tap-highlight-color: transparent;
     transform: translateY(calc(-100% - var(--safe-t) - 24px)) scale(.7); opacity: 0; visibility: hidden;
-    transition: transform 320ms cubic-bezier(.5, 0, .75, 0), opacity 160ms linear 160ms, visibility 0s 320ms;
+    transition: transform 320ms cubic-bezier(.5, 0, .75, 0), opacity 160ms linear 160ms, visibility 0s 320ms, scale 220ms var(--ease);
   }
   .brain-bubble.is-on {
     transform: none; opacity: 1; visibility: visible;
-    transition: transform 640ms cubic-bezier(.3, 1.4, .55, 1), opacity 120ms linear, visibility 0s;
+    transition: transform 640ms cubic-bezier(.3, 1.4, .55, 1), opacity 120ms linear, visibility 0s, scale 220ms var(--ease);
   }
   /* no ring: a very light tint + blur under the brain, on its own layer so it can fade in after the popup closes */
   .brain-bubble::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: rgb(5 8 7 / .2); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); transition: opacity 280ms var(--ease); }
   .brain-bubble.is-popped::before, .brain-bubble.is-landing::before { opacity: 0; transition: none; }
-  .brain-bubble:active { scale: .96; }
-  .brain-bubble.is-drag:active { scale: 1; }
+  .brain-bubble.is-touch { scale: 1.1; }  /* under the finger the bubble grows a little more */
   .brain-bubble #brain-mini { --brain-dpr: 1.5; }  /* the small bubble needs fewer pixels: less battery */
   .brain-bubble.is-popped { visibility: hidden; transition: none; }  /* while the popup is open its brain is in the popup */
-  .brain-bubble #brain-mini, .brain-bubble #brain-mini .bh-stage { pointer-events: auto; touch-action: pan-y; }  /* a sideways drag turns the bubble brain, a vertical swipe still scrolls, a tap opens the popup */
+  .brain-bubble, .brain-bubble #brain-mini, .brain-bubble #brain-mini .bh-stage { pointer-events: auto; touch-action: none; }  /* any drag turns the bubble brain (with pan-y the browser took every drag that started a little vertical and cancelled the turn), a tap opens the popup */
   .brain-bubble:focus-visible { outline: 2px solid var(--accent, #3df5af); outline-offset: 3px; }
   #brain-mini { position: absolute; inset: 0; pointer-events: none; --brain-fit: 1.3; --brain-offset-x: 0; --brain-offset-y: 0; --brain-glow: 0.5; --brain-drag: 1.3; --brain-spin: 1.3; --bh-mono: var(--font-sans); }
   #brain-mini * { pointer-events: none; }
@@ -709,6 +708,7 @@ a { color: inherit; text-decoration: none; }
   html.is-pop { overflow: hidden; }
   @media (prefers-reduced-motion: reduce) {
     .brain-bubble, .brain-bubble.is-on { transform: none; transition: opacity 160ms linear, visibility 0s; }
+    .brain-bubble.is-touch { scale: 1; }
     .brain-pop-stage { transition: none; scale: 1; }
   }
   @media (max-width: 359.98px) { .brain-note { display: none; } }
@@ -1593,17 +1593,17 @@ a { color: inherit; text-decoration: none; }
 
   // the bubble: a drag turns the brain, only a short still tap opens the popup
   let btap = null;
-  bubble.addEventListener("pointerdown", (e) => { btap = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), moved: false }; bubble.classList.remove("is-drag"); }, true);
+  bubble.addEventListener("pointerdown", (e) => { btap = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), moved: false }; bubble.classList.remove("is-drag"); if (e.pointerType !== "mouse") bubble.classList.add("is-touch"); }, true);
   bubble.addEventListener("pointermove", (e) => {
     if (btap && e.pointerId === btap.id && !btap.moved && Math.hypot(e.clientX - btap.x, e.clientY - btap.y) >= 8) { btap.moved = true; bubble.classList.add("is-drag"); }
   }, true);
   bubble.addEventListener("pointerup", (e) => {
     if (!btap || e.pointerId !== btap.id) return;
     const ok = !btap.moved && Math.hypot(e.clientX - btap.x, e.clientY - btap.y) < 8 && performance.now() - btap.t < 400;
-    btap = null; bubble.classList.remove("is-drag");
+    btap = null; bubble.classList.remove("is-drag", "is-touch");
     if (ok) openPop();
   }, true);
-  bubble.addEventListener("pointercancel", () => { btap = null; bubble.classList.remove("is-drag"); }, true);
+  bubble.addEventListener("pointercancel", () => { btap = null; bubble.classList.remove("is-drag", "is-touch"); }, true);
   // a tap on the page brain opens the same popup (a drag still turns it, a vertical swipe still scrolls).
   // Phones: anywhere on the card. Desktop: a click on the brain itself, not on the empty canvas around it or the scale.
   let tap = null;
