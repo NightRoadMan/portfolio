@@ -425,9 +425,6 @@ figure { margin-block: 48px; }
 /* Лента анимаций покупки: на всю ширину окна (телефоны не обрезаются колонкой), листается драгом мышью и пальцем.
    Параллакс: телефон смещается внутри карточки по положению карточки в окне (по горизонтали и вертикали). */
 .rail-fig { margin-inline: calc(var(--pad) * -1); }
-/* захват скролла: фигура вытянута по высоте на длину ленты, лента прилипает к середине экрана */
-.rail-fig.is-pin > .shots.rail { position: sticky; scroll-snap-type: none; }
-
 .shots.rail {
   --rail-pad: max(var(--pad), calc(50% - var(--wide) / 2));
   display: flex; gap: 24px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
@@ -1033,43 +1030,6 @@ document.querySelectorAll("[data-wall]").forEach((w) => {
     if (!traf) traf = requestAnimationFrame(step);
   });
   w.addEventListener("pointerleave", () => { w.classList.remove("is-tilt"); tx = ty = 0; if (!traf) traf = requestAnimationFrame(step); });
-});
-
-// Захват скролла лентой: пока лента на экране, вертикальный скролл листает её вбок, у краёв ленты страница едет дальше.
-// Фигура вытягивается на длину ленты, лента внутри прилипает к середине экрана. Драг и свайп двигают страницу вместе с лентой.
-document.querySelectorAll("[data-rail]").forEach((rail) => {
-  const fig = rail.closest(".rail-fig");
-  if (!fig) return;
-  let extra = 0, start = 0, top = 0, setLeft = -1, setY = -1;
-  const measure = () => {
-    fig.style.height = ""; fig.classList.remove("is-pin");
-    extra = rail.scrollWidth - rail.clientWidth;
-    if (extra < 8) { extra = 0; return; }
-    const h = rail.offsetHeight;
-    top = Math.max(0, (innerHeight - h) / 2);
-    fig.classList.add("is-pin");
-    rail.style.top = top + "px";
-    fig.style.height = h + extra + "px";
-    start = fig.getBoundingClientRect().top + scrollY - top;
-    sync();
-  };
-  const sync = () => {
-    if (!extra) return;
-    const p = Math.max(0, Math.min(extra, scrollY - start));
-    if (Math.abs(rail.scrollLeft - p) < 0.5) return;
-    setLeft = p; rail.scrollLeft = p;
-  };
-  addEventListener("scroll", () => { if (Math.abs(scrollY - setY) < 1) return; sync(); }, { passive: true });
-  rail.addEventListener("scroll", () => {
-    if (!extra || Math.abs(rail.scrollLeft - setLeft) < 1) return;  // это мы сами подвинули ленту
-    const y = start + rail.scrollLeft;
-    if (scrollY < start - 2 || scrollY > start + extra + 2) return;  // лента не прилипла: драг только листает её
-    setY = y; scrollTo({ top: y, behavior: "instant" });
-  }, { passive: true });
-  addEventListener("resize", measure);
-  addEventListener("load", measure);
-  if ("ResizeObserver" in window) new ResizeObserver(measure).observe(rail);
-  measure();
 });
 </script>
 </body>
