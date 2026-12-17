@@ -201,6 +201,107 @@ figure { margin-block: 48px; }
 }
 @media (prefers-reduced-motion: reduce) { .hc, .hc-g, .hc .hc-px { transition: none; } .hc.is-tilt { transform: none; } .hc.is-tilt .hc-g, .hc.is-tilt .hc-px { translate: none; } .hc-feed, .hm-feed { animation: none; } }
 
+/* Блок «Горящие цены»: светлая и тёмная тема одной картинкой, шторку тянут мышью или пальцем, с клавиатуры стрелками (как в кейсе главной).
+   Фон и объекты (слот, плашка, ценник) общие для обеих тем, под шторкой меняются только телефоны. Кадр 1200×750 (--u), на узком экране 600×750 (--m).
+   В левом телефоне лента сдвигается на одну карточку, в правом до конца, потом обе возвращаются: 10 с по кругу, пока блок на экране.
+   С мышью наклоняется вся картинка, телефоны и объекты сдвигаются на своей глубине. */
+.spx { perspective: 1200px; }
+.sp {
+  --pos: 50%; --ease: cubic-bezier(0.2, 0, 0, 1);
+  position: relative; aspect-ratio: 1200 / 750; overflow: hidden; border-radius: 16px; background: #0a0a0a; container-type: inline-size;
+  outline: 1px solid oklch(1 0 0 / 0.1); outline-offset: -1px;
+  touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: ew-resize;
+  transition: transform 500ms var(--ease), box-shadow 500ms var(--ease);
+}
+.sp-stack { position: absolute; inset: 0; }
+.sp-stack.is-dark { clip-path: inset(0 0 0 var(--pos)); }
+.sp-stack.is-light { clip-path: inset(0 calc(100% - var(--pos)) 0 0); }
+.sp-bar { position: absolute; z-index: 3; top: 0; bottom: 0; left: var(--pos); width: 0; pointer-events: none; }
+.sp-bar::before {
+  content: ""; position: absolute; top: 0; bottom: 0; left: -1px; width: 2px;
+  background: rgba(255, 255, 255, .9); box-shadow: 0 0 0 .5px rgba(0, 0, 0, .12), 0 0 12px rgba(0, 0, 0, .18);
+}
+.sp-knob {
+  position: absolute; top: 50%; left: 0; display: flex; align-items: center; justify-content: center; gap: 2px;
+  width: 52px; height: 52px; border-radius: 999px; color: #ececec;
+  background: rgba(24, 26, 25, .56);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), inset 0 0 0 1px rgba(255, 255, 255, .1), 0 8px 24px rgba(0, 0, 0, .18);
+  translate: -50% -50%; scale: 1; transition: scale .5s cubic-bezier(0.34, 1.55, 0.5, 1);
+}
+.sp-knob svg { width: 16px; height: 16px; flex: none; }
+.sp.is-drag .sp-knob { scale: 1.05; transition-duration: .16s; transition-timing-function: cubic-bezier(0.2, 0, 0.2, 1); }
+.sp-range { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
+.sp:has(.sp-range:focus-visible) .sp-knob { outline: 2px solid #3df5af; outline-offset: 4px; }
+.sp.is-hint .sp-bar { transition: left 700ms var(--ease); }
+.sp.is-hint .sp-stack.is-dark, .sp.is-hint .sp-stack.is-light { transition: clip-path 700ms var(--ease); }
+.hs-l { position: absolute; inset: 0; --u: calc(100cqw / 1200); --m: calc(100cqw / 600); }
+.hs-mb { display: none; }
+.hs img { position: absolute; display: block; max-width: none; height: auto; border-radius: 0; outline: 0; }
+.hs .hs-bg, .hs .hs-full { inset: 0; width: 100%; height: 100%; }
+.hs .hs-objs { left: calc(var(--u) * 18.5); top: calc(var(--u) * 54.5); width: calc(var(--u) * 480.5); --d: 18; transition: translate 500ms var(--ease); }
+.hs-g { position: absolute; inset: 0; transition: translate 500ms var(--ease); }
+.hs-g.is-1 { --d: 10; } .hs-g.is-2 { --d: 14; }
+.hs .hs-g.is-1 .hs-phone { left: calc(var(--u) * 462); top: calc(var(--u) * 36); width: calc(var(--u) * 378); }
+.hs .hs-g.is-2 .hs-phone { left: calc(var(--u) * 806.5); top: calc(var(--u) * 19.5); width: calc(var(--u) * 360.5); }
+.hs-scr { position: absolute; overflow: hidden; width: calc(var(--u) * 291.5); height: calc(var(--u) * 634.5); }
+.hs-g.is-1 .hs-scr { left: calc(var(--u) * 505); top: calc(var(--u) * 85); border-radius: calc(var(--u) * 29); }
+.hs-g.is-2 .hs-scr { left: calc(var(--u) * 848.5); top: calc(var(--u) * 32); border-radius: calc(var(--u) * 23.2); }
+.hs .hs-scr img, .hs .hs-mscr img { left: 0; top: 0; width: 100%; }
+.hs .hs-g.is-1 .hs-feed { top: calc(var(--u) * 117.5); }
+.hs .hs-g.is-2 .hs-feed { top: calc(var(--u) * 77); }
+.hs-home { position: absolute; border-radius: 99px; background: #0d0d0d; }
+.is-dark .hs-home { background: #fff; }
+.hs-scr .hs-home { left: calc(var(--u) * 97.3); top: calc(var(--u) * 624.5); width: calc(var(--u) * 97.2); height: calc(var(--u) * 3.6); }
+.hs-mscr { position: absolute; overflow: hidden; top: calc(var(--m) * 212.5); width: calc(var(--m) * 234.34); height: calc(var(--m) * 510); }
+.hs-mscr.is-1 { left: calc(var(--m) * 44); border-radius: calc(var(--m) * 23.3); }
+.hs-mscr.is-2 { left: calc(var(--m) * 322); border-radius: calc(var(--m) * 18.65); }
+.hs .hs-mscr.is-1 .hs-feed { top: calc(var(--m) * 94.5); }
+.hs .hs-mscr.is-2 .hs-feed { top: calc(var(--m) * 62); }
+.hs-mscr .hs-home { left: calc(var(--m) * 77.8); top: calc(var(--m) * 501.6); width: calc(var(--m) * 78.1); height: calc(var(--m) * 2.9); }
+.hs .hs-feed { will-change: transform; animation: 10s linear infinite paused; }
+.hs .is-1 .hs-feed { animation-name: hs-1; } .hs .hs-g.is-2 .hs-feed { animation-name: hs-2; }
+.hs .hs-mscr.is-1 .hs-feed { animation-name: hs-m1; } .hs .hs-mscr.is-2 .hs-feed { animation-name: hs-m2; }
+.hs.is-playing .hs-feed { animation-play-state: running; }
+@keyframes hs-1 {
+  0%, 5% { transform: translateY(0); animation-timing-function: cubic-bezier(.3,0,.1,1); }
+  16%, 62% { transform: translateY(-48.754%); animation-timing-function: cubic-bezier(.5,0,.2,1); }
+  73%, 100% { transform: translateY(0); }
+}
+@keyframes hs-2 {
+  0%, 24% { transform: translateY(0); animation-timing-function: cubic-bezier(.3,0,.1,1); }
+  35%, 70% { transform: translateY(-29.817%); animation-timing-function: cubic-bezier(.5,0,.2,1); }
+  81%, 100% { transform: translateY(0); }
+}
+@keyframes hs-m1 {
+  0%, 5% { transform: translateY(0); animation-timing-function: cubic-bezier(.3,0,.1,1); }
+  16%, 62% { transform: translateY(-48.733%); animation-timing-function: cubic-bezier(.5,0,.2,1); }
+  73%, 100% { transform: translateY(0); }
+}
+@keyframes hs-m2 {
+  0%, 24% { transform: translateY(0); animation-timing-function: cubic-bezier(.3,0,.1,1); }
+  35%, 70% { transform: translateY(-29.78%); animation-timing-function: cubic-bezier(.5,0,.2,1); }
+  81%, 100% { transform: translateY(0); }
+}
+@media (hover: hover) and (pointer: fine) and (min-width: 768px) {
+  .sp.is-tilt { transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(1.02); box-shadow: 0 30px 60px rgb(0 0 0 / .45); transition-duration: 120ms; }
+  .sp.is-tilt .hs-objs { transition-duration: 120ms; translate: calc(var(--px, 0) * var(--d, 0) * 1px) calc(var(--py, 0) * var(--d, 0) * 1px); }
+  /* тень телефонов доходит до низа кадра: вверх не сдвигаем */
+  .sp.is-tilt .hs-g { transition-duration: 120ms; translate: calc(var(--px, 0) * var(--d, 0) * 1px) calc(max(var(--py, 0), 0) * var(--d, 0) * 1px); }
+}
+@media (max-width: 767.98px) {
+  .spx { margin-inline: calc(var(--pad) * -1 + 8px); }
+  .sp { aspect-ratio: 600 / 750; }
+  .sp-knob { width: 44px; height: 44px; }
+  .hs-dk { display: none; }
+  .hs-mb { display: block; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sp, .hs-g, .hs .hs-objs, .sp-knob, .sp.is-hint .sp-bar, .sp.is-hint .sp-stack.is-dark, .sp.is-hint .sp-stack.is-light { transition: none; }
+  .sp.is-tilt { transform: none; } .sp.is-tilt .hs-g, .sp.is-tilt .hs-objs { translate: none; }
+  .hs .hs-feed { animation: none; }
+}
+
 /* Пламя у заголовка «Горящие цены»: картинка с тенью, поля тени убраны отрицательными отступами, чтобы строка не росла */
 .h-flame { display: inline-block; vertical-align: -0.12em; width: 1.1em; height: auto; margin: -0.126em -0.175em -0.206em -0.03em; pointer-events: none; }
 </style>
@@ -277,12 +378,47 @@ figure { margin-block: 48px; }
     <p>Из&nbsp;цвета выросло правило для&nbsp;всех скидок: у&nbsp;цены всегда одна плашка, и&nbsp;её цвет говорит, чья скидка. Красная означает горящую цену, голубая&nbsp;— скидку НаПоправку. Если скидки суммируются, на&nbsp;красной плашке показываем общую скидку. Если скидки не&nbsp;суммируются, пациент видит только бо́льшую. На&nbsp;карте огонь стоит вместо знака рубля.</p>
   </section>
 
-  <figure class="col-wide">
-    <div class="shots x2-wide">
-      <div class="shot r-43"><span>01а · Сайт · 1600 × 1200</span></div>
-      <div class="shot r-tall"><span>01б · Приложение · 900 × 1600</span></div>
+  <figure class="col-wide spx">
+    <div class="sp hs" data-sp>
+      <div class="hs-l hs-dk"><img class="hs-bg" src="img/hot-bg.webp" srcset="img/hot-bg-1x.webp 1200w, img/hot-bg.webp 2400w" sizes="(max-width: 767.98px) 1px, calc(min(960px, 100vw - 48px) * 1)" width="2400" height="1500" alt="" loading="lazy" decoding="async"></div>
+      <div class="sp-stack is-light">
+        <div class="hs-l hs-dk">
+          <div class="hs-g is-1">
+            <img class="hs-phone" src="img/hot-l-phone1.webp" srcset="img/hot-l-phone1-1x.webp 378w, img/hot-l-phone1.webp 756w" sizes="(max-width: 767.98px) 1px, calc(min(960px, 100vw - 48px) * 0.315)" width="756" height="1428" alt="Светлая тема. Слева выдача врачей: у карточки врача красная плашка «−20% по горящей цене», цена 2 800 ₽ вместо 3 500 ₽ и окна в 15:00 и 15:30 с огнём. Справа страница врача: кнопка «Записаться», ближайшие окна с огнём и календарь записи, где дни со скидкой отмечены огнём" loading="lazy" decoding="async">
+            <div class="hs-scr"><img class="hs-feed" src="img/hot-l-feed1.webp" srcset="img/hot-l-feed1-1x.webp 292w, img/hot-l-feed1.webp 583w" sizes="(max-width: 767.98px) 1px, calc(min(960px, 100vw - 48px) * 0.243)" width="583" height="2095" alt="" loading="lazy" decoding="async"><img class="hs-top" src="img/hot-l-top1.webp" srcset="img/hot-l-top1-1x.webp 292w, img/hot-l-top1.webp 583w" sizes="(max-width: 767.98px) 1px, calc(min(960px, 100vw - 48px) * 0.243)" width="583" height="235" alt="" loading="lazy" decoding="async"><span class="hs-home"></span></div>
+          </div>
+          <div class="hs-g is-2">
+            <img class="hs-phone" src="img/hot-l-phone2.webp" srcset="img/hot-l-phone2-1x.webp 360w, img/hot-l-phone2.webp 721w" sizes="(max-width: 767.98px) 1px, calc(min(960px, 100vw - 48px) * 0.300)" width="721" height="1433" alt="" loading="lazy" decoding="async">
+            <div class="hs-scr"><img class="hs-feed" src="img/hot-l-feed2.webp" srcset="img/hot-l-feed2-1x.webp 292w, img/hot-l-feed2.webp 583w" sizes="(max-width: 767.98px) 1px, calc(min(960px, 100vw - 48px) * 0.243)" width="583" height="1589" alt="" loading="lazy" decoding="async"><img class="hs-top" src="img/hot-l-top2.webp" srcset="img/hot-l-top2-1x.webp 292w, img/hot-l-top2.webp 583w" sizes="(max-width: 767.98px) 1px, calc(min(960px, 100vw - 48px) * 0.243)" width="583" height="154" alt="" loading="lazy" decoding="async"><span class="hs-home"></span></div>
+          </div>
+        </div>
+        <div class="hs-l hs-mb">
+          <img class="hs-full" src="img/hot-ml-full.webp" srcset="img/hot-ml-full-1x.webp 600w, img/hot-ml-full.webp 1200w" sizes="(max-width: 767.98px) 100vw, 1px" width="1200" height="1500" alt="Светлая тема. Выдача врачей с красной плашкой горящей цены и окнами с огнём, рядом страница врача с календарём записи, где дни со скидкой отмечены огнём" loading="lazy" decoding="async">
+          <div class="hs-mscr is-1"><img class="hs-feed" src="img/hot-ml-feed1.webp" srcset="img/hot-ml-feed1-1x.webp 234w, img/hot-ml-feed1.webp 469w" sizes="(max-width: 767.98px) 40vw, 1px" width="469" height="1681" alt="" loading="lazy" decoding="async"><img class="hs-top" src="img/hot-ml-top1.webp" srcset="img/hot-ml-top1-1x.webp 234w, img/hot-ml-top1.webp 469w" sizes="(max-width: 767.98px) 40vw, 1px" width="469" height="189" alt="" loading="lazy" decoding="async"><span class="hs-home"></span></div>
+          <div class="hs-mscr is-2"><img class="hs-feed" src="img/hot-ml-feed2.webp" srcset="img/hot-ml-feed2-1x.webp 234w, img/hot-ml-feed2.webp 469w" sizes="(max-width: 767.98px) 40vw, 1px" width="469" height="1276" alt="" loading="lazy" decoding="async"><img class="hs-top" src="img/hot-ml-top2.webp" srcset="img/hot-ml-top2-1x.webp 234w, img/hot-ml-top2.webp 468w" sizes="(max-width: 767.98px) 40vw, 1px" width="468" height="124" alt="" loading="lazy" decoding="async"><span class="hs-home"></span></div>
+        </div>
+      </div>
+      <div class="sp-stack is-dark" aria-hidden="true">
+        <div class="hs-l hs-dk">
+          <div class="hs-g is-1">
+            <img class="hs-phone" src="img/hot-d-phone1.webp" srcset="img/hot-d-phone1-1x.webp 378w, img/hot-d-phone1.webp 756w" sizes="(max-width: 767.98px) 1px, calc(min(960px, 100vw - 48px) * 0.315)" width="756" height="1428" alt="" loading="lazy" decoding="async">
+            <div class="hs-scr"><img class="hs-feed" src="img/hot-d-feed1.webp" srcset="img/hot-d-feed1-1x.webp 292w, img/hot-d-feed1.webp 583w" sizes="(max-width: 767.98px) 1px, calc(min(960px, 100vw - 48px) * 0.243)" width="583" height="2095" alt="" loading="lazy" decoding="async"><img class="hs-top" src="img/hot-d-top1.webp" srcset="img/hot-d-top1-1x.webp 292w, img/hot-d-top1.webp 583w" sizes="(max-width: 767.98px) 1px, calc(min(960px, 100vw - 48px) * 0.243)" width="583" height="235" alt="" loading="lazy" decoding="async"><span class="hs-home"></span></div>
+          </div>
+          <div class="hs-g is-2">
+            <img class="hs-phone" src="img/hot-d-phone2.webp" srcset="img/hot-d-phone2-1x.webp 360w, img/hot-d-phone2.webp 721w" sizes="(max-width: 767.98px) 1px, calc(min(960px, 100vw - 48px) * 0.300)" width="721" height="1433" alt="" loading="lazy" decoding="async">
+            <div class="hs-scr"><img class="hs-feed" src="img/hot-d-feed2.webp" srcset="img/hot-d-feed2-1x.webp 292w, img/hot-d-feed2.webp 583w" sizes="(max-width: 767.98px) 1px, calc(min(960px, 100vw - 48px) * 0.243)" width="583" height="1589" alt="" loading="lazy" decoding="async"><img class="hs-top" src="img/hot-d-top2.webp" srcset="img/hot-d-top2-1x.webp 292w, img/hot-d-top2.webp 583w" sizes="(max-width: 767.98px) 1px, calc(min(960px, 100vw - 48px) * 0.243)" width="583" height="154" alt="" loading="lazy" decoding="async"><span class="hs-home"></span></div>
+          </div>
+        </div>
+        <div class="hs-l hs-mb">
+          <img class="hs-full" src="img/hot-md-full.webp" srcset="img/hot-md-full-1x.webp 600w, img/hot-md-full.webp 1200w" sizes="(max-width: 767.98px) 100vw, 1px" width="1200" height="1500" alt="" loading="lazy" decoding="async">
+          <div class="hs-mscr is-1"><img class="hs-feed" src="img/hot-md-feed1.webp" srcset="img/hot-md-feed1-1x.webp 234w, img/hot-md-feed1.webp 469w" sizes="(max-width: 767.98px) 40vw, 1px" width="469" height="1681" alt="" loading="lazy" decoding="async"><img class="hs-top" src="img/hot-md-top1.webp" srcset="img/hot-md-top1-1x.webp 234w, img/hot-md-top1.webp 469w" sizes="(max-width: 767.98px) 40vw, 1px" width="469" height="189" alt="" loading="lazy" decoding="async"><span class="hs-home"></span></div>
+          <div class="hs-mscr is-2"><img class="hs-feed" src="img/hot-md-feed2.webp" srcset="img/hot-md-feed2-1x.webp 234w, img/hot-md-feed2.webp 469w" sizes="(max-width: 767.98px) 40vw, 1px" width="469" height="1276" alt="" loading="lazy" decoding="async"><img class="hs-top" src="img/hot-md-top2.webp" srcset="img/hot-md-top2-1x.webp 234w, img/hot-md-top2.webp 468w" sizes="(max-width: 767.98px) 40vw, 1px" width="468" height="124" alt="" loading="lazy" decoding="async"><span class="hs-home"></span></div>
+        </div>
+      </div>
+      <div class="hs-l hs-dk"><img class="hs-objs" src="img/hot-objs.webp" srcset="img/hot-objs-1x.webp 480w, img/hot-objs.webp 961w" sizes="(max-width: 767.98px) 1px, calc(min(960px, 100vw - 48px) * 0.400)" width="961" height="1283" alt="" loading="lazy" decoding="async"></div>
+      <div class="sp-bar" aria-hidden="true"><span class="sp-knob"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5 10.5 8 6 12.5"/></svg></span></div>
+      <input class="sp-range" type="range" min="0" max="100" step="1" value="50" aria-label="Граница между светлой и тёмной темой">
     </div>
-    <p class="brief"><b>Что показать:</b> а&nbsp;— карточку врача в&nbsp;выдаче с&nbsp;красной плашкой, ценой со&nbsp;скидкой и&nbsp;рядом ближайших окон, два из&nbsp;них с&nbsp;огнём; б — новый календарь записи: дни со&nbsp;скидкой отмечены огнём, ниже расписание выбранного дня с&nbsp;горящими окнами.</p>
   </figure>
 
   <section class="col cont">
@@ -379,10 +515,71 @@ document.querySelectorAll("[data-tilt]").forEach((el) => {
   });
   el.addEventListener("pointerleave", () => el.classList.remove("is-tilt"));
 });
-// Ленты в телефонах листаются, только пока обложка на экране
-document.querySelectorAll(".hc").forEach((el) => {
+// Ленты в телефонах листаются, только пока картинка на экране
+document.querySelectorAll(".hc, .hs").forEach((el) => {
   if (!("IntersectionObserver" in window)) { el.classList.add("is-playing"); return; }
   new IntersectionObserver((es) => el.classList.toggle("is-playing", es[0].isIntersecting), { threshold: 0.2 }).observe(el);
+});
+// Слайдер тем: тянем за любую точку картинки (pointer capture), клавиатура — через скрытый range.
+// Наклон обложки и глубина телефонов — только с мышью, как у обложки на главной.
+document.querySelectorAll("[data-sp]").forEach((sp) => {
+  const range = sp.querySelector(".sp-range");
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const fine = window.matchMedia("(hover: hover) and (pointer: fine) and (min-width: 768px)");
+  let pos = 50, drag = false, sx = 0, sy = 0, decided = false;
+  const set = (v) => {
+    pos = Math.min(100, Math.max(0, v));
+    sp.style.setProperty("--pos", pos.toFixed(2) + "%");
+    range.value = Math.round(pos);
+  };
+  const fromX = (x) => { const r = sp.getBoundingClientRect(); return (x - r.left) / r.width * 100; };
+  sp.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0) return;
+    sp.classList.remove("is-hint");
+    drag = true; decided = e.pointerType === "mouse"; sx = e.clientX; sy = e.clientY;
+    if (decided) { sp.setPointerCapture(e.pointerId); sp.classList.add("is-drag"); set(fromX(e.clientX)); e.preventDefault(); }
+  });
+  sp.addEventListener("pointermove", (e) => {
+    if (fine.matches && e.pointerType === "mouse") tilt(e);
+    if (!drag) return;
+    if (!decided) {  // палец: решаем по первому движению, это свайп по ручке или скролл страницы
+      const dx = Math.abs(e.clientX - sx), dy = Math.abs(e.clientY - sy);
+      if (dx + dy < 6) return;
+      if (dy > dx) { drag = false; return; }
+      decided = true; sp.setPointerCapture(e.pointerId); sp.classList.add("is-drag");
+    }
+    set(fromX(e.clientX));
+  });
+  const end = () => { drag = false; sp.classList.remove("is-drag"); };
+  sp.addEventListener("pointerup", end); sp.addEventListener("pointercancel", end);
+  range.addEventListener("input", () => { sp.classList.remove("is-hint"); set(+range.value); });
+  // наклон к курсору: до 4° по вертикали и 5° по горизонтали, глубина карточек через --px/--py
+  let tx = 0, ty = 0, x = 0, y = 0, raf = 0;
+  const put = () => {
+    sp.style.setProperty("--rx", (-y * 8).toFixed(2) + "deg"); sp.style.setProperty("--ry", (x * 10).toFixed(2) + "deg");
+    sp.style.setProperty("--px", (x * 2).toFixed(3)); sp.style.setProperty("--py", (y * 2).toFixed(3));
+  };
+  const step = () => { const k = reduce.matches ? 1 : 0.28; x += (tx - x) * k; y += (ty - y) * k; put(); raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.002 ? requestAnimationFrame(step) : 0; };
+  const tilt = (e) => {
+    if (reduce.matches) return;
+    const r = sp.getBoundingClientRect(); tx = (e.clientX - r.left) / r.width - 0.5; ty = (e.clientY - r.top) / r.height - 0.5;
+    if (!sp.classList.contains("is-tilt")) { x = tx; y = ty; put(); sp.classList.add("is-tilt"); }
+    if (!raf) raf = requestAnimationFrame(step);
+  };
+  sp.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse" && !drag) sp.classList.remove("is-tilt"); });
+  sp.addEventListener("lostpointercapture", () => { if (!sp.matches(":hover")) sp.classList.remove("is-tilt"); });
+  set(50);
+  // подсказка: при первом появлении граница один раз съезжает вправо и возвращается
+  if (!reduce.matches && "IntersectionObserver" in window) {
+    const io = new IntersectionObserver((es) => {
+      if (!es[0].isIntersecting) return; io.disconnect();
+      sp.classList.add("is-hint");
+      setTimeout(() => { if (sp.classList.contains("is-hint")) set(62); }, 400);
+      setTimeout(() => { if (sp.classList.contains("is-hint")) set(50); }, 1200);
+      setTimeout(() => sp.classList.remove("is-hint"), 2000);
+    }, { threshold: 0.6 });
+    io.observe(sp);
+  }
 });
 </script>
 </body>
