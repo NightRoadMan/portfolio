@@ -123,6 +123,13 @@ figure { margin-block: 48px; }
   .shot.r-tall { aspect-ratio: 3 / 4; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+/* «Результат» на подложке чуть светлее фона, как в кейсе главной: текст в колонке чтения, подложка выходит за неё на 48px. Ссылка на анонс — заметной кнопкой со стрелкой. */
+.res { max-width: calc(var(--text) + 96px); padding: 48px 48px 40px; border-radius: 24px; background: var(--surface); }
+.res .sources { margin-top: 28px; }
+.res .sources a { gap: 8px; padding: 0 20px; border: 1px solid oklch(1 0 0 / 0.16); border-radius: 999px; background: oklch(1 0 0 / 0.05); color: var(--fg); font-weight: 500; text-decoration: none; transition: background-color 150ms ease-out, border-color 150ms ease-out; }
+.res .sources a::after { content: "↗"; color: var(--fg-2); }
+@media (hover: hover) { .res .sources a:hover { color: var(--fg); background: oklch(1 0 0 / 0.1); border-color: oklch(1 0 0 / 0.28); } }
+@media (max-width: 767.98px) { .res { margin-inline: calc(var(--pad) * -1 + 8px); padding: 32px calc(var(--pad) - 8px) 28px; } }
 /* Обложка кейса: фон и подпись стоят, телефоны с лентами, пламя и монеты сдвигаются на своей глубине. Кадр 1200×750, размеры в единицах макета (--u).
    Ленты листаются по очереди, как на карточке кейса на главной: 13,5 с по кругу, играют, пока обложка на экране. На узком экране своя обложка 600×750, без параллакса. */
 .hc {
@@ -470,7 +477,7 @@ figure { margin-block: 48px; }
     </div>
   </figure>
 
-  <section class="col cont">
+  <section class="col cont res">
     <h3>Результат</h3>
     <p>Горящие цены запустили 2&nbsp;апреля 2026&nbsp;года. В&nbsp;Москве и&nbsp;Петербурге доля онлайн-записей по&nbsp;горящим ценам выросла с&nbsp;4,8% в&nbsp;мае до&nbsp;7,7% в&nbsp;ноябре, примерно на&nbsp;60%. Доля онлайн-записей на&nbsp;сегодня выросла с&nbsp;19,7% в&nbsp;первом квартале до&nbsp;23% в&nbsp;июле–ноябре. По&nbsp;всей России в&nbsp;сентябре по&nbsp;горящим ценам записались почти 3&nbsp;000 пользователей, в&nbsp;ноябре&nbsp;— больше 3&nbsp;800.</p>
     <p class="sources"><a href="https://partner.napopravku.ru/blog2/kak-zapolnyat-pustye-okna-v-raspisanii/">Анонс для&nbsp;клиник</a></p>
