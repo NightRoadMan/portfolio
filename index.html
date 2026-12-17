@@ -308,7 +308,7 @@ a { color: inherit; text-decoration: none; }
 .ly-scr.is-hot { left: 8.25%; }
 .ly-scr.is-points { left: 58.25%; }
 .ly-scr > img { position: absolute; left: 0; width: 100%; height: auto; display: block; }
-.ly-scr > .ly-feed { top: -12.586%; will-change: transform; animation: 18s linear infinite paused; }
+.ly-scr > .ly-feed { top: -12.586%; will-change: transform; animation: 13.5s linear infinite paused; }
 .ly-scr > .ly-top { top: 0; }
 .is-hot > .ly-feed { animation-name: ly-hot; }
 .is-points > .ly-feed { animation-name: ly-points; }
@@ -316,23 +316,57 @@ a { color: inherit; text-decoration: none; }
 /* the price tag and the edge-on coin are baked into base; these slices only redraw the parts that sit over the scrolling screens */
 .is-loyalty > .ly-tag { left: 37.125%; top: 63.267%; width: 4.667%; height: auto; }
 .is-loyalty > .ly-edge { left: 89.417%; top: 36.6%; width: 2.333%; height: auto; }
-/* each stop puts the next doctor's price and slots where the first one sits; 8 moves in 18 s, 2.25 s apart,
+/* each stop puts the next doctor's price and slots where the first one sits; 6 moves in 13.5 s, 2.25 s apart,
    hot price first, then points, and so on; the last move of each goes back to the top */
 @keyframes ly-hot {
   0%, 4% { transform: translateY(0); animation-timing-function: cubic-bezier(.3,0,.1,1); }
-  11%, 29% { transform: translateY(-25.59%); animation-timing-function: cubic-bezier(.3,0,.1,1); }
-  36%, 54% { transform: translateY(-50%); animation-timing-function: cubic-bezier(.3,0,.1,1); }
-  61%, 79% { transform: translateY(-74.41%); animation-timing-function: cubic-bezier(.5,0,.2,1); }
-  86%, 100% { transform: translateY(0); }
+  13.333%, 37.333% { transform: translateY(-33.887%); animation-timing-function: cubic-bezier(.3,0,.1,1); }
+  46.667%, 70.667% { transform: translateY(-66.211%); animation-timing-function: cubic-bezier(.5,0,.2,1); }
+  80%, 100% { transform: translateY(0); }
 }
 @keyframes ly-points {
-  0%, 16.5% { transform: translateY(0); animation-timing-function: cubic-bezier(.3,0,.1,1); }
-  23.5%, 41.5% { transform: translateY(-24.382%); animation-timing-function: cubic-bezier(.3,0,.1,1); }
-  48.5%, 66.5% { transform: translateY(-49.418%); animation-timing-function: cubic-bezier(.3,0,.1,1); }
-  73.5%, 91.5% { transform: translateY(-74.454%); animation-timing-function: cubic-bezier(.5,0,.2,1); }
-  98.5%, 100% { transform: translateY(0); }
+  0%, 20.667% { transform: translateY(0); animation-timing-function: cubic-bezier(.3,0,.1,1); }
+  30%, 54% { transform: translateY(-32.715%); animation-timing-function: cubic-bezier(.3,0,.1,1); }
+  63.333%, 87.333% { transform: translateY(-66.309%); animation-timing-function: cubic-bezier(.5,0,.2,1); }
+  96.667%, 100% { transform: translateY(0); }
 }
-@media (prefers-reduced-motion: reduce) { .ly-feed { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .ly-feed, .lm-feed { animation: none; } }
+/* Phones get their own 4:5 cover (Figma «Обложки» 1484:38238, 600×750 at 2x) with the same timing:
+   same layers, two whole phones, each list scrolls through the same three doctors */
+.ly-m { display: none; }
+@media (max-width: 767.98px) {
+  .cover.is-loyalty { aspect-ratio: 4 / 5; }
+  .cover.is-loyalty > :not(.ly-m) { display: none; }
+  .ly-m { display: block; position: absolute; inset: 0; }
+}
+.ly-m > img, .ly-m > .lm-scr { position: absolute; display: block; }
+.ly-m > .lm-base { inset: 0; width: 100%; height: 100%; }
+.lm-scr { top: 21.1906%; width: 41.2796%; height: 71.7978%; overflow: hidden; border-radius: 12.6865% / 5.8352%; background: #f4f5f6; }
+.lm-scr.is-hot { left: 4.3602%; }
+.lm-scr.is-points { left: 54.3602%; }
+.lm-scr > img { position: absolute; left: 0; width: 100%; height: auto; display: block; }
+.lm-scr > .lm-feed { top: 18.5354%; will-change: transform; animation: 13.5s linear infinite paused; }
+.lm-scr > .lm-home { top: 96.6818%; }
+.is-hot > .lm-feed { animation-name: lm-hot; }
+.is-points > .lm-feed { animation-name: lm-points; }
+.cover.is-playing .lm-feed { animation-play-state: running; }
+.ly-m > .lm-top { top: 21.1333%; width: 41.3333%; height: auto; }
+.ly-m > .lm-top.is-hot { left: 4.3333%; }
+.ly-m > .lm-top.is-points { left: 54.3333%; }
+.ly-m > .lm-tag { left: 38.5%; top: 70.5333%; width: 7.1667%; height: auto; }
+.ly-m > .lm-edge { left: 92%; top: 34.5333%; width: 3.6667%; height: auto; }
+@keyframes lm-hot {
+  0%, 4% { transform: translateY(0); animation-timing-function: cubic-bezier(.3,0,.1,1); }
+  13.333%, 37.333% { transform: translateY(-33.154%); animation-timing-function: cubic-bezier(.3,0,.1,1); }
+  46.667%, 70.667% { transform: translateY(-64.769%); animation-timing-function: cubic-bezier(.5,0,.2,1); }
+  80%, 100% { transform: translateY(0); }
+}
+@keyframes lm-points {
+  0%, 20.667% { transform: translateY(0); animation-timing-function: cubic-bezier(.3,0,.1,1); }
+  30%, 54% { transform: translateY(-32.038%); animation-timing-function: cubic-bezier(.3,0,.1,1); }
+  63.333%, 87.333% { transform: translateY(-64.923%); animation-timing-function: cubic-bezier(.5,0,.2,1); }
+  96.667%, 100% { transform: translateY(0); }
+}
 /* the cover is the link into the case. With a mouse (Figma «Project card», state «Hover by mouse»): mint veil,
    mint title, and the cursor turns into a «Смотреть кейс» pill that follows it inside the cover */
 .cover-link { display: block; position: relative; border-radius: 24px; color: inherit; perspective: 1200px; }
@@ -982,11 +1016,12 @@ a { color: inherit; text-decoration: none; }
         <h3 id="t-${p.id}">${caseUrl(p) ? `<a class="p-title-link" href="${esc(caseUrl(p))}"${caseExt(p)}>${esc(p.title)}</a>` : esc(p.title)}</h3>
         ${caseUrl(p) ? `<a class="cover-link" href="${esc(caseUrl(p))}"${caseExt(p)} aria-label="Смотреть кейс: ${esc(p.title)}">` : `<div class="cover-link is-soon">`}
           ${p.cover === "loyalty" ? `<figure class="cover is-loyalty" aria-hidden="true">
-            <img class="ly-base" src="covers/loyalty/base.webp" srcset="covers/loyalty/base-1x.webp 1200w, covers/loyalty/base.webp 2400w" sizes="(max-width: 767.98px) 90vw, 51vw" width="2400" height="1500" alt="" loading="lazy" decoding="async" fetchpriority="low">
-            <div class="ly-scr is-hot"><img class="ly-feed" src="covers/loyalty/feed-hot.webp" srcset="covers/loyalty/feed-hot-1x.webp 402w, covers/loyalty/feed-hot.webp 804w" sizes="(max-width: 767.98px) 31vw, 18vw" width="804" height="5424" alt="" loading="lazy" decoding="async" fetchpriority="low"><img class="ly-top" src="covers/loyalty/top-hot.webp" srcset="covers/loyalty/top-hot-1x.webp 402w, covers/loyalty/top-hot.webp 804w" sizes="(max-width: 767.98px) 31vw, 18vw" width="804" height="324" alt="" loading="lazy" decoding="async" fetchpriority="low"></div>
-            <div class="ly-scr is-points"><img class="ly-feed" src="covers/loyalty/feed-points.webp" srcset="covers/loyalty/feed-points-1x.webp 402w, covers/loyalty/feed-points.webp 804w" sizes="(max-width: 767.98px) 31vw, 18vw" width="804" height="5496" alt="" loading="lazy" decoding="async" fetchpriority="low"><img class="ly-top" src="covers/loyalty/top-points.webp" srcset="covers/loyalty/top-points-1x.webp 402w, covers/loyalty/top-points.webp 804w" sizes="(max-width: 767.98px) 31vw, 18vw" width="804" height="324" alt="" loading="lazy" decoding="async" fetchpriority="low"></div>
-            <img class="ly-tag" src="covers/loyalty/tag.webp" srcset="covers/loyalty/tag-1x.webp 56w, covers/loyalty/tag.webp 112w" sizes="(max-width: 767.98px) 5vw, 3vw" width="112" height="349" alt="" loading="lazy" decoding="async" fetchpriority="low">
-            <img class="ly-edge" src="covers/loyalty/edge.webp" srcset="covers/loyalty/edge-1x.webp 28w, covers/loyalty/edge.webp 56w" sizes="(max-width: 767.98px) 3vw, 2vw" width="56" height="238" alt="" loading="lazy" decoding="async" fetchpriority="low">
+            <img class="ly-base" src="covers/loyalty/base.webp" srcset="covers/loyalty/base-1x.webp 1200w, covers/loyalty/base.webp 2400w" sizes="(max-width: 767.98px) 1px, 51vw" width="2400" height="1500" alt="" loading="lazy" decoding="async" fetchpriority="low">
+            <div class="ly-scr is-hot"><img class="ly-feed" src="covers/loyalty/feed-hot.webp" srcset="covers/loyalty/feed-hot-1x.webp 402w, covers/loyalty/feed-hot.webp 804w" sizes="(max-width: 767.98px) 1px, 18vw" width="804" height="4096" alt="" loading="lazy" decoding="async" fetchpriority="low"><img class="ly-top" src="covers/loyalty/top-hot.webp" srcset="covers/loyalty/top-hot-1x.webp 402w, covers/loyalty/top-hot.webp 804w" sizes="(max-width: 767.98px) 1px, 18vw" width="804" height="324" alt="" loading="lazy" decoding="async" fetchpriority="low"></div>
+            <div class="ly-scr is-points"><img class="ly-feed" src="covers/loyalty/feed-points.webp" srcset="covers/loyalty/feed-points-1x.webp 402w, covers/loyalty/feed-points.webp 804w" sizes="(max-width: 767.98px) 1px, 18vw" width="804" height="4096" alt="" loading="lazy" decoding="async" fetchpriority="low"><img class="ly-top" src="covers/loyalty/top-points.webp" srcset="covers/loyalty/top-points-1x.webp 402w, covers/loyalty/top-points.webp 804w" sizes="(max-width: 767.98px) 1px, 18vw" width="804" height="324" alt="" loading="lazy" decoding="async" fetchpriority="low"></div>
+            <img class="ly-tag" src="covers/loyalty/tag.webp" srcset="covers/loyalty/tag-1x.webp 56w, covers/loyalty/tag.webp 112w" sizes="(max-width: 767.98px) 1px, 3vw" width="112" height="349" alt="" loading="lazy" decoding="async" fetchpriority="low">
+            <img class="ly-edge" src="covers/loyalty/edge.webp" srcset="covers/loyalty/edge-1x.webp 28w, covers/loyalty/edge.webp 56w" sizes="(max-width: 767.98px) 1px, 2vw" width="56" height="238" alt="" loading="lazy" decoding="async" fetchpriority="low">
+            <div class="ly-m"><img class="lm-base" src="covers/loyalty/m-base.webp" srcset="covers/loyalty/m-base-1x.webp 600w, covers/loyalty/m-base.webp 1200w" sizes="(max-width: 767.98px) 90vw, 1px" width="1200" height="1500" alt="" loading="lazy" decoding="async" fetchpriority="low"><div class="lm-scr is-hot"><img class="lm-feed" src="covers/loyalty/m-feed-hot.webp" srcset="covers/loyalty/m-feed-hot-1x.webp 248w, covers/loyalty/m-feed-hot.webp 496w" sizes="(max-width: 767.98px) 38vw, 1px" width="496" height="2600" alt="" loading="lazy" decoding="async" fetchpriority="low"><img class="lm-home" src="covers/loyalty/m-home.webp" srcset="covers/loyalty/m-home-1x.webp 248w, covers/loyalty/m-home.webp 496w" sizes="(max-width: 767.98px) 38vw, 1px" width="496" height="38" alt="" loading="lazy" decoding="async" fetchpriority="low"></div><div class="lm-scr is-points"><img class="lm-feed" src="covers/loyalty/m-feed-points.webp" srcset="covers/loyalty/m-feed-points-1x.webp 248w, covers/loyalty/m-feed-points.webp 496w" sizes="(max-width: 767.98px) 38vw, 1px" width="496" height="2600" alt="" loading="lazy" decoding="async" fetchpriority="low"><img class="lm-home" src="covers/loyalty/m-home.webp" srcset="covers/loyalty/m-home-1x.webp 248w, covers/loyalty/m-home.webp 496w" sizes="(max-width: 767.98px) 38vw, 1px" width="496" height="38" alt="" loading="lazy" decoding="async" fetchpriority="low"></div><img class="lm-top is-hot" src="covers/loyalty/m-top-hot.webp" srcset="covers/loyalty/m-top-hot-1x.webp 248w, covers/loyalty/m-top-hot.webp 496w" sizes="(max-width: 767.98px) 38vw, 1px" width="496" height="201" alt="" loading="lazy" decoding="async" fetchpriority="low"><img class="lm-top is-points" src="covers/loyalty/m-top-points.webp" srcset="covers/loyalty/m-top-points-1x.webp 248w, covers/loyalty/m-top-points.webp 496w" sizes="(max-width: 767.98px) 38vw, 1px" width="496" height="201" alt="" loading="lazy" decoding="async" fetchpriority="low"><img class="lm-tag" src="covers/loyalty/m-tag.webp" srcset="covers/loyalty/m-tag-1x.webp 43w, covers/loyalty/m-tag.webp 86w" sizes="(max-width: 767.98px) 7vw, 1px" width="86" height="183" alt="" loading="lazy" decoding="async" fetchpriority="low"><img class="lm-edge" src="covers/loyalty/m-edge.webp" srcset="covers/loyalty/m-edge-1x.webp 22w, covers/loyalty/m-edge.webp 44w" sizes="(max-width: 767.98px) 4vw, 1px" width="44" height="78" alt="" loading="lazy" decoding="async" fetchpriority="low"></div>
           </figure>` : p.cover === "showcases" ? `<figure class="cover is-showcases" aria-hidden="true">
             <img class="cover-m" src="covers/showcases/mobile.webp" srcset="covers/showcases/mobile-1x.webp 600w, covers/showcases/mobile.webp 1200w" sizes="(max-width: 767.98px) 90vw, 1px" width="1200" height="1200" alt="" loading="lazy" decoding="async" fetchpriority="low">
             <img class="sc-layer" src="covers/showcases/base.webp" srcset="covers/showcases/base-1x.webp 1200w, covers/showcases/base.webp 2400w" sizes="(max-width: 767.98px) 90vw, 51vw" width="2400" height="1500" alt="" loading="lazy" decoding="async" fetchpriority="low">
