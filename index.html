@@ -249,11 +249,6 @@ a { color: inherit; text-decoration: none; }
   .cover.is-showcases > .cover-m, .cover.is-home > .cover-m { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
 }
 .cover figcaption { position: absolute; left: var(--s-4); bottom: var(--s-3); color: var(--fg-3); font-size: var(--t-secondary); }
-.cover.is-loyalty {
-  display: grid; grid-template-rows: auto 1fr; container-type: inline-size; isolation: isolate;
-  padding: clamp(14px, 3vw, 36px);
-  background: var(--surface);
-}
 /* «Витрина врачей» cover: Figma layers + two phone screens that scroll on their own.
    Layers (all 2400×1500 or cut to a screen): base (bg + dark phone) → dark screen → light phone body → light screen → cards.
    Each screen is a long WebP moved by transform only; it runs while the cover is on screen and stops with reduced motion. */
@@ -302,24 +297,42 @@ a { color: inherit; text-decoration: none; }
 }
 @keyframes sc-light-bar { 0%, 21% { opacity: 0; } 24%, 83% { opacity: 1; } 85.5%, 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .sc-feed, .sc-bar { animation: none; } }
-.loyalty-brand { display: flex; align-items: center; gap: 8px; color: var(--fg-2); font-size: var(--t-secondary); }
-.loyalty-brand img { width: clamp(20px, 5cqw, 36px); height: auto; }
-/* the project's own results, in the empty middle of the cover: three short lines, figure first */
-.loyalty-stats {
-  align-self: center; display: grid; gap: clamp(2px, 1cqw, 8px); margin: 0; padding: 0; list-style: none;
-  color: var(--fg-2); font-size: clamp(0.8125rem, 2.6cqw, 1.25rem); line-height: 1.35;
+/* «Горящая цена / Запись за баллы» cover (Figma «Обложки» 1475:34746, 1200×750 at 2x): a flat base with both phones,
+   each phone's screen as a long list moved by transform under its own header (cut from the base, coin included),
+   and the tag that overlaps the left list on top. The two lists take turns: one scrolls while the other holds, never both at once. */
+.cover.is-loyalty { background: #0f0e13; }
+.is-loyalty > img, .is-loyalty > .ly-scr { position: absolute; display: block; }
+.is-loyalty > .ly-base { inset: 0; width: 100%; height: 100%; }
+/* the app screen (LMB frame, 402×874, radius 40) runs past the cover's bottom edge, as in Figma */
+.ly-scr { top: 24%; width: 33.5%; height: 116.533%; overflow: hidden; border-radius: 9.95% / 4.577%; background: #f4f5f6; }
+.ly-scr.is-hot { left: 8.25%; }
+.ly-scr.is-points { left: 58.25%; }
+.ly-scr > img { position: absolute; left: 0; width: 100%; height: auto; display: block; }
+.ly-scr > .ly-feed { top: -12.586%; will-change: transform; animation: 18s linear infinite paused; }
+.ly-scr > .ly-top { top: 0; }
+.is-hot > .ly-feed { animation-name: ly-hot; }
+.is-points > .ly-feed { animation-name: ly-points; }
+.cover.is-playing .ly-feed { animation-play-state: running; }
+/* the price tag and the edge-on coin are baked into base; these slices only redraw the parts that sit over the scrolling screens */
+.is-loyalty > .ly-tag { left: 37.125%; top: 63.267%; width: 4.667%; height: auto; }
+.is-loyalty > .ly-edge { left: 89.417%; top: 36.6%; width: 2.333%; height: auto; }
+/* each stop puts the next doctor's price and slots where the first one sits; 8 moves in 18 s, 2.25 s apart,
+   hot price first, then points, and so on; the last move of each goes back to the top */
+@keyframes ly-hot {
+  0%, 4% { transform: translateY(0); animation-timing-function: cubic-bezier(.3,0,.1,1); }
+  11%, 29% { transform: translateY(-25.59%); animation-timing-function: cubic-bezier(.3,0,.1,1); }
+  36%, 54% { transform: translateY(-50%); animation-timing-function: cubic-bezier(.3,0,.1,1); }
+  61%, 79% { transform: translateY(-74.41%); animation-timing-function: cubic-bezier(.5,0,.2,1); }
+  86%, 100% { transform: translateY(0); }
 }
-.loyalty-stats b { color: var(--fg); font-weight: var(--w-medium); font-variant-numeric: tabular-nums; }
-.loyalty-themes {
-  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(8px, 3cqw, 24px);
-  align-self: end;
+@keyframes ly-points {
+  0%, 16.5% { transform: translateY(0); animation-timing-function: cubic-bezier(.3,0,.1,1); }
+  23.5%, 41.5% { transform: translateY(-24.382%); animation-timing-function: cubic-bezier(.3,0,.1,1); }
+  48.5%, 66.5% { transform: translateY(-49.418%); animation-timing-function: cubic-bezier(.3,0,.1,1); }
+  73.5%, 91.5% { transform: translateY(-74.454%); animation-timing-function: cubic-bezier(.5,0,.2,1); }
+  98.5%, 100% { transform: translateY(0); }
 }
-.loyalty-themes span {
-  border-top: 1px solid currentColor; padding-top: clamp(8px, 2.25cqw, 20px);
-  font-family: var(--font-head); font-size: clamp(1.125rem, 5.8cqw, 2.75rem); font-weight: 300;
-  line-height: 1.18; letter-spacing: -.035em; color: var(--fg);
-}
-.loyalty-themes span { border-top-color: var(--line-strong); }
+@media (prefers-reduced-motion: reduce) { .ly-feed { animation: none; } }
 /* the cover is the link into the case. With a mouse (Figma «Project card», state «Hover by mouse»): mint veil,
    mint title, and the cursor turns into a «Смотреть кейс» pill that follows it inside the cover */
 .cover-link { display: block; position: relative; border-radius: 24px; color: inherit; perspective: 1200px; }
@@ -969,9 +982,11 @@ a { color: inherit; text-decoration: none; }
         <h3 id="t-${p.id}">${caseUrl(p) ? `<a class="p-title-link" href="${esc(caseUrl(p))}"${caseExt(p)}>${esc(p.title)}</a>` : esc(p.title)}</h3>
         ${caseUrl(p) ? `<a class="cover-link" href="${esc(caseUrl(p))}"${caseExt(p)} aria-label="Смотреть кейс: ${esc(p.title)}">` : `<div class="cover-link is-soon">`}
           ${p.cover === "loyalty" ? `<figure class="cover is-loyalty" aria-hidden="true">
-            <div class="loyalty-brand"><img src="logos/napopravku.svg" width="36" height="36" alt="">${esc(p.company)}</div>
-            <ul class="loyalty-stats"><li><b>+60%</b> записей со&nbsp;скидкой</li><li><b>×2,7</b> записей за&nbsp;баллы</li><li><b>63%</b> вернулись снова</li></ul>
-            <div class="loyalty-themes"><span>Горящие<br>слоты</span><span>Запись<br>за баллы</span></div>
+            <img class="ly-base" src="covers/loyalty/base.webp" srcset="covers/loyalty/base-1x.webp 1200w, covers/loyalty/base.webp 2400w" sizes="(max-width: 767.98px) 90vw, 51vw" width="2400" height="1500" alt="" loading="lazy" decoding="async" fetchpriority="low">
+            <div class="ly-scr is-hot"><img class="ly-feed" src="covers/loyalty/feed-hot.webp" srcset="covers/loyalty/feed-hot-1x.webp 402w, covers/loyalty/feed-hot.webp 804w" sizes="(max-width: 767.98px) 31vw, 18vw" width="804" height="5424" alt="" loading="lazy" decoding="async" fetchpriority="low"><img class="ly-top" src="covers/loyalty/top-hot.webp" srcset="covers/loyalty/top-hot-1x.webp 402w, covers/loyalty/top-hot.webp 804w" sizes="(max-width: 767.98px) 31vw, 18vw" width="804" height="324" alt="" loading="lazy" decoding="async" fetchpriority="low"></div>
+            <div class="ly-scr is-points"><img class="ly-feed" src="covers/loyalty/feed-points.webp" srcset="covers/loyalty/feed-points-1x.webp 402w, covers/loyalty/feed-points.webp 804w" sizes="(max-width: 767.98px) 31vw, 18vw" width="804" height="5496" alt="" loading="lazy" decoding="async" fetchpriority="low"><img class="ly-top" src="covers/loyalty/top-points.webp" srcset="covers/loyalty/top-points-1x.webp 402w, covers/loyalty/top-points.webp 804w" sizes="(max-width: 767.98px) 31vw, 18vw" width="804" height="324" alt="" loading="lazy" decoding="async" fetchpriority="low"></div>
+            <img class="ly-tag" src="covers/loyalty/tag.webp" srcset="covers/loyalty/tag-1x.webp 56w, covers/loyalty/tag.webp 112w" sizes="(max-width: 767.98px) 5vw, 3vw" width="112" height="349" alt="" loading="lazy" decoding="async" fetchpriority="low">
+            <img class="ly-edge" src="covers/loyalty/edge.webp" srcset="covers/loyalty/edge-1x.webp 28w, covers/loyalty/edge.webp 56w" sizes="(max-width: 767.98px) 3vw, 2vw" width="56" height="238" alt="" loading="lazy" decoding="async" fetchpriority="low">
           </figure>` : p.cover === "showcases" ? `<figure class="cover is-showcases" aria-hidden="true">
             <img class="cover-m" src="covers/showcases/mobile.webp" srcset="covers/showcases/mobile-1x.webp 600w, covers/showcases/mobile.webp 1200w" sizes="(max-width: 767.98px) 90vw, 1px" width="1200" height="1200" alt="" loading="lazy" decoding="async" fetchpriority="low">
             <img class="sc-layer" src="covers/showcases/base.webp" srcset="covers/showcases/base-1x.webp 1200w, covers/showcases/base.webp 2400w" sizes="(max-width: 767.98px) 90vw, 51vw" width="2400" height="1500" alt="" loading="lazy" decoding="async" fetchpriority="low">
@@ -999,7 +1014,7 @@ a { color: inherit; text-decoration: none; }
     </article>`).join("");
 
   // Animated covers scroll only while on screen (and the tab is visible), so they cost nothing off screen.
-  const playing = document.querySelectorAll(".cover.is-showcases");
+  const playing = document.querySelectorAll(".cover.is-showcases, .cover.is-loyalty");
   if (playing.length && "IntersectionObserver" in window) {
     const io = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle("is-playing", e.isIntersecting)), { threshold: 0.15 });
     playing.forEach((c) => io.observe(c));

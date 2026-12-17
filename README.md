@@ -24,7 +24,7 @@ python3 -m http.server 8000
 | `napopravku-loyalty/` | Кейс НаПоправку «Итоговая цена до записи: горящие слоты и баллы» |
 | `cso/` | Кейс Syngenta · EPAM «Chemical Search and Ordering» |
 | `napopravku-showcases/` | Не кейс: переадресация старой ссылки на `doctors-showcases/` |
-| `covers/` | Слои анимированных обложек (сейчас `showcases/`) |
+| `covers/` | Слои анимированных обложек (`showcases/`, `home/`, `loyalty/`) |
 | `brain/` | 3D-мозг из МРТ на первом экране (см. ниже) |
 | `media/` | Анимированная звезда у заголовка (`star.mp4`, постер, маска) |
 | `fonts/` | Шрифты, подключены через `@font-face` |
