@@ -201,6 +201,34 @@ figure { margin-block: 48px; }
 }
 @media (prefers-reduced-motion: reduce) { .hc, .hc-g, .hc .hc-px { transition: none; } .hc.is-tilt { transform: none; } .hc.is-tilt .hc-g, .hc.is-tilt .hc-px { translate: none; } .hc-feed, .hm-feed { animation: none; } }
 
+
+/* Кабинет клиники: фон стоит, две панели, секундомер и кнопка «20%» сдвигаются на своей глубине. Кадр 2000×1000 (--u), на узком экране своя картинка 600×1000 без параллакса. */
+.kc {
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  position: relative; aspect-ratio: 2000 / 1000; overflow: hidden; border-radius: 16px; container-type: inline-size;
+  outline: 1px solid oklch(1 0 0 / 0.1); outline-offset: -1px; background: #0a0a0a;
+  transition: transform 500ms var(--ease), box-shadow 500ms var(--ease);
+}
+.kc-d, .kc-m { position: absolute; inset: 0; }
+.kc-d { --u: calc(100cqw / 2000); }
+.kc img { position: absolute; display: block; max-width: none; height: auto; border-radius: 0; outline: 0; }
+.kc .kc-bg, .kc .kc-full { inset: 0; width: 100%; height: 100%; }
+.kc .kc-px { transition: translate 500ms var(--ease); }
+.kc .kc-l { left: calc(var(--u) * 26); top: calc(var(--u) * 156); width: calc(var(--u) * 1160); --d: 6; }
+.kc .kc-r { left: calc(var(--u) * 1158); top: calc(var(--u) * 58); width: calc(var(--u) * 818); --d: 9; }
+.kc .kc-w { left: calc(var(--u) * 1782); top: calc(var(--u) * 14); width: calc(var(--u) * 158); --d: 18; }
+.kc .kc-b { left: calc(var(--u) * 834); top: calc(var(--u) * 690); width: calc(var(--u) * 298); --d: 22; }
+.kc-m { display: none; }
+@media (max-width: 767.98px) {
+  .kc { aspect-ratio: 600 / 1000; }
+  .kc-d { display: none; }
+  .kc-m { display: block; }
+}
+@media (hover: hover) and (pointer: fine) and (min-width: 768px) {
+  .kc.is-tilt { transform: perspective(1200px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(1.02); box-shadow: 0 30px 60px rgb(0 0 0 / .45); transition-duration: 120ms; }
+  .kc.is-tilt .kc-px { transition-duration: 120ms; translate: calc(var(--px, 0) * var(--d, 0) * 1px) calc(var(--py, 0) * var(--d, 0) * 1px); }
+}
+@media (prefers-reduced-motion: reduce) { .kc, .kc .kc-px { transition: none; } .kc.is-tilt { transform: none; } .kc.is-tilt .kc-px { translate: none; } }
 /* Блок «Горящие цены»: светлая и тёмная тема одной картинкой, шторку тянут мышью или пальцем, с клавиатуры стрелками (как в кейсе главной).
    Фон общий для обеих тем, под шторкой меняются телефоны и объекты (в тёмной теме ценник тёмный). Кадр 1200×750 (--u), на узком экране 600×750 (--m).
    В левом телефоне лента сдвигается на одну карточку, в правом до конца, потом обе возвращаются: 10 с по кругу, пока блок на экране.
@@ -430,8 +458,16 @@ figure { margin-block: 48px; }
   </section>
 
   <figure class="col-wide">
-    <div class="shots"><div class="shot r-21"><span>03 · Кабинет клиники · 2000 × 1000</span></div></div>
-    <p class="brief"><b>Что показать:</b> экран правила — размер скидки, порог свободных окон, врачи и&nbsp;услуги; объяснение механики и&nbsp;выгоды; сбоку превью, как&nbsp;правило выглядит у&nbsp;пациента.</p>
+    <div class="kc" data-tilt role="img" aria-label="Кабинет клиники: настройка правила горящей цены. Слева выбор типа правила, справа размер скидки, врачи и услуги, сбоку превью для пациента">
+      <div class="kc-d">
+        <img class="kc-bg" src="img/kab-bg.webp" srcset="img/kab-bg-1x.webp 1000w, img/kab-bg.webp 2000w" sizes="(max-width: 767.98px) 1px, calc(min(960px, 100vw - 48px) * 1.000)" width="2000" height="1000" alt="" loading="lazy" decoding="async">
+        <img class="kc-px kc-l" src="img/kab-l.webp" srcset="img/kab-l-1x.webp 580w, img/kab-l.webp 1160w" sizes="(max-width: 767.98px) 1px, calc(min(960px, 100vw - 48px) * 0.580)" width="1160" height="738" alt="" loading="lazy" decoding="async">
+        <img class="kc-px kc-r" src="img/kab-r.webp" srcset="img/kab-r-1x.webp 409w, img/kab-r.webp 818w" sizes="(max-width: 767.98px) 1px, calc(min(960px, 100vw - 48px) * 0.409)" width="818" height="932" alt="" loading="lazy" decoding="async">
+        <img class="kc-px kc-w" src="img/kab-w.webp" srcset="img/kab-w-1x.webp 79w, img/kab-w.webp 158w" sizes="(max-width: 767.98px) 1px, calc(min(960px, 100vw - 48px) * 0.079)" width="158" height="172" alt="" loading="lazy" decoding="async">
+        <img class="kc-px kc-b" src="img/kab-b.webp" srcset="img/kab-b-1x.webp 149w, img/kab-b.webp 298w" sizes="(max-width: 767.98px) 1px, calc(min(960px, 100vw - 48px) * 0.149)" width="298" height="282" alt="" loading="lazy" decoding="async">
+      </div>
+      <div class="kc-m"><img class="kc-full" src="img/kab-m.webp" srcset="img/kab-m-1x.webp 600w, img/kab-m.webp 1200w" sizes="(max-width: 767.98px) calc(100vw - 32px), 1px" width="1200" height="2000" alt="" loading="lazy" decoding="async"></div>
+    </div>
   </figure>
 
   <section class="col cont">
