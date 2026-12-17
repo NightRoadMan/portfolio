@@ -131,6 +131,7 @@ figure { margin-block: 48px; }
 @media (max-width: 767.98px) { .results { gap: 20px; } .results li { grid-template-columns: 5.5rem minmax(0, 1fr); align-items: baseline; gap: 16px; } .results b { font-size: 1.5rem; } }
 .res { max-width: calc(var(--text) + 96px); padding: 48px 48px 40px; border-radius: 24px; background: var(--surface); }
 .res .sources { margin-top: 28px; }
+.res .after { margin-top: 32px; }
 .res .sources a { gap: 8px; padding: 0 20px; border: 1px solid oklch(1 0 0 / 0.16); border-radius: 999px; background: oklch(1 0 0 / 0.05); color: var(--fg); font-weight: 500; text-decoration: none; transition: background-color 150ms ease-out, border-color 150ms ease-out; }
 .res .sources a::after { content: "↗"; color: var(--fg-2); }
 @media (hover: hover) { .res .sources a:hover { color: var(--fg); background: oklch(1 0 0 / 0.1); border-color: oklch(1 0 0 / 0.28); } }
@@ -530,10 +531,15 @@ figure { margin-block: 48px; }
     <p class="brief"><b>Что показать:</b> а&nbsp;— шаги отмены с&nbsp;суммой баллов, которые сгорят, над&nbsp;кнопками «Оставить запись» и&nbsp;«Отменить»; б — статус отменённой записи и&nbsp;строку о&nbsp;баллах.</p>
   </figure>
 
-  <section class="col cont">
+  <section class="col cont res">
     <h3>Результат</h3>
-    <p>Механику запустили 30&nbsp;июля 2026&nbsp;года. В&nbsp;Москве и&nbsp;Петербурге доля онлайн-записей с&nbsp;оплатой баллами выросла с&nbsp;1,8% в&nbsp;августе до&nbsp;4,8% в&nbsp;ноябре, то есть в&nbsp;2,7&nbsp;раза. Позже срок жизни баллов продлили вдвое, с&nbsp;6 до&nbsp;12&nbsp;месяцев.</p>
-    <p>К&nbsp;6&nbsp;декабря по&nbsp;всей России записи за&nbsp;баллы оформили в&nbsp;418&nbsp;клиниках. Если считать филиалы отдельно, это 590&nbsp;точек приёма. Из&nbsp;тех, кто оформил запись с&nbsp;баллами в&nbsp;сентябре, 63,3% записались снова в&nbsp;октябре или&nbsp;ноябре. Среди остальных пользователей, записавшихся в&nbsp;сентябре, таких 18,5%. Первая группа чаще записывалась и&nbsp;до&nbsp;запуска программы.</p>
+    <p>Механику запустили 30&nbsp;июля 2026&nbsp;года.</p>
+    <ul class="results is-list">
+      <li><b>×2,7</b><span>доля онлайн-записей с&nbsp;оплатой баллами в&nbsp;Москве и&nbsp;Петербурге: с&nbsp;1,8% в&nbsp;августе до&nbsp;4,8% в&nbsp;ноябре</span></li>
+      <li><b>418</b><span>клиник по&nbsp;всей России, где оформили записи за&nbsp;баллы к&nbsp;6&nbsp;декабря. Если считать филиалы отдельно, это&nbsp;590&nbsp;точек приёма</span></li>
+      <li><b>63,3%</b><span>из&nbsp;тех, кто оформил запись с&nbsp;баллами в&nbsp;сентябре, записались снова в&nbsp;октябре или&nbsp;ноябре. Среди остальных пользователей, записавшихся в&nbsp;сентябре, таких 18,5%. Первая группа чаще записывалась и&nbsp;до&nbsp;запуска программы</span></li>
+    </ul>
+    <p class="after">Позже срок жизни баллов продлили вдвое, с&nbsp;6&nbsp;до&nbsp;12&nbsp;месяцев.</p>
     <p class="sources"><a href="https://napopravku.ru/about/promo/msk-h/">Условия программы</a><a href="https://partner.napopravku.ru/blog2/zapis-za-bally-kak-klinike-poluchat-bolshe-zapisej-bez-snizheniya-tsen/">Анонс для&nbsp;клиник</a></p>
   </section>
 
