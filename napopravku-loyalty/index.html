@@ -202,7 +202,7 @@ figure { margin-block: 48px; }
 @media (prefers-reduced-motion: reduce) { .hc, .hc-g, .hc .hc-px { transition: none; } .hc.is-tilt { transform: none; } .hc.is-tilt .hc-g, .hc.is-tilt .hc-px { translate: none; } .hc-feed, .hm-feed { animation: none; } }
 
 /* Блок «Горящие цены»: светлая и тёмная тема одной картинкой, шторку тянут мышью или пальцем, с клавиатуры стрелками (как в кейсе главной).
-   Фон и объекты (слот, плашка, ценник) общие для обеих тем, под шторкой меняются только телефоны. Кадр 1200×750 (--u), на узком экране 600×750 (--m).
+   Фон общий для обеих тем, под шторкой меняются телефоны и объекты (в тёмной теме ценник тёмный). Кадр 1200×750 (--u), на узком экране 600×750 (--m).
    В левом телефоне лента сдвигается на одну карточку, в правом до конца, потом обе возвращаются: 10 с по кругу, пока блок на экране.
    С мышью наклоняется вся картинка, телефоны и объекты сдвигаются на своей глубине. */
 .spx { perspective: 1200px; }
@@ -391,6 +391,7 @@ figure { margin-block: 48px; }
             <img class="hs-phone" src="img/hot-l-phone2.webp" srcset="img/hot-l-phone2-1x.webp 360w, img/hot-l-phone2.webp 721w" sizes="(max-width: 767.98px) 1px, calc(min(960px, 100vw - 48px) * 0.300)" width="721" height="1433" alt="" loading="lazy" decoding="async">
             <div class="hs-scr"><img class="hs-feed" src="img/hot-l-feed2.webp" srcset="img/hot-l-feed2-1x.webp 292w, img/hot-l-feed2.webp 583w" sizes="(max-width: 767.98px) 1px, calc(min(960px, 100vw - 48px) * 0.243)" width="583" height="1589" alt="" loading="lazy" decoding="async"><img class="hs-top" src="img/hot-l-top2.webp" srcset="img/hot-l-top2-1x.webp 292w, img/hot-l-top2.webp 583w" sizes="(max-width: 767.98px) 1px, calc(min(960px, 100vw - 48px) * 0.243)" width="583" height="154" alt="" loading="lazy" decoding="async"><span class="hs-home"></span></div>
           </div>
+          <img class="hs-objs" src="img/hot-objs.webp" srcset="img/hot-objs-1x.webp 480w, img/hot-objs.webp 961w" sizes="(max-width: 767.98px) 1px, calc(min(960px, 100vw - 48px) * 0.400)" width="961" height="1283" alt="" loading="lazy" decoding="async">
         </div>
         <div class="hs-l hs-mb">
           <img class="hs-full" src="img/hot-ml-full.webp" srcset="img/hot-ml-full-1x.webp 600w, img/hot-ml-full.webp 1200w" sizes="(max-width: 767.98px) 100vw, 1px" width="1200" height="1500" alt="Светлая тема. Выдача врачей с красной плашкой горящей цены и окнами с огнём, рядом страница врача с календарём записи, где дни со скидкой отмечены огнём" loading="lazy" decoding="async">
@@ -408,6 +409,7 @@ figure { margin-block: 48px; }
             <img class="hs-phone" src="img/hot-d-phone2.webp" srcset="img/hot-d-phone2-1x.webp 360w, img/hot-d-phone2.webp 721w" sizes="(max-width: 767.98px) 1px, calc(min(960px, 100vw - 48px) * 0.300)" width="721" height="1433" alt="" loading="lazy" decoding="async">
             <div class="hs-scr"><img class="hs-feed" src="img/hot-d-feed2.webp" srcset="img/hot-d-feed2-1x.webp 292w, img/hot-d-feed2.webp 583w" sizes="(max-width: 767.98px) 1px, calc(min(960px, 100vw - 48px) * 0.243)" width="583" height="1589" alt="" loading="lazy" decoding="async"><img class="hs-top" src="img/hot-d-top2.webp" srcset="img/hot-d-top2-1x.webp 292w, img/hot-d-top2.webp 583w" sizes="(max-width: 767.98px) 1px, calc(min(960px, 100vw - 48px) * 0.243)" width="583" height="154" alt="" loading="lazy" decoding="async"><span class="hs-home"></span></div>
           </div>
+          <img class="hs-objs" src="img/hot-d-objs.webp" srcset="img/hot-d-objs-1x.webp 480w, img/hot-d-objs.webp 961w" sizes="(max-width: 767.98px) 1px, calc(min(960px, 100vw - 48px) * 0.400)" width="961" height="1283" alt="" loading="lazy" decoding="async">
         </div>
         <div class="hs-l hs-mb">
           <img class="hs-full" src="img/hot-md-full.webp" srcset="img/hot-md-full-1x.webp 600w, img/hot-md-full.webp 1200w" sizes="(max-width: 767.98px) 100vw, 1px" width="1200" height="1500" alt="" loading="lazy" decoding="async">
@@ -415,7 +417,6 @@ figure { margin-block: 48px; }
           <div class="hs-mscr is-2"><img class="hs-feed" src="img/hot-md-feed2.webp" srcset="img/hot-md-feed2-1x.webp 234w, img/hot-md-feed2.webp 469w" sizes="(max-width: 767.98px) 40vw, 1px" width="469" height="1276" alt="" loading="lazy" decoding="async"><img class="hs-top" src="img/hot-md-top2.webp" srcset="img/hot-md-top2-1x.webp 234w, img/hot-md-top2.webp 468w" sizes="(max-width: 767.98px) 40vw, 1px" width="468" height="124" alt="" loading="lazy" decoding="async"><span class="hs-home"></span></div>
         </div>
       </div>
-      <div class="hs-l hs-dk"><img class="hs-objs" src="img/hot-objs.webp" srcset="img/hot-objs-1x.webp 480w, img/hot-objs.webp 961w" sizes="(max-width: 767.98px) 1px, calc(min(960px, 100vw - 48px) * 0.400)" width="961" height="1283" alt="" loading="lazy" decoding="async"></div>
       <div class="sp-bar" aria-hidden="true"><span class="sp-knob"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5 10.5 8 6 12.5"/></svg></span></div>
       <input class="sp-range" type="range" min="0" max="100" step="1" value="50" aria-label="Граница между светлой и тёмной темой">
     </div>
