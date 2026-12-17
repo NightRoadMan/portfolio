@@ -250,6 +250,7 @@ figure { margin-block: 48px; }
   transition: transform 500ms var(--ease), box-shadow 500ms var(--ease);
 }
 .pc-d, .pc-m, .pc-g { position: absolute; inset: 0; }
+.pc-d, .pc-m { clip-path: inset(0 round 16px); }  /* the screens are composited and escape .pc overflow under the tilt transform */
 .pc-d { --u: calc(100cqw / 1200); }
 .pc img { position: absolute; display: block; max-width: none; height: auto; border-radius: 0; outline: 0; }
 .pc .pc-bg, .pc .pc-full { inset: 0; width: 100%; height: 100%; }
