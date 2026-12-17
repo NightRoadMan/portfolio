@@ -123,6 +123,86 @@ figure { margin-block: 48px; }
   .shot.r-tall { aspect-ratio: 3 / 4; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+/* Обложка кейса: фон и подпись стоят, телефоны с лентами, пламя и монеты сдвигаются на своей глубине. Кадр 1200×750, размеры в единицах макета (--u).
+   Ленты листаются по очереди, как на карточке кейса на главной: 13,5 с по кругу, играют, пока обложка на экране. На узком экране своя обложка 600×750, без параллакса. */
+.hc {
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  position: relative; aspect-ratio: 1200 / 750; overflow: hidden; border-radius: 16px; container-type: inline-size;
+  outline: 1px solid oklch(1 0 0 / 0.1); outline-offset: -1px; background: #0a0a0a;
+  transition: transform 500ms var(--ease), box-shadow 500ms var(--ease);
+}
+.hc-d, .hc-m, .hc-g { position: absolute; inset: 0; }
+.hc-d { --u: calc(100cqw / 1200); }
+.hc img { position: absolute; display: block; max-width: none; height: auto; border-radius: 0; outline: 0; }
+.hc .hc-bg { inset: 0; width: 100%; height: 100%; }
+.hc-g, .hc .hc-px { transition: translate 500ms var(--ease); }
+.hc .hc-phone { top: calc(var(--u) * 39.5); }
+.hc-g.is-hot { --d: 10; } .hc-g.is-hot .hc-phone { left: calc(var(--u) * 55); width: calc(var(--u) * 490); }
+.hc-g.is-points { --d: 14; } .hc-g.is-points .hc-phone { left: calc(var(--u) * 654.5); width: calc(var(--u) * 491); }
+.hc-scr { position: absolute; top: calc(var(--u) * 59); width: calc(var(--u) * 402); height: calc(var(--u) * 874); overflow: hidden; border-radius: calc(var(--u) * 40); background: #f4f5f6; }
+.hc-g.is-hot .hc-scr { left: calc(var(--u) * 99); }
+.hc-g.is-points .hc-scr { left: calc(var(--u) * 699); }
+.hc .hc-scr img, .hc .hm-scr img { left: 0; width: 100%; }
+.hc .hc-scr .hc-feed { top: -12.586%; will-change: transform; animation: 13.5s linear infinite paused; }
+.hc .hc-scr .hc-top { top: 0; }
+.hc-g.is-hot .hc-feed { animation-name: hc-hot; }
+.hc-g.is-points .hc-feed { animation-name: hc-points; }
+.hc .hc-text { left: 0; top: calc(var(--u) * 463); width: 100%; }
+.hc .hc-flame { left: calc(var(--u) * 360.5); top: calc(var(--u) * 521.5); width: calc(var(--u) * 180.5); --d: 20; }
+.hc .hc-coins { left: calc(var(--u) * 919.5); top: calc(var(--u) * 517.5); width: calc(var(--u) * 262.5); --d: 22; }
+.hc-m { display: none; --m: calc(100cqw / 600); }
+.hc .hm-under { inset: 0; width: 100%; height: 100%; }
+.hm-scr { position: absolute; top: calc(var(--m) * 52); width: calc(var(--m) * 248); height: calc(var(--m) * 538); overflow: hidden; border-radius: 12.6865% / 5.8352%; background: #f4f5f6; }
+.hm-scr.is-hot { left: calc(var(--m) * 26); }
+.hm-scr.is-points { left: calc(var(--m) * 326); }
+.hc .hm-scr .hm-feed { top: 18.5354%; will-change: transform; animation: 13.5s linear infinite paused; }
+.hc .hm-scr .hm-home { top: 96.6818%; }
+.hm-scr.is-hot .hm-feed { animation-name: hm-hot; }
+.hm-scr.is-points .hm-feed { animation-name: hm-points; }
+.hc .hm-top { top: calc(var(--m) * 52); width: calc(var(--m) * 248); }
+.hc .hm-top.is-hot { left: calc(var(--m) * 26); }
+.hc .hm-top.is-points { left: calc(var(--m) * 326); }
+.hc .hm-over { left: 0; top: calc(var(--m) * 578.5); width: 100%; }
+.hc.is-playing .hc-feed, .hc.is-playing .hm-feed { animation-play-state: running; }
+@keyframes hc-hot {
+  0%, 4% { transform: translateY(0); animation-timing-function: cubic-bezier(.3,0,.1,1); }
+  13.333%, 37.333% { transform: translateY(-33.887%); animation-timing-function: cubic-bezier(.3,0,.1,1); }
+  46.667%, 70.667% { transform: translateY(-66.211%); animation-timing-function: cubic-bezier(.5,0,.2,1); }
+  80%, 100% { transform: translateY(0); }
+}
+@keyframes hc-points {
+  0%, 20.667% { transform: translateY(0); animation-timing-function: cubic-bezier(.3,0,.1,1); }
+  30%, 54% { transform: translateY(-32.715%); animation-timing-function: cubic-bezier(.3,0,.1,1); }
+  63.333%, 87.333% { transform: translateY(-66.309%); animation-timing-function: cubic-bezier(.5,0,.2,1); }
+  96.667%, 100% { transform: translateY(0); }
+}
+@keyframes hm-hot {
+  0%, 4% { transform: translateY(0); animation-timing-function: cubic-bezier(.3,0,.1,1); }
+  13.333%, 37.333% { transform: translateY(-33.154%); animation-timing-function: cubic-bezier(.3,0,.1,1); }
+  46.667%, 70.667% { transform: translateY(-64.769%); animation-timing-function: cubic-bezier(.5,0,.2,1); }
+  80%, 100% { transform: translateY(0); }
+}
+@keyframes hm-points {
+  0%, 20.667% { transform: translateY(0); animation-timing-function: cubic-bezier(.3,0,.1,1); }
+  30%, 54% { transform: translateY(-32.038%); animation-timing-function: cubic-bezier(.3,0,.1,1); }
+  63.333%, 87.333% { transform: translateY(-64.923%); animation-timing-function: cubic-bezier(.5,0,.2,1); }
+  96.667%, 100% { transform: translateY(0); }
+}
+@media (max-width: 767.98px) {
+  .hc { aspect-ratio: 600 / 750; }
+  .hc-d { display: none; }
+  .hc-m { display: block; }
+}
+@media (hover: hover) and (pointer: fine) and (min-width: 768px) {
+  .hc.is-tilt { transform: perspective(1200px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(1.02); box-shadow: 0 30px 60px rgb(0 0 0 / .45); transition-duration: 120ms; }
+  .hc.is-tilt .hc-px { transition-duration: 120ms; translate: calc(var(--px, 0) * var(--d, 0) * 1px) calc(var(--py, 0) * var(--d, 0) * 1px); }
+  /* телефоны обрезаны низом кадра: вверх не сдвигаем, чтобы не показать срез */
+  .hc.is-tilt .hc-g { transition-duration: 120ms; translate: calc(var(--px, 0) * var(--d, 0) * 1px) calc(max(var(--py, 0), 0) * var(--d, 0) * 1px); }
+}
+@media (prefers-reduced-motion: reduce) { .hc, .hc-g, .hc .hc-px { transition: none; } .hc.is-tilt { transform: none; } .hc.is-tilt .hc-g, .hc.is-tilt .hc-px { translate: none; } .hc-feed, .hm-feed { animation: none; } }
+
+/* Пламя у заголовка «Горящая цена»: картинка с тенью, поля тени убраны отрицательными отступами, чтобы строка не росла */
+.h-flame { display: inline-block; vertical-align: -0.14em; width: 1.2em; height: auto; margin: -0.137em -0.19em -0.225em -0.04em; pointer-events: none; }
 </style>
 </head>
 <body>
@@ -152,8 +232,30 @@ figure { margin-block: 48px; }
   </header>
 
   <figure class="col-wide">
-    <div class="shots"><div class="shot r-21"><span>00 · Обложка · 2400 × 1200</span></div></div>
-    <p class="brief"><b>Что показать:</b> карточку услуги с&nbsp;обычной ценой и&nbsp;ценой после списания баллов, рядом — расписание врача в&nbsp;приложении с&nbsp;горящими окнами, отмеченными огнём.</p>
+    <div class="hc" data-tilt role="img" aria-label="Обложка кейса: два телефона с приложением НаПоправку. Слева список врачей с горящей ценой, справа список врачей с оплатой баллами">
+      <div class="hc-d">
+        <img class="hc-bg" src="img/hero-bg.webp" srcset="img/hero-bg-1x.webp 1200w, img/hero-bg.webp 2400w" sizes="(max-width: 767.98px) 1px, calc(min(960px, 100vw - 48px) * 1.000)" width="2400" height="1500" alt="" decoding="async" fetchpriority="high">
+        <div class="hc-g is-hot">
+          <img class="hc-phone" src="img/hero-phone-hot.webp" srcset="img/hero-phone-hot-1x.webp 490w, img/hero-phone-hot.webp 980w" sizes="(max-width: 767.98px) 1px, calc(min(960px, 100vw - 48px) * 0.408)" width="980" height="1421" alt="" decoding="async">
+          <div class="hc-scr"><img class="hc-feed" src="../covers/loyalty/feed-hot.webp" srcset="../covers/loyalty/feed-hot-1x.webp 402w, ../covers/loyalty/feed-hot.webp 804w" sizes="(max-width: 767.98px) 1px, calc(min(960px, 100vw - 48px) * 0.335)" width="804" height="4096" alt="" decoding="async"><img class="hc-top" src="../covers/loyalty/top-hot.webp" srcset="../covers/loyalty/top-hot-1x.webp 402w, ../covers/loyalty/top-hot.webp 804w" sizes="(max-width: 767.98px) 1px, calc(min(960px, 100vw - 48px) * 0.335)" width="804" height="324" alt="" decoding="async"></div>
+        </div>
+        <div class="hc-g is-points">
+          <img class="hc-phone" src="img/hero-phone-points.webp" srcset="img/hero-phone-points-1x.webp 491w, img/hero-phone-points.webp 982w" sizes="(max-width: 767.98px) 1px, calc(min(960px, 100vw - 48px) * 0.409)" width="982" height="1421" alt="" decoding="async">
+          <div class="hc-scr"><img class="hc-feed" src="../covers/loyalty/feed-points.webp" srcset="../covers/loyalty/feed-points-1x.webp 402w, ../covers/loyalty/feed-points.webp 804w" sizes="(max-width: 767.98px) 1px, calc(min(960px, 100vw - 48px) * 0.335)" width="804" height="4096" alt="" decoding="async"><img class="hc-top" src="../covers/loyalty/top-points.webp" srcset="../covers/loyalty/top-points-1x.webp 402w, ../covers/loyalty/top-points.webp 804w" sizes="(max-width: 767.98px) 1px, calc(min(960px, 100vw - 48px) * 0.335)" width="804" height="324" alt="" decoding="async"></div>
+        </div>
+        <img class="hc-text" src="img/hero-text.webp" srcset="img/hero-text-1x.webp 1200w, img/hero-text.webp 2400w" sizes="(max-width: 767.98px) 1px, calc(min(960px, 100vw - 48px) * 1.000)" width="2400" height="574" alt="" decoding="async">
+        <img class="hc-flame hc-px" src="img/hero-flame.webp" srcset="img/hero-flame-1x.webp 180w, img/hero-flame.webp 361w" sizes="(max-width: 767.98px) 1px, calc(min(960px, 100vw - 48px) * 0.150)" width="361" height="436" alt="" decoding="async">
+        <img class="hc-coins hc-px" src="img/hero-coins.webp" srcset="img/hero-coins-1x.webp 262w, img/hero-coins.webp 525w" sizes="(max-width: 767.98px) 1px, calc(min(960px, 100vw - 48px) * 0.219)" width="525" height="437" alt="" decoding="async">
+      </div>
+      <div class="hc-m">
+        <img class="hm-under" src="img/hero-m-under.webp" srcset="img/hero-m-under-1x.webp 600w, img/hero-m-under.webp 1200w" sizes="(max-width: 767.98px) 100vw, 1px" width="1200" height="1500" alt="" loading="lazy" decoding="async">
+        <div class="hm-scr is-hot"><img class="hm-feed" src="../covers/loyalty/m-feed-hot.webp" srcset="../covers/loyalty/m-feed-hot-1x.webp 248w, ../covers/loyalty/m-feed-hot.webp 496w" sizes="(max-width: 767.98px) 42vw, 1px" width="496" height="2600" alt="" loading="lazy" decoding="async"><img class="hm-home" src="../covers/loyalty/m-home.webp" srcset="../covers/loyalty/m-home-1x.webp 248w, ../covers/loyalty/m-home.webp 496w" sizes="(max-width: 767.98px) 42vw, 1px" width="496" height="38" alt="" loading="lazy" decoding="async"></div>
+        <div class="hm-scr is-points"><img class="hm-feed" src="../covers/loyalty/m-feed-points.webp" srcset="../covers/loyalty/m-feed-points-1x.webp 248w, ../covers/loyalty/m-feed-points.webp 496w" sizes="(max-width: 767.98px) 42vw, 1px" width="496" height="2600" alt="" loading="lazy" decoding="async"><img class="hm-home" src="../covers/loyalty/m-home.webp" srcset="../covers/loyalty/m-home-1x.webp 248w, ../covers/loyalty/m-home.webp 496w" sizes="(max-width: 767.98px) 42vw, 1px" width="496" height="38" alt="" loading="lazy" decoding="async"></div>
+        <img class="hm-top is-hot" src="../covers/loyalty/m-top-hot.webp" srcset="../covers/loyalty/m-top-hot-1x.webp 248w, ../covers/loyalty/m-top-hot.webp 496w" sizes="(max-width: 767.98px) 42vw, 1px" width="496" height="201" alt="" loading="lazy" decoding="async">
+        <img class="hm-top is-points" src="../covers/loyalty/m-top-points.webp" srcset="../covers/loyalty/m-top-points-1x.webp 248w, ../covers/loyalty/m-top-points.webp 496w" sizes="(max-width: 767.98px) 42vw, 1px" width="496" height="201" alt="" loading="lazy" decoding="async">
+        <img class="hm-over" src="img/hero-m-over.webp" srcset="img/hero-m-over-1x.webp 600w, img/hero-m-over.webp 1200w" sizes="(max-width: 767.98px) 100vw, 1px" width="1200" height="343" alt="" loading="lazy" decoding="async">
+      </div>
+    </div>
   </figure>
 
   <section id="start" class="col">
@@ -164,7 +266,7 @@ figure { margin-block: 48px; }
   </section>
 
   <section id="hot-slots" class="col">
-    <h2>Горящая цена</h2>
+    <h2>Горящая цена <img class="h-flame" src="img/title-flame.webp" srcset="img/title-flame-1x.webp 180w, img/title-flame.webp 359w" sizes="1.2em" width="359" height="442" alt="" aria-hidden="true" decoding="async"></h2>
     <p>Клиника задаёт правило: размер скидки и, если нужно, минимальное число свободных окон, при&nbsp;котором скидка действует. Чаще всего по&nbsp;горящей цене записывались со&nbsp;скидкой 15%.</p>
 
     <h3>Огонь на&nbsp;окне</h3>
@@ -258,5 +360,30 @@ figure { margin-block: 48px; }
     <p>Новый компонент мы не&nbsp;делали. Вместо этого я&nbsp;вместе с&nbsp;разработчиками iOS, Android и&nbsp;веба доработал существующий компонент слотов записи, чтобы он умел перестраиваться под&nbsp;горящую цену. Затем вместе с&nbsp;тестировщиками провёл дизайн-приёмку: проверял, совпадают ли экраны с&nbsp;макетами и&nbsp;правильно ли работает логика скидок. На&nbsp;демо для&nbsp;руководства компании я&nbsp;показывал, как&nbsp;работают обе механики.</p>
   </section>
 </main>
+<script>
+// Обложка кейса: наклон к курсору (до 4° по вертикали и 5° по горизонтали), глубина слоёв через --px/--py
+document.querySelectorAll("[data-tilt]").forEach((el) => {
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const fine = window.matchMedia("(hover: hover) and (pointer: fine) and (min-width: 768px)");
+  let tx = 0, ty = 0, x = 0, y = 0, raf = 0;
+  const put = () => {
+    el.style.setProperty("--rx", (-y * 8).toFixed(2) + "deg"); el.style.setProperty("--ry", (x * 10).toFixed(2) + "deg");
+    el.style.setProperty("--px", (x * 2).toFixed(3)); el.style.setProperty("--py", (y * 2).toFixed(3));
+  };
+  const step = () => { x += (tx - x) * 0.28; y += (ty - y) * 0.28; put(); raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.002 ? requestAnimationFrame(step) : 0; };
+  el.addEventListener("pointermove", (e) => {
+    if (e.pointerType !== "mouse" || !fine.matches || reduce.matches) return;
+    const r = el.getBoundingClientRect(); tx = (e.clientX - r.left) / r.width - 0.5; ty = (e.clientY - r.top) / r.height - 0.5;
+    if (!el.classList.contains("is-tilt")) { x = tx; y = ty; put(); el.classList.add("is-tilt"); }
+    if (!raf) raf = requestAnimationFrame(step);
+  });
+  el.addEventListener("pointerleave", () => el.classList.remove("is-tilt"));
+});
+// Ленты в телефонах листаются, только пока обложка на экране
+document.querySelectorAll(".hc").forEach((el) => {
+  if (!("IntersectionObserver" in window)) { el.classList.add("is-playing"); return; }
+  new IntersectionObserver((es) => el.classList.toggle("is-playing", es[0].isIntersecting), { threshold: 0.2 }).observe(el);
+});
+</script>
 </body>
 </html>
