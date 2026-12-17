@@ -297,11 +297,15 @@ a { color: inherit; text-decoration: none; }
 }
 @keyframes sc-light-bar { 0%, 21% { opacity: 0; } 24%, 83% { opacity: 1; } 85.5%, 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .sc-feed, .sc-bar { animation: none; } }
-/* «Горящая цена / Запись за баллы» cover (Figma «Обложки» 1475:34746, 1200×750 at 2x): a flat base with both phones,
-   each phone's screen as a long list moved by transform under its own header (cut from the base, coin included),
-   and the tag that overlaps the left list on top. The two lists take turns: one scrolls while the other holds, never both at once. */
+/* «Горящая цена / Запись за баллы» cover (Figma «Обложки» 1475:34746, 1200×750 at 2x): a flat base with the text and the fire,
+   each phone as its own layer with its screen as a long list moved by transform under its own header, then the tag and the coins
+   on top. Phones, tag and coins drift on hover (parallax), the text and the background stay.
+   The two lists take turns: one scrolls while the other holds, never both at once. */
 .cover.is-loyalty { background: #0f0e13; }
 .is-loyalty > img, .is-loyalty > .ly-scr { position: absolute; display: block; }
+.is-loyalty > .ly-phone { top: 21.4667%; height: auto; }
+.ly-phone.is-hot { left: 4.5833%; width: 40.8333%; }
+.ly-phone.is-points { left: 54.5417%; width: 40.9167%; }
 .is-loyalty > .ly-base { inset: 0; width: 100%; height: 100%; }
 /* the app screen (LMB frame, 402×874, radius 40) runs past the cover's bottom edge, as in Figma */
 .ly-scr { top: 24%; width: 33.5%; height: 116.533%; overflow: hidden; border-radius: 9.95% / 4.577%; background: #f4f5f6; }
@@ -313,9 +317,10 @@ a { color: inherit; text-decoration: none; }
 .is-hot > .ly-feed { animation-name: ly-hot; }
 .is-points > .ly-feed { animation-name: ly-points; }
 .cover.is-playing .ly-feed { animation-play-state: running; }
-/* the price tag and the edge-on coin are baked into base; these slices only redraw the parts that sit over the scrolling screens */
-.is-loyalty > .ly-tag { left: 37.125%; top: 63.267%; width: 4.667%; height: auto; }
-.is-loyalty > .ly-edge { left: 89.417%; top: 36.6%; width: 2.333%; height: auto; }
+.is-loyalty > .ly-tag { left: 37.0833%; top: 63.2667%; width: 11.25%; height: auto; }
+.is-loyalty > .ly-coin { left: 86.75%; top: 15.6667%; width: 12.1667%; height: auto; }
+.is-loyalty > .ly-edge { left: 89.375%; top: 36.6%; width: 7.5833%; height: auto; }
+.is-loyalty > .ly-far { left: 83.2083%; top: 8.0667%; width: 5.625%; height: auto; }
 /* each stop puts the next doctor's price and slots where the first one sits; 6 moves in 13.5 s, 2.25 s apart,
    hot price first, then points, and so on; the last move of each goes back to the top */
 @keyframes ly-hot {
@@ -396,13 +401,18 @@ a { color: inherit; text-decoration: none; }
   /* the cover tilts towards the cursor (Figma-like 3D card); layers of the animated cover drift at their own depth */
   .cover { transition: transform 500ms var(--ease), box-shadow 500ms var(--ease); }
   .project.is-cover-on .cover { transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(1.02); box-shadow: 0 30px 60px rgb(0 0 0 / 0.45); transition-duration: 120ms; }
-  .is-showcases > *, .is-home > .hm-phone { transition: translate 500ms var(--ease); }
-  .project.is-cover-on .is-showcases > *, .project.is-cover-on .is-home > .hm-phone { translate: calc(var(--px, 0) * var(--d, 0) * 1px) calc(var(--py, 0) * var(--d, 0) * 1px); transition-duration: 120ms; }
+  .is-showcases > *, .is-home > .hm-phone, .is-loyalty > .ly-px { transition: translate 500ms var(--ease); }
+  .project.is-cover-on .is-showcases > *, .project.is-cover-on .is-home > .hm-phone, .project.is-cover-on .is-loyalty > .ly-px { translate: calc(var(--px, 0) * var(--d, 0) * 1px) calc(var(--py, 0) * var(--d, 0) * 1px); transition-duration: 120ms; }
   .is-showcases > .sc-scr.is-dark { --d: 6; }
   .is-showcases > .sc-light-body, .is-showcases > .sc-scr.is-light { --d: 12; }
   .is-showcases > .sc-card { --d: 22; }
   .is-home > .hm-phone.is-dark { --d: 8; }
   .is-home > .hm-phone.is-light { --d: 18; }
+  .is-loyalty > .ly-far { --d: 5; }
+  .is-loyalty > .is-hot { --d: 10; }
+  .is-loyalty > .is-points { --d: 14; }
+  .is-loyalty > .ly-tag { --d: 20; }
+  .is-loyalty > .ly-coin, .is-loyalty > .ly-edge { --d: 22; }
   .project.is-cover-on .cover-cta, .cover-link:focus-visible .cover-cta { opacity: 1; transform: translate(-50%, -50%) scale(1); }
   .cover-link:focus-visible .cover-cta { --cx: 50%; --cy: 50%; }
 }
@@ -1017,10 +1027,14 @@ a { color: inherit; text-decoration: none; }
         ${caseUrl(p) ? `<a class="cover-link" href="${esc(caseUrl(p))}"${caseExt(p)} aria-label="Смотреть кейс: ${esc(p.title)}">` : `<div class="cover-link is-soon">`}
           ${p.cover === "loyalty" ? `<figure class="cover is-loyalty" aria-hidden="true">
             <img class="ly-base" src="covers/loyalty/base.webp" srcset="covers/loyalty/base-1x.webp 1200w, covers/loyalty/base.webp 2400w" sizes="(max-width: 767.98px) 1px, 51vw" width="2400" height="1500" alt="" loading="lazy" decoding="async" fetchpriority="low">
-            <div class="ly-scr is-hot"><img class="ly-feed" src="covers/loyalty/feed-hot.webp" srcset="covers/loyalty/feed-hot-1x.webp 402w, covers/loyalty/feed-hot.webp 804w" sizes="(max-width: 767.98px) 1px, 18vw" width="804" height="4096" alt="" loading="lazy" decoding="async" fetchpriority="low"><img class="ly-top" src="covers/loyalty/top-hot.webp" srcset="covers/loyalty/top-hot-1x.webp 402w, covers/loyalty/top-hot.webp 804w" sizes="(max-width: 767.98px) 1px, 18vw" width="804" height="324" alt="" loading="lazy" decoding="async" fetchpriority="low"></div>
-            <div class="ly-scr is-points"><img class="ly-feed" src="covers/loyalty/feed-points.webp" srcset="covers/loyalty/feed-points-1x.webp 402w, covers/loyalty/feed-points.webp 804w" sizes="(max-width: 767.98px) 1px, 18vw" width="804" height="4096" alt="" loading="lazy" decoding="async" fetchpriority="low"><img class="ly-top" src="covers/loyalty/top-points.webp" srcset="covers/loyalty/top-points-1x.webp 402w, covers/loyalty/top-points.webp 804w" sizes="(max-width: 767.98px) 1px, 18vw" width="804" height="324" alt="" loading="lazy" decoding="async" fetchpriority="low"></div>
-            <img class="ly-tag" src="covers/loyalty/tag.webp" srcset="covers/loyalty/tag-1x.webp 56w, covers/loyalty/tag.webp 112w" sizes="(max-width: 767.98px) 1px, 3vw" width="112" height="349" alt="" loading="lazy" decoding="async" fetchpriority="low">
-            <img class="ly-edge" src="covers/loyalty/edge.webp" srcset="covers/loyalty/edge-1x.webp 28w, covers/loyalty/edge.webp 56w" sizes="(max-width: 767.98px) 1px, 2vw" width="56" height="238" alt="" loading="lazy" decoding="async" fetchpriority="low">
+            <img class="ly-phone ly-px is-hot" src="covers/loyalty/phone-hot.webp" srcset="covers/loyalty/phone-hot-1x.webp 490w, covers/loyalty/phone-hot.webp 980w" sizes="(max-width: 767.98px) 1px, 21vw" width="980" height="1298" alt="" loading="lazy" decoding="async" fetchpriority="low">
+            <div class="ly-scr ly-px is-hot"><img class="ly-feed" src="covers/loyalty/feed-hot.webp" srcset="covers/loyalty/feed-hot-1x.webp 402w, covers/loyalty/feed-hot.webp 804w" sizes="(max-width: 767.98px) 1px, 18vw" width="804" height="4096" alt="" loading="lazy" decoding="async" fetchpriority="low"><img class="ly-top" src="covers/loyalty/top-hot.webp" srcset="covers/loyalty/top-hot-1x.webp 402w, covers/loyalty/top-hot.webp 804w" sizes="(max-width: 767.98px) 1px, 18vw" width="804" height="324" alt="" loading="lazy" decoding="async" fetchpriority="low"></div>
+            <img class="ly-phone ly-px is-points" src="covers/loyalty/phone-points.webp" srcset="covers/loyalty/phone-points-1x.webp 491w, covers/loyalty/phone-points.webp 982w" sizes="(max-width: 767.98px) 1px, 21vw" width="982" height="1298" alt="" loading="lazy" decoding="async" fetchpriority="low">
+            <div class="ly-scr ly-px is-points"><img class="ly-feed" src="covers/loyalty/feed-points.webp" srcset="covers/loyalty/feed-points-1x.webp 402w, covers/loyalty/feed-points.webp 804w" sizes="(max-width: 767.98px) 1px, 18vw" width="804" height="4096" alt="" loading="lazy" decoding="async" fetchpriority="low"><img class="ly-top" src="covers/loyalty/top-points.webp" srcset="covers/loyalty/top-points-1x.webp 402w, covers/loyalty/top-points.webp 804w" sizes="(max-width: 767.98px) 1px, 18vw" width="804" height="324" alt="" loading="lazy" decoding="async" fetchpriority="low"></div>
+            <img class="ly-tag ly-px" src="covers/loyalty/tag.webp" srcset="covers/loyalty/tag-1x.webp 135w, covers/loyalty/tag.webp 270w" sizes="(max-width: 767.98px) 1px, 6vw" width="270" height="347" alt="" loading="lazy" decoding="async" fetchpriority="low">
+            <img class="ly-coin ly-px" src="covers/loyalty/coin.webp" srcset="covers/loyalty/coin-1x.webp 146w, covers/loyalty/coin.webp 292w" sizes="(max-width: 767.98px) 1px, 7vw" width="292" height="305" alt="" loading="lazy" decoding="async" fetchpriority="low">
+            <img class="ly-edge ly-px" src="covers/loyalty/edge.webp" srcset="covers/loyalty/edge-1x.webp 91w, covers/loyalty/edge.webp 182w" sizes="(max-width: 767.98px) 1px, 4vw" width="182" height="238" alt="" loading="lazy" decoding="async" fetchpriority="low">
+            <img class="ly-far ly-px" src="covers/loyalty/far.webp" srcset="covers/loyalty/far-1x.webp 68w, covers/loyalty/far.webp 135w" sizes="(max-width: 767.98px) 1px, 3vw" width="135" height="110" alt="" loading="lazy" decoding="async" fetchpriority="low">
             <div class="ly-m"><img class="lm-base" src="covers/loyalty/m-base.webp" srcset="covers/loyalty/m-base-1x.webp 600w, covers/loyalty/m-base.webp 1200w" sizes="(max-width: 767.98px) 90vw, 1px" width="1200" height="1500" alt="" loading="lazy" decoding="async" fetchpriority="low"><div class="lm-scr is-hot"><img class="lm-feed" src="covers/loyalty/m-feed-hot.webp" srcset="covers/loyalty/m-feed-hot-1x.webp 248w, covers/loyalty/m-feed-hot.webp 496w" sizes="(max-width: 767.98px) 38vw, 1px" width="496" height="2600" alt="" loading="lazy" decoding="async" fetchpriority="low"><img class="lm-home" src="covers/loyalty/m-home.webp" srcset="covers/loyalty/m-home-1x.webp 248w, covers/loyalty/m-home.webp 496w" sizes="(max-width: 767.98px) 38vw, 1px" width="496" height="38" alt="" loading="lazy" decoding="async" fetchpriority="low"></div><div class="lm-scr is-points"><img class="lm-feed" src="covers/loyalty/m-feed-points.webp" srcset="covers/loyalty/m-feed-points-1x.webp 248w, covers/loyalty/m-feed-points.webp 496w" sizes="(max-width: 767.98px) 38vw, 1px" width="496" height="2600" alt="" loading="lazy" decoding="async" fetchpriority="low"><img class="lm-home" src="covers/loyalty/m-home.webp" srcset="covers/loyalty/m-home-1x.webp 248w, covers/loyalty/m-home.webp 496w" sizes="(max-width: 767.98px) 38vw, 1px" width="496" height="38" alt="" loading="lazy" decoding="async" fetchpriority="low"></div><img class="lm-top is-hot" src="covers/loyalty/m-top-hot.webp" srcset="covers/loyalty/m-top-hot-1x.webp 248w, covers/loyalty/m-top-hot.webp 496w" sizes="(max-width: 767.98px) 38vw, 1px" width="496" height="201" alt="" loading="lazy" decoding="async" fetchpriority="low"><img class="lm-top is-points" src="covers/loyalty/m-top-points.webp" srcset="covers/loyalty/m-top-points-1x.webp 248w, covers/loyalty/m-top-points.webp 496w" sizes="(max-width: 767.98px) 38vw, 1px" width="496" height="201" alt="" loading="lazy" decoding="async" fetchpriority="low"><img class="lm-tag" src="covers/loyalty/m-tag.webp" srcset="covers/loyalty/m-tag-1x.webp 43w, covers/loyalty/m-tag.webp 86w" sizes="(max-width: 767.98px) 7vw, 1px" width="86" height="183" alt="" loading="lazy" decoding="async" fetchpriority="low"><img class="lm-edge" src="covers/loyalty/m-edge.webp" srcset="covers/loyalty/m-edge-1x.webp 22w, covers/loyalty/m-edge.webp 44w" sizes="(max-width: 767.98px) 4vw, 1px" width="44" height="78" alt="" loading="lazy" decoding="async" fetchpriority="low"></div>
           </figure>` : p.cover === "showcases" ? `<figure class="cover is-showcases" aria-hidden="true">
             <img class="cover-m" src="covers/showcases/mobile.webp" srcset="covers/showcases/mobile-1x.webp 600w, covers/showcases/mobile.webp 1200w" sizes="(max-width: 767.98px) 90vw, 1px" width="1200" height="1200" alt="" loading="lazy" decoding="async" fetchpriority="low">
