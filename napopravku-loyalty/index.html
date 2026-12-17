@@ -124,6 +124,11 @@ figure { margin-block: 48px; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 /* «Результат» на подложке чуть светлее фона, как в кейсе главной: текст в колонке чтения, подложка выходит за неё на 48px. Ссылка на анонс — заметной кнопкой со стрелкой. */
+.results { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; margin: 32px 0 0; padding: 0; list-style: none; }
+.results li { display: grid; gap: 6px; align-content: start; }
+.results b { font-family: var(--font-head); font-weight: 300; font-size: var(--t-title); line-height: 1.1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.results span { max-width: 36rem; color: var(--fg-2); font-size: .9375rem; line-height: 1.5; text-wrap: pretty; }
+@media (max-width: 767.98px) { .results { gap: 20px; } .results li { grid-template-columns: 5.5rem minmax(0, 1fr); align-items: baseline; gap: 16px; } .results b { font-size: 1.5rem; } }
 .res { max-width: calc(var(--text) + 96px); padding: 48px 48px 40px; border-radius: 24px; background: var(--surface); }
 .res .sources { margin-top: 28px; }
 .res .sources a { gap: 8px; padding: 0 20px; border: 1px solid oklch(1 0 0 / 0.16); border-radius: 999px; background: oklch(1 0 0 / 0.05); color: var(--fg); font-weight: 500; text-decoration: none; transition: background-color 150ms ease-out, border-color 150ms ease-out; }
@@ -482,7 +487,12 @@ figure { margin-block: 48px; }
 
   <section class="col cont res">
     <h3>Результат</h3>
-    <p>Горящие цены запустили 2&nbsp;апреля 2026&nbsp;года. В&nbsp;Москве и&nbsp;Петербурге доля онлайн-записей по&nbsp;горящим ценам выросла с&nbsp;4,8% в&nbsp;мае до&nbsp;7,7% в&nbsp;ноябре, примерно на&nbsp;60%. Доля онлайн-записей на&nbsp;сегодня выросла с&nbsp;19,7% в&nbsp;первом квартале до&nbsp;23% в&nbsp;июле–ноябре. По&nbsp;всей России в&nbsp;сентябре по&nbsp;горящим ценам записались почти 3&nbsp;000 пользователей, в&nbsp;ноябре&nbsp;— больше 3&nbsp;800.</p>
+    <p>Горящие цены запустили 2&nbsp;апреля 2026&nbsp;года.</p>
+    <ul class="results is-list">
+      <li><b>+60%</b><span>доля онлайн-записей по&nbsp;горящим ценам в&nbsp;Москве и&nbsp;Петербурге: с&nbsp;4,8% в&nbsp;мае до&nbsp;7,7% в&nbsp;ноябре</span></li>
+      <li><b>23%</b><span>доля онлайн-записей на&nbsp;сегодня в&nbsp;июле–ноябре, в&nbsp;первом квартале было 19,7%</span></li>
+      <li><b>3&nbsp;800+</b><span>пользователей по&nbsp;всей России записались по&nbsp;горящим ценам в&nbsp;ноябре, в&nbsp;сентябре почти 3&nbsp;000</span></li>
+    </ul>
     <p class="sources"><a href="https://partner.napopravku.ru/blog2/kak-zapolnyat-pustye-okna-v-raspisanii/">Анонс для&nbsp;клиник</a></p>
   </section>
 
