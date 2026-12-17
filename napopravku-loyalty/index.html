@@ -242,6 +242,69 @@ figure { margin-block: 48px; }
   .kc.is-tilt .kc-px { transition-duration: 120ms; translate: calc(var(--px, 0) * var(--d, 0) * 1px) calc(var(--py, 0) * var(--d, 0) * 1px); }
 }
 @media (prefers-reduced-motion: reduce) { .kc, .kc .kc-px { transition: none; } .kc.is-tilt { transform: none; } .kc.is-tilt .kc-px { translate: none; } }
+/* Цена с баллами: два телефона повёрнуты на ±9°, ленты внутри экранов листаются по очереди. Фон и затемнение стоят, телефоны, плашка и монеты сдвигаются на своей глубине. Кадр 1200×750 (--u), на узком экране своя картинка 600×750 (--m) без параллакса. */
+.pc {
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  position: relative; aspect-ratio: 1200 / 750; overflow: hidden; border-radius: 16px; container-type: inline-size;
+  outline: 1px solid oklch(1 0 0 / 0.1); outline-offset: -1px; background: #0a0a0a;
+  transition: transform 500ms var(--ease), box-shadow 500ms var(--ease);
+}
+.pc-d, .pc-m, .pc-g { position: absolute; inset: 0; }
+.pc-d { --u: calc(100cqw / 1200); }
+.pc img { position: absolute; display: block; max-width: none; height: auto; border-radius: 0; outline: 0; }
+.pc .pc-bg, .pc .pc-full { inset: 0; width: 100%; height: 100%; }
+.pc-g, .pc .pc-px { transition: translate 500ms var(--ease); }
+.pc .pc-far { left: calc(var(--u) * 529); top: calc(var(--u) * 82); width: calc(var(--u) * 139); --d: 5; }
+.pc-g.is-1 { --d: 10; } .pc-g.is-2 { --d: 14; }
+.pc .pc-g.is-1 .pc-phone { left: calc(var(--u) * 102); top: calc(var(--u) * 31); width: calc(var(--u) * 568); }
+.pc .pc-g.is-2 .pc-phone { left: calc(var(--u) * 529); top: calc(var(--u) * 26); width: calc(var(--u) * 568); }
+.pc .pc-dark { left: 0; top: calc(var(--u) * 409); width: 100%; }
+.pc .pc-card { left: calc(var(--u) * 312); top: calc(var(--u) * 565); width: calc(var(--u) * 577); --d: 18; }
+.pc .pc-cl { left: calc(var(--u) * 2); top: calc(var(--u) * 400); width: calc(var(--u) * 251); --d: 22; }
+.pc .pc-cr { left: calc(var(--u) * 974); top: calc(var(--u) * 213); width: calc(var(--u) * 193); --d: 20; }
+/* экран: сдвиг на место телефона, поворот, отступ экрана внутри корпуса (как в макете) */
+.pc-scr { position: absolute; left: 0; top: 0; overflow: hidden; background: #f4f5f6; transform-origin: 0 0; --r: calc(var(--u) * 46.41);
+  width: calc(var(--u) * 365.8); height: calc(var(--u) * 795.3); border-radius: var(--r); clip-path: inset(0 round var(--r)); }
+.pc-g.is-1 .pc-scr { transform: translate(calc(var(--u) * 136.019), calc(var(--u) * 98.092)) rotate(-9deg) translate(calc(var(--u) * 9.099), calc(var(--u) * 7.279)); }
+.pc-g.is-2 .pc-scr { transform: translate(calc(var(--u) * 683.709), calc(var(--u) * 33.021)) rotate(9deg) translate(calc(var(--u) * 9.099), calc(var(--u) * 7.279)); }
+.pc .pc-scr img { left: 0; width: 100%; }
+.pc .pc-top { top: 0; }
+.pc .is-1 .pc-feed { top: 18.535%; } .pc .is-2 .pc-feed { top: 12.129%; }
+.pc-isl, .pc-cam { position: absolute; }
+.pc-isl { left: 37.687%; top: 2.403%; width: 24.628%; height: 3.318%; border-radius: 99px; background: #08080a; }
+.pc-cam { left: 58.21%; top: 3.633%; width: 1.864%; aspect-ratio: 1; border-radius: 50%; background: #11111a; }
+.pc .pc-feed { will-change: transform; animation: 12s linear infinite paused; }
+.pc .is-1 .pc-feed { animation-name: pc-1; } .pc .is-2 .pc-feed { animation-name: pc-2; }
+.pc.is-playing .pc-feed { animation-play-state: running; }
+.pc-m { display: none; --m: calc(100cqw / 600); }
+.pc-m .pc-scr { --r: calc(var(--m) * 31.66); width: calc(var(--m) * 249.58); height: calc(var(--m) * 542.63); }
+.pc-m .pc-scr.is-1 { transform: translate(calc(var(--m) * 9.123), calc(var(--m) * 87.548)) rotate(-5.5deg) translate(calc(var(--m) * 6.208), calc(var(--m) * 4.966)); }
+.pc-m .pc-scr.is-2 { transform: translate(calc(var(--m) * 330.083), calc(var(--m) * 62.437)) rotate(5.5deg) translate(calc(var(--m) * 6.208), calc(var(--m) * 4.966)); }
+.pc .pc-over { left: 0; top: calc(var(--m) * 160); width: 100%; }
+@keyframes pc-1 {
+  0%, 4% { transform: translateY(0); animation-timing-function: cubic-bezier(.3,0,.1,1); }
+  13.333%, 37.333% { transform: translateY(-24.213%); animation-timing-function: cubic-bezier(.3,0,.1,1); }
+  46.667%, 70.667% { transform: translateY(-49.079%); animation-timing-function: cubic-bezier(.5,0,.2,1); }
+  80%, 100% { transform: translateY(0); }
+}
+@keyframes pc-2 {
+  0%, 20.667% { transform: translateY(0); animation-timing-function: cubic-bezier(.3,0,.1,1); }
+  30%, 54% { transform: translateY(-17.941%); animation-timing-function: cubic-bezier(.3,0,.1,1); }
+  63.333%, 87.333% { transform: translateY(-44.985%); animation-timing-function: cubic-bezier(.5,0,.2,1); }
+  96.667%, 100% { transform: translateY(0); }
+}
+@media (max-width: 767.98px) {
+  .pc { aspect-ratio: 600 / 750; }
+  .pc-d { display: none; }
+  .pc-m { display: block; }
+}
+@media (hover: hover) and (pointer: fine) and (min-width: 768px) {
+  .pc.is-tilt { transform: perspective(1200px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(1.02); box-shadow: 0 30px 60px rgb(0 0 0 / .45); transition-duration: 120ms; }
+  .pc.is-tilt .pc-px { transition-duration: 120ms; translate: calc(var(--px, 0) * var(--d, 0) * 1px) calc(var(--py, 0) * var(--d, 0) * 1px); }
+  /* телефоны обрезаны низом кадра: вверх не сдвигаем, чтобы не показать срез */
+  .pc.is-tilt .pc-g { transition-duration: 120ms; translate: calc(var(--px, 0) * var(--d, 0) * 1px) calc(max(var(--py, 0), 0) * var(--d, 0) * 1px); }
+}
+@media (prefers-reduced-motion: reduce) { .pc, .pc-g, .pc .pc-px { transition: none; } .pc.is-tilt { transform: none; } .pc.is-tilt .pc-g, .pc.is-tilt .pc-px { translate: none; } .pc-feed { animation: none; } }
 /* Блок «Горящие цены»: светлая и тёмная тема одной картинкой, шторку тянут мышью или пальцем, с клавиатуры стрелками (как в кейсе главной).
    Фон общий для обеих тем, под шторкой меняются телефоны и объекты (в тёмной теме ценник тёмный). Кадр 1200×750 (--u), на узком экране 600×750 (--m).
    В левом телефоне лента сдвигается на одну карточку, в правом до конца, потом обе возвращаются: 10 с по кругу, пока блок на экране.
@@ -503,7 +566,36 @@ figure { margin-block: 48px; }
 
     <h3>Цена со&nbsp;скидкой с&nbsp;первого экрана</h3>
     <p>Я&nbsp;предложил везде, где доступно списание, показывать цену, в&nbsp;которую баллы уже включены, даже если пациент ещё не&nbsp;решил их тратить. С&nbsp;такой ценой предложение выглядит привлекательнее. Чтобы&nbsp;это было честно, рядом с&nbsp;каждой такой ценой написано «с&nbsp;учётом 500&nbsp;баллов». В&nbsp;форме записи пациент сам решает, списать баллы сейчас или&nbsp;сохранить их, и&nbsp;сразу видит сумму к&nbsp;оплате.</p>
+  </section>
 
+  <figure class="col-wide">
+    <div class="pc" data-tilt role="img" aria-label="Два телефона с приложением НаПоправку. Слева список врачей, где цена уже показана с учётом 500 баллов, справа страница врача с записью. Поверх плашка «Оплата баллами: скидка 500 ₽ за 500 баллов».">
+      <div class="pc-d">
+        <img class="pc-bg" src="img/pts-bg.webp" srcset="img/pts-bg-1x.webp 1200w, img/pts-bg.webp 2400w" sizes="(max-width: 767.98px) 1px, calc(min(960px, 100vw - 48px) * 1.000)" width="2400" height="1500" alt="" loading="lazy" decoding="async">
+        <img class="pc-px pc-far" src="img/pts-far.webp" srcset="img/pts-far-1x.webp 139w, img/pts-far.webp 278w" sizes="(max-width: 767.98px) 1px, calc(min(960px, 100vw - 48px) * 0.116)" width="278" height="246" alt="" loading="lazy" decoding="async">
+        <div class="pc-g is-1">
+          <img class="pc-phone" src="img/pts-ph1.webp" srcset="img/pts-ph1-1x.webp 568w, img/pts-ph1.webp 1136w" sizes="(max-width: 767.98px) 1px, calc(min(960px, 100vw - 48px) * 0.473)" width="1136" height="1438" alt="" loading="lazy" decoding="async">
+          <div class="pc-scr"><img class="pc-feed" src="img/pts-scr1-feed.webp" srcset="img/pts-scr1-feed-1x.webp 366w, img/pts-scr1-feed.webp 732w" sizes="(max-width: 767.98px) 1px, calc(min(960px, 100vw - 48px) * 0.305)" width="732" height="5051" alt="" loading="lazy" decoding="async"><img class="pc-top" src="img/pts-scr1-top.webp" srcset="img/pts-scr1-top-1x.webp 366w, img/pts-scr1-top.webp 732w" sizes="(max-width: 767.98px) 1px, calc(min(960px, 100vw - 48px) * 0.305)" width="732" height="295" alt="" loading="lazy" decoding="async"><i class="pc-isl"></i><i class="pc-cam"></i></div>
+        </div>
+        <div class="pc-g is-2">
+          <img class="pc-phone" src="img/pts-ph2.webp" srcset="img/pts-ph2-1x.webp 568w, img/pts-ph2.webp 1136w" sizes="(max-width: 767.98px) 1px, calc(min(960px, 100vw - 48px) * 0.473)" width="1136" height="1448" alt="" loading="lazy" decoding="async">
+          <div class="pc-scr"><img class="pc-feed" src="img/pts-scr2-feed.webp" srcset="img/pts-scr2-feed-1x.webp 366w, img/pts-scr2-feed.webp 732w" sizes="(max-width: 767.98px) 1px, calc(min(960px, 100vw - 48px) * 0.305)" width="732" height="3779" alt="" loading="lazy" decoding="async"><img class="pc-top" src="img/pts-scr2-top.webp" srcset="img/pts-scr2-top-1x.webp 366w, img/pts-scr2-top.webp 732w" sizes="(max-width: 767.98px) 1px, calc(min(960px, 100vw - 48px) * 0.305)" width="732" height="193" alt="" loading="lazy" decoding="async"><i class="pc-isl"></i><i class="pc-cam"></i></div>
+        </div>
+        <img class="pc-dark" src="img/pts-dark.webp" srcset="img/pts-dark-1x.webp 1200w, img/pts-dark.webp 2400w" sizes="(max-width: 767.98px) 1px, calc(min(960px, 100vw - 48px) * 1.000)" width="2400" height="682" alt="" loading="lazy" decoding="async">
+        <img class="pc-px pc-card" src="img/pts-card.webp" srcset="img/pts-card-1x.webp 577w, img/pts-card.webp 1154w" sizes="(max-width: 767.98px) 1px, calc(min(960px, 100vw - 48px) * 0.481)" width="1154" height="370" alt="" loading="lazy" decoding="async">
+        <img class="pc-px pc-cl" src="img/pts-coin-l.webp" srcset="img/pts-coin-l-1x.webp 251w, img/pts-coin-l.webp 502w" sizes="(max-width: 767.98px) 1px, calc(min(960px, 100vw - 48px) * 0.209)" width="502" height="528" alt="" loading="lazy" decoding="async">
+        <img class="pc-px pc-cr" src="img/pts-coin-r.webp" srcset="img/pts-coin-r-1x.webp 193w, img/pts-coin-r.webp 386w" sizes="(max-width: 767.98px) 1px, calc(min(960px, 100vw - 48px) * 0.161)" width="386" height="502" alt="" loading="lazy" decoding="async">
+      </div>
+      <div class="pc-m">
+        <img class="pc-full" src="img/pts-m-under.webp" srcset="img/pts-m-under-1x.webp 600w, img/pts-m-under.webp 1200w" sizes="(max-width: 767.98px) calc(100vw - 32px), 1px" width="1200" height="1500" alt="" loading="lazy" decoding="async">
+        <div class="pc-scr is-1"><img class="pc-feed" src="img/pts-scr1-feed.webp" srcset="img/pts-scr1-feed-1x.webp 366w, img/pts-scr1-feed.webp 732w" sizes="(max-width: 767.98px) calc((100vw - 32px) * 0.416), 1px" width="732" height="5051" alt="" loading="lazy" decoding="async"><img class="pc-top" src="img/pts-scr1-top.webp" srcset="img/pts-scr1-top-1x.webp 366w, img/pts-scr1-top.webp 732w" sizes="(max-width: 767.98px) calc((100vw - 32px) * 0.416), 1px" width="732" height="295" alt="" loading="lazy" decoding="async"><i class="pc-isl"></i><i class="pc-cam"></i></div>
+        <div class="pc-scr is-2"><img class="pc-feed" src="img/pts-scr2-feed.webp" srcset="img/pts-scr2-feed-1x.webp 366w, img/pts-scr2-feed.webp 732w" sizes="(max-width: 767.98px) calc((100vw - 32px) * 0.416), 1px" width="732" height="3779" alt="" loading="lazy" decoding="async"><img class="pc-top" src="img/pts-scr2-top.webp" srcset="img/pts-scr2-top-1x.webp 366w, img/pts-scr2-top.webp 732w" sizes="(max-width: 767.98px) calc((100vw - 32px) * 0.416), 1px" width="732" height="193" alt="" loading="lazy" decoding="async"><i class="pc-isl"></i><i class="pc-cam"></i></div>
+        <img class="pc-over" src="img/pts-m-over.webp" srcset="img/pts-m-over-1x.webp 600w, img/pts-m-over.webp 1200w" sizes="(max-width: 767.98px) calc(100vw - 32px), 1px" width="1200" height="1180" alt="" loading="lazy" decoding="async">
+      </div>
+    </div>
+  </figure>
+
+  <section class="col cont">
     <h3>Одна цена вместо трёх скидок</h3>
     <p>На&nbsp;одну услугу могут действовать сразу скидка НаПоправку, горящая цена и&nbsp;баллы. Если показывать каждую из&nbsp;них отдельно, пациент запутается. Я&nbsp;предложил собрать их в&nbsp;один компонент цены и&nbsp;объяснять в&nbsp;одном месте: в&nbsp;приложении через нижнюю шторку, на&nbsp;сайте через подсказку. Объяснение рассказывает не&nbsp;о&nbsp;каждой программе по&nbsp;отдельности, а&nbsp;о&nbsp;том, как&nbsp;они работают вместе и&nbsp;сколько пациент экономит в&nbsp;итоге.</p>
     <p>Ещё одно решение касается фильтра «Оплата баллами». Если он не&nbsp;находит ни одной клиники, он сбрасывается сам, и&nbsp;пациент видит обычный список, а&nbsp;не&nbsp;пустую страницу.</p>
@@ -568,7 +660,7 @@ document.querySelectorAll("[data-tilt]").forEach((el) => {
   el.addEventListener("pointerleave", () => el.classList.remove("is-tilt"));
 });
 // Ленты в телефонах листаются, только пока картинка на экране
-document.querySelectorAll(".hc, .hs").forEach((el) => {
+document.querySelectorAll(".hc, .hs, .pc").forEach((el) => {
   if (!("IntersectionObserver" in window)) { el.classList.add("is-playing"); return; }
   new IntersectionObserver((es) => el.classList.toggle("is-playing", es[0].isIntersecting), { threshold: 0.2 }).observe(el);
 });
