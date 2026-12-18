@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Итоговая цена до записи: горящие цены и баллы · НаПоправку · Артем Ли</title>
+<title>Механики скидок на записи: Горящая цена и запись за баллы · НаПоправку · Артем Ли</title>
 <meta name="description" content="Кейс НаПоправку: скидки на ближайшие свободные окна и списание баллов при записи к врачу на сайте и в приложении.">
 <meta property="og:type" content="article">
-<meta property="og:title" content="Итоговая цена до записи: горящие цены и баллы · НаПоправку">
+<meta property="og:title" content="Механики скидок на записи: Горящая цена и запись за баллы · НаПоправку">
 <meta property="og:description" content="Кейс НаПоправку: скидки на ближайшие свободные окна и списание баллов при записи к врачу на сайте и в приложении.">
 <meta property="og:locale" content="ru_RU">
 <meta name="theme-color" content="#050807">
@@ -76,7 +76,7 @@ h1 {
 }
 .lead { margin-top: 28px; color: var(--fg-2); font-size: var(--t-lead); line-height: 1.6; text-wrap: pretty; }
 
-.facts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.5fr); gap: 24px; margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--line); font-size: .9375rem; line-height: 1.5; }
+.facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--line); font-size: .9375rem; line-height: 1.5; }
 .facts dt { color: var(--fg-3); }
 .facts dd { margin-top: 4px; }
 
@@ -101,6 +101,11 @@ figure { margin-block: 48px; }
 .shot span { color: var(--fg-3); font-size: .8125rem; line-height: 1.4; }
 .brief { max-width: 56ch; margin-top: 12px; text-wrap: pretty; color: var(--fg-3); font-size: .875rem; line-height: 1.55; }
 .brief b { color: var(--fg-2); font-weight: 500; }
+.hypothesis { margin-top: 24px; padding: 24px; border-radius: 16px; background: var(--surface); }
+.col .hypothesis p { color: var(--fg); font-size: var(--t-lead); line-height: 1.5; }
+.hypothesis .label { display: block; margin-bottom: 8px; color: var(--fg-3); font-size: .8125rem; letter-spacing: .04em; text-transform: uppercase; }
+.hypothesis + p { margin-top: 24px; }
+.hypothesis + .hypothesis { margin-top: 12px; }
 .shots.x2-wide { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); align-items: end; }
 
 .sources { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: 24px; font-size: .9375rem; }
@@ -431,11 +436,10 @@ figure { margin-block: 48px; }
 <main class="case">
   <header class="col">
     <p class="meta">НаПоправку, 2026</p>
-    <h1>Итоговая цена до&nbsp;записи: горящие цены и&nbsp;баллы</h1>
+    <h1>Механики скидок на&nbsp;записи: Горящая&nbsp;цена и&nbsp;запись за&nbsp;баллы</h1>
     <p class="lead">Я&nbsp;спроектировал для&nbsp;сайта и&nbsp;приложения НаПоправку две механики, которые делают приём дешевле: скидку на&nbsp;свободные окна в&nbsp;ближайшие дни и&nbsp;оплату записи баллами. Работал над&nbsp;ними от&nbsp;интервью с&nbsp;пациентами до&nbsp;приёмки готовых экранов.</p>
     <dl class="facts">
       <div><dt>Платформы</dt><dd>Сайт, iOS, Android</dd></div>
-      <div><dt>Начало работы</dt><dd>Февраль 2026</dd></div>
       <div><dt>Запуск</dt><dd>Горящие цены&nbsp;— апрель 2026<br>Запись за&nbsp;баллы&nbsp;— июль 2026</dd></div>
     </dl>
   </header>
@@ -469,7 +473,8 @@ figure { margin-block: 48px; }
 
   <section id="start" class="col">
     <h2>С&nbsp;чего началось</h2>
-    <p>Вместе с&nbsp;аналитиком мы смотрели данные в&nbsp;Amplitude: когда пациенты записываются и&nbsp;на&nbsp;какое время. Оказалось, что&nbsp;обеденные часы выбирают редко, и&nbsp;у&nbsp;многих врачей в&nbsp;середине дня простаивают окна. Отсюда выросла гипотеза горящих цен. Если клиника платит врачу за&nbsp;смену независимо от&nbsp;числа приёмов, ей выгоднее заполнить пустое окно со&nbsp;скидкой, чем не&nbsp;заработать на&nbsp;нём ничего. Пациент получает выгодную цену и&nbsp;причину вернуться в&nbsp;эту клинику.</p>
+    <p>Вместе с&nbsp;аналитиком мы смотрели данные в&nbsp;Amplitude: когда пациенты записываются и&nbsp;на&nbsp;какое время. Оказалось, что&nbsp;обеденные часы выбирают редко, и&nbsp;у&nbsp;многих врачей в&nbsp;середине дня простаивают окна. Отсюда выросла гипотеза горящих цен.</p>
+    <div class="hypothesis"><span class="label">Гипотеза</span><p>Если клиника платит врачу за&nbsp;смену независимо от&nbsp;числа приёмов, ей выгоднее заполнить пустое окно со&nbsp;скидкой, чем не&nbsp;заработать на&nbsp;нём ничего. Пациент получает выгодную цену и&nbsp;причину вернуться в&nbsp;эту клинику.</p></div>
     <p>С&nbsp;продактом мы провели UX-тесты на&nbsp;Pathway и&nbsp;проверили, правильно ли люди понимают цену со&nbsp;скидкой и&nbsp;условия, на&nbsp;которых скидка действует.</p>
     <p>Баллы до&nbsp;этого нельзя было потратить на&nbsp;запись к&nbsp;врачу. Можно было накопить 500&nbsp;баллов и&nbsp;обменять их на&nbsp;сертификат Ozon. Компания за&nbsp;эти сертификаты платила. В&nbsp;октябре 2025&nbsp;года мы с&nbsp;продактом поговорили с&nbsp;14&nbsp;пользователями программы лояльности. Выяснилось, что&nbsp;скидка на&nbsp;приём ощущается сильнее, чем накопленные баллы, а&nbsp;потратить баллы прямо в&nbsp;клинике людям понятнее всего. Так появилась запись за&nbsp;баллы.</p>
   </section>
