@@ -21,7 +21,7 @@ python3 -m http.server 8000
 | `index.html` | Главная: шапка, первый экран, список проектов, контакты. Стили и скрипты внутри файла. |
 | `doctors-showcases/` | Кейс НаПоправку «Витрина врачей и заболеваний», картинки в `img/` |
 | `napopravku-home/` | Кейс НаПоправку «Новый главный экран» |
-| `napopravku-loyalty/` | Кейс НаПоправку «Итоговая цена до записи: горящая цена и баллы» |
+| `napopravku-loyalty/` | Кейс НаПоправку «Механики скидок на записи: Горящая цена и запись за баллы» |
 | `cso/` | Кейс Syngenta · EPAM «Chemical Search and Ordering» |
 | `napopravku-showcases/` | Не кейс: переадресация старой ссылки на `doctors-showcases/` |
 | `covers/` | Слои анимированных обложек (`showcases/`, `home/`, `loyalty/`) |
