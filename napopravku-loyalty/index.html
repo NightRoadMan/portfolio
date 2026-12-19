@@ -258,6 +258,8 @@ figure { margin-block: 48px; }
 }
 .pc-d, .pc-m, .pc-g { position: absolute; inset: 0; }
 .pc-d, .pc-m { clip-path: inset(0 round 16px); }  /* the screens are composited and escape .pc overflow under the tilt transform */
+/* Safari при наклоне выпускал ленты экранов (их композитные слои) за clip-path, и снизу кадра появлялась белая полоска. Маска режет все слои. */
+.pc-d, .pc-m { overflow: hidden; border-radius: 16px; -webkit-mask-image: linear-gradient(#000 0 0); mask-image: linear-gradient(#000 0 0); }
 .pc-d { --u: calc(100cqw / 1200); }
 .pc img { position: absolute; display: block; max-width: none; height: auto; border-radius: 0; outline: 0; }
 .pc .pc-bg, .pc .pc-full { inset: 0; width: 100%; height: 100%; }
@@ -432,6 +434,8 @@ figure { margin-block: 48px; }
 .pr-t2 { left: calc(300 * var(--u)); top: calc(676 * var(--u)); }
 .pr.is-nap { --dim-top: 132; }  /* во втором кадре телефон на 5 px выше */
 .pr.is-nap .pr-t1 { top: calc(521 * var(--u)); }
+/* вторая анимация отстаёт на 3 с: шторки не выезжают одновременно, но и не ждут друг друга */
+.pr.is-nap .pr-dim, .pr.is-nap .pr-sheet, .pr.is-nap .pr-tap { animation-delay: 3s; }
 /* Лента из двух анимаций цены: на всю ширину окна, листается драгом мышью (с инерцией) и пальцем, как лента покупок в «Витринах врачей» */
 .rail-fig { margin-inline: calc(var(--pad) * -1); }
 .rail { --rail-pad: max(var(--pad), calc(50% - var(--wide) / 2));
