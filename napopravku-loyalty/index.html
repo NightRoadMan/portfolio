@@ -135,7 +135,14 @@ figure { margin-block: 48px; }
 .results span { max-width: 36rem; color: var(--fg-2); font-size: .9375rem; line-height: 1.5; text-wrap: pretty; }
 .results.is-head { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 40px; }
 .results.is-head span { max-width: none; }
-@media (max-width: 767.98px) { .results.is-head { grid-template-columns: minmax(0, 1fr); gap: 20px; } .results { gap: 20px; } .results li { grid-template-columns: 5.5rem minmax(0, 1fr); align-items: baseline; gap: 16px; } .results b { font-size: 1.5rem; } }
+/* Цифры в шапке: лента на всю ширину окна, первая цифра по левому краю колонки; тянется мышью с инерцией (JS [data-rail]), палец листает сам */
+.results.is-head { display: flex; gap: 40px; width: 100vw; margin-inline: calc(50% - 50vw); padding: 4px calc(50vw - 50%) 8px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; cursor: grab; }
+.results.is-head::-webkit-scrollbar { display: none; }
+.results.is-head li { flex: 0 0 auto; width: 220px; }
+.results.is-head.is-drag { cursor: grabbing; user-select: none; -webkit-user-select: none; }
+.results.is-head:focus-visible { outline: 2px solid #3df5af; outline-offset: -2px; }
+body { overflow-x: clip; }  /* 100vw ленты шире окна на ширину системного скроллбара */
+@media (max-width: 767.98px) { .results.is-head { gap: 28px; } .results.is-head li { display: grid; grid-template-columns: none; width: 200px; gap: 6px; } .results.is-head b { font-size: var(--t-title); } .results { gap: 20px; } .results li { grid-template-columns: 5.5rem minmax(0, 1fr); align-items: baseline; gap: 16px; } .results b { font-size: 1.5rem; } }
 .res { max-width: calc(var(--text) + 96px); padding: 48px 48px 40px; border-radius: 24px; background: var(--surface); }
 .res .sources { margin-top: 28px; }
 .res .after { margin-top: 32px; }
@@ -468,6 +475,47 @@ figure { margin-block: 48px; }
 .pr-pause:focus-visible { outline: 2px solid #3df5af; outline-offset: 3px; }
 @media (hover: hover) { .pr-pause:hover { scale: 1.06; } }
 @media (prefers-reduced-motion: reduce) { .pr-dim, .pr .pr-sheet, .pr-tap { animation: none; } .pr-pause { display: none; } }
+/* Фильтры по скидкам: тот же кадр 600 × 750 (--u), 14 с. Прокрутка к механикам → «Горящая цена» → «Оплата баллами»
+   (текст кнопки 1 → 2 → 3 фильтра) → «Применить», выдача въезжает справа (Move in) → «Назад», выдача уезжает, всё как в начале. */
+.fl-scr { position: absolute; left: calc(99 * var(--u)); top: calc(137 * var(--u)); width: calc(402 * var(--u)); bottom: 0; overflow: hidden; border-radius: calc(51 * var(--u)) calc(51 * var(--u)) 0 0; background: #fff; isolation: isolate; }
+.fl-scr > * { position: absolute; left: 0; top: 0; width: 100%; }
+.fl-a { height: 100%; }
+.fl-a > * { position: absolute; }
+.fl .fl-list { left: 0; top: calc(118 * var(--u)); width: 100%; height: calc(984 * var(--u)); }
+.fl .fl-list img { left: 0; top: 0; width: 100%; height: auto; }
+.fl .fl-list .fl-tg { left: calc(344 * var(--u)); width: calc(44 * var(--u)); height: auto; }
+.fl .fl-list .fl-off { top: calc(620 * var(--u)); }
+.fl .fl-list .fl-on { top: calc(690 * var(--u)); opacity: 0; }
+.fl .fl-head { left: 0; top: 0; width: 100%; height: auto; z-index: 2; }
+.fl .fl-btn { left: calc(16 * var(--u)); top: calc(541 * var(--u)); width: calc(370 * var(--u)); height: auto; z-index: 3; }
+.fl .fl-btn.is-2, .fl .fl-btn.is-3 { opacity: 0; }
+.fl .fl-res { height: auto; z-index: 4; transform: translateX(100%); box-shadow: calc(-6 * var(--u)) 0 calc(24 * var(--u)) rgb(0 0 0 / .14); }
+.fl-isl { position: absolute; z-index: 5; left: calc(251 * var(--u)); top: calc(158 * var(--u)); width: calc(99 * var(--u)); height: calc(29 * var(--u)); border-radius: 99px; background: #08080a; }
+.fl-cam { position: absolute; z-index: 5; left: calc(333 * var(--u)); top: calc(169 * var(--u)); width: calc(8 * var(--u)); height: calc(8 * var(--u)); border-radius: 50%; background: #1a1a24; }
+.fl .fl-coin { left: calc(436.68 * var(--u)); top: calc(537.43 * var(--u)); width: calc(163.32 * var(--u)); height: auto; z-index: 6; }
+.fl .pr-tap { z-index: 7; }
+.fl-t1 { left: calc(465 * var(--u)); top: calc(310 * var(--u)); }
+.fl-t2 { left: calc(465 * var(--u)); top: calc(380 * var(--u)); }
+.fl-t3 { left: calc(300 * var(--u)); top: calc(706 * var(--u)); }
+.fl-t4 { left: calc(137 * var(--u)); top: calc(211 * var(--u)); }
+.fl .fl-a, .fl .fl-list, .fl .fl-tg, .fl .fl-btn, .fl .fl-res, .fl .pr-tap { animation-duration: 14s; animation-iteration-count: infinite; animation-timing-function: linear; animation-fill-mode: both; animation-play-state: paused; }
+.fl.is-playing .fl-a, .fl.is-playing .fl-list, .fl.is-playing .fl-tg, .fl.is-playing .fl-btn, .fl.is-playing .fl-res, .fl.is-playing .pr-tap { animation-play-state: running; }
+.fl.is-paused .fl-a, .fl.is-paused .fl-list, .fl.is-paused .fl-tg, .fl.is-paused .fl-btn, .fl.is-paused .fl-res, .fl.is-paused .pr-tap { animation-play-state: paused !important; }
+.fl .fl-a { animation-name: fl-a; } .fl .fl-list { animation-name: fl-list; } .fl .fl-off { animation-name: fl-off; } .fl .fl-on { animation-name: fl-on; }
+.fl .fl-btn.is-2 { animation-name: fl-b2; } .fl .fl-btn.is-3 { animation-name: fl-b3; } .fl .fl-res { animation-name: fl-res; }
+.fl .fl-t1 { animation-name: fl-t1; } .fl .fl-t2 { animation-name: fl-t2; } .fl .fl-t3 { animation-name: fl-t3; } .fl .fl-t4 { animation-name: fl-t4; }
+@keyframes fl-list { 0%, 7.14% { transform: none; animation-timing-function: cubic-bezier(.45, .05, .2, 1); } 15.71%, 50% { transform: translateY(calc(-579 * var(--u))); } 50.1%, 100% { transform: none; } }
+@keyframes fl-off { 0%, 21.79% { opacity: 1; } 23.21%, 50% { opacity: 0; } 50.1%, 100% { opacity: 1; } }
+@keyframes fl-on { 0%, 31.07% { opacity: 0; } 32.50%, 50% { opacity: 1; } 50.1%, 100% { opacity: 0; } }
+@keyframes fl-b2 { 0%, 21.79% { opacity: 0; } 23.21%, 50% { opacity: 1; } 50.1%, 100% { opacity: 0; } }
+@keyframes fl-b3 { 0%, 31.07% { opacity: 0; } 32.50%, 50% { opacity: 1; } 50.1%, 100% { opacity: 0; } }
+@keyframes fl-a { 0%, 40.71% { transform: none; animation-timing-function: cubic-bezier(.3, .7, .2, 1); } 44.64%, 71.43% { transform: translateX(-30%); animation-timing-function: cubic-bezier(.3, .7, .2, 1); } 75.36%, 100% { transform: none; } }
+@keyframes fl-res { 0%, 40.71% { transform: translateX(100%); animation-timing-function: cubic-bezier(.3, .7, .2, 1); } 44.64%, 71.43% { transform: none; animation-timing-function: cubic-bezier(.3, .7, .2, 1); } 75.36%, 100% { transform: translateX(100%); } }
+@keyframes fl-t1 { 0%, 18.57% { opacity: 0; transform: scale(1.4); } 21.43% { opacity: 1; transform: scale(1); } 22.43% { opacity: 1; transform: scale(.8); } 23.43% { opacity: .9; transform: scale(.95); } 25.71%, 100% { opacity: 0; transform: scale(1.5); } }
+@keyframes fl-t2 { 0%, 27.86% { opacity: 0; transform: scale(1.4); } 30.71% { opacity: 1; transform: scale(1); } 31.71% { opacity: 1; transform: scale(.8); } 32.71% { opacity: .9; transform: scale(.95); } 35.00%, 100% { opacity: 0; transform: scale(1.5); } }
+@keyframes fl-t3 { 0%, 36.43% { opacity: 0; transform: scale(1.4); } 39.29% { opacity: 1; transform: scale(1); } 40.29% { opacity: 1; transform: scale(.8); } 41.29% { opacity: .9; transform: scale(.95); } 43.57%, 100% { opacity: 0; transform: scale(1.5); } }
+@keyframes fl-t4 { 0%, 67.14% { opacity: 0; transform: scale(1.4); } 70.00% { opacity: 1; transform: scale(1); } 71.00% { opacity: 1; transform: scale(.8); } 72.00% { opacity: .9; transform: scale(.95); } 74.29%, 100% { opacity: 0; transform: scale(1.5); } }
+@media (prefers-reduced-motion: reduce) { .fl .fl-a, .fl .fl-list, .fl .fl-tg, .fl .fl-btn, .fl .fl-res, .fl .pr-tap { animation: none; } }
 </style>
 </head>
 <body>
@@ -493,7 +541,7 @@ figure { margin-block: 48px; }
       <div><dt>Платформы</dt><dd>Сайт, iOS, Android</dd></div>
       <div><dt>Запуск</dt><dd>Горящие цены&nbsp;— апрель 2026<br>Запись за&nbsp;баллы&nbsp;— июль 2026</dd></div>
     </dl>
-    <ul class="results is-head" aria-label="Результаты">
+    <ul class="results is-head" data-rail tabindex="0" aria-label="Результаты, лента листается вбок">
       <li><b>×1,6</b><span>доля онлайн-записей по&nbsp;горящим ценам в&nbsp;Москве и&nbsp;Петербурге с&nbsp;мая по&nbsp;ноябрь</span></li>
       <li><b>×2,7</b><span>доля онлайн-записей с&nbsp;оплатой баллами там же с&nbsp;августа по&nbsp;ноябрь</span></li>
       <li><b>493</b><span>клиники по&nbsp;всей России, где в&nbsp;ноябре сработала горящая цена, в&nbsp;мае таких было 124</span></li>
@@ -687,8 +735,31 @@ figure { margin-block: 48px; }
   </figure>
 
   <section class="col cont">
-    <h3>Фильтр без&nbsp;пустой выдачи</h3>
-    <p>Если под&nbsp;фильтр «Оплата баллами» не&nbsp;подходит ни&nbsp;одна клиника, он&nbsp;сбрасывается сам и&nbsp;пациент видит обычный список, а&nbsp;не&nbsp;пустую страницу.</p>
+    <h3>Фильтры по&nbsp;скидкам</h3>
+    <p>По&nbsp;умолчанию выдача отсортирована по&nbsp;выгоде, поэтому наверху всегда стоят карточки со&nbsp;скидками. Чтобы искать выгодные предложения было ещё проще, я&nbsp;спроектировал фильтры «Горящая цена» и&nbsp;«Оплата баллами». Если под&nbsp;фильтр не&nbsp;подходит ни&nbsp;одна клиника, он&nbsp;сбрасывается сам, и&nbsp;пациент видит обычный список, а&nbsp;не&nbsp;пустую страницу.</p>
+  </section>
+
+  <figure class="col-wide">
+    <div class="pr fl">
+      <img class="pr-base" src="img/fl-base.webp" srcset="img/fl-base-1x.webp 600w, img/fl-base.webp 1200w" sizes="min(560px, 100vw - 32px)" width="1200" height="1500" alt="Экран фильтров в приложении НаПоправку. Список прокручивается к механикам скидок, включаются «Горящая цена» и «Оплата баллами», кнопка меняется на «Применить 3 фильтра». После нажатия открывается выдача врачей с плашкой «Оплата баллами» и счётчиком из трёх фильтров. Нажатие «Назад» возвращает к началу." loading="lazy" decoding="async">
+      <div class="fl-scr">
+        <div class="fl-a">
+          <div class="fl-list"><img src="img/fl-list.webp" srcset="img/fl-list-1x.webp 402w, img/fl-list.webp 804w" sizes="calc(min(560px, 100vw - 32px) * 0.67)" width="804" height="1968" alt="" loading="lazy" decoding="async"><img class="fl-tg fl-off" src="img/fl-off.webp" width="88" height="56" alt="" loading="lazy" decoding="async"><img class="fl-tg fl-on" src="img/fl-on.webp" width="88" height="56" alt="" loading="lazy" decoding="async"></div>
+          <img class="fl-head" src="img/fl-head.webp" srcset="img/fl-head-1x.webp 402w, img/fl-head.webp 804w" sizes="calc(min(560px, 100vw - 32px) * 0.67)" width="804" height="212" alt="" loading="lazy" decoding="async">
+          <img class="fl-btn" src="img/fl-btn1.webp" srcset="img/fl-btn1-1x.webp 370w, img/fl-btn1.webp 740w" sizes="calc(min(560px, 100vw - 32px) * 0.62)" width="740" height="112" alt="" loading="lazy" decoding="async">
+          <img class="fl-btn is-2" src="img/fl-btn2.webp" srcset="img/fl-btn2-1x.webp 370w, img/fl-btn2.webp 740w" sizes="calc(min(560px, 100vw - 32px) * 0.62)" width="740" height="112" alt="" loading="lazy" decoding="async">
+          <img class="fl-btn is-3" src="img/fl-btn3.webp" srcset="img/fl-btn3-1x.webp 370w, img/fl-btn3.webp 740w" sizes="calc(min(560px, 100vw - 32px) * 0.62)" width="740" height="112" alt="" loading="lazy" decoding="async">
+        </div>
+        <img class="fl-res" src="img/fl-res.webp" srcset="img/fl-res-1x.webp 402w, img/fl-res.webp 804w" sizes="calc(min(560px, 100vw - 32px) * 0.67)" width="804" height="1226" alt="" loading="lazy" decoding="async">
+      </div>
+      <i class="fl-isl"></i><i class="fl-cam"></i>
+      <img class="fl-coin" src="img/fl-coin.webp" srcset="img/fl-coin-1x.webp 163w, img/fl-coin.webp 326w" sizes="calc(min(560px, 100vw - 32px) * 0.28)" width="327" height="368" alt="" loading="lazy" decoding="async">
+      <i class="pr-tap fl-t1"></i><i class="pr-tap fl-t2"></i><i class="pr-tap fl-t3"></i><i class="pr-tap fl-t4"></i>
+      <button class="pr-pause" type="button" aria-pressed="false" aria-label="Остановить анимацию"><svg class="i-pause" viewBox="0 0 14 14" aria-hidden="true" fill="currentColor"><rect x="3" y="2" width="2.6" height="10" rx="1"/><rect x="8.4" y="2" width="2.6" height="10" rx="1"/></svg><svg class="i-play" viewBox="0 0 14 14" aria-hidden="true" fill="currentColor"><path d="M4 2.6v8.8a.8.8 0 0 0 1.2.7l7-4.4a.8.8 0 0 0 0-1.4l-7-4.4A.8.8 0 0 0 4 2.6Z"/></svg></button>
+    </div>
+  </figure>
+
+  <section class="col cont">
     <h3>Цена отмены видна заранее</h3>
     <p>С&nbsp;августа по&nbsp;ноябрь записи с&nbsp;баллами отменяли в&nbsp;полтора раза чаще обычных: 25% против 17% в&nbsp;тех&nbsp;же клиниках. Если пациент сам отменяет запись меньше чем за&nbsp;сутки до&nbsp;приёма, баллы не&nbsp;возвращаются. Я&nbsp;сделал так, чтобы он&nbsp;знал об&nbsp;этом заранее: экран отмены по&nbsp;шагам показывает, что&nbsp;произойдёт с&nbsp;баллами, и&nbsp;подталкивает сохранить запись. Финальный экран показывает, что&nbsp;стало с&nbsp;баллами.</p>
   </section>
