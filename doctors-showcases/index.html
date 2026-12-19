@@ -447,6 +447,10 @@ figure { margin-block: 48px; }
 .shots.rail.is-drag * { pointer-events: none; }
 .shots.rail:focus-visible { outline: 2px solid #3df5af; outline-offset: -2px; }
 .rail .shot.tf { flex: 0 0 auto; width: min(440px, 78vw, calc((100svh - 140px) * 600 / 1044)); }
+/* Иконки обеих витрин: четыре слайда 4:5 из Figma «Обложки» 1602:76367 в той же ленте */
+.rail .shot.ic { flex: 0 0 auto; width: min(440px, 78vw, calc((100svh - 140px) * 600 / 750)); aspect-ratio: 600 / 750; padding: 0; overflow: hidden; background: #fff; }
+.rail .shot.ic img { width: 100%; height: 100%; border-radius: 0; outline: 0; -webkit-user-drag: none; }
+.ic-fig figcaption { margin-top: 16px; padding-inline: var(--pad); color: #fff; text-align: center; font-family: var(--font-sans); font-size: 16px; line-height: 1.5; }
 .rail .tf .tf-phone { transform: translate(calc(var(--ox, 0) * -44 * var(--u)), calc(var(--sy, 0) * 40 * var(--u))); will-change: transform; }
 @media (max-width: 767.98px) { .shots.rail { gap: 12px; } }
 @media (prefers-reduced-motion: reduce) { .rail .tf .tf-phone { transform: none; } }
@@ -549,7 +553,6 @@ section[id] { scroll-margin-top: 96px; }
 @media (hover: hover) and (pointer: fine) and (min-width: 768px) {
   .wall.is-tilt { transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(1.02); box-shadow: 0 30px 60px rgb(0 0 0 / .45); transition-duration: 120ms; }
 }
-.wall.is-icons { background: #fff; }
 @media (max-width: 767.98px) { .wall { border-radius: 16px; } }
 @media (prefers-reduced-motion: reduce) { .wall { transition: none; } .wall.is-tilt { transform: none; } .wall-card { translate: none; } }
 
@@ -743,9 +746,12 @@ section[id] { scroll-margin-top: 96px; }
     </details>
   </section>
 
-  <figure class="col-wide spx">
-    <div class="wall is-icons" data-wall role="img" aria-label="Сгенерированные иконки: 29 специальностей в витрине «Врачи НаПоправку» и 18 жалоб в витрине заболеваний, от акушера-гинеколога и аллергологии до стоматита и ушибов">
-      <img class="wall-card" style="left: 0; top: 0; width: 100%; --d: 0;" src="img/ill-icons-1x.webp" srcset="img/ill-icons-1x.webp 960w, img/ill-icons-2x.webp 1920w" sizes="(max-width: 767.98px) 70vw, (min-width: 1060px) 960px, 100vw" width="1920" height="1200" loading="lazy" decoding="async" alt="">
+  <figure class="rail-fig ic-fig">
+    <div class="shots rail" data-rail tabindex="0" role="group" aria-label="Иконки обеих витрин, лента листается вбок">
+      <div class="shot ic"><img draggable="false" src="img/ic-0-1x.webp" srcset="img/ic-0-1x.webp 600w, img/ic-0.webp 1200w" sizes="(max-width: 767.98px) 78vw, 440px" width="1200" height="1500" loading="lazy" decoding="async" alt="Иконки специальностей, часть 1: акушер-гинеколог, аллергология, андролог, венеролог, гастроэнтерология, гематология, гепатология, гинеколог, гинеколог-эндокринолог, дерматовенеролог, дерматолог, диетология"></div>
+      <div class="shot ic"><img draggable="false" src="img/ic-1-1x.webp" srcset="img/ic-1-1x.webp 600w, img/ic-1.webp 1200w" sizes="(max-width: 767.98px) 78vw, 440px" width="1200" height="1500" loading="lazy" decoding="async" alt="Иконки специальностей, часть 2: иммунология, инфекционист, кардиолог, косметолог, ЛОР-заболевания, невролог, нефрология, нутрициология, вестибулолог, педиатр, пластический хирург, реабилитолог"></div>
+      <div class="shot ic"><img draggable="false" src="img/ic-2-1x.webp" srcset="img/ic-2-1x.webp 600w, img/ic-2.webp 1200w" sizes="(max-width: 767.98px) 78vw, 440px" width="1200" height="1500" loading="lazy" decoding="async" alt="Последние иконки специальностей: терапевт, трихолог, уролог, цефалголог, эндокринолог. Первые иконки жалоб: боли в животе, боли в спине и шее, вес, воспаление глаз, выпадение волос, головная боль"></div>
+      <div class="shot ic"><img draggable="false" src="img/ic-3-1x.webp" srcset="img/ic-3-1x.webp 600w, img/ic-3.webp 1200w" sizes="(max-width: 767.98px) 78vw, 440px" width="1200" height="1500" loading="lazy" decoding="async" alt="Иконки жалоб: давление и пульс, женский цикл, нарушение сна, прыщи и акне, тревожность, ухо-горло-нос, плач и капризы, рвота и понос, режутся зубы, слизь и кровь в кале, стоматит, ушибы и раны"></div>
     </div>
     <figcaption>Иконки обеих витрин: 29 специальностей и&nbsp;18 жалоб</figcaption>
   </figure>
