@@ -460,19 +460,6 @@ figure { margin-block: 48px; }
 @media (max-width: 767.98px) { .shots.rail { gap: 12px; } }
 @media (prefers-reduced-motion: reduce) { .rail .tf .tf-phone { transform: none; } }
 
-/* Промпт иконок спрятан в раскрывающийся блок */
-.more { margin-top: 24px; }
-.more summary {
-  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; list-style: none;
-  color: var(--fg); font-size: .9375rem; font-weight: 500; transition: opacity 150ms ease-out;
-}
-.more summary::-webkit-details-marker { display: none; }
-.more summary svg { width: 14px; height: 14px; transition: rotate 200ms ease-out; }
-.more[open] summary svg { rotate: 90deg; }
-.more summary:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; border-radius: 4px; }
-@media (hover: hover) { .more summary:hover { opacity: .8; } }
-.more .prompt { margin-top: 8px; }
-.more + p { margin-top: 24px; }
 
 /* Следующий кейс */
 .next { display: block; margin-top: 160px; padding-top: 24px; border-top: 1px solid var(--line); text-decoration: none; }
@@ -746,9 +733,7 @@ section[id] { scroll-margin-top: 96px; }
 
     <h3>Как я&nbsp;генерировал иконки</h3>
     <p>Все иконки витрин я&nbsp;сгенерировал. С&nbsp;<a class="co" href="https://www.anthropic.com/claude" target="_blank" rel="noopener">Claude Opus 5.5<span class="co-icon" aria-hidden="true"><img src="../logos/claude.svg" alt="" width="20" height="20"></span></a> мы подбирали для&nbsp;каждой специальности и&nbsp;заболевания понятную метафору, а&nbsp;саму иллюстрацию рисовала Nano Banana 2.1 в&nbsp;<a class="co" href="https://higgsfield.ai/" target="_blank" rel="noopener">Higgsfield<span class="co-icon" aria-hidden="true"><img src="../logos/higgsfield.svg" alt="" width="20" height="20"></span></a>. Чтобы иконки были похожи друг на&nbsp;друга и&nbsp;на&nbsp;стиль приложения, я&nbsp;написал универсальный промпт и&nbsp;собрал библиотеку готовых иконок, на&nbsp;которые модель опиралась как&nbsp;на&nbsp;образцы.</p>
-    <details class="more"><summary><svg viewBox="0 0 14 14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2.5 9.5 7 5 11.5"/></svg>Промпт для&nbsp;иконок</summary>
     <pre class="prompt"><b>Промпт</b>3D rendered icon of {SUBJECT}, soft clay style, smooth rounded puffy shapes, {MATERIAL: matte plastic surface} with subtle glossy highlights, soft subsurface scattering, pastel color palette ({COLORS}), gentle studio lighting, centered composition, cute friendly minimal design, high detail, octane render, solid light grey background (#F4F5F6), soft diffused shadow directly on the background, isolated floating object<b>Negative prompt</b>{EXTRA_NEGATIVES}, text, letters, cropped object, object cut off by frame, object extending beyond frame, white rounded square, app icon tile, icon background plate, squircle badge, rounded rectangle behind object, iOS icon frame, card, panel, sticker border, white platform, floor plane, container shape, drop shadow box, any background shape other than flat grey, border, frame, outline</pre>
-    </details>
   </section>
 
   <figure class="rail-fig ic-fig">
