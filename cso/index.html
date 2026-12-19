@@ -169,6 +169,8 @@ figure { margin-block: 48px; }
 .shots.rail:focus-visible { outline: 2px solid #3df5af; outline-offset: -2px; }
 .rail .rs { flex: 0 0 auto; width: min(440px, 78vw, calc((100svh - 200px) * 600 / 750)); margin: 0; }
 .rail .rs .shot { aspect-ratio: 600 / 750; padding: 0; overflow: hidden; }
+.rail .rs.is-wide { width: min(880px, 88vw, calc((100svh - 200px) * 1.6)); }
+.rail .rs.is-wide .shot { aspect-ratio: 1600 / 1000; }
 .rail .rs img { width: 100%; height: 100%; border-radius: 16px; -webkit-user-drag: none; }
 .rail .rs figcaption { margin-top: 16px; color: var(--fg-2); font-size: .9375rem; line-height: 1.5; text-wrap: pretty; }
 @media (max-width: 767.98px) { .shots.rail { gap: 12px; } }
@@ -282,14 +284,13 @@ figure { margin-block: 48px; }
     <p>При общем процессе у&nbsp;площадок остались свои особенности, и&nbsp;часть функций мы&nbsp;сделали под них. В&nbsp;Stein сотрудники получают письмо с&nbsp;координатами резервуаров: его можно открыть прямо с&nbsp;телефона на&nbsp;складе и&nbsp;не&nbsp;переписывать данные вручную. Для Goa мы&nbsp;предусмотрели бронирование резервуара заранее с&nbsp;датой использования, этот сценарий запланирован на&nbsp;вторую фазу.</p>
   </section>
 
-  <figure class="col-wide">
-    <div class="shots x3">
-      <div class="shot r-43"><span>04а · Поиск и&nbsp;наличие на&nbsp;складах · 1600 × 1000</span></div>
-      <div class="shot r-43"><span>04б · Поиск по&nbsp;структуре · 1600 × 1000</span></div>
-      <div class="shot r-43"><span>04в · Очередь заявок · 1600 × 1000</span></div>
+  <div class="rail-fig">
+    <div class="shots rail" data-rail tabindex="0" role="group" aria-label="Экраны CSO, лента листается вбок">
+      <figure class="rs is-wide"><div class="shot"><img draggable="false" src="img/pr-0-1x.webp" srcset="img/pr-0-1x.webp 1200w, img/pr-0.webp 2400w" sizes="(max-width: 767.98px) 88vw, 880px" width="2400" height="1500" loading="lazy" decoding="async" alt="Окно CSO: поиск по восьми кодам CSN и CAS, вкладки складов Stein, Jealott’s Hill и Goa, карточка вещества со статусом In Store и таблица образцов с подсказкой про забор образца BSD"></div><figcaption>Поиск по&nbsp;нескольким кодам CSN и&nbsp;CAS: наличие на&nbsp;складах и&nbsp;все образцы вещества</figcaption></figure>
+      <figure class="rs is-wide"><div class="shot"><img draggable="false" src="img/pr-1-1x.webp" srcset="img/pr-1-1x.webp 1200w, img/pr-1.webp 2400w" sizes="(max-width: 767.98px) 88vw, 880px" width="2400" height="1500" loading="lazy" decoding="async" alt="Окно поиска по структуре: редактор молекулы с инструментами рисования и кнопкой Submit поверх формы поиска"></div><figcaption>Поиск по&nbsp;структуре: молекулу рисуют прямо в&nbsp;редакторе</figcaption></figure>
+      <figure class="rs is-wide"><div class="shot"><img draggable="false" src="img/pr-2-1x.webp" srcset="img/pr-2-1x.webp 1200w, img/pr-2.webp 2400w" sizes="(max-width: 767.98px) 88vw, 880px" width="2400" height="1500" loading="lazy" decoding="async" alt="Таблица заказов и запросов цен с вкладками To Do List, In Progress и All Requests и открытым фильтром по CAS"></div><figcaption>Заказы и&nbsp;запросы цен в&nbsp;таблице с&nbsp;фильтрами по&nbsp;столбцам</figcaption></figure>
     </div>
-    <p class="brief"><b>Что показать:</b> а&nbsp;— форма с&nbsp;несколькими кодами CSN и&nbsp;CAS, вкладки Jealott’s&nbsp;Hill, Stein и&nbsp;Goa, карточки веществ со&nbsp;статусом In&nbsp;Store или Out of&nbsp;Store и&nbsp;классом опасности; б&nbsp;— поиск по&nbsp;структуре с&nbsp;выбором Substructure или Exact Match; в&nbsp;— очередь заявок с&nbsp;кнопкой Reorder.</p>
-  </figure>
+  </div>
 
   <section id="result" class="col">
     <h2>Результат</h2>
