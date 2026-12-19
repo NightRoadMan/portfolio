@@ -345,11 +345,13 @@ section[id] { scroll-margin-top: 96px; }
 /* светлый слой режем по шторке, чтобы при наклоне его край не просвечивал по скруглению тёмной стороны */
 .sp-stack.is-light { clip-path: inset(0 calc(100% - var(--pos)) 0 0); }
 .sp-bg { position: absolute; inset: 0; width: 100%; height: 100%; }
-/* телефоны вырезаны из кадра 1200×750 вместе со всей тенью: x 100/700, y 10, 440×740 */
-.sp-phone { position: absolute; top: 1.3333%; width: 36.6667%; height: auto; transition: translate 500ms var(--ease); }
-.sp-phone.is-before { left: 8.3333%; --d: 14; }
-.sp-phone.is-after { left: 58.3333%; --d: 22; }
-/* «Выбранный вариант»: телефон и три блока, вырезаны из кадра 2400×1500 вместе с тенью; позиции и глубина в style */
+/* «До и после» и «Выбранный вариант»: фон общий для обеих тем, слои (телефоны, блоки) вырезаны из кадров Figma 2×
+   вместе с тенью. Позиции в style: --l/--t/--w для кадра 1200×750, --ml/--mt/--mw для мобильного кадра 650×750, глубина --d */
+.sp.is-cv .sp-el, .sp.is-orb .sp-el { left: var(--l); top: var(--t); width: var(--w); }
+@media (max-width: 767.98px) {
+  .sp.is-cv, .sp.is-orb { aspect-ratio: 650 / 750; }
+  .sp.is-cv .sp-el, .sp.is-orb .sp-el { left: var(--ml); top: var(--mt); width: var(--mw); }
+}
 .sp.is-menu { aspect-ratio: 594 / 568; max-width: 640px; margin-inline: auto; background: linear-gradient(90deg, #fff var(--pos), #1a1a1a var(--pos)); }
 .sp-el { position: absolute; height: auto; transition: translate 500ms var(--ease); }
 .sp-bar { position: absolute; z-index: 3; top: 0; bottom: 0; left: var(--pos); width: 0; pointer-events: none; }
@@ -374,7 +376,7 @@ section[id] { scroll-margin-top: 96px; }
 .sp.is-hint .sp-stack.is-dark { transition: clip-path 700ms var(--ease); }
 @media (hover: hover) and (pointer: fine) and (min-width: 768px) {
   .sp.is-tilt { transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(1.02); box-shadow: 0 30px 60px rgb(0 0 0 / .45); transition-duration: 120ms; }
-  .sp.is-tilt .sp-phone, .sp.is-tilt .sp-el { translate: calc(var(--px, 0) * var(--d, 0) * 1px) calc(max(var(--py, 0), 0) * var(--d, 0) * 1px);  /* тень доходит до низа кадра: вверх не сдвигаем */ transition-duration: 120ms; }
+  .sp.is-tilt .sp-el { translate: calc(var(--px, 0) * var(--d, 0) * 1px) calc(max(var(--py, 0), 0) * var(--d, 0) * 1px);  /* тень доходит до низа кадра: вверх не сдвигаем */ transition-duration: 120ms; }
 }
 @media (max-width: 767.98px) {
   .spx { margin-inline: calc(var(--pad) * -1 + 8px); }
@@ -382,8 +384,8 @@ section[id] { scroll-margin-top: 96px; }
   .sp-knob { width: 44px; height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .sp, .sp-phone, .sp-el, .sp-knob, .sp.is-hint .sp-bar, .sp.is-hint .sp-stack.is-dark { transition: none; }
-  .sp.is-tilt { transform: none; } .sp.is-tilt .sp-phone, .sp.is-tilt .sp-el { translate: none; }
+  .sp, .sp-el, .sp-knob, .sp.is-hint .sp-bar, .sp.is-hint .sp-stack.is-dark { transition: none; }
+  .sp.is-tilt { transform: none; } .sp.is-tilt .sp-el { translate: none; }
 }
 </style>
 </head>
@@ -428,16 +430,15 @@ section[id] { scroll-margin-top: 96px; }
   </header>
 
   <figure class="col-wide spx">
-    <div class="sp" data-sp>
+    <div class="sp is-cv" data-sp>
+      <picture><source media="(max-width: 767.98px)" srcset="img/cv-m-bg-1x.webp 650w, img/cv-m-bg.webp 1300w" sizes="100vw" width="1300" height="1500"><img class="sp-bg" src="img/cv-bg.webp" srcset="img/cv-bg-1x.webp 1200w, img/cv-bg.webp 2400w" sizes="(min-width: 1060px) 960px, 100vw" width="2400" height="1500" decoding="async" alt=""></picture>
       <div class="sp-stack is-light">
-        <img class="sp-bg" src="img/cv-light-bg.webp" srcset="img/cv-light-bg-1x.webp 960w, img/cv-light-bg.webp 1920w" sizes="(min-width: 1060px) 960px, 100vw" width="1920" height="1200" decoding="async" alt="">
-        <img class="sp-phone is-before" src="img/cv-light-before.webp" srcset="img/cv-light-before-1x.webp 352w, img/cv-light-before.webp 704w" sizes="(min-width: 1060px) 352px, 37vw" width="704" height="1184" decoding="async" alt="До: старый главный экран, светлая тема. Поиск, «Приём в клинике» со списком врачей и ценами, баннер онлайн-консультаций и «Диагностика»">
-        <img class="sp-phone is-after" src="img/cv-light-after.webp" srcset="img/cv-light-after-1x.webp 352w, img/cv-light-after.webp 704w" sizes="(min-width: 1060px) 352px, 37vw" width="704" height="1184" decoding="async" alt="После: новый главный экран, светлая тема. «Запись в клиники» по категориям, онлайн-консультации, Хэлси, инструменты здоровья и другие сервисы">
+        <picture><source media="(max-width: 767.98px)" srcset="img/cv-m-light-before-1x.webp 367w, img/cv-m-light-before.webp 734w" sizes="56vw" width="734" height="1342"><img class="sp-el" style="--l: 9.6667%; --t: 3.3333%; --w: 34%; --ml: -0.3846%; --mt: 7.8667%; --mw: 56.4615%; --d: 14" src="img/cv-light-before.webp" srcset="img/cv-light-before-1x.webp 408w, img/cv-light-before.webp 816w" sizes="(min-width: 1060px) 326px, 34vw" width="816" height="1492" decoding="async" alt="До: старый главный экран, светлая тема. Поиск, «Приём в клинике» со списком врачей и ценами, баннер онлайн-консультаций и «Диагностика»"></picture>
+        <picture><source media="(max-width: 767.98px)" srcset="img/cv-m-light-after-1x.webp 367w, img/cv-m-light-after.webp 734w" sizes="56vw" width="734" height="1342"><img class="sp-el" style="--l: 59.6667%; --t: 3.3333%; --w: 34%; --ml: 49.6154%; --mt: 7.8667%; --mw: 56.4615%; --d: 22" src="img/cv-light-after.webp" srcset="img/cv-light-after-1x.webp 408w, img/cv-light-after.webp 816w" sizes="(min-width: 1060px) 326px, 34vw" width="816" height="1492" decoding="async" alt="После: новый главный экран, светлая тема. «Запись в клиники» по категориям, онлайн-консультации, Хэлси, инструменты здоровья и другие сервисы"></picture>
       </div>
       <div class="sp-stack is-dark" aria-hidden="true">
-        <img class="sp-bg" src="img/cv-dark-bg.webp" srcset="img/cv-dark-bg-1x.webp 960w, img/cv-dark-bg.webp 1920w" sizes="(min-width: 1060px) 960px, 100vw" width="1920" height="1200" decoding="async" alt="">
-        <img class="sp-phone is-before" src="img/cv-dark-before.webp" srcset="img/cv-dark-before-1x.webp 352w, img/cv-dark-before.webp 704w" sizes="(min-width: 1060px) 352px, 37vw" width="704" height="1184" decoding="async" alt="">
-        <img class="sp-phone is-after" src="img/cv-dark-after.webp" srcset="img/cv-dark-after-1x.webp 352w, img/cv-dark-after.webp 704w" sizes="(min-width: 1060px) 352px, 37vw" width="704" height="1184" decoding="async" alt="">
+        <picture><source media="(max-width: 767.98px)" srcset="img/cv-m-dark-before-1x.webp 367w, img/cv-m-dark-before.webp 734w" sizes="56vw" width="734" height="1342"><img class="sp-el" style="--l: 9.6667%; --t: 3.3333%; --w: 34%; --ml: -0.3846%; --mt: 7.8667%; --mw: 56.4615%; --d: 14" src="img/cv-dark-before.webp" srcset="img/cv-dark-before-1x.webp 408w, img/cv-dark-before.webp 816w" sizes="(min-width: 1060px) 326px, 34vw" width="816" height="1492" decoding="async" alt=""></picture>
+        <picture><source media="(max-width: 767.98px)" srcset="img/cv-m-dark-after-1x.webp 367w, img/cv-m-dark-after.webp 734w" sizes="56vw" width="734" height="1342"><img class="sp-el" style="--l: 59.6667%; --t: 3.3333%; --w: 34%; --ml: 49.6154%; --mt: 7.8667%; --mw: 56.4615%; --d: 22" src="img/cv-dark-after.webp" srcset="img/cv-dark-after-1x.webp 408w, img/cv-dark-after.webp 816w" sizes="(min-width: 1060px) 326px, 34vw" width="816" height="1492" decoding="async" alt=""></picture>
       </div>
       <div class="sp-bar" aria-hidden="true"><span class="sp-knob"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5 10.5 8 6 12.5"/></svg></span></div>
       <input class="sp-range" type="range" min="0" max="100" step="1" value="50" aria-label="Граница между светлой и тёмной темой">
@@ -510,20 +511,19 @@ section[id] { scroll-margin-top: 96px; }
   </section>
 
   <figure class="col-wide spx">
-    <div class="sp" data-sp>
+    <div class="sp is-orb" data-sp>
+      <picture><source media="(max-width: 767.98px)" srcset="img/orb-m-bg-1x.webp 650w, img/orb-m-bg.webp 1300w" sizes="100vw" width="1300" height="1500"><img class="sp-bg" src="img/orb-bg.webp" srcset="img/orb-bg-1x.webp 1200w, img/orb-bg.webp 2400w" sizes="(min-width: 1060px) 960px, 100vw" width="2400" height="1500" loading="lazy" decoding="async" alt=""></picture>
       <div class="sp-stack is-light">
-        <img class="sp-bg" src="img/orb-light-bg.webp" srcset="img/orb-light-bg-1x.webp 960w, img/orb-light-bg.webp 1920w" sizes="(min-width: 1060px) 960px, 100vw" width="1920" height="1200" loading="lazy" decoding="async" alt="">
-        <img class="sp-el" style="left: 55.875%; top: 6.5333%; width: 42.8333%; --d: 10" src="img/orb-light-phone.webp" srcset="img/orb-light-phone-1x.webp 411w, img/orb-light-phone.webp 822w" sizes="(min-width: 1060px) 411px, 43vw" width="822" height="1374" loading="lazy" decoding="async" alt="Новый главный экран в приложении: поиск, «Запись в клиники Санкт-Петербурга», онлайн-консультации и Хэлси, инструменты здоровья и другие сервисы">
-        <img class="sp-el" style="left: 17.8333%; top: 7.4447%; width: 42.4167%; --d: 16" src="img/orb-light-b1.webp" srcset="img/orb-light-b1-1x.webp 407w, img/orb-light-b1.webp 814w" sizes="(min-width: 1060px) 407px, 42vw" width="814" height="545" loading="lazy" decoding="async" alt="Блок «Запись в клиники»: приёмы врачей, диагностика, мед. услуги, сдача анализов, стоматология, косметология">
-        <img class="sp-el" style="left: 17.1667%; top: 36.4107%; width: 44.5%; --d: 20" src="img/orb-light-b2.webp" srcset="img/orb-light-b2-1x.webp 427w, img/orb-light-b2.webp 854w" sizes="(min-width: 1060px) 427px, 44vw" width="854" height="460" loading="lazy" decoding="async" alt="Карточки «Онлайн-консультации» от 1 290 ₽ и «Хэлси — трекер здоровья»">
-        <img class="sp-el" style="left: 17.8333%; top: 56.3947%; width: 42.4167%; --d: 24" src="img/orb-light-b3.webp" srcset="img/orb-light-b3-1x.webp 407w, img/orb-light-b3.webp 814w" sizes="(min-width: 1060px) 407px, 42vw" width="814" height="648" loading="lazy" decoding="async" alt="Блок «Инструменты здоровья» и «Ещё сервисы»: ИИ-врач, консилиум врачей, дневники здоровья, медкарта, калькулятор ИМТ">
+        <picture><source media="(max-width: 767.98px)" srcset="img/orb-m-light-b1-1x.webp 409w, img/orb-m-light-b1.webp 818w" sizes="63vw" width="818" height="542"><img class="sp-el" style="--l: 17.8333%; --t: 7.4445%; --w: 41.25%; --ml: 4.0769%; --mt: 7.4667%; --mw: 62.9231%; --d: 16" src="img/orb-light-b1.webp" srcset="img/orb-light-b1-1x.webp 495w, img/orb-light-b1.webp 990w" sizes="(min-width: 1060px) 396px, 41vw" width="990" height="656" loading="lazy" decoding="async" alt="Блок «Запись в клиники»: приёмы врачей, диагностика, мед. услуги, сдача анализов, стоматология, косметология"></picture>
+        <picture><source media="(max-width: 767.98px)" srcset="img/orb-m-light-b2-1x.webp 428w, img/orb-m-light-b2.webp 856w" sizes="66vw" width="856" height="454"><img class="sp-el" style="--l: 17.25%; --t: 36.2773%; --w: 43.1667%; --ml: 3.2308%; --mt: 31.3371%; --mw: 65.8462%; --d: 20" src="img/orb-light-b2.webp" srcset="img/orb-light-b2-1x.webp 518w, img/orb-light-b2.webp 1036w" sizes="(min-width: 1060px) 414px, 43vw" width="1036" height="552" loading="lazy" decoding="async" alt="Карточки «Онлайн-консультации» от 1 290 ₽ и «Хэлси — трекер здоровья»"></picture>
+        <picture><source media="(max-width: 767.98px)" srcset="img/orb-m-light-b3-1x.webp 409w, img/orb-m-light-b3.webp 818w" sizes="63vw" width="818" height="648"><img class="sp-el" style="--l: 17.8333%; --t: 56.3946%; --w: 41.25%; --ml: 4.0769%; --mt: 47.8505%; --mw: 62.9231%; --d: 24" src="img/orb-light-b3.webp" srcset="img/orb-light-b3-1x.webp 495w, img/orb-light-b3.webp 990w" sizes="(min-width: 1060px) 396px, 41vw" width="990" height="782" loading="lazy" decoding="async" alt="Блок «Инструменты здоровья» и «Ещё сервисы»: ИИ-врач, консилиум врачей, дневники здоровья, медкарта, калькулятор ИМТ"></picture>
+        <picture><source media="(max-width: 767.98px)" srcset="img/orb-m-light-phone-1x.webp 410w, img/orb-m-light-phone.webp 820w" sizes="63vw" width="820" height="1396"><img class="sp-el" style="--l: 55.9167%; --t: 6.4667%; --w: 41.5%; --ml: 55.9307%; --mt: 20.8775%; --mw: 63.0769%; --d: 10" src="img/orb-light-phone.webp" srcset="img/orb-light-phone-1x.webp 498w, img/orb-light-phone.webp 996w" sizes="(min-width: 1060px) 398px, 42vw" width="996" height="1688" loading="lazy" decoding="async" alt="Новый главный экран в приложении: поиск, «Запись в клиники Санкт-Петербурга», онлайн-консультации и Хэлси, инструменты здоровья и другие сервисы"></picture>
       </div>
       <div class="sp-stack is-dark" aria-hidden="true">
-        <img class="sp-bg" src="img/orb-dark-bg.webp" srcset="img/orb-dark-bg-1x.webp 960w, img/orb-dark-bg.webp 1920w" sizes="(min-width: 1060px) 960px, 100vw" width="1920" height="1200" loading="lazy" decoding="async" alt="">
-        <img class="sp-el" style="left: 55.875%; top: 6.5333%; width: 42.8333%; --d: 10" src="img/orb-dark-phone.webp" srcset="img/orb-dark-phone-1x.webp 411w, img/orb-dark-phone.webp 822w" sizes="(min-width: 1060px) 411px, 43vw" width="822" height="1374" loading="lazy" decoding="async" alt="">
-        <img class="sp-el" style="left: 17.8333%; top: 7.4447%; width: 42.4167%; --d: 16" src="img/orb-dark-b1.webp" srcset="img/orb-dark-b1-1x.webp 407w, img/orb-dark-b1.webp 814w" sizes="(min-width: 1060px) 407px, 42vw" width="814" height="545" loading="lazy" decoding="async" alt="">
-        <img class="sp-el" style="left: 17.1667%; top: 36.4107%; width: 44.5%; --d: 20" src="img/orb-dark-b2.webp" srcset="img/orb-dark-b2-1x.webp 427w, img/orb-dark-b2.webp 854w" sizes="(min-width: 1060px) 427px, 44vw" width="854" height="460" loading="lazy" decoding="async" alt="">
-        <img class="sp-el" style="left: 17.8333%; top: 56.3947%; width: 42.4167%; --d: 24" src="img/orb-dark-b3.webp" srcset="img/orb-dark-b3-1x.webp 407w, img/orb-dark-b3.webp 814w" sizes="(min-width: 1060px) 407px, 42vw" width="814" height="648" loading="lazy" decoding="async" alt="">
+        <picture><source media="(max-width: 767.98px)" srcset="img/orb-m-dark-b1-1x.webp 409w, img/orb-m-dark-b1.webp 818w" sizes="63vw" width="818" height="542"><img class="sp-el" style="--l: 17.8333%; --t: 7.4445%; --w: 41.25%; --ml: 4.0769%; --mt: 7.4667%; --mw: 62.9231%; --d: 16" src="img/orb-dark-b1.webp" srcset="img/orb-dark-b1-1x.webp 495w, img/orb-dark-b1.webp 990w" sizes="(min-width: 1060px) 396px, 41vw" width="990" height="656" loading="lazy" decoding="async" alt=""></picture>
+        <picture><source media="(max-width: 767.98px)" srcset="img/orb-m-dark-b2-1x.webp 428w, img/orb-m-dark-b2.webp 856w" sizes="66vw" width="856" height="454"><img class="sp-el" style="--l: 17.25%; --t: 36.2773%; --w: 43.1667%; --ml: 3.2308%; --mt: 31.3371%; --mw: 65.8462%; --d: 20" src="img/orb-dark-b2.webp" srcset="img/orb-dark-b2-1x.webp 518w, img/orb-dark-b2.webp 1036w" sizes="(min-width: 1060px) 414px, 43vw" width="1036" height="552" loading="lazy" decoding="async" alt=""></picture>
+        <picture><source media="(max-width: 767.98px)" srcset="img/orb-m-dark-b3-1x.webp 409w, img/orb-m-dark-b3.webp 818w" sizes="63vw" width="818" height="648"><img class="sp-el" style="--l: 17.8333%; --t: 56.3946%; --w: 41.25%; --ml: 4.0769%; --mt: 47.8505%; --mw: 62.9231%; --d: 24" src="img/orb-dark-b3.webp" srcset="img/orb-dark-b3-1x.webp 495w, img/orb-dark-b3.webp 990w" sizes="(min-width: 1060px) 396px, 41vw" width="990" height="782" loading="lazy" decoding="async" alt=""></picture>
+        <picture><source media="(max-width: 767.98px)" srcset="img/orb-m-dark-phone-1x.webp 410w, img/orb-m-dark-phone.webp 820w" sizes="63vw" width="820" height="1396"><img class="sp-el" style="--l: 55.9167%; --t: 6.4667%; --w: 41.5%; --ml: 55.9307%; --mt: 20.8775%; --mw: 63.0769%; --d: 10" src="img/orb-dark-phone.webp" srcset="img/orb-dark-phone-1x.webp 498w, img/orb-dark-phone.webp 996w" sizes="(min-width: 1060px) 398px, 42vw" width="996" height="1688" loading="lazy" decoding="async" alt=""></picture>
       </div>
       <div class="sp-bar" aria-hidden="true"><span class="sp-knob"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5 10.5 8 6 12.5"/></svg></span></div>
       <input class="sp-range" type="range" min="0" max="100" step="1" value="50" aria-label="Граница между светлой и тёмной темой">
