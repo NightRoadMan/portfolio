@@ -419,6 +419,51 @@ figure { margin-block: 48px; }
 .h-pts-tag { display: inline; padding: .06em .32em .1em; border-radius: .26em; background: #355034; color: #baebb9; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .h-coin { display: inline-block; vertical-align: -0.3em; width: 1.5em; height: auto; margin: -0.4em 0 -0.4em 0.04em; pointer-events: none; }
 .h-flame { display: inline-block; vertical-align: -0.12em; width: 1.1em; height: auto; margin: -0.126em -0.175em -0.206em -0.03em; pointer-events: none; }
+/* Объяснение цены: телефон из обложки 600 × 750 (--u). 9 с: тап по цене → затемнение и шторка снизу → тап «Понятно» → шторка уезжает. */
+.pr { position: relative; width: min(100%, 560px); margin-inline: auto; --dim-top: 137; aspect-ratio: 600 / 750; overflow: hidden; border-radius: 16px; container-type: inline-size; background: #0e0d14; }
+.pr > * { --u: calc(100cqw / 600); }
+.pr img { position: absolute; display: block; max-width: none; border-radius: 0; outline: 0; }
+.pr .pr-base { inset: 0; width: 100%; height: 100%; }
+.pr-dim { position: absolute; left: calc(99 * var(--u)); top: calc(var(--dim-top) * var(--u)); width: calc(402 * var(--u)); bottom: 0; border-radius: calc(51 * var(--u)) calc(51 * var(--u)) 0 0; background: rgb(0 0 0 / .25); opacity: 0; }
+.pr .pr-sheet { left: calc(99 * var(--u)); top: calc(448 * var(--u)); width: calc(402 * var(--u)); height: auto; transform: translateY(calc(310 * var(--u))); }
+.pr-tap { position: absolute; z-index: 2; width: calc(52 * var(--u)); height: calc(52 * var(--u)); margin: calc(-26 * var(--u)) 0 0 calc(-26 * var(--u)); border-radius: 50%; opacity: 0; pointer-events: none;
+  background: rgb(40 40 56 / .32); box-shadow: inset 0 0 0 calc(2.5 * var(--u)) rgb(255 255 255 / .9), 0 0 0 calc(1 * var(--u)) rgb(0 0 0 / .12), 0 calc(3 * var(--u)) calc(12 * var(--u)) rgb(0 0 0 / .22); }
+.pr-t1 { left: calc(178 * var(--u)); top: calc(526 * var(--u)); }
+.pr-t2 { left: calc(300 * var(--u)); top: calc(676 * var(--u)); }
+.pr.is-nap { --dim-top: 132; }  /* во втором кадре телефон на 5 px выше */
+.pr.is-nap .pr-t1 { top: calc(521 * var(--u)); }
+/* Лента из двух анимаций цены: на всю ширину окна, листается драгом мышью (с инерцией) и пальцем, как лента покупок в «Витринах врачей» */
+.rail-fig { margin-inline: calc(var(--pad) * -1); }
+.rail { --rail-pad: max(var(--pad), calc(50% - var(--wide) / 2));
+  display: flex; gap: 24px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; padding: 4px var(--rail-pad) 8px; cursor: grab; }
+.rail::-webkit-scrollbar { display: none; }
+.rail.is-drag { cursor: grabbing; user-select: none; -webkit-user-select: none; }
+.rail.is-drag * { pointer-events: none; }
+.rail:focus-visible { outline: 2px solid #3df5af; outline-offset: -2px; }
+.rail .pr { flex: 0 0 auto; width: min(560px, 82vw, calc((100svh - 140px) * 600 / 750)); margin: 0; }
+@media (max-width: 767.98px) { .rail { gap: 12px; } }
+.pr-dim, .pr .pr-sheet, .pr-tap { animation-duration: 9s; animation-iteration-count: infinite; animation-timing-function: linear; animation-fill-mode: both; animation-play-state: paused; }
+.pr.is-playing .pr-dim, .pr.is-playing .pr-sheet, .pr.is-playing .pr-tap { animation-play-state: running; }
+.pr.is-paused .pr-dim, .pr.is-paused .pr-sheet, .pr.is-paused .pr-tap { animation-play-state: paused !important; }
+.pr-dim { animation-name: pr-dim; } .pr .pr-sheet { animation-name: pr-sheet; } .pr-t1 { animation-name: pr-t1; } .pr-t2 { animation-name: pr-t2; }
+@keyframes pr-dim { 0%, 15.5% { opacity: 0; } 20%, 64% { opacity: 1; } 69%, 100% { opacity: 0; } }
+@keyframes pr-sheet {
+  0%, 15.5% { transform: translateY(calc(310 * var(--u))); animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
+  22%, 64% { transform: none; animation-timing-function: cubic-bezier(.5, 0, .75, 0); }
+  69.5%, 100% { transform: translateY(calc(310 * var(--u))); }
+}
+@keyframes pr-t1 { 0%, 11% { opacity: 0; transform: scale(1.4); } 13.5% { opacity: 1; transform: scale(1); } 14.5% { opacity: 1; transform: scale(.8); } 15.5% { opacity: .9; transform: scale(.95); } 18%, 100% { opacity: 0; transform: scale(1.5); } }
+@keyframes pr-t2 { 0%, 56% { opacity: 0; transform: scale(1.4); } 58.5% { opacity: 1; transform: scale(1); } 59.5% { opacity: 1; transform: scale(.8); } 60.5% { opacity: .9; transform: scale(.95); } 63%, 100% { opacity: 0; transform: scale(1.5); } }
+/* Пауза зацикленной анимации (WCAG 2.2.2): стеклянная кнопка в углу, как в кейсе «Витрины врачей» */
+.pr-pause { position: absolute; z-index: 3; top: 10px; right: 10px; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 999px; color: #ececec; cursor: pointer;
+  background: rgba(24, 26, 25, .56); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), inset 0 0 0 1px rgba(255, 255, 255, .1), 0 8px 24px rgba(0, 0, 0, .18); transition: scale .2s var(--ease, ease); }
+.pr-pause svg { width: 14px; height: 14px; }
+.pr-pause .i-play, .pr-pause[aria-pressed="true"] .i-pause { display: none; }
+.pr-pause[aria-pressed="true"] .i-play { display: block; }
+.pr-pause:focus-visible { outline: 2px solid #3df5af; outline-offset: 3px; }
+@media (hover: hover) { .pr-pause:hover { scale: 1.06; } }
+@media (prefers-reduced-motion: reduce) { .pr-dim, .pr .pr-sheet, .pr-tap { animation: none; } .pr-pause { display: none; } }
 </style>
 </head>
 <body>
@@ -616,20 +661,30 @@ figure { margin-block: 48px; }
     <h3>Одна цена вместо трёх скидок</h3>
     <p>На&nbsp;одну услугу могут действовать сразу скидка НаПоправку, горящая цена и&nbsp;баллы. Если показать каждую отдельно, пациент запутается. Я&nbsp;предложил собрать их в&nbsp;один компонент цены и&nbsp;объяснять в&nbsp;одном месте: в&nbsp;приложении&nbsp;— в&nbsp;нижней шторке, на&nbsp;сайте&nbsp;— в&nbsp;подсказке. Объяснение не&nbsp;перечисляет скидки по&nbsp;очереди, а&nbsp;показывает, как&nbsp;они работают вместе и&nbsp;сколько пациент экономит в&nbsp;итоге.</p>
     <p>В&nbsp;мае мы&nbsp;с&nbsp;продактом проверили на&nbsp;Pathway три способа показать такую цену, примерно по&nbsp;50&nbsp;человек на&nbsp;вариант: люди сравнивали пары карточек и&nbsp;выбирали, где итоговая стоимость ниже. По&nbsp;итогам теста мы&nbsp;убрали отдельный баннер о&nbsp;баллах.</p>
-    <h3>Фильтр без&nbsp;пустой выдачи</h3>
-    <p>Если под&nbsp;фильтр «Оплата баллами» не&nbsp;подходит ни&nbsp;одна клиника, он&nbsp;сбрасывается сам и&nbsp;пациент видит обычный список, а&nbsp;не&nbsp;пустую страницу.</p>
   </section>
 
-  <figure class="col-wide">
-    <div class="shots x3">
-      <div class="shot r-45"><span>04а · Выдача · 1200 × 1500</span></div>
-      <div class="shot r-45"><span>04б · Объяснение цены · 1200 × 1500</span></div>
-      <div class="shot r-45"><span>04в · Форма записи · 1200 × 1500</span></div>
+  <figure class="rail-fig">
+    <div class="rail" data-rail tabindex="0" role="group" aria-label="Две анимации объяснения цены: горящая цена и скидка НаПоправку с оплатой баллами, лента листается вбок">
+      <div class="pr">
+        <img class="pr-base" src="img/pr-base.webp" srcset="img/pr-base-1x.webp 600w, img/pr-base.webp 1200w" sizes="min(560px, 82vw)" width="1200" height="1500" alt="Приложение НаПоправку, список клиник. Нажатие на цену 2 475 ₽ открывает нижнюю шторку «Скидки на приём»: скидка по горящей цене −15% действует только на этот приём, и для записи доступно списание 500 рублей по программе лояльности. Нажатие «Понятно» закрывает шторку." loading="lazy" decoding="async">
+        <i class="pr-dim"></i>
+        <img class="pr-sheet" src="img/pr-sheet.webp" srcset="img/pr-sheet-1x.webp 402w, img/pr-sheet.webp 804w" sizes="calc(min(560px, 82vw) * 0.67)" width="804" height="604" alt="" loading="lazy" decoding="async">
+        <i class="pr-tap pr-t1"></i><i class="pr-tap pr-t2"></i>
+        <button class="pr-pause" type="button" aria-pressed="false" aria-label="Остановить анимацию"><svg class="i-pause" viewBox="0 0 14 14" aria-hidden="true" fill="currentColor"><rect x="3" y="2" width="2.6" height="10" rx="1"/><rect x="8.4" y="2" width="2.6" height="10" rx="1"/></svg><svg class="i-play" viewBox="0 0 14 14" aria-hidden="true" fill="currentColor"><path d="M4 2.6v8.8a.8.8 0 0 0 1.2.7l7-4.4a.8.8 0 0 0 0-1.4l-7-4.4A.8.8 0 0 0 4 2.6Z"/></svg></button>
+      </div>
+      <div class="pr is-nap">
+        <img class="pr-base" src="img/pr2-base.webp" srcset="img/pr2-base-1x.webp 600w, img/pr2-base.webp 1200w" sizes="min(560px, 82vw)" width="1200" height="1500" alt="Приложение НаПоправку, список клиник. Нажатие на цену 2 650 ₽ открывает нижнюю шторку «Скидки на приём»: скидка НаПоправку −10% действует только на первый визит, и для записи доступно списание 500 рублей по программе лояльности. Нажатие «Понятно» закрывает шторку." loading="lazy" decoding="async">
+        <i class="pr-dim"></i>
+        <img class="pr-sheet" src="img/pr2-sheet.webp" srcset="img/pr2-sheet-1x.webp 402w, img/pr2-sheet.webp 804w" sizes="calc(min(560px, 82vw) * 0.67)" width="804" height="604" alt="" loading="lazy" decoding="async">
+        <i class="pr-tap pr-t1"></i><i class="pr-tap pr-t2"></i>
+        <button class="pr-pause" type="button" aria-pressed="false" aria-label="Остановить анимацию"><svg class="i-pause" viewBox="0 0 14 14" aria-hidden="true" fill="currentColor"><rect x="3" y="2" width="2.6" height="10" rx="1"/><rect x="8.4" y="2" width="2.6" height="10" rx="1"/></svg><svg class="i-play" viewBox="0 0 14 14" aria-hidden="true" fill="currentColor"><path d="M4 2.6v8.8a.8.8 0 0 0 1.2.7l7-4.4a.8.8 0 0 0 0-1.4l-7-4.4A.8.8 0 0 0 4 2.6Z"/></svg></button>
+      </div>
     </div>
-    <p class="brief"><b>Что показать:</b> а&nbsp;— список клиник с&nbsp;включённым фильтром, цены подписаны «с&nbsp;учётом 500&nbsp;баллов»; б — открытую нижнюю шторку: как&nbsp;вместе работают скидка НаПоправку, горящая цена и&nbsp;баллы, и&nbsp;итоговая выгода; в&nbsp;— форму с&nbsp;выбранной услугой и&nbsp;временем, переключателем списания и&nbsp;суммой к&nbsp;оплате.</p>
   </figure>
 
   <section class="col cont">
+    <h3>Фильтр без&nbsp;пустой выдачи</h3>
+    <p>Если под&nbsp;фильтр «Оплата баллами» не&nbsp;подходит ни&nbsp;одна клиника, он&nbsp;сбрасывается сам и&nbsp;пациент видит обычный список, а&nbsp;не&nbsp;пустую страницу.</p>
     <h3>Цена отмены видна заранее</h3>
     <p>С&nbsp;августа по&nbsp;ноябрь записи с&nbsp;баллами отменяли в&nbsp;полтора раза чаще обычных: 25% против 17% в&nbsp;тех&nbsp;же клиниках. Если пациент сам отменяет запись меньше чем за&nbsp;сутки до&nbsp;приёма, баллы не&nbsp;возвращаются. Я&nbsp;сделал так, чтобы он&nbsp;знал об&nbsp;этом заранее: экран отмены по&nbsp;шагам показывает, что&nbsp;произойдёт с&nbsp;баллами, и&nbsp;подталкивает сохранить запись. Финальный экран показывает, что&nbsp;стало с&nbsp;баллами.</p>
   </section>
@@ -677,9 +732,53 @@ document.querySelectorAll("[data-tilt]").forEach((el) => {
   el.addEventListener("pointerleave", () => el.classList.remove("is-tilt"));
 });
 // Ленты в телефонах листаются, только пока картинка на экране
-document.querySelectorAll(".hc, .hs, .pc").forEach((el) => {
+document.querySelectorAll(".hc, .hs, .pc, .pr").forEach((el) => {
   if (!("IntersectionObserver" in window)) { el.classList.add("is-playing"); return; }
   new IntersectionObserver((es) => el.classList.toggle("is-playing", es[0].isIntersecting), { threshold: 0.2 }).observe(el);
+});
+// Пауза анимации «Объяснение цены»
+document.querySelectorAll(".pr-pause").forEach((b) => {
+  const pr = b.closest(".pr");
+  b.addEventListener("click", () => {
+    const on = pr.classList.toggle("is-paused");
+    b.setAttribute("aria-pressed", on);
+    b.setAttribute("aria-label", on ? "Запустить анимацию" : "Остановить анимацию");
+  });
+});
+// Лента анимаций цены: драг мышью с инерцией (палец листает сам)
+document.querySelectorAll("[data-rail]").forEach((rail) => {
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let down = false, moved = false, sx = 0, sl = 0, lx = 0, lt = 0, v = 0, glide = 0;
+  rail.addEventListener("pointerdown", (e) => {
+    if (e.pointerType !== "mouse" || e.button !== 0 || e.target.closest("button")) return;
+    cancelAnimationFrame(glide); down = true; moved = false; sx = lx = e.clientX; sl = rail.scrollLeft; lt = performance.now(); v = 0;
+  });
+  rail.addEventListener("pointermove", (e) => {
+    if (!down) return;
+    const dx = e.clientX - sx;
+    if (!moved && Math.abs(dx) > 4) { moved = true; rail.classList.add("is-drag"); rail.setPointerCapture(e.pointerId); }
+    if (!moved) return;
+    const now = performance.now(), dt = Math.max(1, now - lt);
+    v = 0.8 * ((lx - e.clientX) / dt) + 0.2 * v; lx = e.clientX; lt = now;
+    rail.scrollLeft = sl - dx;
+  });
+  const end = () => {
+    if (!down) return; down = false;
+    if (!moved) return;
+    rail.classList.remove("is-drag");
+    if (reduce.matches) return;
+    let last = performance.now();
+    const go = (t) => {
+      const dt = t - last; last = t;
+      rail.scrollLeft += v * dt; v *= Math.pow(0.94, dt / 16);
+      if (Math.abs(v) > 0.02) glide = requestAnimationFrame(go);
+    };
+    glide = requestAnimationFrame(go);
+  };
+  rail.addEventListener("pointerup", end); rail.addEventListener("pointercancel", end);
+  rail.addEventListener("click", (e) => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+  rail.addEventListener("dragstart", (e) => e.preventDefault());
+  rail.addEventListener("wheel", () => cancelAnimationFrame(glide), { passive: true });
 });
 // Слайдер тем: тянем за любую точку картинки (pointer capture), клавиатура — через скрытый range.
 // Наклон обложки и глубина телефонов — только с мышью, как у обложки на главной.
