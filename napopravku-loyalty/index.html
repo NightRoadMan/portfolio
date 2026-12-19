@@ -517,6 +517,45 @@ body { overflow-x: clip; }  /* 100vw ленты шире окна на шири�
 @keyframes fl-t3 { 0%, 36.43% { opacity: 0; transform: scale(1.4); } 39.29% { opacity: 1; transform: scale(1); } 40.29% { opacity: 1; transform: scale(.8); } 41.29% { opacity: .9; transform: scale(.95); } 43.57%, 100% { opacity: 0; transform: scale(1.5); } }
 @keyframes fl-t4 { 0%, 67.14% { opacity: 0; transform: scale(1.4); } 70.00% { opacity: 1; transform: scale(1); } 71.00% { opacity: 1; transform: scale(.8); } 72.00% { opacity: .9; transform: scale(.95); } 74.29%, 100% { opacity: 0; transform: scale(1.5); } }
 @media (prefers-reduced-motion: reduce) { .fl .fl-a, .fl .fl-list, .fl .fl-tg, .fl .fl-btn, .fl .fl-res, .fl .pr-tap { animation: none; } }
+/* «Цена отмены видна заранее»: слайд 650 × 750 из Figma (1651:155158), в экране телефона — сценарий отмены записи за баллы (1627:149497), 14 с по кругу.
+   Экран телефона: 305,52 × 664,24 u в точке (34,6; 43,08), макеты экранов 402 px шириной, поэтому внутри экрана --f = 0,76 u */
+.pr.ca { aspect-ratio: 650 / 750; }
+.pr.ca > * { --u: calc(100cqw / 650); }
+.ca-scr { position: absolute; left: calc(34.6 * var(--u)); top: calc(43.08 * var(--u)); width: calc(305.52 * var(--u)); height: calc(664.24 * var(--u)); overflow: hidden; border-radius: calc(38.76 * var(--u)); isolation: isolate; --f: calc(var(--u) * .76); }
+.ca-scr > * { position: absolute; left: 0; width: 100%; }
+.pr.ca .ca-end { top: 0; height: 100%; opacity: 0; }
+.ca-dim { top: 0; bottom: 0; background: rgb(0 0 0 / .4); opacity: 0; }
+.ca-sh { bottom: 0; transform: translateY(100%); }
+.pr.ca .ca-sh img { position: relative; width: 100%; height: auto; }
+.ca-ld { position: absolute; left: calc(16 * var(--f)); top: calc(258 * var(--f)); width: calc(370 * var(--f)); height: calc(56 * var(--f)); opacity: 0; }
+.pr.ca .ca-ld img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pr.ca .ca-ld .ca-spin { inset: auto; left: calc(173 * var(--f)); top: calc(16 * var(--f)); width: calc(24 * var(--f)); height: calc(24 * var(--f)); animation: ca-spin .9s linear infinite; }
+/* Dynamic Island поверх затемнения и финального экрана, как в телефоне на слайде */
+.ca-isl { position: absolute; z-index: 3; left: calc(149.74 * var(--u)); top: calc(59.04 * var(--u)); width: calc(75.24 * var(--u)); height: calc(22.04 * var(--u)); border-radius: 99px; background: #08080a; }
+.ca-cam { position: absolute; z-index: 3; left: calc(212.44 * var(--u)); top: calc(67.21 * var(--u)); width: calc(5.7 * var(--u)); height: calc(5.7 * var(--u)); border-radius: 50%; background: #1a1a24; }
+.ca .pr-tap { z-index: 4; width: calc(46 * var(--u)); height: calc(46 * var(--u)); margin: calc(-23 * var(--u)) 0 0 calc(-23 * var(--u)); }
+.ca-t1 { left: calc(245.5 * var(--u)); top: calc(524.5 * var(--u)); }
+.ca-t2 { left: calc(150 * var(--u)); top: calc(602.4 * var(--u)); }
+.ca-t3 { left: calc(187.4 * var(--u)); top: calc(608.5 * var(--u)); }
+.ca-t4 { left: calc(187.4 * var(--u)); top: calc(645 * var(--u)); }
+.ca .ca-end, .ca-dim, .ca-sh, .ca-ld, .ca .pr-tap { animation-duration: 14s; animation-iteration-count: infinite; animation-timing-function: linear; animation-fill-mode: both; animation-play-state: paused; }
+.ca.is-playing .ca-end, .ca.is-playing .ca-dim, .ca.is-playing .ca-sh, .ca.is-playing .ca-ld, .ca.is-playing .ca-spin, .ca.is-playing .pr-tap { animation-play-state: running; }
+.ca.is-paused .ca-end, .ca.is-paused .ca-dim, .ca.is-paused .ca-sh, .ca.is-paused .ca-ld, .ca.is-paused .ca-spin, .ca.is-paused .pr-tap { animation-play-state: paused !important; }
+.ca .ca-end { animation-name: ca-end; } .ca-dim { animation-name: ca-dim; } .ca-ld { animation-name: ca-ld; }
+.ca-sh.is-1 { animation-name: ca-sh1; } .ca-sh.is-2 { animation-name: ca-sh2; } .ca-sh.is-3 { animation-name: ca-sh3; }
+.ca .ca-t1 { animation-name: ca-t1; } .ca .ca-t2 { animation-name: ca-t2; } .ca .ca-t3 { animation-name: ca-t3; } .ca .ca-t4 { animation-name: ca-t4; }
+@keyframes ca-spin { to { transform: rotate(1turn); } }
+@keyframes ca-dim { 0%, 8.21% { opacity: 0; } 10.71%, 74.64% { opacity: 1; } 77.50%, 100% { opacity: 0; } }
+@keyframes ca-sh1 { 0%, 8.21% { transform: translateY(100%); animation-timing-function: cubic-bezier(.2, .8, .2, 1); } 11.43%, 24.29% { transform: none; animation-timing-function: cubic-bezier(.5, 0, .75, 0); } 26.43%, 100% { transform: translateY(100%); } }
+@keyframes ca-sh2 { 0%, 26.07% { transform: translateY(100%); animation-timing-function: cubic-bezier(.2, .8, .2, 1); } 29.64%, 52.86% { transform: none; animation-timing-function: cubic-bezier(.5, 0, .75, 0); } 55.00%, 100% { transform: translateY(100%); } }
+@keyframes ca-ld { 0%, 42.50% { opacity: 0; } 42.57%, 55.00% { opacity: 1; } 55.07%, 100% { opacity: 0; } }
+@keyframes ca-sh3 { 0%, 54.64% { transform: translateY(100%); animation-timing-function: cubic-bezier(.2, .8, .2, 1); } 58.57%, 74.64% { transform: none; animation-timing-function: cubic-bezier(.5, 0, .75, 0); } 77.14%, 100% { transform: translateY(100%); } }
+@keyframes ca-end { 0%, 74.64% { opacity: 0; } 76.79%, 96.07% { opacity: 1; } 98.21%, 100% { opacity: 0; } }
+@keyframes ca-t1 { 0%, 5.54% { opacity: 0; transform: scale(1.4); } 7.14% { opacity: 1; transform: scale(1); } 7.79% { opacity: 1; transform: scale(.8); } 8.43% { opacity: .9; transform: scale(.95); } 10.00%, 100% { opacity: 0; transform: scale(1.5); } }
+@keyframes ca-t2 { 0%, 20.89% { opacity: 0; transform: scale(1.4); } 22.50% { opacity: 1; transform: scale(1); } 23.14% { opacity: 1; transform: scale(.8); } 23.79% { opacity: .9; transform: scale(.95); } 25.36%, 100% { opacity: 0; transform: scale(1.5); } }
+@keyframes ca-t3 { 0%, 39.46% { opacity: 0; transform: scale(1.4); } 41.07% { opacity: 1; transform: scale(1); } 41.71% { opacity: 1; transform: scale(.8); } 42.36% { opacity: .9; transform: scale(.95); } 43.93%, 100% { opacity: 0; transform: scale(1.5); } }
+@keyframes ca-t4 { 0%, 71.25% { opacity: 0; transform: scale(1.4); } 72.86% { opacity: 1; transform: scale(1); } 73.50% { opacity: 1; transform: scale(.8); } 74.14% { opacity: .9; transform: scale(.95); } 75.71%, 100% { opacity: 0; transform: scale(1.5); } }
+@media (prefers-reduced-motion: reduce) { .ca .ca-end, .ca-dim, .ca-sh, .ca-ld, .ca .pr-tap, .pr.ca .ca-spin { animation: none; } }
 </style>
 </head>
 <body>
@@ -766,11 +805,19 @@ body { overflow-x: clip; }  /* 100vw ленты шире окна на шири�
   </section>
 
   <figure class="col-wide">
-    <div class="shots x2">
-      <div class="shot r-43"><span>05а · Подтверждение отмены · 1200 × 900</span></div>
-      <div class="shot r-43"><span>05б · Запись отменена · 1200 × 900</span></div>
+    <div class="pr ca">
+      <img class="pr-base" src="img/ca-base.webp" srcset="img/ca-base-1x.webp 650w, img/ca-base.webp 1300w" sizes="min(560px, 100vw - 32px)" width="1300" height="1500" alt="Отмена записи за баллы в приложении НаПоправку. В карточке записи нажимают «Перенести / Отменить», в шторке выбирают «Отменить запись». Шторка подтверждения предупреждает: 500 баллов не вернутся, потому что до приёма меньше суток. После нажатия «Отменить запись» появляется экран «Запись отменена» с той же строкой о баллах, а в карточке записи статус меняется на «отменена» и остаётся плашка «500 баллов не вернутся». Рядом крупно: «Баллы при отмене записи» и талон на 500 баллов." loading="lazy" decoding="async">
+      <div class="ca-scr">
+        <img class="ca-end" src="img/ca-end.webp" srcset="img/ca-end-1x.webp 402w, img/ca-end.webp 804w" sizes="calc(min(560px, 100vw - 32px) * 0.47)" width="804" height="1748" alt="" loading="lazy" decoding="async">
+        <i class="ca-dim"></i>
+        <div class="ca-sh is-1"><img src="img/ca-sh1.webp" srcset="img/ca-sh1-1x.webp 402w, img/ca-sh1.webp 804w" sizes="calc(min(560px, 100vw - 32px) * 0.47)" width="804" height="436" alt="" loading="lazy" decoding="async"></div>
+        <div class="ca-sh is-2"><img src="img/ca-sh2.webp" srcset="img/ca-sh2-1x.webp 402w, img/ca-sh2.webp 804w" sizes="calc(min(560px, 100vw - 32px) * 0.47)" width="804" height="832" alt="" loading="lazy" decoding="async"><div class="ca-ld"><img src="img/ca-btn.webp" width="740" height="112" alt="" loading="lazy" decoding="async"><img class="ca-spin" src="img/ca-spin.webp" width="48" height="48" alt="" loading="lazy" decoding="async"></div></div>
+        <div class="ca-sh is-3"><img src="img/ca-sh3.webp" srcset="img/ca-sh3-1x.webp 402w, img/ca-sh3.webp 804w" sizes="calc(min(560px, 100vw - 32px) * 0.47)" width="804" height="1260" alt="" loading="lazy" decoding="async"></div>
+      </div>
+      <i class="ca-isl"></i><i class="ca-cam"></i>
+      <i class="pr-tap ca-t1"></i><i class="pr-tap ca-t2"></i><i class="pr-tap ca-t3"></i><i class="pr-tap ca-t4"></i>
+      <button class="pr-pause" type="button" aria-pressed="false" aria-label="Остановить анимацию"><svg class="i-pause" viewBox="0 0 14 14" aria-hidden="true" fill="currentColor"><rect x="3" y="2" width="2.6" height="10" rx="1"/><rect x="8.4" y="2" width="2.6" height="10" rx="1"/></svg><svg class="i-play" viewBox="0 0 14 14" aria-hidden="true" fill="currentColor"><path d="M4 2.6v8.8a.8.8 0 0 0 1.2.7l7-4.4a.8.8 0 0 0 0-1.4l-7-4.4A.8.8 0 0 0 4 2.6Z"/></svg></button>
     </div>
-    <p class="brief"><b>Что показать:</b> а&nbsp;— шаги отмены с&nbsp;суммой баллов, которые сгорят, над&nbsp;кнопками «Оставить запись» и&nbsp;«Отменить»; б — статус отменённой записи и&nbsp;строку о&nbsp;баллах.</p>
   </figure>
 
   <section class="col cont res">
