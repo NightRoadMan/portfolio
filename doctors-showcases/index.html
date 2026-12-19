@@ -159,7 +159,9 @@ figure { margin-block: 48px; }
 .spx { margin-top: 56px; perspective: 1200px; }
 .sp {
   --pos: 50%; --ease: cubic-bezier(0.2, 0, 0, 1);
-  position: relative; aspect-ratio: 1200 / 750; overflow: hidden; border-radius: 24px; background: #f4f4f4;
+  position: relative; aspect-ratio: 1200 / 750; overflow: hidden; border-radius: 24px; container-type: inline-size;
+  /* фон и тени из Figma «Обложки» 285:47051 / 356:18681: градиент в пропорциях слайда, тени уходят вправо-вниз; размеры в единицах макета 1200 (--k) */
+  --k: calc(100cqw / 1200); background: linear-gradient(58deg, #ff836c 0%, #ffd4be 47%, #b69afb 100%);
   touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: ew-resize;
   transition: transform 500ms var(--ease), box-shadow 500ms var(--ease);
 }
@@ -167,11 +169,20 @@ figure { margin-block: 48px; }
 .sp-stack.is-dark { clip-path: inset(0 0 0 var(--pos)); }
 .sp-card {
   position: absolute; width: 31.25%; height: auto; border-radius: 6.4% / 4.18%;
-  box-shadow: 0 2px 6px rgb(18 23 38 / .05), 0 16px 32px -4px rgb(18 23 38 / .10), 0 40px 72px -12px rgb(18 23 38 / .18);
+  box-shadow: calc(4.4 * var(--k)) calc(4.4 * var(--k)) calc(14.8 * var(--k)) rgb(22 9 33 / .05),
+    calc(20.7 * var(--k)) calc(20.7 * var(--k)) calc(40 * var(--k)) calc(-4.4 * var(--k)) rgb(22 9 33 / .086),
+    calc(51.8 * var(--k)) calc(51.8 * var(--k)) calc(85.9 * var(--k)) calc(-10.4 * var(--k)) rgb(22 9 33 / .11),
+    calc(112.5 * var(--k)) calc(112.5 * var(--k)) calc(162.9 * var(--k)) calc(-17.8 * var(--k)) rgb(22 9 33 / .134);
   transition: translate 500ms var(--ease);
 }
 .sp-card.is-a { left: 15.4167%; top: 9.0667%; --d: 12; }
 .sp-card.is-b { left: 53.3333%; top: 14.4%; --d: 22; }
+.sp-stack.is-dark .sp-card {
+  box-shadow: calc(4.4 * var(--k)) calc(4.4 * var(--k)) calc(14.8 * var(--k)) rgb(22 9 33 / .065),
+    calc(20.7 * var(--k)) calc(20.7 * var(--k)) calc(41.5 * var(--k)) calc(-4.4 * var(--k)) rgb(22 9 33 / .115),
+    calc(51.8 * var(--k)) calc(51.8 * var(--k)) calc(88.8 * var(--k)) calc(-10.4 * var(--k)) rgb(22 9 33 / .159),
+    calc(112.5 * var(--k)) calc(112.5 * var(--k)) calc(168.8 * var(--k)) calc(-17.8 * var(--k)) rgb(22 9 33 / .186);
+}
 .sp-bar { position: absolute; z-index: 3; top: 0; bottom: 0; left: var(--pos); width: 0; pointer-events: none; }
 .sp-bar::before {
   content: ""; position: absolute; top: 0; bottom: 0; left: -1px; width: 2px;
@@ -314,7 +325,8 @@ figure { margin-block: 48px; }
 
 /* Тарифы: один телефон из обложки 600 × 1044 (--u). 16 с: тап «3 месяца» → прокрутка к кнопке → «С выбором врача» →
    «12 месяцев» → «Автоподбор врача» → возврат. Состояния — слои поверх друг друга, каждый проявляется на своём тапе. */
-.shot.tf { position: relative; display: block; padding: 0; overflow: hidden; container-type: inline-size; aspect-ratio: 600 / 1044; background: #f4f4f4; }
+/* фон — тот же градиент, что у слайдов витрин (Figma 1590:104171), пересчитанный под пропорции 600 × 1044 */
+.shot.tf { position: relative; display: block; padding: 0; overflow: hidden; container-type: inline-size; aspect-ratio: 600 / 1044; background: linear-gradient(77.35deg, #ff836c 0%, #ffd4be 47%, #b69afb 100%); }
 .tf .tf-phone { --u: calc(100cqw / 600); position: absolute; left: calc(99 * var(--u)); top: calc(85 * var(--u)); width: calc(402 * var(--u)); height: calc(875 * var(--u)); border-radius: calc(40 * var(--u)); box-shadow: 0 0 0 calc(8 * var(--u)) #08080a; }
 .tf-screen { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; background: #f4f5f6; isolation: isolate; transform: translateZ(0); }
 .tf .tf-screen img, .tf .tf-screen span { position: absolute; display: block; }
