@@ -156,6 +156,22 @@ figure { margin-block: 48px; }
   .shot.r-tall { aspect-ratio: 3 / 4; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+/* Лента слайдов исследования: на всю ширину окна, листается драгом мышью и пальцем, подпись под каждым слайдом */
+.rail-fig { margin: 48px calc(var(--pad) * -1); }
+.shots.rail {
+  --rail-pad: max(var(--pad), calc(50% - var(--wide) / 2));
+  display: flex; gap: 24px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+  padding: 4px var(--rail-pad) 8px; cursor: grab;
+}
+.shots.rail::-webkit-scrollbar { display: none; }
+.shots.rail.is-drag { cursor: grabbing; user-select: none; -webkit-user-select: none; }
+.shots.rail.is-drag * { pointer-events: none; }
+.shots.rail:focus-visible { outline: 2px solid #3df5af; outline-offset: -2px; }
+.rail .rs { flex: 0 0 auto; width: min(440px, 78vw, calc((100svh - 200px) * 600 / 750)); margin: 0; }
+.rail .rs .shot { aspect-ratio: 600 / 750; padding: 0; overflow: hidden; }
+.rail .rs img { width: 100%; height: 100%; border-radius: 16px; -webkit-user-drag: none; }
+.rail .rs figcaption { margin-top: 16px; color: var(--fg-2); font-size: .9375rem; line-height: 1.5; text-wrap: pretty; }
+@media (max-width: 767.98px) { .shots.rail { gap: 12px; } }
 </style>
 </head>
 <body>
@@ -218,14 +234,13 @@ figure { margin-block: 48px; }
     <p>Статистика заявок с&nbsp;площадок показала, где процесс теряет время: заявки застревали на&nbsp;этапе подтверждения, дублировались, а&nbsp;повторные заказы оформлялись долго и&nbsp;неудобно.</p>
   </section>
 
-  <figure class="col-wide">
-    <div class="shots x3">
-      <div class="shot r-43"><span>01а · Персоны и&nbsp;CJM · 1600 × 1200</span></div>
-      <div class="shot r-43"><span>01б · Карта болей и&nbsp;возможностей · 1600 × 1200</span></div>
-      <div class="shot r-43"><span>01в · BPMN-схема и&nbsp;статистика заявок · 1600 × 1200</span></div>
+  <div class="rail-fig">
+    <div class="shots rail" data-rail tabindex="0" role="group" aria-label="Материалы исследования, лента листается вбок">
+      <figure class="rs"><div class="shot"><img draggable="false" src="img/rs-0-1x.webp" srcset="img/rs-0-1x.webp 600w, img/rs-0.webp 1200w" sizes="(max-width: 767.98px) 78vw, 440px" width="1200" height="1500" loading="lazy" decoding="async" alt="Персоны Catherina (учёный), Frederick (руководитель группы) и Mukul (администратор) с картами пути: шаги, настроение на каждом шаге и этапы поиска, заказа и доставки"></div><figcaption>Три персоны и&nbsp;их&nbsp;карты пути: учёный, руководитель группы и&nbsp;администратор</figcaption></figure>
+      <figure class="rs"><div class="shot"><img draggable="false" src="img/rs-1-1x.webp" srcset="img/rs-1-1x.webp 600w, img/rs-1.webp 1200w" sizes="(max-width: 767.98px) 78vw, 440px" width="1200" height="1500" loading="lazy" decoding="async" alt="Доска с воркшопа: стикеры с болями и возможностями для учёного, руководителя группы и администратора"></div><figcaption>Боли и&nbsp;возможности по&nbsp;трём ролям с&nbsp;воркшопов</figcaption></figure>
+      <figure class="rs"><div class="shot"><img draggable="false" src="img/rs-2-1x.webp" srcset="img/rs-2-1x.webp 600w, img/rs-2.webp 1200w" sizes="(max-width: 767.98px) 78vw, 440px" width="1200" height="1500" loading="lazy" decoding="async" alt="Фрагмент BPMN-схемы процесса заказа и графики: заявки по статусам, заявки по типам, поиски по типам за 2018–2021 годы"></div><figcaption>Фрагмент BPMN 2.0 и&nbsp;статистика заявок с&nbsp;площадок</figcaption></figure>
     </div>
-    <p class="brief"><b>Что показать:</b> а&nbsp;— три персоны рядом с&nbsp;их&nbsp;картами пути; б&nbsp;— доска болей и&nbsp;возможностей по&nbsp;трём ролям; в&nbsp;— фрагмент BPMN 2.0 и&nbsp;графики заявок.</p>
-  </figure>
+  </div>
 
   <section id="tests" class="col">
     <h2>26&nbsp;гипотез и&nbsp;два вида тестов</h2>
@@ -288,5 +303,42 @@ figure { margin-block: 48px; }
   </section>
 
 </main>
+<script>
+// Лента слайдов: драг мышью с инерцией (палец листает сам)
+document.querySelectorAll("[data-rail]").forEach((rail) => {
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let down = false, moved = false, sx = 0, sl = 0, lx = 0, lt = 0, v = 0, glide = 0;
+  rail.addEventListener("pointerdown", (e) => {
+    if (e.pointerType !== "mouse" || e.button !== 0) return;
+    cancelAnimationFrame(glide); down = true; moved = false; sx = lx = e.clientX; sl = rail.scrollLeft; lt = performance.now(); v = 0;
+  });
+  rail.addEventListener("pointermove", (e) => {
+    if (!down) return;
+    const dx = e.clientX - sx;
+    if (!moved && Math.abs(dx) > 4) { moved = true; rail.classList.add("is-drag"); rail.setPointerCapture(e.pointerId); }
+    if (!moved) return;
+    const now = performance.now(), dt = Math.max(1, now - lt);
+    v = 0.8 * ((lx - e.clientX) / dt) + 0.2 * v; lx = e.clientX; lt = now;
+    rail.scrollLeft = sl - dx;
+  });
+  const end = () => {
+    if (!down) return; down = false;
+    if (!moved) return;
+    rail.classList.remove("is-drag");
+    if (reduce.matches) return;
+    let last = performance.now();
+    const go = (t) => {
+      const dt = t - last; last = t;
+      rail.scrollLeft += v * dt; v *= Math.pow(0.94, dt / 16);
+      if (Math.abs(v) > 0.02) glide = requestAnimationFrame(go);
+    };
+    glide = requestAnimationFrame(go);
+  };
+  rail.addEventListener("pointerup", end); rail.addEventListener("pointercancel", end);
+  rail.addEventListener("click", (e) => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+  rail.addEventListener("dragstart", (e) => e.preventDefault());
+  rail.addEventListener("wheel", () => cancelAnimationFrame(glide), { passive: true });
+});
+</script>
 </body>
 </html>
