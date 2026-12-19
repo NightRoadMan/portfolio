@@ -241,13 +241,16 @@ a { color: inherit; text-decoration: none; }
 .is-home > .hm-phone { position: absolute; width: 49.7917%; height: auto; display: block; }
 .is-home > .hm-phone.is-dark { left: 43.2083%; top: -14.2667%; }
 .is-home > .hm-phone.is-light { left: 6.7917%; top: 6.2667%; }
+/* «Chemical Search and Ordering»: фон-лаборатория и айпад в руках одним слоем (Figma 1638:86060; слой с тенями выгружен с запасом 48 px по краям, чтобы при параллаксе руки не обрывались) */
+.is-cso > .cs-bg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.is-cso > .cs-fg { position: absolute; left: -4%; top: -6.4%; width: 108%; height: auto; display: block; }
 /* На телефонах у «Витрины» и «Главного экрана» своя обложка одной картинкой: «Витрина» 4:5 (Figma 1282:16969), «Главный экран» 1:1 (1282:19531) */
 .cover > .cover-m { display: none; }
 @media (max-width: 767.98px) {
   .cover.is-home { aspect-ratio: 1 / 1; }
-  .cover.is-showcases { aspect-ratio: 4 / 5; }
-  .cover.is-showcases > *, .cover.is-home > * { display: none; }
-  .cover.is-showcases > .cover-m, .cover.is-home > .cover-m { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
+  .cover.is-showcases, .cover.is-cso { aspect-ratio: 4 / 5; }
+  .cover.is-showcases > *, .cover.is-home > *, .cover.is-cso > * { display: none; }
+  .cover.is-showcases > .cover-m, .cover.is-home > .cover-m, .cover.is-cso > .cover-m { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
 }
 .cover figcaption { position: absolute; left: var(--s-4); bottom: var(--s-3); color: var(--fg-3); font-size: var(--t-secondary); }
 /* «Витрина врачей» cover: Figma layers + two phone screens that scroll on their own.
@@ -402,11 +405,12 @@ a { color: inherit; text-decoration: none; }
   /* the cover tilts towards the cursor (Figma-like 3D card); layers of the animated cover drift at their own depth */
   .cover { transition: transform 500ms var(--ease), box-shadow 500ms var(--ease); }
   .project.is-cover-on .cover { transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(1.02); box-shadow: 0 30px 60px rgb(0 0 0 / 0.45); transition-duration: 120ms; }
-  .is-showcases > *, .is-home > .hm-phone, .is-loyalty > .ly-px { transition: translate 500ms var(--ease); }
-  .project.is-cover-on .is-showcases > *, .project.is-cover-on .is-home > .hm-phone, .project.is-cover-on .is-loyalty > .ly-px { translate: calc(var(--px, 0) * var(--d, 0) * 1px) calc(var(--py, 0) * var(--d, 0) * 1px); transition-duration: 120ms; }
+  .is-showcases > *, .is-home > .hm-phone, .is-loyalty > .ly-px, .is-cso > .cs-fg { transition: translate 500ms var(--ease); }
+  .project.is-cover-on .is-showcases > *, .project.is-cover-on .is-home > .hm-phone, .project.is-cover-on .is-loyalty > .ly-px, .project.is-cover-on .is-cso > .cs-fg { translate: calc(var(--px, 0) * var(--d, 0) * 1px) calc(var(--py, 0) * var(--d, 0) * 1px); transition-duration: 120ms; }
   .is-showcases > .sc-scr.is-dark { --d: 6; }
   .is-showcases > .sc-light-body, .is-showcases > .sc-scr.is-light { --d: 12; }
   .is-showcases > .sc-card { --d: 22; }
+  .is-cso > .cs-fg { --d: 12; }
   .is-home > .hm-phone.is-dark { --d: 8; }
   .is-home > .hm-phone.is-light { --d: 18; }
   .is-loyalty > .ly-far { --d: 5; }
@@ -1007,7 +1011,7 @@ a { color: inherit; text-decoration: none; }
       achievements: ["Перепроектировал главный экран приложения: вместо входа только в\u00a0запись\u00a0— все сервисы НаПоправку на\u00a0одном экране. Новый экран выиграл A/B-тест и\u00a0стал основным: +5,5% конверсии в\u00a0подписку в\u00a0коммерческих городах и\u00a0+3,1% выручки на\u00a0пользователя за\u00a030\u00a0дней, а\u00a0конверсия в\u00a0запись не\u00a0просела.", "Предложил три архитектуры экрана, собрал 12\u00a0вариантов прототипов и\u00a0вместе с\u00a0продактом проверил их\u00a0на\u00a0300+ участниках в\u00a0двух итерациях UX-тестов. В\u00a0лучшем варианте запись к\u00a0врачу занимала в\u00a04,5\u00a0раза меньше времени, чем\u00a0на\u00a0старом экране."] },
     { id: "napopravku-loyalty", year: 2026, period: "2026", title: "Механики скидок на\u00a0записи: Горящая\u00a0цена и\u00a0запись за\u00a0баллы", company: "НаПоправку", platforms: "Сайт и\u00a0приложение", case: "napopravku-loyalty/", cover: "loyalty",
       achievements: ["Предложил отмечать горящие окна огнём и\u00a0переделал календарь записи. С\u00a0мая по\u00a0ноябрь доля онлайн-записей по\u00a0горящим ценам в\u00a0Москве и\u00a0Петербурге выросла в\u00a01,6\u00a0раза, с\u00a04,8% до\u00a07,7%. В\u00a0ноябре по\u00a0горящим ценам записались больше 3\u00a0800 пользователей по\u00a0всей России.", "Спроектировал оплату баллами при\u00a0записи к\u00a0врачу: цена с\u00a0учётом баллов видна с\u00a0первого экрана, а\u00a0все скидки объяснены в\u00a0одном месте. С\u00a0августа по\u00a0ноябрь доля онлайн-записей с\u00a0оплатой баллами в\u00a0Москве и\u00a0Петербурге выросла в\u00a02,7\u00a0раза."] },
-    { id: "cso", year: 2025, period: "2024–2025", title: "Chemical Search and Ordering", company: "Syngenta · EPAM", platforms: "Web", case: "cso/",
+    { id: "cso", year: 2025, period: "2024–2025", title: "Chemical Search and Ordering", company: "Syngenta · EPAM", platforms: "Web", case: "cso/", cover: "cso",
       achievements: ["Собрал в\u00a0одну платформу заказ химических веществ для\u00a0учёных трёх площадок Syngenta: Stein, Jealott’s Hill и\u00a0Goa. Внутренних заказов стало на\u00a040%\u00a0больше в\u00a0месяц, поисковых запросов на\u00a042%.", "Вёл команду из\u00a0трёх дизайнеров. Провёл интервью на\u00a0трёх площадках, собрал три персоны и\u00a0CJM.", "Проверил 26\u00a0гипотез на\u00a0модерируемых тестах и\u00a0в\u00a0Maze, 16\u00a0легли в\u00a0MVP. Отстоял самый сбалансированный из\u00a0четырёх вариантов MVP, его запустили за\u00a08\u00a0месяцев."] },
     { id: "agrigear", hidden: true, year: 2024, period: "2024", title: "AgriGear", company: "Syngenta · EPAM", platforms: "Web", link: "",
       achievements: ["Спроектировал аналитику генов больше 40\u00a0видов растений: поиск по\u00a0условиям, по\u00a0генам и\u00a0по\u00a0похожей экспрессии, интерактивные графики.", "Работал внешним UX-дизайнером на\u00a0стороне клиента и\u00a0разобрался в\u00a0генетике без\u00a0прямого доступа к\u00a0экспертам.", "Переиспользовал паттерны и\u00a0код из\u00a0похожих проектов, это ускорило разработку MVP и\u00a0снизило затраты."] },
@@ -1045,6 +1049,10 @@ a { color: inherit; text-decoration: none; }
             <div class="sc-scr is-light"><img class="sc-feed" src="covers/showcases/light-screen.webp" srcset="covers/showcases/light-screen-1x.webp 277w, covers/showcases/light-screen.webp 554w" sizes="(max-width: 767.98px) 21vw, 12vw" width="554" height="4765" alt="" loading="lazy" decoding="async" fetchpriority="low"><div class="sc-bar"></div><div class="sc-glass"></div><img class="sc-top" src="covers/showcases/light-top.webp" srcset="covers/showcases/light-top-1x.webp 277w, covers/showcases/light-top.webp 554w" sizes="(max-width: 767.98px) 21vw, 12vw" width="554" height="1205" alt="" loading="lazy" decoding="async" fetchpriority="low"></div>
             <img class="sc-card is-left" src="covers/showcases/card-left.webp?v=3" srcset="covers/showcases/card-left-1x.webp?v=3 450w, covers/showcases/card-left.webp?v=3 900w" sizes="(max-width: 767.98px) 34vw, 20vw" width="900" height="1094" alt="" loading="lazy" decoding="async" fetchpriority="low">
             <img class="sc-card is-right" src="covers/showcases/card-right.webp?v=3" srcset="covers/showcases/card-right-1x.webp?v=3 458w, covers/showcases/card-right.webp?v=3 916w" sizes="(max-width: 767.98px) 34vw, 20vw" width="916" height="1136" alt="" loading="lazy" decoding="async" fetchpriority="low">
+          </figure>` : p.cover === "cso" ? `<figure class="cover is-cso" aria-hidden="true">
+            <img class="cover-m" src="covers/cso/mobile.webp" srcset="covers/cso/mobile-1x.webp 600w, covers/cso/mobile.webp 1200w" sizes="(max-width: 767.98px) 90vw, 1px" width="1200" height="1500" alt="" loading="lazy" decoding="async" fetchpriority="low">
+            <img class="cs-bg" src="covers/cso/bg.webp" srcset="covers/cso/bg-1x.webp 1200w, covers/cso/bg.webp 2400w" sizes="(max-width: 767.98px) 90vw, 51vw" width="2400" height="1500" alt="" loading="lazy" decoding="async" fetchpriority="low">
+            <img class="cs-fg" src="covers/cso/fg.webp" srcset="covers/cso/fg-1x.webp 1296w, covers/cso/fg.webp 2592w" sizes="(max-width: 767.98px) 97vw, 55vw" width="2592" height="1692" alt="" loading="lazy" decoding="async" fetchpriority="low">
           </figure>` : p.cover === "home" ? `<figure class="cover is-home" aria-hidden="true">
             <img class="cover-m" src="covers/home/mobile.webp" srcset="covers/home/mobile-1x.webp 600w, covers/home/mobile.webp 1200w" sizes="(max-width: 767.98px) 90vw, 1px" width="1200" height="1200" alt="" loading="lazy" decoding="async" fetchpriority="low">
             <img class="hm-bg" src="covers/home/bg.webp" srcset="covers/home/bg-1x.webp 1200w, covers/home/bg.webp 2400w" sizes="(max-width: 767.98px) 90vw, 51vw" width="2400" height="1500" alt="" loading="lazy" decoding="async" fetchpriority="low">
