@@ -187,8 +187,10 @@ figure { margin-block: 48px; }
   </header>
 
   <figure class="col-wide">
-    <div class="shots"><div class="shot r-21"><span>00 · Обложка · 2400 × 1200</span></div></div>
-    <p class="brief"><b>Что показать:</b> два окна CSO внахлёст: форма поиска с&nbsp;вкладками площадок и&nbsp;очередь заявок.</p>
+    <div class="shots"><picture>
+      <source media="(max-width: 767.98px)" srcset="img/cover-m-1x.webp 600w, img/cover-m.webp 1200w" sizes="calc(100vw - 32px)" width="1200" height="1500">
+      <img src="img/cover.webp" srcset="img/cover-1x.webp 1200w, img/cover.webp 2400w" sizes="min(960px, 100vw - 48px)" width="2400" height="1200" alt="Два окна Chemical Search and Ordering внахлёст: поиск вещества по SMILES с вкладками площадок и очередь заявок Orders/Quotes с фильтром по CAS" decoding="async" fetchpriority="high">
+    </picture></div>
   </figure>
 
   <section id="start" class="col">
