@@ -531,11 +531,11 @@ body { overflow-x: clip; }  /* 100vw ленты шире окна на шири�
 .pr.ca .ca-ld img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .pr.ca .ca-ld .ca-spin { inset: auto; left: calc(173 * var(--f)); top: calc(16 * var(--f)); width: calc(24 * var(--f)); height: calc(24 * var(--f)); animation: ca-spin .9s linear infinite; }
 /* Талон «500 баллов» (Figma 1651:155350): когда выезжает «Запись отменена», верх надрывается по перфорации и поднимается на 11°, корешок остаётся на месте; на новом круге верх опускается обратно */
-.pr.ca .ca-top { left: calc(372.97 * var(--u)); top: calc(358.47 * var(--u)); width: calc(243 * var(--u)); height: auto; transform-origin: 6.17% 86.7%; animation: ca-top 14s linear infinite both paused; }
+.pr.ca .ca-top { left: calc(372.97 * var(--u)); top: calc(358.47 * var(--u)); width: calc(243 * var(--u)); height: auto; transform-origin: 93% 86.7%; animation: ca-top 14s linear infinite both paused; }
 .pr.ca .ca-stub { left: calc(372.97 * var(--u)); top: calc(522.47 * var(--u)); width: calc(243 * var(--u)); height: auto; }
 .ca.is-playing .ca-top { animation-play-state: running; }
 .ca.is-paused .ca-top { animation-play-state: paused !important; }
-@keyframes ca-top { 0%, 59.29% { transform: none; } 60.14% { transform: rotate(-2.5deg); } 60.86% { transform: rotate(-1deg); animation-timing-function: cubic-bezier(.3, 1.4, .5, 1); } 64.29%, 96.07% { transform: rotate(-11deg); animation-timing-function: cubic-bezier(.4, 0, .2, 1); } 98.57%, 100% { transform: none; } }
+@keyframes ca-top { 0%, 59.29% { transform: none; } 60.14% { transform: rotate(2.5deg); } 60.86% { transform: rotate(1deg); animation-timing-function: cubic-bezier(.3, 1.4, .5, 1); } 64.29%, 96.07% { transform: rotate(11deg); animation-timing-function: cubic-bezier(.4, 0, .2, 1); } 98.57%, 100% { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .pr.ca .ca-top { animation: none; } }
 /* Dynamic Island поверх затемнения и финального экрана, как в телефоне на слайде */
 .ca-isl { position: absolute; z-index: 3; left: calc(149.74 * var(--u)); top: calc(59.04 * var(--u)); width: calc(75.24 * var(--u)); height: calc(22.04 * var(--u)); border-radius: 99px; background: #08080a; }
