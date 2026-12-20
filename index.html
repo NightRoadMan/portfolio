@@ -532,6 +532,24 @@ a { color: inherit; text-decoration: none; }
   .career tbody { padding-block: var(--s-4); display: grid; gap: var(--s-2); }
   .career .cr-role { font-size: var(--t-secondary); }
 }
+/* awards: Dobkin's quote, his signature, then the badges in one row; each badge sits on a blurred copy of itself (the glow from the Figma deck) */
+.awards { margin: 0; }
+.aw-q { margin: 0; max-width: 62ch; color: var(--fg); font-size: clamp(1rem, 0.92rem + 0.3vw, 1.1875rem); line-height: 1.55; text-wrap: pretty; }
+.about .aw-q p { max-width: none; margin: 0 0 var(--s-3); color: inherit; }
+.about .aw-q p:last-child { margin-bottom: 0; }
+.aw-by { display: flex; align-items: center; gap: var(--s-3); margin-top: var(--s-6); }
+.aw-by img { width: 40px; height: 40px; border-radius: 50%; }
+.aw-by b { display: block; font-weight: var(--w-medium); color: var(--fg); }
+.aw-by small { display: block; font-size: var(--t-secondary); color: var(--fg-3); }
+.aw-row { display: flex; gap: var(--s-6); margin: var(--s-12) 0 0; padding: 0; list-style: none; }
+.bdg { position: relative; flex: none; width: var(--d, 72px); height: var(--d, 72px); }
+.bdg::before { content: ""; position: absolute; inset: 10%; border-radius: 50%; background: var(--img) center / cover; filter: blur(14px) saturate(1.4); opacity: .55; transform: translateY(4px); }
+.bdg img { position: relative; display: block; width: 100%; height: 100%; transition: transform 300ms var(--ease); }
+@media (hover: hover) { .bdg:hover img { transform: scale(1.06) rotate(-3deg); } }
+@media (max-width: 767.98px) {
+  .aw-row { gap: var(--s-3); margin-top: var(--s-8); }
+  .bdg { --d: min(56px, calc((100vw - 2 * var(--gutter, 20px) - 4 * 12px) / 5)); }
+}
 .contacts { display: grid; gap: 0; margin: var(--s-4) 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
 .contacts li { border-bottom: 1px solid var(--line); }
 .contact {
@@ -960,14 +978,38 @@ a { color: inherit; text-decoration: none; }
           <tr><td class="cr-yr">2025</td><td class="cr-co">НаПоправку<small>октябрь 2025 — сейчас</small></td><td class="cr-role">Lead Product Designer</td><td class="cr-what">Курирую отдел из&nbsp;трёх дизайнеров. Создал дизайн-систему на&nbsp;семантических токенах, перевёл тёмную тему из&nbsp;разработки в&nbsp;дизайн, участвовал в&nbsp;передаче токенов через GitLab. Работаю в&nbsp;командах Telemed App и&nbsp;Growth and Monetization.</td></tr>
         </tbody>
         <tbody>
-          <tr><td class="cr-yr">2025</td><td class="cr-co">EPAM Systems<small>2020–2025</small></td><td class="cr-role">Lead Experience Designer</td><td class="cr-what">LifeScience, проекты Syngenta. Команда из&nbsp;14&nbsp;дизайнеров, дизайн-система SynUI, пресейлы.</td></tr>
-          <tr><td class="cr-yr">2022</td><td class="cr-co"></td><td class="cr-role">Senior UX Designer</td><td class="cr-what"></td></tr>
-          <tr><td class="cr-yr">2020</td><td class="cr-co"></td><td class="cr-role">Middle UX Designer</td><td class="cr-what"></td></tr>
+          <tr><td class="cr-yr">2025</td><td class="cr-co">EPAM Systems<small>январь 2020 — октябрь 2025</small></td><td class="cr-role">Lead Experience Designer</td><td class="cr-what">Развивал дизайн-систему SynUI. За&nbsp;четыре года она стала единым UI-фреймворком для&nbsp;новых проектов и&nbsp;работает в&nbsp;30+ внутренних B2B-продуктах Syngenta. Был ресурсным менеджером двух дизайнеров: одного вырастил с&nbsp;джуна до&nbsp;сеньора за&nbsp;два года, оценки поднялись с&nbsp;Below Expectations до&nbsp;Exceeds и&nbsp;с&nbsp;Normal до&nbsp;Above&nbsp;Expectations.</td></tr>
+          <tr><td class="cr-yr">2022</td><td class="cr-co"></td><td class="cr-role">Senior UX Designer</td><td class="cr-what">Самостоятельно вёл наукоёмкие проекты: от&nbsp;заказа химических реактивов до&nbsp;геномных браузеров. Участвовал в&nbsp;шести пресейлах, четыре выиграли и&nbsp;принесли EPAM новые проекты.</td></tr>
+          <tr><td class="cr-yr">2020</td><td class="cr-co"></td><td class="cr-role">Middle UX Designer</td><td class="cr-what">Проектировал электронные лабораторные журналы (ELN) для&nbsp;химиков в&nbsp;команде из&nbsp;30&nbsp;человек, из&nbsp;них два дизайнера. Делал компоненты для&nbsp;молодой дизайн-системы SynUI.</td></tr>
         </tbody>
         <tbody class="is-past">
-          <tr><td class="cr-yr">2019</td><td class="cr-co">Lorett Digital</td><td class="cr-role">UX/UI Designer</td><td class="cr-what">Мобильные приложения для&nbsp;буровых бригад, сервиса медитаций и&nbsp;доставки еды.</td></tr>
+          <tr><td class="cr-yr">2019</td><td class="cr-co">Lorett Digital<small>апрель — ноябрь 2019</small></td><td class="cr-role">UX/UI Designer</td><td class="cr-what">Мобильные приложения для&nbsp;буровых бригад, сервиса медитаций и&nbsp;доставки еды.</td></tr>
+        </tbody>
+        <tbody class="is-past">
+          <tr><td class="cr-yr">2015</td><td class="cr-co">ЛЭТИ<small>сентябрь 2015 — октябрь 2018</small></td><td class="cr-role">Графический дизайнер</td><td class="cr-what">Печатные материалы, выставочные стенды, брендинг продукции и&nbsp;рекламных сувениров.</td></tr>
+        </tbody>
+        <tbody class="is-past">
+          <tr><td class="cr-yr">2012</td><td class="cr-co">Квадро<small>сентябрь 2012 — сентябрь 2015</small></td><td class="cr-role">Графический дизайнер</td><td class="cr-what">Наружная реклама: баннеры, билборды, ситилайты. Флаеры и&nbsp;визитки.</td></tr>
         </tbody>
       </table>
+    </div>
+    <div class="cols">
+      <h3 class="sub">Признание</h3>
+      <figure class="awards">
+        <blockquote class="aw-q">
+          <p>«Артём, спасибо за&nbsp;вашу ключевую роль в&nbsp;проектировании инновационных продуктов для&nbsp;Syngenta. Вы&nbsp;заметно укрепили наши отношения с&nbsp;клиентом и&nbsp;усилили технологическую сторону проектов.</p>
+          <p>Ваш талант визуализировать и&nbsp;прототипировать не&nbsp;только дал заказчику ясное видение новых продуктов, но&nbsp;и&nbsp;помог команде лучше понимать их и&nbsp;быстрее разрабатывать.</p>
+          <p>Ваш вклад привёл к&nbsp;расширению проектов и&nbsp;укреплению партнёрства с&nbsp;Syngenta. Отличная работа!»</p>
+        </blockquote>
+        <figcaption class="aw-by"><img src="awards/dobkin.webp" alt="" width="40" height="40" loading="lazy" decoding="async"><span><b>Аркадий Добкин</b><small>сооснователь и&nbsp;бывший CEO EPAM&nbsp;Systems</small></span></figcaption>
+        <ul class="aw-row" aria-label="Награды">
+          <li class="bdg" style="--img: url(awards/value-creator.webp)"><img src="awards/value-creator.webp" alt="Value Creator Impact 2023, EPAM" title="Value Creator Impact 2023, EPAM" width="220" height="220" loading="lazy" decoding="async"></li>
+          <li class="bdg" style="--img: url(awards/delivery-excellence.webp)"><img src="awards/delivery-excellence.webp" alt="Delivery Excellence, EPAM" title="Delivery Excellence, EPAM" width="220" height="220" loading="lazy" decoding="async"></li>
+          <li class="bdg" style="--img: url(awards/customer-focus.webp)"><img src="awards/customer-focus.webp" alt="Customer Focus, EPAM" title="Customer Focus, EPAM" width="220" height="220" loading="lazy" decoding="async"></li>
+          <li class="bdg" style="--img: url(awards/remarkable-contribution.webp)"><img src="awards/remarkable-contribution.webp" alt="Remarkable Contribution, Syngenta" title="Remarkable Contribution, Syngenta" width="220" height="220" loading="lazy" decoding="async"></li>
+          <li class="bdg" style="--img: url(awards/sales-hero.webp)"><img src="awards/sales-hero.webp" alt="Sales Hero, EPAM" title="Sales Hero, EPAM" width="220" height="220" loading="lazy" decoding="async"></li>
+        </ul>
+      </figure>
     </div>
     <div class="cols" id="contact">
       <h3 class="sub">Контакты</h3>
