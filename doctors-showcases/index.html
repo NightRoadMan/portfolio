@@ -795,7 +795,6 @@ section[id] { scroll-margin-top: 96px; }
   </section>
 
 
-  <a class="next col" href="../napopravku-home/"><small>Следующий кейс</small><span>Новый главный экран: все сервисы на&nbsp;одном экране</span></a>
 </main>
 <script>
 // Слайдер тем: тянем за любую точку картинки (pointer capture), клавиатура — через скрытый range.
@@ -1040,5 +1039,6 @@ document.querySelectorAll("[data-wall]").forEach((w) => {
   w.addEventListener("pointerleave", () => { w.classList.remove("is-tilt"); tx = ty = 0; if (!traf) traf = requestAnimationFrame(step); });
 });
 </script>
+<script src="../cases.js" defer></script>
 </body>
 </html>
