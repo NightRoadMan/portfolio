@@ -63,7 +63,7 @@ h1, h2, h3, p, figure, dl, dd { margin: 0; }
 }
 .avatar { display: block; width: 34px; height: 34px; border-radius: 50%; background: var(--surface); }
 .back { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: .875rem; font-weight: 500; color: var(--fg-2); text-decoration: none; transition: color 150ms ease-out; }
-.back svg { width: 16px; height: 16px; flex: none; }
+.back svg { width: 16px; height: 16px; flex: none; }  /* Material Symbols arrow_back */
 
 .case { padding: clamp(128px, 16vw, 200px) var(--pad) 96px; }
 .col { max-width: var(--text); margin-inline: auto; }
@@ -157,7 +157,8 @@ figure { margin-block: 48px; }
 .next { display: block; margin-top: 160px; padding-top: 24px; border-top: 1px solid var(--line); text-decoration: none; }
 .next small { display: block; color: var(--fg-3); font-size: .875rem; transition: color 150ms ease-out; }
 .next span { display: block; margin-top: 8px; font-family: var(--font-head); font-weight: 300; font-size: var(--t-title); line-height: 1.2; letter-spacing: -.02em; text-wrap: balance; transition: color 150ms ease-out; }
-.next span::after { content: " →"; }
+/* Material Symbols arrow_forward, weight 300 like the heading */
+.next span::after { content: ""; display: inline-block; width: 1em; height: 1em; margin-left: .15em; vertical-align: -.12em; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='M665.08-450H180v-60h485.08L437.23-737.85 480-780l300 300-300 300-42.77-42.15L665.08-450Z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='M665.08-450H180v-60h485.08L437.23-737.85 480-780l300 300-300 300-42.77-42.15L665.08-450Z'/%3E%3C/svg%3E") center / contain no-repeat; }
 @media (hover: hover) { .next:hover span, .next:hover small { color: #3df5af; } }
 .next + .footer { margin-top: 48px; }
 
@@ -368,7 +369,7 @@ section[id] { scroll-margin-top: 96px; }
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), inset 0 0 0 1px rgba(255, 255, 255, .1), 0 8px 24px rgba(0, 0, 0, .18);
   translate: -50% -50%; scale: 1; transition: scale .5s cubic-bezier(0.34, 1.55, 0.5, 1);
 }
-.sp-knob svg { width: 16px; height: 16px; flex: none; }
+.sp-knob svg { width: 18px; height: 18px; flex: none; }  /* Material Symbols chevron_left / chevron_right */
 .sp.is-drag .sp-knob { scale: 1.05; transition-duration: .16s; transition-timing-function: cubic-bezier(0.2, 0, 0.2, 1); }
 .sp-range { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
 .sp:has(.sp-range:focus-visible) .sp-knob { outline: 2px solid #3df5af; outline-offset: 4px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), inset 0 0 0 1px rgba(255, 255, 255, .1), 0 0 0 1px #3df5af; }
@@ -409,7 +410,7 @@ section[id] { scroll-margin-top: 96px; }
 <header class="topbar">
   <nav class="capsule" aria-label="Навигация по портфолио">
     <a href="../" aria-label="Портфолио Артема Ли, главная"><img class="avatar" src="../avatar.jpg" width="34" height="34" alt=""></a>
-    <a class="back" href="../#napopravku-home"><svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 10H4M9 5l-5 5 5 5"/></svg>все проекты</a>
+    <a class="back" href="../#napopravku-home"><svg viewBox="0 -960 960 960" aria-hidden="true" fill="currentColor"><path d="m313-440 224 224-57 56-320-320 320-320 57 56-224 224h487v80H313Z"/></svg>все проекты</a>
   </nav>
 </header>
 <!--
@@ -457,7 +458,7 @@ section[id] { scroll-margin-top: 96px; }
         <picture><source media="(max-width: 767.98px)" srcset="img/cv-m-dark-before-1x.webp 367w, img/cv-m-dark-before.webp 734w" sizes="56vw" width="734" height="1342"><img class="sp-el" style="--l: 9.6667%; --t: 3.3333%; --w: 34%; --ml: -0.3846%; --mt: 7.8667%; --mw: 56.4615%; --d: 14" src="img/cv-dark-before.webp" srcset="img/cv-dark-before-1x.webp 408w, img/cv-dark-before.webp 816w" sizes="(min-width: 1060px) 326px, 34vw" width="816" height="1492" decoding="async" alt=""></picture>
         <picture><source media="(max-width: 767.98px)" srcset="img/cv-m-dark-after-1x.webp 367w, img/cv-m-dark-after.webp 734w" sizes="56vw" width="734" height="1342"><img class="sp-el" style="--l: 59.6667%; --t: 3.3333%; --w: 34%; --ml: 49.6154%; --mt: 7.8667%; --mw: 56.4615%; --d: 22" src="img/cv-dark-after.webp" srcset="img/cv-dark-after-1x.webp 408w, img/cv-dark-after.webp 816w" sizes="(min-width: 1060px) 326px, 34vw" width="816" height="1492" decoding="async" alt=""></picture>
       </div>
-      <div class="sp-bar" aria-hidden="true"><span class="sp-knob"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5 10.5 8 6 12.5"/></svg></span></div>
+      <div class="sp-bar" aria-hidden="true"><span class="sp-knob"><svg viewBox="0 -960 960 960" aria-hidden="true" fill="currentColor"><path d="M560-240 320-480l240-240 56 56-184 184 184 184-56 56Z"/></svg><svg viewBox="0 -960 960 960" aria-hidden="true" fill="currentColor"><path d="M504-480 320-664l56-56 240 240-240 240-56-56 184-184Z"/></svg></span></div>
       <input class="sp-range" type="range" min="0" max="100" step="1" value="50" aria-label="Граница между светлой и тёмной темой">
     </div>
   </figure>
@@ -550,7 +551,7 @@ section[id] { scroll-margin-top: 96px; }
         <picture><source media="(max-width: 767.98px)" srcset="img/orb-m-dark-b3-1x.webp 409w, img/orb-m-dark-b3.webp 818w" sizes="63vw" width="818" height="648"><img class="sp-el" style="--l: 17.8333%; --t: 56.3946%; --w: 41.25%; --ml: 4.0769%; --mt: 47.8505%; --mw: 62.9231%; --d: 24" src="img/orb-dark-b3.webp" srcset="img/orb-dark-b3-1x.webp 495w, img/orb-dark-b3.webp 990w" sizes="(min-width: 1060px) 396px, 41vw" width="990" height="782" loading="lazy" decoding="async" alt=""></picture>
         <picture><source media="(max-width: 767.98px)" srcset="img/orb-m-dark-phone-1x.webp 410w, img/orb-m-dark-phone.webp 820w" sizes="63vw" width="820" height="1396"><img class="sp-el" style="--l: 55.9167%; --t: 6.4667%; --w: 41.5%; --ml: 55.9307%; --mt: 20.8775%; --mw: 63.0769%; --d: 10" src="img/orb-dark-phone.webp" srcset="img/orb-dark-phone-1x.webp 498w, img/orb-dark-phone.webp 996w" sizes="(min-width: 1060px) 398px, 42vw" width="996" height="1688" loading="lazy" decoding="async" alt=""></picture>
       </div>
-      <div class="sp-bar" aria-hidden="true"><span class="sp-knob"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5 10.5 8 6 12.5"/></svg></span></div>
+      <div class="sp-bar" aria-hidden="true"><span class="sp-knob"><svg viewBox="0 -960 960 960" aria-hidden="true" fill="currentColor"><path d="M560-240 320-480l240-240 56 56-184 184 184 184-56 56Z"/></svg><svg viewBox="0 -960 960 960" aria-hidden="true" fill="currentColor"><path d="M504-480 320-664l56-56 240 240-240 240-56-56 184-184Z"/></svg></span></div>
       <input class="sp-range" type="range" min="0" max="100" step="1" value="50" aria-label="Граница между светлой и тёмной темой">
     </div>
   </figure>
@@ -572,7 +573,7 @@ section[id] { scroll-margin-top: 96px; }
         <img class="sp-bg" src="img/menu-dark-bg.webp" srcset="img/menu-dark-bg-1x.webp 594w, img/menu-dark-bg.webp 1188w" sizes="(min-width: 768px) 640px, 100vw" width="1188" height="1136" loading="lazy" decoding="async" alt="">
         <img class="sp-el" style="left: 11.4478%; top: 5.6338%; width: 77.1044%; --d: 0" src="img/menu-dark-block.webp" srcset="img/menu-dark-block-1x.webp 458w, img/menu-dark-block.webp 916w" sizes="(min-width: 768px) 494px, 78vw" width="916" height="560" loading="lazy" decoding="async" alt="">
       </div>
-      <div class="sp-bar" aria-hidden="true"><span class="sp-knob"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5 10.5 8 6 12.5"/></svg></span></div>
+      <div class="sp-bar" aria-hidden="true"><span class="sp-knob"><svg viewBox="0 -960 960 960" aria-hidden="true" fill="currentColor"><path d="M560-240 320-480l240-240 56 56-184 184 184 184-56 56Z"/></svg><svg viewBox="0 -960 960 960" aria-hidden="true" fill="currentColor"><path d="M504-480 320-664l56-56 240 240-240 240-56-56 184-184Z"/></svg></span></div>
       <input class="sp-range" type="range" min="0" max="100" step="1" value="50" aria-label="Граница между светлой и тёмной темой">
     </div>
   </figure>

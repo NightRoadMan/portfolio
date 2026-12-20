@@ -63,7 +63,7 @@ h1, h2, h3, p, figure, dl, dd { margin: 0; }
 }
 .avatar { display: block; width: 34px; height: 34px; border-radius: 50%; background: var(--surface); }
 .back { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: .875rem; font-weight: 500; color: var(--fg-2); text-decoration: none; transition: color 150ms ease-out; }
-.back svg { width: 16px; height: 16px; flex: none; }
+.back svg { width: 16px; height: 16px; flex: none; }  /* Material Symbols arrow_back */
 
 .case { padding: clamp(128px, 16vw, 200px) var(--pad) 96px; }
 .col { max-width: var(--text); margin-inline: auto; }
@@ -148,7 +148,8 @@ body { overflow-x: clip; }  /* 100vw ленты шире окна на шири�
 .res .sources { margin-top: 28px; }
 .res .after { margin-top: 32px; }
 .res .sources a { gap: 8px; padding: 0 20px; border: 1px solid oklch(1 0 0 / 0.16); border-radius: 999px; background: oklch(1 0 0 / 0.05); color: var(--fg); font-weight: 500; text-decoration: none; transition: background-color 150ms ease-out, border-color 150ms ease-out; }
-.res .sources a::after { content: "↗"; color: var(--fg-2); }
+/* Material Symbols arrow_outward, as in the home menu */
+.res .sources a::after { content: ""; flex: none; width: 16px; height: 16px; background: var(--fg-2); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='m256-240-56-56 384-384H240v-80h480v480h-80v-344L256-240Z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='m256-240-56-56 384-384H240v-80h480v480h-80v-344L256-240Z'/%3E%3C/svg%3E") center / contain no-repeat; }
 @media (hover: hover) { .res .sources a:hover { color: var(--fg); background: oklch(1 0 0 / 0.1); border-color: oklch(1 0 0 / 0.28); } }
 @media (max-width: 767.98px) { .res { margin-inline: calc(var(--pad) * -1 + 8px); padding: 32px calc(var(--pad) - 8px) 28px; } }
 /* Обложка кейса: фон и подпись стоят, телефоны с лентами, пламя и монеты сдвигаются на своей глубине. Кадр 1200×750, размеры в единицах макета (--u).
@@ -351,7 +352,7 @@ body { overflow-x: clip; }  /* 100vw ленты шире окна на шири�
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), inset 0 0 0 1px rgba(255, 255, 255, .1), 0 8px 24px rgba(0, 0, 0, .18);
   translate: -50% -50%; scale: 1; transition: scale .5s cubic-bezier(0.34, 1.55, 0.5, 1);
 }
-.sp-knob svg { width: 16px; height: 16px; flex: none; }
+.sp-knob svg { width: 18px; height: 18px; flex: none; }  /* Material Symbols chevron_left / chevron_right */
 .sp.is-drag .sp-knob { scale: 1.05; transition-duration: .16s; transition-timing-function: cubic-bezier(0.2, 0, 0.2, 1); }
 .sp-range { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
 .sp:has(.sp-range:focus-visible) .sp-knob { outline: 2px solid #3df5af; outline-offset: 4px; }
@@ -470,7 +471,7 @@ body { overflow-x: clip; }  /* 100vw ленты шире окна на шири�
 .pr-pause { position: absolute; z-index: 3; top: 10px; right: 10px; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 999px; color: #ececec; cursor: pointer;
   background: rgba(24, 26, 25, .56); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), inset 0 0 0 1px rgba(255, 255, 255, .1), 0 8px 24px rgba(0, 0, 0, .18); transition: scale .2s var(--ease, ease); }
-.pr-pause svg { width: 14px; height: 14px; }
+.pr-pause svg { width: 18px; height: 18px; }  /* Material Symbols pause / play_arrow, filled */
 .pr-pause .i-play, .pr-pause[aria-pressed="true"] .i-pause { display: none; }
 .pr-pause[aria-pressed="true"] .i-play { display: block; }
 .pr-pause:focus-visible { outline: 2px solid #3df5af; outline-offset: 3px; }
@@ -563,7 +564,8 @@ body { overflow-x: clip; }  /* 100vw ленты шире окна на шири�
 .next { display: block; margin-top: 160px; padding-top: 24px; border-top: 1px solid var(--line); text-decoration: none; }
 .next small { display: block; color: var(--fg-3); font-size: .875rem; transition: color 150ms ease-out; }
 .next span { display: block; margin-top: 8px; font-family: var(--font-head); font-weight: 300; font-size: var(--t-title); line-height: 1.2; letter-spacing: -.02em; text-wrap: balance; transition: color 150ms ease-out; }
-.next span::after { content: " →"; }
+/* Material Symbols arrow_forward, weight 300 like the heading */
+.next span::after { content: ""; display: inline-block; width: 1em; height: 1em; margin-left: .15em; vertical-align: -.12em; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='M665.08-450H180v-60h485.08L437.23-737.85 480-780l300 300-300 300-42.77-42.15L665.08-450Z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='M665.08-450H180v-60h485.08L437.23-737.85 480-780l300 300-300 300-42.77-42.15L665.08-450Z'/%3E%3C/svg%3E") center / contain no-repeat; }
 @media (hover: hover) { .next:hover span, .next:hover small { color: #3df5af; } }
 .next + .footer { margin-top: 48px; }
 
@@ -588,7 +590,7 @@ body { overflow-x: clip; }  /* 100vw ленты шире окна на шири�
 <header class="topbar">
   <nav class="capsule" aria-label="Навигация по портфолио">
     <a href="../" aria-label="Портфолио Артема Ли, главная"><img class="avatar" src="../avatar.jpg" width="34" height="34" alt=""></a>
-    <a class="back" href="../#napopravku-loyalty"><svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 10H4M9 5l-5 5 5 5"/></svg>все проекты</a>
+    <a class="back" href="../#napopravku-loyalty"><svg viewBox="0 -960 960 960" aria-hidden="true" fill="currentColor"><path d="m313-440 224 224-57 56-320-320 320-320 57 56-224 224h487v80H313Z"/></svg>все проекты</a>
   </nav>
 </header>
 
@@ -706,7 +708,7 @@ body { overflow-x: clip; }  /* 100vw ленты шире окна на шири�
           <div class="hs-mscr is-2"><img class="hs-feed" src="img/hot-md-feed2.webp" srcset="img/hot-md-feed2-1x.webp 234w, img/hot-md-feed2.webp 469w" sizes="(max-width: 767.98px) 40vw, 1px" width="469" height="1276" alt="" loading="lazy" decoding="async"><img class="hs-top" src="img/hot-md-top2.webp" srcset="img/hot-md-top2-1x.webp 234w, img/hot-md-top2.webp 468w" sizes="(max-width: 767.98px) 40vw, 1px" width="468" height="124" alt="" loading="lazy" decoding="async"><span class="hs-home"></span></div>
         </div>
       </div>
-      <div class="sp-bar" aria-hidden="true"><span class="sp-knob"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5 10.5 8 6 12.5"/></svg></span></div>
+      <div class="sp-bar" aria-hidden="true"><span class="sp-knob"><svg viewBox="0 -960 960 960" aria-hidden="true" fill="currentColor"><path d="M560-240 320-480l240-240 56 56-184 184 184 184-56 56Z"/></svg><svg viewBox="0 -960 960 960" aria-hidden="true" fill="currentColor"><path d="M504-480 320-664l56-56 240 240-240 240-56-56 184-184Z"/></svg></span></div>
       <input class="sp-range" type="range" min="0" max="100" step="1" value="50" aria-label="Граница между светлой и тёмной темой">
     </div>
   </figure>
@@ -793,14 +795,14 @@ body { overflow-x: clip; }  /* 100vw ленты шире окна на шири�
         <i class="pr-dim"></i>
         <img class="pr-sheet" src="img/pr-sheet.webp" srcset="img/pr-sheet-1x.webp 402w, img/pr-sheet.webp 804w" sizes="calc(min(560px, 82vw) * 0.67)" width="804" height="604" alt="" loading="lazy" decoding="async">
         <i class="pr-tap pr-t1"></i><i class="pr-tap pr-t2"></i>
-        <button class="pr-pause" type="button" aria-pressed="false" aria-label="Остановить анимацию"><svg class="i-pause" viewBox="0 0 14 14" aria-hidden="true" fill="currentColor"><rect x="3" y="2" width="2.6" height="10" rx="1"/><rect x="8.4" y="2" width="2.6" height="10" rx="1"/></svg><svg class="i-play" viewBox="0 0 14 14" aria-hidden="true" fill="currentColor"><path d="M4 2.6v8.8a.8.8 0 0 0 1.2.7l7-4.4a.8.8 0 0 0 0-1.4l-7-4.4A.8.8 0 0 0 4 2.6Z"/></svg></button>
+        <button class="pr-pause" type="button" aria-pressed="false" aria-label="Остановить анимацию"><svg class="i-pause" viewBox="0 -960 960 960" aria-hidden="true" fill="currentColor"><path d="M560-200v-560h160v560H560Zm-320 0v-560h160v560H240Z"/></svg><svg class="i-play" viewBox="0 -960 960 960" aria-hidden="true" fill="currentColor"><path d="M320-200v-560l440 280-440 280Z"/></svg></button>
       </div>
       <div class="pr is-nap">
         <img class="pr-base" src="img/pr2-base.webp" srcset="img/pr2-base-1x.webp 600w, img/pr2-base.webp 1200w" sizes="min(560px, 82vw)" width="1200" height="1500" alt="Приложение НаПоправку, список клиник. Нажатие на цену 2 650 ₽ открывает нижнюю шторку «Скидки на приём»: скидка НаПоправку −10% действует только на первый визит, и для записи доступно списание 500 рублей по программе лояльности. Нажатие «Понятно» закрывает шторку." loading="lazy" decoding="async">
         <i class="pr-dim"></i>
         <img class="pr-sheet" src="img/pr2-sheet.webp" srcset="img/pr2-sheet-1x.webp 402w, img/pr2-sheet.webp 804w" sizes="calc(min(560px, 82vw) * 0.67)" width="804" height="604" alt="" loading="lazy" decoding="async">
         <i class="pr-tap pr-t1"></i><i class="pr-tap pr-t2"></i>
-        <button class="pr-pause" type="button" aria-pressed="false" aria-label="Остановить анимацию"><svg class="i-pause" viewBox="0 0 14 14" aria-hidden="true" fill="currentColor"><rect x="3" y="2" width="2.6" height="10" rx="1"/><rect x="8.4" y="2" width="2.6" height="10" rx="1"/></svg><svg class="i-play" viewBox="0 0 14 14" aria-hidden="true" fill="currentColor"><path d="M4 2.6v8.8a.8.8 0 0 0 1.2.7l7-4.4a.8.8 0 0 0 0-1.4l-7-4.4A.8.8 0 0 0 4 2.6Z"/></svg></button>
+        <button class="pr-pause" type="button" aria-pressed="false" aria-label="Остановить анимацию"><svg class="i-pause" viewBox="0 -960 960 960" aria-hidden="true" fill="currentColor"><path d="M560-200v-560h160v560H560Zm-320 0v-560h160v560H240Z"/></svg><svg class="i-play" viewBox="0 -960 960 960" aria-hidden="true" fill="currentColor"><path d="M320-200v-560l440 280-440 280Z"/></svg></button>
       </div>
     </div>
   </figure>
@@ -826,7 +828,7 @@ body { overflow-x: clip; }  /* 100vw ленты шире окна на шири�
       <i class="fl-isl"></i><i class="fl-cam"></i>
       <img class="fl-coin" src="img/fl-coin.webp" srcset="img/fl-coin-1x.webp 163w, img/fl-coin.webp 326w" sizes="calc(min(560px, 100vw - 32px) * 0.28)" width="327" height="368" alt="" loading="lazy" decoding="async">
       <i class="pr-tap fl-t1"></i><i class="pr-tap fl-t2"></i><i class="pr-tap fl-t3"></i><i class="pr-tap fl-t4"></i>
-      <button class="pr-pause" type="button" aria-pressed="false" aria-label="Остановить анимацию"><svg class="i-pause" viewBox="0 0 14 14" aria-hidden="true" fill="currentColor"><rect x="3" y="2" width="2.6" height="10" rx="1"/><rect x="8.4" y="2" width="2.6" height="10" rx="1"/></svg><svg class="i-play" viewBox="0 0 14 14" aria-hidden="true" fill="currentColor"><path d="M4 2.6v8.8a.8.8 0 0 0 1.2.7l7-4.4a.8.8 0 0 0 0-1.4l-7-4.4A.8.8 0 0 0 4 2.6Z"/></svg></button>
+      <button class="pr-pause" type="button" aria-pressed="false" aria-label="Остановить анимацию"><svg class="i-pause" viewBox="0 -960 960 960" aria-hidden="true" fill="currentColor"><path d="M560-200v-560h160v560H560Zm-320 0v-560h160v560H240Z"/></svg><svg class="i-play" viewBox="0 -960 960 960" aria-hidden="true" fill="currentColor"><path d="M320-200v-560l440 280-440 280Z"/></svg></button>
     </div>
   </figure>
 
@@ -848,7 +850,7 @@ body { overflow-x: clip; }  /* 100vw ленты шире окна на шири�
       </div>
       <i class="ca-isl"></i><i class="ca-cam"></i>
       <i class="pr-tap ca-t1"></i><i class="pr-tap ca-t2"></i><i class="pr-tap ca-t3"></i><i class="pr-tap ca-t4"></i>
-      <button class="pr-pause" type="button" aria-pressed="false" aria-label="Остановить анимацию"><svg class="i-pause" viewBox="0 0 14 14" aria-hidden="true" fill="currentColor"><rect x="3" y="2" width="2.6" height="10" rx="1"/><rect x="8.4" y="2" width="2.6" height="10" rx="1"/></svg><svg class="i-play" viewBox="0 0 14 14" aria-hidden="true" fill="currentColor"><path d="M4 2.6v8.8a.8.8 0 0 0 1.2.7l7-4.4a.8.8 0 0 0 0-1.4l-7-4.4A.8.8 0 0 0 4 2.6Z"/></svg></button>
+      <button class="pr-pause" type="button" aria-pressed="false" aria-label="Остановить анимацию"><svg class="i-pause" viewBox="0 -960 960 960" aria-hidden="true" fill="currentColor"><path d="M560-200v-560h160v560H560Zm-320 0v-560h160v560H240Z"/></svg><svg class="i-play" viewBox="0 -960 960 960" aria-hidden="true" fill="currentColor"><path d="M320-200v-560l440 280-440 280Z"/></svg></button>
     </div>
   </figure>
 

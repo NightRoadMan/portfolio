@@ -63,7 +63,7 @@ h1, h2, h3, p, figure, dl, dd { margin: 0; }
 }
 .avatar { display: block; width: 34px; height: 34px; border-radius: 50%; background: var(--surface); }
 .back { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: .875rem; font-weight: 500; color: var(--fg-2); text-decoration: none; transition: color 150ms ease-out; }
-.back svg { width: 16px; height: 16px; flex: none; }
+.back svg { width: 16px; height: 16px; flex: none; }  /* Material Symbols arrow_back */
 
 .case { padding: clamp(128px, 16vw, 200px) var(--pad) 96px; }
 .col { max-width: var(--text); margin-inline: auto; }
@@ -197,7 +197,7 @@ figure { margin-block: 48px; }
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), inset 0 0 0 1px rgba(255, 255, 255, .1), 0 8px 24px rgba(0, 0, 0, .18);
   translate: -50% -50%; scale: 1; transition: scale .5s cubic-bezier(0.34, 1.55, 0.5, 1);
 }
-.sp-knob svg { width: 16px; height: 16px; flex: none; }
+.sp-knob svg { width: 18px; height: 18px; flex: none; }  /* Material Symbols chevron_left / chevron_right */
 .sp.is-drag .sp-knob { scale: 1.05; transition-duration: .16s; transition-timing-function: cubic-bezier(0.2, 0, 0.2, 1); }
 .sp-range { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
 .sp:has(.sp-range:focus-visible) .sp-knob { outline: 2px solid #3df5af; outline-offset: 4px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), inset 0 0 0 1px rgba(255, 255, 255, .1), 0 0 0 1px #3df5af; }
@@ -320,7 +320,7 @@ figure { margin-block: 48px; }
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), inset 0 0 0 1px rgba(255, 255, 255, .1), 0 8px 24px rgba(0, 0, 0, .18);
   transition: scale .2s var(--ease, ease);
 }
-.sp-pause svg { width: 14px; height: 14px; }
+.sp-pause svg { width: 18px; height: 18px; }  /* Material Symbols pause / play_arrow, filled */
 .sp-pause .i-play, .sp-pause[aria-pressed="true"] .i-pause { display: none; }
 .sp-pause[aria-pressed="true"] .i-play { display: block; }
 .sp-pause:focus-visible { outline: 2px solid #3df5af; outline-offset: 3px; }
@@ -465,7 +465,8 @@ figure { margin-block: 48px; }
 .next { display: block; margin-top: 160px; padding-top: 24px; border-top: 1px solid var(--line); text-decoration: none; }
 .next small { display: block; color: var(--fg-3); font-size: .875rem; transition: color 150ms ease-out; }
 .next span { display: block; margin-top: 8px; font-family: var(--font-head); font-weight: 300; font-size: var(--t-title); line-height: 1.2; letter-spacing: -.02em; text-wrap: balance; transition: color 150ms ease-out; }
-.next span::after { content: " →"; }
+/* Material Symbols arrow_forward, weight 300 like the heading */
+.next span::after { content: ""; display: inline-block; width: 1em; height: 1em; margin-left: .15em; vertical-align: -.12em; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='M665.08-450H180v-60h485.08L437.23-737.85 480-780l300 300-300 300-42.77-42.15L665.08-450Z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='M665.08-450H180v-60h485.08L437.23-737.85 480-780l300 300-300 300-42.77-42.15L665.08-450Z'/%3E%3C/svg%3E") center / contain no-repeat; }
 @media (hover: hover) { .next:hover span, .next:hover small { color: #3df5af; } }
 .next + .footer { margin-top: 48px; }
 
@@ -578,7 +579,7 @@ section[id] { scroll-margin-top: 96px; }
 <header class="topbar">
   <nav class="capsule" aria-label="Навигация по портфолио">
     <a href="../" aria-label="Портфолио Артема Ли, главная"><img class="avatar" src="../avatar.jpg" width="34" height="34" alt=""></a>
-    <a class="back" href="../#doctors-showcases"><svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 10H4M9 5l-5 5 5 5"/></svg>все проекты</a>
+    <a class="back" href="../#doctors-showcases"><svg viewBox="0 -960 960 960" aria-hidden="true" fill="currentColor"><path d="m313-440 224 224-57 56-320-320 320-320 57 56-224 224h487v80H313Z"/></svg>все проекты</a>
   </nav>
 </header>
 
@@ -628,7 +629,7 @@ section[id] { scroll-margin-top: 96px; }
         <img class="sp-card is-a" src="img/sp-dark-0.webp" srcset="img/sp-dark-0-1x.webp 375w, img/sp-dark-0.webp 750w" sizes="(min-width: 1060px) 300px, 31vw" width="750" height="1148" loading="lazy" decoding="async" alt="">
         <img class="sp-card is-b" src="img/sp-dark-1.webp" srcset="img/sp-dark-1-1x.webp 375w, img/sp-dark-1.webp 750w" sizes="(min-width: 1060px) 300px, 31vw" width="750" height="1148" loading="lazy" decoding="async" alt="">
       </div>
-      <div class="sp-bar" aria-hidden="true"><span class="sp-knob"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5 10.5 8 6 12.5"/></svg></span></div>
+      <div class="sp-bar" aria-hidden="true"><span class="sp-knob"><svg viewBox="0 -960 960 960" aria-hidden="true" fill="currentColor"><path d="M560-240 320-480l240-240 56 56-184 184 184 184-56 56Z"/></svg><svg viewBox="0 -960 960 960" aria-hidden="true" fill="currentColor"><path d="M504-480 320-664l56-56 240 240-240 240-56-56 184-184Z"/></svg></span></div>
       <input class="sp-range" type="range" min="0" max="100" step="1" value="50" aria-label="Граница между светлой и тёмной темой">
     </div>
     <figcaption>Витрина специальностей</figcaption>
@@ -644,7 +645,7 @@ section[id] { scroll-margin-top: 96px; }
         <img class="sp-card is-a" style="top: 12.8%; border-radius: 6.4% / 4.013%;" src="img/ds-dark-0.webp" srcset="img/ds-dark-0-1x.webp 375w, img/ds-dark-0.webp 750w" sizes="(min-width: 1060px) 300px, 31vw" width="750" height="1196" loading="lazy" decoding="async" alt="">
         <img class="sp-card is-b" style="top: 7.4667%; border-radius: 6.4% / 4.013%;" src="img/ds-dark-1.webp" srcset="img/ds-dark-1-1x.webp 375w, img/ds-dark-1.webp 750w" sizes="(min-width: 1060px) 300px, 31vw" width="750" height="1196" loading="lazy" decoding="async" alt="">
       </div>
-      <div class="sp-bar" aria-hidden="true"><span class="sp-knob"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5 10.5 8 6 12.5"/></svg></span></div>
+      <div class="sp-bar" aria-hidden="true"><span class="sp-knob"><svg viewBox="0 -960 960 960" aria-hidden="true" fill="currentColor"><path d="M560-240 320-480l240-240 56 56-184 184 184 184-56 56Z"/></svg><svg viewBox="0 -960 960 960" aria-hidden="true" fill="currentColor"><path d="M504-480 320-664l56-56 240 240-240 240-56-56 184-184Z"/></svg></span></div>
       <input class="sp-range" type="range" min="0" max="100" step="1" value="50" aria-label="Граница между светлой и тёмной темой">
     </div>
     <figcaption>Витрина заболеваний</figcaption>
@@ -706,10 +707,10 @@ section[id] { scroll-margin-top: 96px; }
           </div><span class="fl-island"></span>
         </div>
       </div>
-      <div class="sp-bar" aria-hidden="true"><span class="sp-knob"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5 10.5 8 6 12.5"/></svg></span></div>
+      <div class="sp-bar" aria-hidden="true"><span class="sp-knob"><svg viewBox="0 -960 960 960" aria-hidden="true" fill="currentColor"><path d="M560-240 320-480l240-240 56 56-184 184 184 184-56 56Z"/></svg><svg viewBox="0 -960 960 960" aria-hidden="true" fill="currentColor"><path d="M504-480 320-664l56-56 240 240-240 240-56-56 184-184Z"/></svg></span></div>
       <input class="sp-range" type="range" min="0" max="100" step="1" value="50" aria-label="Граница между светлой и тёмной темой">
     </div>
-    <button class="sp-pause" type="button" aria-pressed="false" aria-label="Остановить анимацию"><svg class="i-pause" viewBox="0 0 14 14" aria-hidden="true" fill="currentColor"><rect x="3" y="2" width="2.6" height="10" rx="1"/><rect x="8.4" y="2" width="2.6" height="10" rx="1"/></svg><svg class="i-play" viewBox="0 0 14 14" aria-hidden="true" fill="currentColor"><path d="M4 2.6v8.8a.8.8 0 0 0 1.2.7l7-4.4a.8.8 0 0 0 0-1.4l-7-4.4A.8.8 0 0 0 4 2.6Z"/></svg></button>
+    <button class="sp-pause" type="button" aria-pressed="false" aria-label="Остановить анимацию"><svg class="i-pause" viewBox="0 -960 960 960" aria-hidden="true" fill="currentColor"><path d="M560-200v-560h160v560H560Zm-320 0v-560h160v560H240Z"/></svg><svg class="i-play" viewBox="0 -960 960 960" aria-hidden="true" fill="currentColor"><path d="M320-200v-560l440 280-440 280Z"/></svg></button>
     <figcaption>Путь от витрины к врачу</figcaption>
   </figure>
   </div>
@@ -787,7 +788,7 @@ section[id] { scroll-margin-top: 96px; }
           <img class="tf-status" src="img/tf-status-1x.webp" srcset="img/tf-status-1x.webp 402w, img/tf-status-2x.webp 603w" sizes="(max-width: 767.98px) 241px, 240px" width="603" height="66" loading="lazy" decoding="async" alt=""><span class="tf-glass"></span><img class="tf-tab" src="img/tf-tab-1x.webp" srcset="img/tf-tab-1x.webp 402w, img/tf-tab-2x.webp 603w" sizes="(max-width: 767.98px) 241px, 240px" width="603" height="162" loading="lazy" decoding="async" alt="">
           <span class="fl-tap tf-t1"></span><span class="fl-tap tf-t2"></span><span class="fl-tap tf-t3"></span><span class="fl-tap tf-t4"></span><span class="tf-island"></span>
         </div></div>
-        <button class="sp-pause" type="button" aria-pressed="false" aria-label="Остановить анимацию"><svg class="i-pause" viewBox="0 0 14 14" aria-hidden="true" fill="currentColor"><rect x="3" y="2" width="2.6" height="10" rx="1"/><rect x="8.4" y="2" width="2.6" height="10" rx="1"/></svg><svg class="i-play" viewBox="0 0 14 14" aria-hidden="true" fill="currentColor"><path d="M4 2.6v8.8a.8.8 0 0 0 1.2.7l7-4.4a.8.8 0 0 0 0-1.4l-7-4.4A.8.8 0 0 0 4 2.6Z"/></svg></button>
+        <button class="sp-pause" type="button" aria-pressed="false" aria-label="Остановить анимацию"><svg class="i-pause" viewBox="0 -960 960 960" aria-hidden="true" fill="currentColor"><path d="M560-200v-560h160v560H560Zm-320 0v-560h160v560H240Z"/></svg><svg class="i-play" viewBox="0 -960 960 960" aria-hidden="true" fill="currentColor"><path d="M320-200v-560l440 280-440 280Z"/></svg></button>
       </div>
       <div class="shot r-tall flow tf pc" role="img" aria-label="Покупка с карточки врача: прокрутка списка неврологов, тап «Купить консультацию» у Воронцовой Елены Игоревны, экран оформления, выбор Sber Pay и экран «Консультация оплачена»">
         <div class="tf-phone"><div class="tf-screen">
@@ -796,7 +797,7 @@ section[id] { scroll-margin-top: 96px; }
           <div class="pc-c"><img class="pc-s3" src="img/pc-s3-1x.webp?v=2" srcset="img/pc-s3-1x.webp?v=2 402w, img/pc-s3-2x.webp?v=2 603w" sizes="(max-width: 767.98px) 241px, 240px" width="603" height="1313" loading="lazy" decoding="async" alt=""></div>
           <span class="fl-tap pc-t1"></span><span class="fl-tap pc-t2"></span><span class="tf-island"></span><span class="pc-home"></span>
         </div></div>
-        <button class="sp-pause" type="button" aria-pressed="false" aria-label="Остановить анимацию"><svg class="i-pause" viewBox="0 0 14 14" aria-hidden="true" fill="currentColor"><rect x="3" y="2" width="2.6" height="10" rx="1"/><rect x="8.4" y="2" width="2.6" height="10" rx="1"/></svg><svg class="i-play" viewBox="0 0 14 14" aria-hidden="true" fill="currentColor"><path d="M4 2.6v8.8a.8.8 0 0 0 1.2.7l7-4.4a.8.8 0 0 0 0-1.4l-7-4.4A.8.8 0 0 0 4 2.6Z"/></svg></button>
+        <button class="sp-pause" type="button" aria-pressed="false" aria-label="Остановить анимацию"><svg class="i-pause" viewBox="0 -960 960 960" aria-hidden="true" fill="currentColor"><path d="M560-200v-560h160v560H560Zm-320 0v-560h160v560H240Z"/></svg><svg class="i-play" viewBox="0 -960 960 960" aria-hidden="true" fill="currentColor"><path d="M320-200v-560l440 280-440 280Z"/></svg></button>
       </div>
       <div class="shot r-tall flow tf ps" role="img" aria-label="Разовая или Премиум: прокрутка списка неврологов до Ковалёва Дмитрия Сергеевича, тап «Купить консультацию», снизу выезжает панель выбора с месяцем Премиума по умолчанию, тап «Купить 1 месяц консультаций», экран оформления, тап «Оплатить 2 489 ₽» и экран «Консультация оплачена»">
         <div class="tf-phone"><div class="tf-screen">
@@ -806,7 +807,7 @@ section[id] { scroll-margin-top: 96px; }
           <div class="ps-c"><img class="ps-s3" src="img/pc-s3-1x.webp?v=2" srcset="img/pc-s3-1x.webp?v=2 402w, img/pc-s3-2x.webp?v=2 603w" sizes="(max-width: 767.98px) 241px, 240px" width="603" height="1313" loading="lazy" decoding="async" alt=""></div>
           <span class="fl-tap ps-t1"></span><span class="fl-tap ps-t2"></span><span class="fl-tap ps-t3"></span><span class="tf-island"></span><span class="pc-home"></span>
         </div></div>
-        <button class="sp-pause" type="button" aria-pressed="false" aria-label="Остановить анимацию"><svg class="i-pause" viewBox="0 0 14 14" aria-hidden="true" fill="currentColor"><rect x="3" y="2" width="2.6" height="10" rx="1"/><rect x="8.4" y="2" width="2.6" height="10" rx="1"/></svg><svg class="i-play" viewBox="0 0 14 14" aria-hidden="true" fill="currentColor"><path d="M4 2.6v8.8a.8.8 0 0 0 1.2.7l7-4.4a.8.8 0 0 0 0-1.4l-7-4.4A.8.8 0 0 0 4 2.6Z"/></svg></button>
+        <button class="sp-pause" type="button" aria-pressed="false" aria-label="Остановить анимацию"><svg class="i-pause" viewBox="0 -960 960 960" aria-hidden="true" fill="currentColor"><path d="M560-200v-560h160v560H560Zm-320 0v-560h160v560H240Z"/></svg><svg class="i-play" viewBox="0 -960 960 960" aria-hidden="true" fill="currentColor"><path d="M320-200v-560l440 280-440 280Z"/></svg></button>
       </div>
     </div>
   </figure>
