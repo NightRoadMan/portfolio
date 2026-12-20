@@ -427,6 +427,8 @@ section[id] { scroll-margin-top: 96px; }
   .topbar { grid-template-columns: auto auto; justify-content: center; }
   .topbar > .capsule, .lang { grid-column: auto; }
 }
+/* menu keeps the width of the Russian one («все проекты» at 14px), so it doesn't jump when the language switches */
+.back { min-width: 7.621em; justify-content: center; }
 </style>
 </head>
 <body>
