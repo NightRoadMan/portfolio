@@ -1,0 +1,842 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Новый главный экран · НаПоправку · Артем Ли</title>
+<meta name="description" content="Кейс НаПоправку: новый главный экран приложения. Все сервисы на одном экране, а путь к записи не стал длиннее.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Новый главный экран · НаПоправку">
+<meta property="og:description" content="Кейс НаПоправку: новый главный экран приложения. Все сервисы на одном экране, а путь к записи не стал длиннее.">
+<meta property="og:locale" content="ru_RU">
+<meta name="theme-color" content="#050807">
+<link rel="icon" href="../../favicon.ico?v=2" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="../../icons/favicon-32.png?v=2">
+<link rel="icon" type="image/png" sizes="16x16" href="../../icons/favicon-16.png?v=2">
+<link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png?v=2">
+<link rel="manifest" href="../../site.webmanifest?v=2">
+<link rel="preload" href="../../fonts/Unbounded-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Unbounded, Caveat: SIL OFL 1.1, self-hosted (were Google Fonts) */
+@font-face { font-family: "Unbounded"; src: url("../../fonts/Unbounded-cyrillic.woff2") format("woff2"); font-weight: 300 700; font-style: normal; font-display: swap; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Unbounded"; src: url("../../fonts/Unbounded-latin.woff2") format("woff2"); font-weight: 300 700; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Medeo Sans"; src: url("../../fonts/MedeoSansVariable.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
+
+:root {
+  color-scheme: dark;
+  --bg: #050807;
+  --surface: #0e100f;
+  --line: rgba(255, 255, 255, 0.09);
+  --fg: #ececec;
+  --fg-2: #a3a3a3;
+  --fg-3: #7a7a7a;
+  --font-sans: "Medeo Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-head: "Unbounded", var(--font-sans);
+  /* the home page's type scale */
+  --t-display: clamp(1.75rem, 0.9rem + 2.2vw, 3.25rem);
+  --t-title: clamp(1.5rem, 1.2rem + 1.1vw, 2.25rem);
+  --t-lead: clamp(1.125rem, 1rem + 0.35vw, 1.3125rem);
+  --text: 640px;   /* reading column */
+  --wide: 960px;   /* illustrations */
+  --pad: clamp(20px, 5vw, 48px);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font: 1.0625rem/1.7 var(--font-sans); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+}
+a { color: inherit; }
+a:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; border-radius: 2px; }
+h1, h2, h3, p, figure, dl, dd { margin: 0; }
+
+.topbar {
+  position: fixed; z-index: 10; inset: calc(env(safe-area-inset-top, 0px) + 16px) 0 auto;
+  display: flex; justify-content: center; padding-inline: 16px; pointer-events: none;
+}
+.capsule {
+  pointer-events: auto; display: flex; align-items: center; gap: 16px;
+  height: 44px; padding: 0 20px 0 4px; border: 1px solid transparent; border-radius: 999px;  /* same capsule as on the home page */
+  background: rgba(24, 26, 25, .56);  /* same glass as the home page capsule */
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), inset 0 0 0 1px rgba(255, 255, 255, .08), 0 8px 24px rgb(0 0 0 / .3);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4);
+}
+.avatar { display: block; width: 34px; height: 34px; border-radius: 50%; background: var(--surface); }
+.back { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: .875rem; font-weight: 500; color: var(--fg-2); text-decoration: none; transition: color 150ms ease-out; }
+.back svg { width: 16px; height: 16px; flex: none; }  /* Material Symbols arrow_back */
+
+.case { padding: clamp(128px, 16vw, 200px) var(--pad) 96px; }
+.col { max-width: var(--text); margin-inline: auto; }
+.col-wide { max-width: var(--wide); margin-inline: auto; }
+
+.meta { color: var(--fg-3); font-size: .9375rem; }
+.case-logo { display: block; width: auto; height: 28px; color: var(--fg); }
+h1 {
+  margin-top: 20px; font-family: var(--font-head); font-weight: 300;
+  font-size: var(--t-display); line-height: 1.15; letter-spacing: -.02em; text-wrap: balance;
+}
+.lead { margin-top: 28px; color: var(--fg-2); font-size: var(--t-lead); line-height: 1.6; text-wrap: pretty; }
+
+.facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--line); font-size: .9375rem; line-height: 1.5; }
+.facts dt { color: var(--fg-3); }
+.facts dd { margin-top: 4px; }
+
+section { margin-top: clamp(96px, 12vw, 160px); }
+section.cont { margin-top: 0; }
+section.cont > h3:first-child { margin-top: 0; }
+h2 { font-family: var(--font-head); font-weight: 300; font-size: var(--t-title); line-height: 1.2; letter-spacing: -.02em; text-wrap: balance; }
+h3 { margin-top: 56px; font-size: 1.125rem; font-weight: 550; line-height: 1.4; text-wrap: balance; }
+.col p { color: var(--fg-2); text-wrap: pretty; }
+h2 + p, h3 + p, p + p { margin-top: 16px; }
+
+figure { margin-block: 48px; }
+.shots { display: grid; gap: 16px; }
+.shots.x2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.shots.x3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.shot { display: grid; place-items: end start; min-width: 0; padding: 20px; border-radius: 16px; background: var(--surface); }
+.shots img { display: block; width: 100%; height: auto; border-radius: 16px; outline: 1px solid oklch(1 0 0 / 0.1); outline-offset: -1px; }
+.shot.r-21 { aspect-ratio: 2 / 1; }
+.shot.r-45 { aspect-ratio: 4 / 5; }
+.shot.r-43 { aspect-ratio: 4 / 3; }
+.shot.r-tall { aspect-ratio: 9 / 16; }
+.shot span { color: var(--fg-3); font-size: .8125rem; line-height: 1.4; }
+.brief { max-width: 56ch; margin-top: 12px; text-wrap: pretty; color: var(--fg-3); font-size: .875rem; line-height: 1.55; }
+.brief b { color: var(--fg-2); font-weight: 500; }
+.shots.x2-wide { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); align-items: end; }
+
+.quote { margin: 24px 0 0; padding-left: 20px; border-left: 2px solid var(--fg-3); color: var(--fg); font-size: var(--t-lead); line-height: 1.5; text-wrap: pretty; }
+.col .quote p { color: inherit; }
+.quote + p { margin-top: 24px; }
+.hypothesis { margin-top: 24px; padding: 24px; border-radius: 16px; background: var(--surface); }
+.col .hypothesis p { color: var(--fg); font-size: var(--t-lead); line-height: 1.5; }
+.hypothesis .label { display: block; margin-bottom: 8px; color: var(--fg-3); font-size: .8125rem; letter-spacing: .04em; text-transform: uppercase; }
+.hypothesis + p { margin-top: 24px; }
+.hypothesis + .hypothesis { margin-top: 12px; }
+.prompt { margin-top: 24px; padding: 20px; border-radius: 16px; background: var(--surface); color: var(--fg-2); font: .8125rem/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+.prompt b { display: block; margin-bottom: 4px; color: var(--fg-3); font-weight: 400; }
+.prompt b:not(:first-child) { margin-top: 16px; }
+.prompt + p { margin-top: 24px; }
+.sources { margin-top: 24px; font-size: .9375rem; }
+.sources a { color: var(--fg-3); text-underline-offset: .25em; text-decoration-thickness: from-font; text-decoration-color: var(--line); }
+.sources a + a { margin-left: 24px; }
+
+.footer { display: flex; justify-content: space-between; gap: 16px; margin-top: 160px; padding-top: 24px; border-top: 1px solid var(--line); color: var(--fg-3); font-size: .875rem; }
+.footer a { text-decoration: none; }
+@media (hover: hover) {
+  .sources a:hover, .footer a:hover, .back:hover { color: var(--fg); }
+}
+
+.results { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin: 40px 0 0; padding: 0; list-style: none; }
+.results li { display: grid; gap: 6px; align-content: start; }
+.results b { font-family: var(--font-head); font-weight: 300; font-size: var(--t-title); line-height: 1.1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.results span { color: var(--fg-2); font-size: .9375rem; line-height: 1.5; text-wrap: pretty; }
+.results.x2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.results.is-list { grid-template-columns: minmax(0, 1fr); gap: 32px; margin: 32px 0; }
+.results.is-list span { max-width: 36rem; }
+/* «Результат» на подложке чуть светлее фона; текст остаётся в колонке чтения, подложка выходит за неё на 48px */
+#result { max-width: calc(var(--text) + 96px); padding: 48px 48px 40px; border-radius: 24px; background: var(--surface); }
+#result .results.is-list { margin-bottom: 0; }
+@media (max-width: 767.98px) { #result { margin-inline: calc(var(--pad) * -1 + 8px); padding: 32px calc(var(--pad) - 8px) 28px; } }
+
+@media (max-width: 767.98px) {
+  .results { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .results li { grid-template-columns: 5.5rem minmax(0, 1fr); align-items: baseline; gap: 16px; }
+  .results b { font-size: 1.5rem; }
+  .topbar { top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 16px); }
+  .case { padding-top: 64px; padding-bottom: 120px; }
+  .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .results.x2 { grid-template-columns: minmax(0, 1fr); }
+  .shots.x3 { grid-template-columns: minmax(0, 1fr); }
+  .shots.x3 .shot { aspect-ratio: 4 / 3; }
+  .shots.x2, .shots.x2-wide { grid-template-columns: minmax(0, 1fr); }
+  .shot.r-tall { aspect-ratio: 3 / 4; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* Следующий кейс */
+.next { display: block; margin-top: 160px; padding-top: 24px; border-top: 1px solid var(--line); text-decoration: none; }
+.next small { display: block; color: var(--fg-3); font-size: .875rem; transition: color 150ms ease-out; }
+.next span { display: block; margin-top: 8px; font-family: var(--font-head); font-weight: 300; font-size: var(--t-title); line-height: 1.2; letter-spacing: -.02em; text-wrap: balance; transition: color 150ms ease-out; }
+/* Material Symbols arrow_forward, weight 300 like the heading */
+.next span::after { content: ""; display: inline-block; width: 1em; height: 1em; margin-left: .15em; vertical-align: -.12em; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='M665.08-450H180v-60h485.08L437.23-737.85 480-780l300 300-300 300-42.77-42.15L665.08-450Z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='M665.08-450H180v-60h485.08L437.23-737.85 480-780l300 300-300 300-42.77-42.15L665.08-450Z'/%3E%3C/svg%3E") center / contain no-repeat; }
+@media (hover: hover) { .next:hover span, .next:hover small { color: #3df5af; } }
+.next + .footer { margin-top: 48px; }
+
+/* Оглавление — хронология, как шкала у мозга на главной: засечка на каждый раздел, между ними мелкие,
+   белая ручка идёт за скроллом. Шкалу можно тянуть, по клику на раздел — прыжок к нему.
+   ≥1360px: справа, как шкала на главной, с подписями. 768–1359: справа, только засечки, подпись при наведении и перетаскивании.
+   Телефон: у правого края, как линейка на главной; подпись раздела появляется, пока тянешь. */
+.toc {
+  --toc-h: min(52vh, 440px);
+  position: fixed; z-index: 8; right: clamp(16px, 2.4vw, 40px); top: calc(50% - var(--toc-h) / 2); height: var(--toc-h); width: 168px;
+  touch-action: none; -webkit-user-select: none; user-select: none;
+  opacity: 0; transition: opacity 300ms ease-out;
+}
+.toc.is-ready { opacity: 1; }
+.toc.is-ready.is-under-rail { opacity: 0; pointer-events: none; }  /* лента анимаций покупки идёт до края окна и прошла бы под шкалой */
+.toc::before { content: ""; position: absolute; inset: -12px -16px -12px auto; width: 72px; cursor: grab; }  /* зона захвата шкалы */
+.toc.is-dragging, .toc.is-dragging::before { cursor: grabbing; }
+.toc ol { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
+.toc-tick { position: absolute; right: 0; height: 1px; width: 12px; background: var(--fg-3); opacity: .45; pointer-events: none; }
+.toc li { position: absolute; left: 0; right: 0; height: 20px; margin-top: -10px; }  /* полоса 20px вокруг засечки ловит наведение */
+.toc li::before { content: ""; position: absolute; right: 0; top: 50%; height: 1px; width: 18px; background: var(--fg-3); transition: width 200ms ease-out, background 200ms ease-out; }
+.toc li.is-active::before { width: 26px; background: var(--fg-2); }
+.toc a {
+  position: absolute; right: 36px; top: 50%; translate: 0 -50%; padding: 6px 8px; margin-right: -8px; border-radius: 8px;
+  color: var(--fg-3); font-size: .875rem; line-height: 1.2; white-space: nowrap; text-decoration: none; transition: color 150ms ease-out, opacity 150ms ease-out;
+}
+.toc li.is-active a { color: var(--fg); }
+.toc a:focus-visible { outline: 2px solid var(--fg); outline-offset: 0; }
+@media (hover: hover) { .toc a:hover { color: var(--fg); } }
+/* наведение как у шкалы мозга на главной: засечки вокруг курсора плавно вытягиваются, подписи отъезжают влево */
+.toc.is-dock .toc-tick { width: var(--tw); opacity: .6; transition: width 120ms cubic-bezier(.2, .7, .2, 1); }
+.toc.is-dock li::before { width: var(--tw); transition: width 120ms cubic-bezier(.2, .7, .2, 1), background 200ms ease-out; }
+.toc.is-dock a { right: max(36px, calc(var(--tw) + 12px)); transition: color 150ms ease-out, opacity 150ms ease-out, right 120ms cubic-bezier(.2, .7, .2, 1); }
+.toc-tick { transition: width 350ms cubic-bezier(.2, .7, .2, 1), opacity 350ms; }
+.toc a { transition: color 150ms ease-out, opacity 150ms ease-out, right 350ms cubic-bezier(.2, .7, .2, 1); }
+.toc-handle { position: absolute; right: 0; top: 0; width: 32px; height: 2px; margin-top: -.5px; border-radius: 2px; background: var(--fg); pointer-events: none; will-change: transform; }
+section[id] { scroll-margin-top: 96px; }
+#intro { scroll-margin-top: 100vh; }  /* «Начало» ведёт на самый верх страницы */
+
+/* 768–1359: подписи прячутся, видна только шкала; подпись раздела — стеклянная плашка при наведении/фокусе/перетаскивании */
+@media (max-width: 1359.98px) {
+  .toc { width: 40px; }
+  .toc a {
+    opacity: 0; pointer-events: none; color: var(--fg); background: rgba(24, 26, 25, .72);
+    -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1); margin-right: 0;
+  }
+  .toc li a:focus-visible, .toc.is-dragging li.is-active a { opacity: 1; }
+  @media (hover: hover) { .toc:hover li.is-active a, .toc li:hover a { opacity: 1; } .toc:has(li:hover) li.is-active:not(:hover) a { opacity: 0; } }
+}
+@media (min-width: 768px) and (max-width: 1359.98px) { .toc a { pointer-events: auto; } }
+@media (max-width: 767.98px) {
+  .toc { --toc-h: 40vh; left: auto; right: 2px; top: 30vh; width: 22px; }
+  @supports (height: 1svh) { .toc { --toc-h: 40svh; top: 30svh; } }
+  .toc::before { inset: -8px -2px -8px -14px; width: auto; }
+  .toc-tick, .toc li::before, .toc-handle { left: auto; right: 4px; }
+  .toc-tick { width: 6px; }
+  .toc li::before { width: 10px; }
+  .toc li.is-active::before { width: 12px; }
+  .toc-handle { width: 18px; }
+  .toc a { left: auto; right: 30px; }
+  section[id] { scroll-margin-top: 24px; }
+}
+@media (prefers-reduced-motion: reduce) { .toc, .toc li::before, .toc a { transition: none; } }
+
+/* ссылки на инструменты с логотипом после названия, как компании в био на главной */
+.co { color: var(--fg); font-weight: 500; white-space: nowrap; text-decoration: none; transition: opacity 150ms ease-out; }
+.co-icon {
+  position: relative; display: inline-block; vertical-align: -0.2em;
+  width: 1.1em; height: 1.1em; margin-left: 0.3em; border-radius: 0.28em; overflow: hidden; background: #3a3a3c;
+}
+.co-icon img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+@media (hover: hover) { .co:hover { opacity: 0.8; } }
+/* Главный экран: выделения в тексте, одна высокая заглушка по центру, крупный вывод в «Результате» */
+.col p b { color: var(--fg); font-weight: 550; }
+.shots.x1-tall { grid-template-columns: minmax(0, 360px); justify-content: center; }
+#result .after { margin-top: 32px; }
+.col p.punch {
+  margin-top: 24px; color: var(--fg); font-family: var(--font-head); font-weight: 300;
+  font-size: clamp(1.25rem, 1rem + 0.9vw, 1.75rem); line-height: 1.3; letter-spacing: -.01em; text-wrap: balance;
+}
+
+/* три концепции: на телефоне не столбиком, а лентой со свайпом, следующая карточка выглядывает справа */
+@media (max-width: 767.98px) {
+  .shots.x3.concepts { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 72%; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; margin-inline: calc(var(--pad) * -1); padding-inline: var(--pad); scroll-padding-inline: var(--pad); }
+  .shots.x3.concepts::-webkit-scrollbar { display: none; }
+  .shots.x3.concepts .cc { scroll-snap-align: start; }
+}
+/* Три концепции: фон, телефон и подпись отдельными слоями (кадр 600×1044, слои вырезаны с тенью).
+   С мышью карточка наклоняется, телефон и фон сдвигаются на разной глубине, подпись стоит. */
+.cc {
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  position: relative; aspect-ratio: 600 / 1044; overflow: hidden; border-radius: 16px;
+  outline: 1px solid oklch(1 0 0 / 0.1); outline-offset: -1px;
+  transition: transform 500ms var(--ease), box-shadow 500ms var(--ease);
+}
+.shots .cc img { position: absolute; border-radius: 0; outline: 0; height: auto; transition: translate 500ms var(--ease); }
+.shots .cc .cc-bg { inset: -4%; width: 108%; height: 108%; max-width: none; --d: -6; }
+.shots .cc .cc-phone { top: 10.1533%; --d: 14; }
+.shots .cc .cc-text { top: 93.4866%; }
+@media (hover: hover) and (pointer: fine) and (min-width: 768px) {
+  .cc.is-tilt { transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(1.02); box-shadow: 0 30px 60px rgb(0 0 0 / .45); transition-duration: 120ms; }
+  .cc.is-tilt .cc-bg, .cc.is-tilt .cc-phone { transition-duration: 120ms; translate: calc(var(--px, 0) * var(--d, 0) * 1px) calc(var(--py, 0) * var(--d, 0) * 1px); }
+  /* телефон обрезан низом кадра: вверх не сдвигаем, чтобы не показать срез */
+  .cc.is-tilt .cc-phone { translate: calc(var(--px, 0) * var(--d, 0) * 1px) calc(max(var(--py, 0), 0) * var(--d, 0) * 1px); }
+}
+@media (prefers-reduced-motion: reduce) { .cc, .shots .cc img { transition: none; } .cc.is-tilt { transform: none; } .cc.is-tilt img { translate: none; } }
+
+/* «Что дальше»: два телефона (светлая и тёмная тема) листают главную. Слайд 1200×750, все размеры в единицах макета (--u).
+   Слои: фон, корпус, лента экрана с двумя каруселями, шапка поверх (таб-бар ниже края слайда, его не грузим). 18 с по кругу, играет, пока слайд на экране. */
+.pz {
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  position: relative; aspect-ratio: 1200 / 750; overflow: hidden; border-radius: 16px; container-type: inline-size;
+  outline: 1px solid oklch(1 0 0 / 0.1); outline-offset: -1px;
+  transition: transform 500ms var(--ease), box-shadow 500ms var(--ease);
+}
+.pz-in { position: absolute; inset: 0; --u: calc(100cqw / 1200); }
+.pz img { position: absolute; display: block; max-width: none; border-radius: 0; }
+.pz .pz-bg { inset: -4%; width: 108%; height: 108%; --d: -6; transition: translate 500ms var(--ease); }
+.pz-ph { position: absolute; top: calc(var(--u) * 40); width: calc(var(--u) * 422); height: calc(var(--u) * 890); --d: 14; transition: translate 500ms var(--ease); }
+.pz-ph.is-l { left: calc(var(--u) * 138); }
+.pz-ph.is-r { left: calc(var(--u) * 640); }
+.pz .pz-shell { inset: 0; width: 100%; height: 100%; }
+.pz-scr { position: absolute; left: calc(var(--u) * 10); top: calc(var(--u) * 8); width: calc(var(--u) * 402); height: calc(var(--u) * 874); border-radius: calc(var(--u) * 51); overflow: hidden; background: #f4f5f6; isolation: isolate; }
+.pz-ph.is-r .pz-scr { background: #0e0e0e; }
+.pz-feed { position: absolute; left: 0; top: 0; width: 100%; height: calc(var(--u) * 1800); }
+.pz .pz-feed > img { inset: 0; width: 100%; height: 100%; }
+.pz-band { position: absolute; left: 0; width: 100%; overflow: hidden; border-radius: 0 0 calc(var(--u) * 16) calc(var(--u) * 16); }
+.pz-band.is-1 { top: calc(var(--u) * 172); height: calc(var(--u) * 336); }
+.pz-band.is-2 { top: calc(var(--u) * 560); height: calc(var(--u) * 264); }
+.pz .pz-band img { top: 0; left: 0; height: 100%; }
+.pz .pz-band.is-1 img { width: calc(var(--u) * 688); }
+.pz .pz-band.is-2 img { width: calc(var(--u) * 1036); }
+.pz .pz-head { top: 0; left: 0; width: 100%; height: calc(var(--u) * 128); }
+.pz-island { position: absolute; left: calc(var(--u) * 162); top: calc(var(--u) * 29); width: calc(var(--u) * 99); height: calc(var(--u) * 29); border-radius: calc(var(--u) * 15); background: #000; }
+/* сценарий: слева листается «Вы интересовались»; справа лента опускается к «Обратитесь к неврологу онлайн» и листается она;
+   потом обе ленты доезжают до пунктов меню и возвращаются наверх */
+.pz-feed, .pz-band img { animation: 18s cubic-bezier(0.65, 0, 0.35, 1) infinite paused; }
+.pz.is-playing .pz-feed, .pz.is-playing .pz-band img { animation-play-state: running; }
+.pz-ph.is-l .pz-feed { animation-name: pz-feed-l; }
+.pz-ph.is-r .pz-feed { animation-name: pz-feed-r; }
+.pz-ph.is-l .pz-band.is-1 img { animation-name: pz-row-l; }
+.pz-ph.is-r .pz-band.is-2 img { animation-name: pz-row-r; }
+@keyframes pz-feed-l { 0%, 36% { translate: 0 0; } 44%, 64% { translate: 0 calc(var(--u) * -640); } 74%, 100% { translate: 0 0; } }
+@keyframes pz-feed-r { 0%, 8% { translate: 0 0; } 18%, 36% { translate: 0 calc(var(--u) * -300); } 44%, 64% { translate: 0 calc(var(--u) * -640); } 74%, 100% { translate: 0 0; } }
+@keyframes pz-row-l { 0%, 8% { translate: 0 0; } 18%, 78% { translate: calc(var(--u) * -286) 0; } 88%, 100% { translate: 0 0; } }
+@keyframes pz-row-r { 0%, 20% { translate: 0 0; } 28%, 78% { translate: calc(var(--u) * -332) 0; } 88%, 100% { translate: 0 0; } }
+@media (hover: hover) and (pointer: fine) and (min-width: 768px) {
+  .pz.is-tilt { transform: perspective(1200px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(1.02); box-shadow: 0 30px 60px rgb(0 0 0 / .45); transition-duration: 120ms; }
+  .pz.is-tilt .pz-bg { transition-duration: 120ms; translate: calc(var(--px, 0) * var(--d, 0) * 1px) calc(var(--py, 0) * var(--d, 0) * 1px); }
+  /* телефоны обрезаны низом слайда: вверх не сдвигаем, чтобы не показать срез */
+  .pz.is-tilt .pz-ph { transition-duration: 120ms; translate: calc(var(--px, 0) * var(--d, 0) * 1px) calc(max(var(--py, 0), 0) * var(--d, 0) * 1px); }
+}
+@media (prefers-reduced-motion: reduce) { .pz, .pz-ph, .pz .pz-bg { transition: none; } .pz.is-tilt { transform: none; } .pz.is-tilt .pz-bg, .pz.is-tilt .pz-ph { translate: none; } .pz-feed, .pz-band img { animation: none; } }
+
+/* Слайды с тестами: лента на всю ширину окна, листается драгом мышью и пальцем, без параллакса */
+.rail-fig { margin-inline: calc(var(--pad) * -1); }
+.shots.rail {
+  display: flex; gap: 16px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+  padding-inline: max(var(--pad), calc((100vw - 760px) / 2)); scroll-padding-inline: max(var(--pad), calc((100vw - 760px) / 2));
+  cursor: grab;
+}
+.shots.rail::-webkit-scrollbar { display: none; }
+.shots.rail.is-drag { cursor: grabbing; user-select: none; -webkit-user-select: none; }
+.shots.rail.is-drag * { pointer-events: none; }
+.shots.rail:focus-visible { outline: 2px solid #3df5af; outline-offset: -2px; }
+.rail .slide { flex: 0 0 auto; width: min(760px, 86vw); height: auto; border-radius: 24px; }
+/* на телефонах свои вертикальные слайды 9:16 (Figma 1280:14406, 1280:14981) */
+.rail .slide.is-m { display: none; }
+@media (max-width: 767.98px) { .rail .slide:not(.is-m) { display: none; } .rail .slide.is-m { display: block; width: min(78vw, calc((100svh - 160px) * 9 / 16)); } .shots.rail.slides { padding-inline: calc((100vw - min(78vw, calc((100svh - 160px) * 9 / 16))) / 2); scroll-padding-inline: 0; } }
+@media (max-width: 767.98px) { .shots.rail { gap: 12px; scroll-snap-type: x mandatory; } .rail .slide { border-radius: 16px; scroll-snap-align: center; } }
+
+/* Обложка «До → После»: светлая и тёмная тема одной картинкой, как витрина специальностей в кейсе витрины.
+   Тёмный слой обрезан по --pos, шторку тянут мышью или пальцем (вертикальный скролл на телефоне не перехватывается), с клавиатуры стрелками.
+   С мышью наклоняется вся обложка, а телефоны сдвигаются на своей глубине. Фон с полосой и надписи «До/После» стоят на месте. */
+.spx { perspective: 1200px; }
+.sp {
+  --pos: 50%; --ease: cubic-bezier(0.2, 0, 0, 1);
+  position: relative; aspect-ratio: 1200 / 750; overflow: hidden; border-radius: 24px; background: #dcceff;
+  touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: ew-resize;
+  transition: transform 500ms var(--ease), box-shadow 500ms var(--ease);
+}
+.sp-stack { position: absolute; inset: 0; }
+.sp-stack.is-dark { clip-path: inset(0 0 0 var(--pos)); }
+/* светлый слой режем по шторке, чтобы при наклоне его край не просвечивал по скруглению тёмной стороны */
+.sp-stack.is-light { clip-path: inset(0 calc(100% - var(--pos)) 0 0); }
+.sp-bg { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* «До и после» и «Выбранный вариант»: фон общий для обеих тем, слои (телефоны, блоки) вырезаны из кадров Figma 2×
+   вместе с тенью. Позиции в style: --l/--t/--w для кадра 1200×750, --ml/--mt/--mw для мобильного кадра 650×750, глубина --d */
+.sp.is-cv .sp-el, .sp.is-orb .sp-el { left: var(--l); top: var(--t); width: var(--w); }
+@media (max-width: 767.98px) {
+  .sp.is-cv, .sp.is-orb { aspect-ratio: 650 / 750; }
+  .sp.is-cv .sp-el, .sp.is-orb .sp-el { left: var(--ml); top: var(--mt); width: var(--mw); }
+}
+.sp.is-menu { aspect-ratio: 594 / 568; max-width: 640px; margin-inline: auto; background: linear-gradient(90deg, #fff var(--pos), #1a1a1a var(--pos)); }
+.sp-el { position: absolute; height: auto; transition: translate 500ms var(--ease); }
+.sp-bar { position: absolute; z-index: 3; top: 0; bottom: 0; left: var(--pos); width: 0; pointer-events: none; }
+.sp-bar::before {
+  content: ""; position: absolute; top: 0; bottom: 0; left: -1px; width: 2px;
+  background: rgba(255, 255, 255, .9); box-shadow: 0 0 0 .5px rgba(0, 0, 0, .12), 0 0 12px rgba(0, 0, 0, .18);
+}
+/* ручка: та же стеклянная пилюля, что «Смотреть кейс» на обложках (blur + тёмная подложка + светлый кант) */
+.sp-knob {
+  position: absolute; top: 50%; left: 0; display: flex; align-items: center; justify-content: center; gap: 2px;
+  width: 52px; height: 52px; border-radius: 999px; color: #ececec;
+  background: rgba(24, 26, 25, .56);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), inset 0 0 0 1px rgba(255, 255, 255, .1), 0 8px 24px rgba(0, 0, 0, .18);
+  translate: -50% -50%; scale: 1; transition: scale .5s cubic-bezier(0.34, 1.55, 0.5, 1);
+}
+.sp-knob svg { width: 18px; height: 18px; flex: none; }  /* Material Symbols chevron_left / chevron_right */
+.sp.is-drag .sp-knob { scale: 1.05; transition-duration: .16s; transition-timing-function: cubic-bezier(0.2, 0, 0.2, 1); }
+.sp-range { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
+.sp:has(.sp-range:focus-visible) .sp-knob { outline: 2px solid #3df5af; outline-offset: 4px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), inset 0 0 0 1px rgba(255, 255, 255, .1), 0 0 0 1px #3df5af; }
+.sp.is-hint .sp-bar { transition: left 700ms var(--ease); }
+.sp.is-hint .sp-stack.is-dark { transition: clip-path 700ms var(--ease); }
+@media (hover: hover) and (pointer: fine) and (min-width: 768px) {
+  .sp.is-tilt { transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(1.02); box-shadow: 0 30px 60px rgb(0 0 0 / .45); transition-duration: 120ms; }
+  .sp.is-tilt .sp-el { translate: calc(var(--px, 0) * var(--d, 0) * 1px) calc(max(var(--py, 0), 0) * var(--d, 0) * 1px);  /* тень доходит до низа кадра: вверх не сдвигаем */ transition-duration: 120ms; }
+}
+@media (max-width: 767.98px) {
+  .spx { margin-inline: calc(var(--pad) * -1 + 8px); }
+  .sp { border-radius: 16px; }
+  .sp-knob { width: 44px; height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sp, .sp-el, .sp-knob, .sp.is-hint .sp-bar, .sp.is-hint .sp-stack.is-dark { transition: none; }
+  .sp.is-tilt { transform: none; } .sp.is-tilt .sp-el { translate: none; }
+}
+
+/* Островки, как на главной на телефоне: серая страница, на ней скруглённые тёмные островки — шапка кейса и каждый раздел
+   со своими иллюстрациями (обёртка .isl). Цвета, отступ 8px и радиус 24px — те же, что на главной.
+   На планшете и десктопе обёртка .isl ни на что не влияет. */
+.isl { display: contents; }
+@media (max-width: 767.98px) {
+  :root { --pad: 24px; --island-gap: #111113; --island-gap-h: 8px; --island-r: 24px; }
+  body { background: var(--island-gap); }
+  .case { display: grid; gap: var(--island-gap-h); padding: env(safe-area-inset-top, 0px) 0 calc(env(safe-area-inset-bottom, 0px) + 88px); }  /* 88: место под меню внизу */
+  .isl, .case > .next { display: block; min-width: 0; padding: 24px var(--pad) 32px; background: var(--bg); border-radius: var(--island-r); }
+  .isl > :first-child { margin-top: 0; }
+  .isl > :last-child { margin-bottom: 0; }
+  .case > .next { max-width: none; margin: 0; border-top: 0; }
+  /* «Результат» сам стал островком: своя подложка ему больше не нужна */
+  #result { max-width: none; margin: 0; padding: 0; border-radius: 0; background: none; }
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <nav class="capsule" aria-label="Навигация по портфолио">
+    <a href="../" aria-label="Портфолио Артема Ли, главная"><img class="avatar" src="../../avatar.jpg" width="34" height="34" alt=""></a>
+    <a class="back" href="../#napopravku-home"><svg viewBox="0 -960 960 960" aria-hidden="true" fill="currentColor"><path d="m313-440 224 224-57 56-320-320 320-320 57 56-224 224h487v80H313Z"/></svg>все проекты</a>
+  </nav>
+</header>
+<!--
+  Иллюстрации. Каждая заглушка — <div class="shot …"><span>…</span></div>.
+  Чтобы поставить картинку, замени заглушку на <img src="../../napopravku-home/img/01a.webp" width="…" height="…" alt="…">
+  и удали абзац class="brief" под ней. Размеры в подписях указаны для экспорта в 2x.
+-->
+<nav class="toc" id="toc" aria-label="Разделы кейса">
+  <ol>
+    <li><a href="#intro">Начало</a></li>
+    <li><a href="#start">Задача</a></li>
+    <li><a href="#concepts">Архитектуры</a></li>
+    <li><a href="#tests">Прототипы</a></li>
+    <li><a href="#solution">Решение</a></li>
+    <li><a href="#result">Результат</a></li>
+    <li><a href="#later">Дальше</a></li>
+  </ol>
+  <span class="toc-handle" aria-hidden="true"></span>
+</nav>
+<main class="case">
+  <div class="isl">
+  <header class="col" id="intro">
+    <svg class="case-logo" viewBox="0 0 203 44" role="img" aria-label="НаПоправку" xmlns="http://www.w3.org/2000/svg"><path d="M0 15.0861C0 9.8047 1.85426e-06 7.16497 1.02272 5.14854C1.921 3.37439 3.35786 1.93241 5.12331 1.02775C7.12985 0 9.75858 0 15.0122 0L28.7722 0C34.0277 0 36.6545 0 38.661 1.02775C40.4265 1.93046 41.8614 3.37439 42.7616 5.14854C43.7843 7.16497 43.7843 9.8047 43.7843 15.0861V28.9139C43.7843 34.1953 43.7843 36.835 42.7616 38.8515C41.8633 40.6256 40.4265 42.0676 38.661 42.9722C36.6545 44 34.0257 44 28.7722 44H15.0122C9.75664 44 7.12985 44 5.12331 42.9722C3.35786 42.0695 1.92294 40.6256 1.02272 38.8515C1.85426e-06 36.835 0 34.1933 0 28.9139L0 15.0861Z" fill="#FFB700"/> <path d="M8.06763 7.28688C9.52588 5.41308 11.7269 4.19971 14.5695 4.19971C18.079 4.19971 20.28 5.77456 21.8957 7.29665C23.5114 5.7726 25.7124 4.19971 29.2219 4.19971C32.0645 4.19971 34.2636 5.41504 35.7237 7.28688C37.1548 9.12551 37.8256 11.5288 37.8256 13.9145C37.8256 19.6395 33.2914 23.8716 28.8583 27.0956L22.8231 31.5993C21.7207 32.4219 21.4407 33.9597 22.1815 35.1203C22.9903 36.3903 24.6975 36.7147 25.9127 35.8276L31.5707 31.7029L33.0697 33.7799L27.4117 37.9046C25.0086 39.6572 21.6332 39.0164 20.0311 36.5036C18.567 34.2078 19.1211 31.1636 21.2988 29.538L27.3456 25.0244L27.3515 25.0186C31.8156 21.7731 35.2688 18.2268 35.2688 13.9126C35.2688 11.9763 34.7205 10.165 33.7094 8.86564C32.7256 7.60146 31.2615 6.76323 29.22 6.76323C26.111 6.76323 24.4291 8.34003 22.8037 9.99499C22.5645 10.2392 22.2359 10.378 21.8937 10.378C21.5515 10.378 21.2249 10.2412 20.9838 9.99499C19.3583 8.33808 17.6765 6.76323 14.5675 6.76323C12.526 6.76323 11.0619 7.60341 10.0781 8.86564C9.06702 10.163 8.51872 11.9763 8.51872 13.9126C8.51872 18.0978 11.8435 22.033 16.1074 25.0029C16.6868 25.4074 16.8307 26.2066 16.4302 26.7888C16.0277 27.3711 15.2325 27.5157 14.6531 27.1132C10.2356 24.0358 5.96582 19.4304 5.96582 13.9126C5.96582 11.5288 6.63661 9.12551 8.06763 7.28688Z" fill="#fff"/> <path d="M17.166 12.3814C17.166 12.2798 17.2477 12.1978 17.3488 12.1978H19.5381C19.6392 12.1978 19.7209 12.2798 19.7209 12.3814V15.8164C19.7209 15.918 19.8025 16.0001 19.9036 16.0001H23.8915C23.9926 16.0001 24.0742 15.918 24.0742 15.8164V12.3814C24.0742 12.2798 24.1559 12.1978 24.257 12.1978H26.4463C26.5474 12.1978 26.6291 12.2798 26.6291 12.3814V22.1861C26.6291 22.2877 26.5474 22.3698 26.4463 22.3698H24.257C24.1559 22.3698 24.0742 22.2877 24.0742 22.1861V18.7512C24.0742 18.6496 23.9926 18.5675 23.8915 18.5675H19.9036C19.8025 18.5675 19.7209 18.6496 19.7209 18.7512V22.1861C19.7209 22.2877 19.6392 22.3698 19.5381 22.3698H17.3488C17.2477 22.3698 17.166 22.2877 17.166 22.1861V12.3814Z" fill="#fff"/> <path d="M35.2976 28.9693C34.4732 28.9693 33.8063 29.6414 33.8063 30.4679C33.8063 31.2964 34.4752 31.9666 35.2976 31.9666C36.1201 31.9666 36.7889 31.2944 36.7889 30.4679C36.7889 29.6395 36.122 28.9693 35.2976 28.9693ZM31.2515 30.4679C31.2515 28.2229 33.0636 26.4019 35.2976 26.4019C37.5316 26.4019 39.3438 28.2229 39.3438 30.4679C39.3438 32.7149 37.5316 34.534 35.2976 34.534C33.0636 34.534 31.2515 32.7149 31.2515 30.4679Z" fill="#fff"/> <g fill="currentColor"> <path d="M55.7256 29.2215V13H57.5471V20.2066H66.8644V13H68.6859V29.2215H66.8644V21.9195H57.5471V29.2215H55.7256Z"/> <path d="M76.504 29.4766C75.2897 29.4766 74.2431 29.146 73.3688 28.4804C72.4923 27.817 72.0529 26.8895 72.0529 25.698C72.0529 24.4467 72.5143 23.4815 73.4372 22.8003C74.3601 22.1214 75.5966 21.7797 77.1509 21.7797C78.3807 21.7797 79.5951 21.9505 80.7962 22.29V21.9195C80.7962 20.87 80.4893 20.0646 79.8733 19.5099C79.2573 18.9552 78.3896 18.6756 77.2657 18.6756C76.0955 18.6756 74.89 18.9618 73.6448 19.5343L73.1149 18.0743C74.5898 17.3954 76.0359 17.0537 77.4512 17.0537C79.1424 17.0537 80.4252 17.4952 81.304 18.3761C82.1341 19.2103 82.5492 20.3841 82.5492 21.8995V29.2237H80.7962V27.4398C79.7342 28.7977 78.3034 29.4766 76.504 29.4766ZM76.8506 28.0411C77.959 28.0411 78.8952 27.7393 79.6657 27.138C80.4341 26.5345 80.8182 25.7624 80.8182 24.8216V23.7078C79.6503 23.3683 78.4889 23.1975 77.3364 23.1975C76.2435 23.1975 75.3912 23.4171 74.7774 23.8587C74.1614 24.298 73.8545 24.8971 73.8545 25.6559C73.8545 26.3836 74.1438 26.9627 74.72 27.3932C75.2941 27.8236 76.005 28.0411 76.8506 28.0411Z"/> <path d="M86.2605 29.2214V13H99.7287V29.2214H96.1762V16.2194H89.813V29.2214H86.2605Z"/> <path d="M114.087 27.6218C112.802 28.8732 111.208 29.4988 109.3 29.4988C107.392 29.4988 105.805 28.8754 104.538 27.6329C103.268 26.3903 102.634 24.855 102.634 23.0333C102.634 21.225 103.277 19.6963 104.56 18.4427C105.845 17.1891 107.439 16.5656 109.346 16.5656C111.254 16.5656 112.841 17.1869 114.109 18.4316C115.376 19.6741 116.012 21.2073 116.012 23.0311C116.012 24.8416 115.37 26.3704 114.087 27.6218ZM109.346 26.4636C110.316 26.4636 111.091 26.1352 111.676 25.4784C112.259 24.8217 112.552 24.0074 112.552 23.0333C112.552 22.0904 112.25 21.2827 111.64 20.6104C111.033 19.9382 110.254 19.6031 109.3 19.6031C108.331 19.6031 107.554 19.9315 106.971 20.5883C106.386 21.245 106.094 22.0593 106.094 23.0333C106.094 23.9763 106.397 24.784 107.006 25.4562C107.613 26.1263 108.393 26.4636 109.346 26.4636Z"/> <path d="M129.781 16.7985V29.2214H126.275V19.8116H122.053V29.2214H118.549V16.7985H129.781Z"/> <path d="M132.916 32.9313V16.7986H136.42V18.5825C137.404 17.2379 138.687 16.5656 140.273 16.5656C141.811 16.5656 143.132 17.1447 144.24 18.3029C145.348 19.4611 145.9 21.0364 145.9 23.0311C145.9 25.008 145.351 26.5745 144.251 27.7238C143.152 28.8732 141.825 29.45 140.273 29.45C138.736 29.45 137.451 28.8332 136.42 27.5974V32.9268L132.916 32.9313ZM137.241 25.5028C137.817 26.1441 138.528 26.4636 139.374 26.4636C140.22 26.4636 140.935 26.1441 141.518 25.5028C142.103 24.8616 142.394 24.0229 142.394 22.989C142.394 21.9861 142.103 21.1629 141.518 20.5217C140.933 19.8805 140.22 19.5587 139.374 19.5587C138.528 19.5587 137.817 19.8783 137.241 20.5217C136.665 21.1629 136.376 22.0016 136.376 23.0356C136.376 24.0384 136.665 24.8616 137.241 25.5028Z"/> <path d="M151.989 29.4544C150.775 29.4544 149.764 29.1149 148.956 28.4337C148.15 27.7548 147.744 26.8118 147.744 25.607C147.744 24.2935 148.194 23.3039 149.093 22.6405C149.991 21.9771 151.203 21.6443 152.727 21.6443C153.756 21.6443 154.765 21.8151 155.747 22.1546V21.946C155.747 20.4328 154.864 19.674 153.096 19.674C152.034 19.674 150.896 19.8981 149.682 20.3463L148.806 17.6571C150.314 16.9937 151.912 16.6609 153.603 16.6609C155.465 16.6609 156.856 17.1246 157.778 18.0521C158.67 18.9485 159.116 20.2686 159.116 22.0148V29.2236H155.727V27.879C154.787 28.9285 153.542 29.4544 151.989 29.4544ZM153.049 27.0204C153.864 27.0204 154.524 26.8162 155.032 26.4058C155.54 25.9975 155.794 25.4761 155.794 24.8415V24.2158C155.133 23.9074 154.387 23.7543 153.555 23.7543C152.786 23.7543 152.19 23.9052 151.769 24.2047C151.345 24.5065 151.133 24.9436 151.133 25.5138C151.133 25.9775 151.309 26.3436 151.663 26.6143C152.02 26.8872 152.482 27.0204 153.049 27.0204Z"/> <path d="M162.137 16.7985H168.918C170.178 16.7985 171.181 17.0781 171.927 17.6328C172.673 18.1875 173.047 18.9463 173.047 19.9048C173.047 21.2028 172.393 22.1369 171.086 22.7093C172.7 23.2041 173.508 24.2469 173.508 25.8378C173.508 26.8873 173.097 27.7149 172.274 28.3184C171.452 28.9219 170.324 29.2214 168.896 29.2214H162.137V16.7985ZM168.063 21.7819C168.54 21.7819 168.907 21.6665 169.158 21.4335C169.412 21.2028 169.54 20.901 169.54 20.5305C169.54 20.2066 169.419 19.9359 169.181 19.7206C168.942 19.5054 168.584 19.3967 168.107 19.3967H165.595V21.7819H168.063ZM165.597 26.4635H168.364C169.426 26.4635 169.955 26.0464 169.955 25.2121C169.955 24.4089 169.395 24.0073 168.271 24.0073H165.595L165.597 26.4635Z"/> <path d="M175.974 29.2214V16.7985H179.48V21.8973L183.909 16.7985H187.945L183.402 21.8973L188.522 29.2214H184.369L181.072 24.4932L179.48 26.2327V29.2214H175.974Z"/> <path d="M193.016 33C191.908 33 190.873 32.7138 189.903 32.1413L191.08 29.592C191.619 29.9159 192.118 30.0779 192.579 30.0779C193.133 30.0779 193.54 29.8072 193.8 29.268L188.956 16.7985H192.67L195.483 25.2587L198.181 16.7985H201.824L197.072 29.5232C196.595 30.8056 196.059 31.7065 195.458 32.2234C194.862 32.7404 194.048 33 193.016 33Z"/> </g></svg>
+    <h1>Новый главный экран: все сервисы на&nbsp;одном экране</h1>
+    <p class="lead">Приложение НаПоправку выросло из&nbsp;записи к&nbsp;врачу в&nbsp;набор сервисов: онлайн-консультации, трекер здоровья, медкарта, ИИ-врач и&nbsp;другие. Главный экран при&nbsp;этом показывал только блоки про&nbsp;запись. Новые сервисы продвигали баннерами, а&nbsp;когда баннер исчезал, вместе с&nbsp;ним терялся и&nbsp;вход в&nbsp;сервис. Я&nbsp;перепроектировал главную так, чтобы пациент видел всё приложение, а&nbsp;путь к&nbsp;записи не&nbsp;стал длиннее. Новый экран выиграл A/B-тест и&nbsp;в&nbsp;июле 2026&nbsp;года стал главным экраном приложения.</p>
+    <dl class="facts">
+      <div><dt>Платформы</dt><dd>iOS, Android</dd></div>
+      <div><dt>Сроки</dt><dd>Март&nbsp;— июль 2026</dd></div>
+    </dl>
+    <ul class="results" aria-label="Результаты">
+      <li><b>+16%</b><span>конверсии в&nbsp;подписку в&nbsp;коммерческих городах, где на&nbsp;старой главной преобладала запись</span></li>
+      <li><b>+10%</b><span>к&nbsp;доле пользователей двух и&nbsp;более платных сервисов в&nbsp;коммерческих городах</span></li>
+      <li><b>+3,1%</b><span>выручки на&nbsp;пользователя за&nbsp;30&nbsp;дней по&nbsp;всем пользователям</span></li>
+    </ul>
+  </header>
+
+  <figure class="col-wide spx">
+    <div class="sp is-cv" data-sp>
+      <picture><source media="(max-width: 767.98px)" srcset="../../napopravku-home/img/cv-m-bg-1x.webp 650w, ../../napopravku-home/img/cv-m-bg.webp 1300w" sizes="100vw" width="1300" height="1500"><img class="sp-bg" src="../../napopravku-home/img/cv-bg.webp" srcset="../../napopravku-home/img/cv-bg-1x.webp 1200w, ../../napopravku-home/img/cv-bg.webp 2400w" sizes="(min-width: 1060px) 960px, 100vw" width="2400" height="1500" decoding="async" alt=""></picture>
+      <div class="sp-stack is-light">
+        <picture><source media="(max-width: 767.98px)" srcset="../../napopravku-home/img/cv-m-light-before-1x.webp 367w, ../../napopravku-home/img/cv-m-light-before.webp 734w" sizes="56vw" width="734" height="1342"><img class="sp-el" style="--l: 9.6667%; --t: 3.3333%; --w: 34%; --ml: -0.3846%; --mt: 7.8667%; --mw: 56.4615%; --d: 14" src="../../napopravku-home/img/cv-light-before.webp" srcset="../../napopravku-home/img/cv-light-before-1x.webp 408w, ../../napopravku-home/img/cv-light-before.webp 816w" sizes="(min-width: 1060px) 326px, 34vw" width="816" height="1492" decoding="async" alt="До: старый главный экран, светлая тема. Поиск, «Приём в клинике» со списком врачей и ценами, баннер онлайн-консультаций и «Диагностика»"></picture>
+        <picture><source media="(max-width: 767.98px)" srcset="../../napopravku-home/img/cv-m-light-after-1x.webp 367w, ../../napopravku-home/img/cv-m-light-after.webp 734w" sizes="56vw" width="734" height="1342"><img class="sp-el" style="--l: 59.6667%; --t: 3.3333%; --w: 34%; --ml: 49.6154%; --mt: 7.8667%; --mw: 56.4615%; --d: 22" src="../../napopravku-home/img/cv-light-after.webp" srcset="../../napopravku-home/img/cv-light-after-1x.webp 408w, ../../napopravku-home/img/cv-light-after.webp 816w" sizes="(min-width: 1060px) 326px, 34vw" width="816" height="1492" decoding="async" alt="После: новый главный экран, светлая тема. «Запись в клиники» по категориям, онлайн-консультации, Хэлси, инструменты здоровья и другие сервисы"></picture>
+      </div>
+      <div class="sp-stack is-dark" aria-hidden="true">
+        <picture><source media="(max-width: 767.98px)" srcset="../../napopravku-home/img/cv-m-dark-before-1x.webp 367w, ../../napopravku-home/img/cv-m-dark-before.webp 734w" sizes="56vw" width="734" height="1342"><img class="sp-el" style="--l: 9.6667%; --t: 3.3333%; --w: 34%; --ml: -0.3846%; --mt: 7.8667%; --mw: 56.4615%; --d: 14" src="../../napopravku-home/img/cv-dark-before.webp" srcset="../../napopravku-home/img/cv-dark-before-1x.webp 408w, ../../napopravku-home/img/cv-dark-before.webp 816w" sizes="(min-width: 1060px) 326px, 34vw" width="816" height="1492" decoding="async" alt=""></picture>
+        <picture><source media="(max-width: 767.98px)" srcset="../../napopravku-home/img/cv-m-dark-after-1x.webp 367w, ../../napopravku-home/img/cv-m-dark-after.webp 734w" sizes="56vw" width="734" height="1342"><img class="sp-el" style="--l: 59.6667%; --t: 3.3333%; --w: 34%; --ml: 49.6154%; --mt: 7.8667%; --mw: 56.4615%; --d: 22" src="../../napopravku-home/img/cv-dark-after.webp" srcset="../../napopravku-home/img/cv-dark-after-1x.webp 408w, ../../napopravku-home/img/cv-dark-after.webp 816w" sizes="(min-width: 1060px) 326px, 34vw" width="816" height="1492" decoding="async" alt=""></picture>
+      </div>
+      <div class="sp-bar" aria-hidden="true"><span class="sp-knob"><svg viewBox="0 -960 960 960" aria-hidden="true" fill="currentColor"><path d="M560-240 320-480l240-240 56 56-184 184 184 184-56 56Z"/></svg><svg viewBox="0 -960 960 960" aria-hidden="true" fill="currentColor"><path d="M504-480 320-664l56-56 240 240-240 240-56-56 184-184Z"/></svg></span></div>
+      <input class="sp-range" type="range" min="0" max="100" step="1" value="50" aria-label="Граница между светлой и тёмной темой">
+    </div>
+  </figure>
+  </div>
+
+  <div class="isl">
+  <section id="start" class="col">
+    <h2>С&nbsp;чего началось</h2>
+    <p>Старая главная была входом в&nbsp;запись: строка поиска, баннеры, рекомендательные блоки. С&nbsp;записью она справлялась: половина записей из&nbsp;приложения начиналась с&nbsp;поиска на&nbsp;главной. Но&nbsp;онлайн-консультации и&nbsp;трекер здоровья пациенты почти не&nbsp;замечали, а&nbsp;о&nbsp;части сервисов просто не&nbsp;знали. Таб-бар не&nbsp;спасал: в&nbsp;нижнем меню не&nbsp;хватало места для&nbsp;всех сервисов, а&nbsp;новые ещё только планировались.</p>
+    <p>Вместе с&nbsp;продактом мы&nbsp;сформулировали задачу так:</p>
+    <div class="hypothesis"><span class="label">Задача</span><p>Показать пациенту все сервисы и&nbsp;при&nbsp;этом сохранить короткий путь к&nbsp;поиску врача.</p></div>
+    <p>Главными метриками стали выручка на&nbsp;пользователя и&nbsp;конверсия в&nbsp;любой платный сервис. А&nbsp;задумывался <b>редизайн ради доли пользователей двух и&nbsp;более платных сервисов</b>. Ограничение тоже записали сразу: <b>конверсия в&nbsp;запись не&nbsp;должна просесть больше чем&nbsp;на&nbsp;3%</b>.</p>
+  </section>
+  </div>
+
+  <div class="isl">
+  <section id="concepts" class="col">
+    <h2>Три архитектуры</h2>
+    <p>Я&nbsp;начал не&nbsp;с&nbsp;вёрстки блоков, а&nbsp;с&nbsp;архитектуры: как&nbsp;вообще разложить десяток сервисов на&nbsp;одном экране. Собрал три концепции и&nbsp;показал их&nbsp;команде. «Плитка» даёт каждому сервису равный вес, «Бенто» выделяет главные сервисы крупными карточками, «Островки» группируют сервисы по&nbsp;задачам пациента: лечиться, следить за&nbsp;здоровьем, купить пакет консультаций.</p>
+    <p>За&nbsp;основу взяли группировку по&nbsp;задачам, а&nbsp;запись поставили первым блоком, на&nbsp;самый верх экрана. Дальше нужно было понять, как&nbsp;именно её&nbsp;показать.</p>
+  </section>
+
+  <figure class="col-wide">
+    <div class="shots x3 concepts">
+      <div class="cc" data-tilt>
+        <img class="cc-bg" src="../../napopravku-home/img/concept-tile-bg.webp" srcset="../../napopravku-home/img/concept-tile-bg-1x.webp 450w, ../../napopravku-home/img/concept-tile-bg.webp 900w" sizes="(max-width: 767.98px) 72vw, (min-width: 1060px) 310px, 33vw" width="900" height="1566" loading="lazy" decoding="async" alt="">
+        <img class="cc-phone" style="left: 16.6667%; width: 83.3333%" src="../../napopravku-home/img/concept-tile-phone.webp" srcset="../../napopravku-home/img/concept-tile-phone-1x.webp 375w, ../../napopravku-home/img/concept-tile-phone.webp 750w" sizes="(max-width: 767.98px) 60vw, (min-width: 1060px) 258px, 28vw" width="750" height="1407" loading="lazy" decoding="async" alt="Концепция «Плитка»: блоки «Консультации и приём» и «Контроль здоровья» из одинаковых карточек, ниже пакеты консультаций">
+        <img class="cc-text" style="left: 37.3333%; width: 25.3333%" src="../../napopravku-home/img/concept-tile-text.webp" width="228" height="42" loading="lazy" decoding="async" alt="">
+      </div>
+      <div class="cc" data-tilt>
+        <img class="cc-bg" src="../../napopravku-home/img/concept-bento-bg.webp" srcset="../../napopravku-home/img/concept-bento-bg-1x.webp 450w, ../../napopravku-home/img/concept-bento-bg.webp 900w" sizes="(max-width: 767.98px) 72vw, (min-width: 1060px) 310px, 33vw" width="900" height="1566" loading="lazy" decoding="async" alt="">
+        <img class="cc-phone" style="left: 17.0%; width: 83.0%" src="../../napopravku-home/img/concept-bento-phone.webp" srcset="../../napopravku-home/img/concept-bento-phone-1x.webp 374w, ../../napopravku-home/img/concept-bento-phone.webp 747w" sizes="(max-width: 767.98px) 60vw, (min-width: 1060px) 258px, 28vw" width="747" height="1407" loading="lazy" decoding="async" alt="Концепция «Бенто»: запись в клиники и врачи онлайн крупными карточками, остальные сервисы мельче, ниже «Приём в клинике»">
+        <img class="cc-text" style="left: 40.0%; width: 20.0%" src="../../napopravku-home/img/concept-bento-text.webp" width="180" height="42" loading="lazy" decoding="async" alt="">
+      </div>
+      <div class="cc" data-tilt>
+        <img class="cc-bg" src="../../napopravku-home/img/concept-islands-bg.webp" srcset="../../napopravku-home/img/concept-islands-bg-1x.webp 450w, ../../napopravku-home/img/concept-islands-bg.webp 900w" sizes="(max-width: 767.98px) 72vw, (min-width: 1060px) 310px, 33vw" width="900" height="1566" loading="lazy" decoding="async" alt="">
+        <img class="cc-phone" style="left: 16.6667%; width: 83.3333%" src="../../napopravku-home/img/concept-islands-phone.webp" srcset="../../napopravku-home/img/concept-islands-phone-1x.webp 375w, ../../napopravku-home/img/concept-islands-phone.webp 750w" sizes="(max-width: 767.98px) 60vw, (min-width: 1060px) 258px, 28vw" width="750" height="1407" loading="lazy" decoding="async" alt="Концепция «Островки»: сервисы сгруппированы по задачам, крупные карточки записи, врачей онлайн и трекера здоровья, ниже «Приём в клинике»">
+        <img class="cc-text" style="left: 33.3333%; width: 33.3333%" src="../../napopravku-home/img/concept-islands-text.webp" width="300" height="51" loading="lazy" decoding="async" alt="">
+      </div>
+    </div>
+  </figure>
+  </div>
+
+  <div class="isl">
+  <section id="tests" class="col">
+    <h2>Проверка на&nbsp;прототипах</h2>
+    <p>Спорить о&nbsp;названиях и&nbsp;порядке блоков на&nbsp;встречах можно бесконечно, поэтому мы&nbsp;с&nbsp;продактом проверили 12&nbsp;вариантов прототипов на&nbsp;300+ участниках в&nbsp;двух итерациях UX-тестов на&nbsp;Pathway. Участвовали и&nbsp;пользователи НаПоправку, и&nbsp;люди, которые приложением не&nbsp;пользуются. Им&nbsp;нужно было записаться к&nbsp;врачу, найти диагностику и&nbsp;онлайн-консультацию, загрузить анализы в&nbsp;медкарту. Я&nbsp;собирал прототипы и&nbsp;вместе с&nbsp;продактом решал, как&nbsp;сравнивать каждый вариант с&nbsp;текущим экраном на&nbsp;тех же&nbsp;заданиях и&nbsp;что&nbsp;считать успешным прохождением.</p>
+    <h3>Что изменилось по&nbsp;итогам тестов</h3>
+    <p>Раздел <b>«Диагностика»</b> путали с&nbsp;медуслугами. Подпись «МРТ, УЗИ, КТ…» и&nbsp;горизонтальная карусель путаницу сняли. <b>«Чат с&nbsp;врачом»</b> люди понимали как&nbsp;бесплатный быстрый вопрос, поэтому раздел стал называться <b>«Онлайн-консультации»</b>. Надпись «от 15&nbsp;минут» 60%&nbsp;участников прочитали как&nbsp;длительность приёма, и&nbsp;она превратилась в <b>«Ответ врача через 15+ мин»</b>.</p>
+    <p>Выяснилось и&nbsp;другое: когда разделы понятны, к&nbsp;поиску почти не&nbsp;прибегают, а&nbsp;просмотренных врачей ищут на&nbsp;главной, а&nbsp;не&nbsp;в&nbsp;истории поиска. Это&nbsp;стало основой следующей итерации.</p>
+    <h3>Результат тестов</h3>
+    <p>В&nbsp;лучших вариантах задание «записаться к&nbsp;врачу» занимало в&nbsp;4,5&nbsp;раза меньше времени, чем&nbsp;на&nbsp;текущем экране, а&nbsp;поиск онлайн-консультации&nbsp;— втрое меньше. После просмотра прототипов с&nbsp;расширенными категориями доля пользователей НаПоправку, которые знали, что&nbsp;через приложение можно записаться на&nbsp;лечение кариеса, выросла с&nbsp;44%&nbsp;до&nbsp;70%, на&nbsp;анализ на&nbsp;ферритин&nbsp;— с&nbsp;48%&nbsp;до&nbsp;67%.</p>
+  </section>
+
+  <figure class="rail-fig">
+    <div class="shots rail slides" data-rail tabindex="0" role="group" aria-label="Два слайда с результатами тестов, лента листается вбок">
+      <img class="slide" src="../../napopravku-home/img/tests-pathway.webp" srcset="../../napopravku-home/img/tests-pathway-1x.webp 960w, ../../napopravku-home/img/tests-pathway.webp 1920w" sizes="(max-width: 767.98px) 86vw, 760px" width="1920" height="1200" loading="lazy" decoding="async" draggable="false" alt="Pathway в цифрах: 23 отчёта, 980 анкет, 2 итерации. Вокруг тепловые карты кликов по прототипам, таблицы времени заданий и график среднего времени онлайн-консультации">
+      <img class="slide is-m" src="../../napopravku-home/img/tests-pathway-m.webp" srcset="../../napopravku-home/img/tests-pathway-m-1x.webp 360w, ../../napopravku-home/img/tests-pathway-m.webp 720w" sizes="(max-width: 767.98px) 78vw, 1px" width="720" height="1280" loading="lazy" decoding="async" draggable="false" alt="Pathway в цифрах: 23 отчёта, 980 анкет, 2 итерации. Вокруг тепловые карты кликов по прототипам, таблицы времени заданий и график среднего времени онлайн-консультации">
+      <img class="slide" src="../../napopravku-home/img/tests-numbers.webp" srcset="../../napopravku-home/img/tests-numbers-1x.webp 960w, ../../napopravku-home/img/tests-numbers.webp 1920w" sizes="(max-width: 767.98px) 86vw, 760px" width="1920" height="1200" loading="lazy" decoding="async" draggable="false" alt="Запись к врачу: среднее время 40,31 с на прежнем экране и 8,91 с в варианте «Острова», в 4,5 раза быстрее. Куда можно записаться до и после показа расширенных категорий: лечение кариеса 44→70%, ферритин 48→67%, психолог 60→76%, рентген 53→66%">
+      <img class="slide is-m" src="../../napopravku-home/img/tests-numbers-m.webp" srcset="../../napopravku-home/img/tests-numbers-m-1x.webp 360w, ../../napopravku-home/img/tests-numbers-m.webp 720w" sizes="(max-width: 767.98px) 78vw, 1px" width="720" height="1280" loading="lazy" decoding="async" draggable="false" alt="Запись к врачу: среднее время 40,31 с на прежнем экране и 8,91 с в варианте «Острова», в 4,5 раза быстрее. Куда можно записаться до и после показа расширенных категорий: лечение кариеса 44→70%, ферритин 48→67%, психолог 60→76%, рентген 53→66%">
+    </div>
+  </figure>
+
+  <section class="col cont">
+    <h3>Что я&nbsp;сделал бы&nbsp;иначе</h3>
+    <p>В&nbsp;первой итерации я&nbsp;дал участникам интерактивные прототипы даже для&nbsp;простых вопросов «куда бы&nbsp;вы&nbsp;нажали». Каждый грузился 10–20&nbsp;секунд, и&nbsp;до&nbsp;конца анкеты дошли меньше 40%&nbsp;участников. Для таких вопросов хватило бы&nbsp;картинки. Во&nbsp;второй итерации мы&nbsp;это&nbsp;учли.</p>
+    <p>Сейчас же&nbsp;все прототипы собираем сразу в&nbsp;коде, что&nbsp;сокращает время на&nbsp;создание прототипа. Это&nbsp;позволяет поддерживать более гибкие сценарии, при&nbsp;этом не&nbsp;теряя в&nbsp;информативности метрик (тепловые карты, скорость прохождения, клики мимо).</p>
+  </section>
+  </div>
+
+  <div class="isl">
+  <section id="solution" class="col">
+    <h2>Решение</h2>
+    <p>Победил вариант с&nbsp;расширенными категориями записи. Строка поиска осталась наверху, а&nbsp;под&nbsp;ней появились шесть понятных входов: приёмы врачей, диагностика, медуслуги, анализы, стоматология, косметология. Каждая категория открывает поиск с&nbsp;подходящими подсказками, и&nbsp;в&nbsp;тестах путь к&nbsp;врачу стал короче. Ниже карточками выделены онлайн-консультации и&nbsp;трекер здоровья Хэлси, дальше инструменты здоровья и&nbsp;остальные сервисы.</p>
+    <p>Этот вариант выбрали не&nbsp;только по&nbsp;тестам. Его было дешевле разработать, и&nbsp;его&nbsp;можно быстро откатить, если в&nbsp;A/B-тесте что-то пойдёт не&nbsp;так.</p>
+  </section>
+
+  <figure class="col-wide spx">
+    <div class="sp is-orb" data-sp>
+      <picture><source media="(max-width: 767.98px)" srcset="../../napopravku-home/img/orb-m-bg-1x.webp 650w, ../../napopravku-home/img/orb-m-bg.webp 1300w" sizes="100vw" width="1300" height="1500"><img class="sp-bg" src="../../napopravku-home/img/orb-bg.webp" srcset="../../napopravku-home/img/orb-bg-1x.webp 1200w, ../../napopravku-home/img/orb-bg.webp 2400w" sizes="(min-width: 1060px) 960px, 100vw" width="2400" height="1500" loading="lazy" decoding="async" alt=""></picture>
+      <div class="sp-stack is-light">
+        <picture><source media="(max-width: 767.98px)" srcset="../../napopravku-home/img/orb-m-light-b1-1x.webp 409w, ../../napopravku-home/img/orb-m-light-b1.webp 818w" sizes="63vw" width="818" height="542"><img class="sp-el" style="--l: 17.8333%; --t: 7.4445%; --w: 41.25%; --ml: 4.0769%; --mt: 7.4667%; --mw: 62.9231%; --d: 16" src="../../napopravku-home/img/orb-light-b1.webp" srcset="../../napopravku-home/img/orb-light-b1-1x.webp 495w, ../../napopravku-home/img/orb-light-b1.webp 990w" sizes="(min-width: 1060px) 396px, 41vw" width="990" height="656" loading="lazy" decoding="async" alt="Блок «Запись в клиники»: приёмы врачей, диагностика, мед. услуги, сдача анализов, стоматология, косметология"></picture>
+        <picture><source media="(max-width: 767.98px)" srcset="../../napopravku-home/img/orb-m-light-b2-1x.webp 428w, ../../napopravku-home/img/orb-m-light-b2.webp 856w" sizes="66vw" width="856" height="454"><img class="sp-el" style="--l: 17.25%; --t: 36.2773%; --w: 43.1667%; --ml: 3.2308%; --mt: 31.3371%; --mw: 65.8462%; --d: 20" src="../../napopravku-home/img/orb-light-b2.webp" srcset="../../napopravku-home/img/orb-light-b2-1x.webp 518w, ../../napopravku-home/img/orb-light-b2.webp 1036w" sizes="(min-width: 1060px) 414px, 43vw" width="1036" height="552" loading="lazy" decoding="async" alt="Карточки «Онлайн-консультации» от 1 290 ₽ и «Хэлси — трекер здоровья»"></picture>
+        <picture><source media="(max-width: 767.98px)" srcset="../../napopravku-home/img/orb-m-light-b3-1x.webp 409w, ../../napopravku-home/img/orb-m-light-b3.webp 818w" sizes="63vw" width="818" height="648"><img class="sp-el" style="--l: 17.8333%; --t: 56.3946%; --w: 41.25%; --ml: 4.0769%; --mt: 47.8505%; --mw: 62.9231%; --d: 24" src="../../napopravku-home/img/orb-light-b3.webp" srcset="../../napopravku-home/img/orb-light-b3-1x.webp 495w, ../../napopravku-home/img/orb-light-b3.webp 990w" sizes="(min-width: 1060px) 396px, 41vw" width="990" height="782" loading="lazy" decoding="async" alt="Блок «Инструменты здоровья» и «Ещё сервисы»: ИИ-врач, консилиум врачей, дневники здоровья, медкарта, калькулятор ИМТ"></picture>
+        <picture><source media="(max-width: 767.98px)" srcset="../../napopravku-home/img/orb-m-light-phone-1x.webp 410w, ../../napopravku-home/img/orb-m-light-phone.webp 820w" sizes="63vw" width="820" height="1396"><img class="sp-el" style="--l: 55.9167%; --t: 6.4667%; --w: 41.5%; --ml: 55.9307%; --mt: 20.8775%; --mw: 63.0769%; --d: 10" src="../../napopravku-home/img/orb-light-phone.webp" srcset="../../napopravku-home/img/orb-light-phone-1x.webp 498w, ../../napopravku-home/img/orb-light-phone.webp 996w" sizes="(min-width: 1060px) 398px, 42vw" width="996" height="1688" loading="lazy" decoding="async" alt="Новый главный экран в приложении: поиск, «Запись в клиники Санкт-Петербурга», онлайн-консультации и Хэлси, инструменты здоровья и другие сервисы"></picture>
+      </div>
+      <div class="sp-stack is-dark" aria-hidden="true">
+        <picture><source media="(max-width: 767.98px)" srcset="../../napopravku-home/img/orb-m-dark-b1-1x.webp 409w, ../../napopravku-home/img/orb-m-dark-b1.webp 818w" sizes="63vw" width="818" height="542"><img class="sp-el" style="--l: 17.8333%; --t: 7.4445%; --w: 41.25%; --ml: 4.0769%; --mt: 7.4667%; --mw: 62.9231%; --d: 16" src="../../napopravku-home/img/orb-dark-b1.webp" srcset="../../napopravku-home/img/orb-dark-b1-1x.webp 495w, ../../napopravku-home/img/orb-dark-b1.webp 990w" sizes="(min-width: 1060px) 396px, 41vw" width="990" height="656" loading="lazy" decoding="async" alt=""></picture>
+        <picture><source media="(max-width: 767.98px)" srcset="../../napopravku-home/img/orb-m-dark-b2-1x.webp 428w, ../../napopravku-home/img/orb-m-dark-b2.webp 856w" sizes="66vw" width="856" height="454"><img class="sp-el" style="--l: 17.25%; --t: 36.2773%; --w: 43.1667%; --ml: 3.2308%; --mt: 31.3371%; --mw: 65.8462%; --d: 20" src="../../napopravku-home/img/orb-dark-b2.webp" srcset="../../napopravku-home/img/orb-dark-b2-1x.webp 518w, ../../napopravku-home/img/orb-dark-b2.webp 1036w" sizes="(min-width: 1060px) 414px, 43vw" width="1036" height="552" loading="lazy" decoding="async" alt=""></picture>
+        <picture><source media="(max-width: 767.98px)" srcset="../../napopravku-home/img/orb-m-dark-b3-1x.webp 409w, ../../napopravku-home/img/orb-m-dark-b3.webp 818w" sizes="63vw" width="818" height="648"><img class="sp-el" style="--l: 17.8333%; --t: 56.3946%; --w: 41.25%; --ml: 4.0769%; --mt: 47.8505%; --mw: 62.9231%; --d: 24" src="../../napopravku-home/img/orb-dark-b3.webp" srcset="../../napopravku-home/img/orb-dark-b3-1x.webp 495w, ../../napopravku-home/img/orb-dark-b3.webp 990w" sizes="(min-width: 1060px) 396px, 41vw" width="990" height="782" loading="lazy" decoding="async" alt=""></picture>
+        <picture><source media="(max-width: 767.98px)" srcset="../../napopravku-home/img/orb-m-dark-phone-1x.webp 410w, ../../napopravku-home/img/orb-m-dark-phone.webp 820w" sizes="63vw" width="820" height="1396"><img class="sp-el" style="--l: 55.9167%; --t: 6.4667%; --w: 41.5%; --ml: 55.9307%; --mt: 20.8775%; --mw: 63.0769%; --d: 10" src="../../napopravku-home/img/orb-dark-phone.webp" srcset="../../napopravku-home/img/orb-dark-phone-1x.webp 498w, ../../napopravku-home/img/orb-dark-phone.webp 996w" sizes="(min-width: 1060px) 398px, 42vw" width="996" height="1688" loading="lazy" decoding="async" alt=""></picture>
+      </div>
+      <div class="sp-bar" aria-hidden="true"><span class="sp-knob"><svg viewBox="0 -960 960 960" aria-hidden="true" fill="currentColor"><path d="M560-240 320-480l240-240 56 56-184 184 184 184-56 56Z"/></svg><svg viewBox="0 -960 960 960" aria-hidden="true" fill="currentColor"><path d="M504-480 320-664l56-56 240 240-240 240-56-56 184-184Z"/></svg></span></div>
+      <input class="sp-range" type="range" min="0" max="100" step="1" value="50" aria-label="Граница между светлой и тёмной темой">
+    </div>
+  </figure>
+
+  <section class="col cont">
+    <h3>Экран, который меняется без&nbsp;релиза</h3>
+    <p>Я&nbsp;заложил в&nbsp;архитектуру гибкость и&nbsp;сам спроектировал макеты админки: названия, порядок блоков и&nbsp;число рядов команда меняет по&nbsp;данным, без&nbsp;выпуска новой версии приложения.</p>
+    <h3>Две темы и&nbsp;Liquid Glass</h3>
+    <p>Финальный экран я&nbsp;собрал в&nbsp;светлой и&nbsp;тёмной теме и&nbsp;сразу подготовил версию под&nbsp;Liquid Glass для&nbsp;новой iOS. Для&nbsp;иллюстраций к&nbsp;сервисам я&nbsp;предложил новый стиль, 3D soft plastic, и&nbsp;сгенерировал их в&nbsp;связке <a class="co" href="https://www.anthropic.com/claude" target="_blank" rel="noopener">Claude Opus<span class="co-icon" aria-hidden="true"><img src="../../logos/claude.svg" alt="" width="20" height="20"></span></a> и&nbsp;<a class="co" href="https://higgsfield.ai/" target="_blank" rel="noopener">Higgsfield<span class="co-icon" aria-hidden="true"><img src="../../logos/higgsfield.svg" alt="" width="20" height="20"></span></a>: с&nbsp;Opus мы&nbsp;придумывали метафоры, а&nbsp;картинки рисовала Nano Banana. Чтобы иллюстрации выглядели одной серией, я&nbsp;держал единый шаблон промпта и&nbsp;папку готовых иллюстраций как&nbsp;образцы.</p>
+  </section>
+
+  <figure class="col-wide spx">
+    <div class="sp is-menu" data-sp>
+      <div class="sp-stack is-light">
+        <img class="sp-bg" src="../../napopravku-home/img/menu-light-bg.webp" srcset="../../napopravku-home/img/menu-light-bg-1x.webp 594w, ../../napopravku-home/img/menu-light-bg.webp 1188w" sizes="(min-width: 768px) 640px, 100vw" width="1188" height="1136" loading="lazy" decoding="async" alt="Финальное меню главного экрана в светлой теме: запись в клиники по шести категориям, онлайн-консультации и Хэлси, ниже 11 сервисов иконками: ИИ-врач, консилиум врачей, дневники здоровья, медицинские опросники, медкарта, калькулятор ИМТ, избранное, квизы, программа лояльности, пригласить друга, статьи">
+        <img class="sp-el" style="left: 11.4478%; top: 5.6338%; width: 77.1044%; --d: 0" src="../../napopravku-home/img/menu-light-block.webp" srcset="../../napopravku-home/img/menu-light-block-1x.webp 458w, ../../napopravku-home/img/menu-light-block.webp 916w" sizes="(min-width: 768px) 494px, 78vw" width="916" height="560" loading="lazy" decoding="async" alt="">
+      </div>
+      <div class="sp-stack is-dark" aria-hidden="true">
+        <img class="sp-bg" src="../../napopravku-home/img/menu-dark-bg.webp" srcset="../../napopravku-home/img/menu-dark-bg-1x.webp 594w, ../../napopravku-home/img/menu-dark-bg.webp 1188w" sizes="(min-width: 768px) 640px, 100vw" width="1188" height="1136" loading="lazy" decoding="async" alt="">
+        <img class="sp-el" style="left: 11.4478%; top: 5.6338%; width: 77.1044%; --d: 0" src="../../napopravku-home/img/menu-dark-block.webp" srcset="../../napopravku-home/img/menu-dark-block-1x.webp 458w, ../../napopravku-home/img/menu-dark-block.webp 916w" sizes="(min-width: 768px) 494px, 78vw" width="916" height="560" loading="lazy" decoding="async" alt="">
+      </div>
+      <div class="sp-bar" aria-hidden="true"><span class="sp-knob"><svg viewBox="0 -960 960 960" aria-hidden="true" fill="currentColor"><path d="M560-240 320-480l240-240 56 56-184 184 184 184-56 56Z"/></svg><svg viewBox="0 -960 960 960" aria-hidden="true" fill="currentColor"><path d="M504-480 320-664l56-56 240 240-240 240-56-56 184-184Z"/></svg></span></div>
+      <input class="sp-range" type="range" min="0" max="100" step="1" value="50" aria-label="Граница между светлой и тёмной темой">
+    </div>
+  </figure>
+  </div>
+
+  <div class="isl">
+  <section id="result" class="col">
+    <h2>Результат</h2>
+    <p>Новый экран два месяца, с&nbsp;мая по&nbsp;июль 2026&nbsp;года, проходил A/B-тест против старого на&nbsp;половине пользователей. 30&nbsp;июля его&nbsp;раскатили на&nbsp;основной трафик, старый экран остался у&nbsp;небольшой контрольной группы. Ниже&nbsp;— эффект по&nbsp;отчёту за&nbsp;25&nbsp;мая&nbsp;— 7&nbsp;декабря, новый экран против старого.</p>
+    <ul class="results is-list">
+      <li><b>+16%</b><span>конверсии в&nbsp;подписку в&nbsp;коммерческих городах, где на&nbsp;старой главной преобладала запись. Это&nbsp;крупнейший сегмент</span></li>
+      <li><b>+5,5%</b><span>конверсии в&nbsp;подписку во&nbsp;всех коммерческих городах</span></li>
+      <li><b>+10%</b><span>к&nbsp;доле пользователей двух и&nbsp;более платных сервисов в&nbsp;коммерческих городах. Ради этой метрики редизайн и&nbsp;задумывался</span></li>
+      <li><b>+2,5%</b><span>конверсии в&nbsp;любую покупку в&nbsp;крупнейшем сегменте</span></li>
+      <li><b>+3,1%</b><span>выручки на&nbsp;пользователя за&nbsp;30&nbsp;дней по&nbsp;всем пользователям</span></li>
+      <li><b>+1,6%</b><span>конверсии в&nbsp;запись в&nbsp;крупнейшем сегменте: главный сценарий не&nbsp;просел, хотя мы&nbsp;допускали до&nbsp;−3%</span></li>
+    </ul>
+    <p class="after">В&nbsp;опросе во&nbsp;время A/B-теста пользователи нового экрана стали называть больше сервисов приложения, кроме записи и&nbsp;консультаций.</p>
+    <p class="punch">Экран начал делать то, ради чего его&nbsp;меняли: показывать приложение целиком.</p>
+  </section>
+  </div>
+
+  <div class="isl">
+  <section id="later" class="col">
+    <h2>Что дальше: персонализация</h2>
+    <p>Следующий шаг&nbsp;— главная, которая помнит, что&nbsp;искал пациент. Аналитика показала, что&nbsp;в&nbsp;85% поисков врача человек открывает не&nbsp;больше двух профилей. Значит, проще вернуть его&nbsp;к&nbsp;уже просмотренным врачам, чем&nbsp;заставлять искать заново. Для тех, кто искал и&nbsp;не&nbsp;записался, я&nbsp;спроектировал блок «Вы искали», который возвращает к&nbsp;выдаче, и&nbsp;блок «Вы интересовались» с&nbsp;просмотренными врачами и&nbsp;их&nbsp;ближайшими свободными окнами. Записаться можно прямо с&nbsp;главной. С&nbsp;13&nbsp;октября три варианта расстановки этих блоков проходят A/B/C-тест.</p>
+  </section>
+
+  <figure class="col-wide">
+    <div class="pz" data-tilt role="img" aria-label="Главная в светлой и тёмной теме: блок «Вы интересовались» с просмотренными врачами и их свободными окнами, ниже консультации невролога онлайн и пункты меню">
+      <div class="pz-in">
+        <img class="pz-bg" src="../../napopravku-home/img/pz-bg.webp" srcset="../../napopravku-home/img/pz-bg-1x.webp 1200w, ../../napopravku-home/img/pz-bg.webp 2400w" sizes="calc(min(960px, 100vw - 32px) * 1.0000)" width="2400" height="1500" loading="lazy" decoding="async" alt="">
+      <div class="pz-ph is-l">
+        <img class="pz-shell" src="../../napopravku-home/img/pz-shell.webp" srcset="../../napopravku-home/img/pz-shell-1x.webp 422w, ../../napopravku-home/img/pz-shell.webp 844w" sizes="calc(min(960px, 100vw - 32px) * 0.3517)" width="844" height="1780" loading="lazy" decoding="async" alt="">
+        <div class="pz-scr">
+          <div class="pz-feed">
+            <img class="" src="../../napopravku-home/img/pz-light-feed.webp" srcset="../../napopravku-home/img/pz-light-feed-1x.webp 402w, ../../napopravku-home/img/pz-light-feed.webp 804w" sizes="calc(min(960px, 100vw - 32px) * 0.3350)" width="804" height="3600" loading="lazy" decoding="async" alt="">
+            <div class="pz-band is-1"><img class="" src="../../napopravku-home/img/pz-light-band1.webp" srcset="../../napopravku-home/img/pz-light-band1-1x.webp 688w, ../../napopravku-home/img/pz-light-band1.webp 1376w" sizes="calc(min(960px, 100vw - 32px) * 0.5733)" width="1376" height="672" loading="lazy" decoding="async" alt=""></div>
+            <div class="pz-band is-2"><img class="" src="../../napopravku-home/img/pz-light-band2.webp" srcset="../../napopravku-home/img/pz-light-band2-1x.webp 1036w, ../../napopravku-home/img/pz-light-band2.webp 2072w" sizes="calc(min(960px, 100vw - 32px) * 0.8633)" width="2072" height="528" loading="lazy" decoding="async" alt=""></div>
+          </div>
+          <img class="pz-head" src="../../napopravku-home/img/pz-light-head.webp" srcset="../../napopravku-home/img/pz-light-head-1x.webp 402w, ../../napopravku-home/img/pz-light-head.webp 804w" sizes="calc(min(960px, 100vw - 32px) * 0.3350)" width="804" height="256" loading="lazy" decoding="async" alt="">
+        </div>
+        <div class="pz-island"></div>
+      </div>
+      <div class="pz-ph is-r">
+        <img class="pz-shell" src="../../napopravku-home/img/pz-shell.webp" srcset="../../napopravku-home/img/pz-shell-1x.webp 422w, ../../napopravku-home/img/pz-shell.webp 844w" sizes="calc(min(960px, 100vw - 32px) * 0.3517)" width="844" height="1780" loading="lazy" decoding="async" alt="">
+        <div class="pz-scr">
+          <div class="pz-feed">
+            <img class="" src="../../napopravku-home/img/pz-dark-feed.webp" srcset="../../napopravku-home/img/pz-dark-feed-1x.webp 402w, ../../napopravku-home/img/pz-dark-feed.webp 804w" sizes="calc(min(960px, 100vw - 32px) * 0.3350)" width="804" height="3600" loading="lazy" decoding="async" alt="">
+            <div class="pz-band is-1"><img class="" src="../../napopravku-home/img/pz-dark-band1.webp" srcset="../../napopravku-home/img/pz-dark-band1-1x.webp 688w, ../../napopravku-home/img/pz-dark-band1.webp 1376w" sizes="calc(min(960px, 100vw - 32px) * 0.5733)" width="1376" height="672" loading="lazy" decoding="async" alt=""></div>
+            <div class="pz-band is-2"><img class="" src="../../napopravku-home/img/pz-dark-band2.webp" srcset="../../napopravku-home/img/pz-dark-band2-1x.webp 1036w, ../../napopravku-home/img/pz-dark-band2.webp 2072w" sizes="calc(min(960px, 100vw - 32px) * 0.8633)" width="2072" height="528" loading="lazy" decoding="async" alt=""></div>
+          </div>
+          <img class="pz-head" src="../../napopravku-home/img/pz-dark-head.webp" srcset="../../napopravku-home/img/pz-dark-head-1x.webp 402w, ../../napopravku-home/img/pz-dark-head.webp 804w" sizes="calc(min(960px, 100vw - 32px) * 0.3350)" width="804" height="256" loading="lazy" decoding="async" alt="">
+        </div>
+        <div class="pz-island"></div>
+      </div>
+      </div>
+    </div>
+  </figure>
+  </div>
+
+</main>
+<script>
+// Оглавление-хронология. Шкала начинается пунктом «Начало» (верх страницы) и заканчивается последним разделом, за ним засечек нет.
+// Между соседними пунктами равные отрезки; внутри отрезка ручка идёт пропорционально скроллу, поэтому подписи не наезжают друг на друга.
+(() => {
+  const toc = document.getElementById("toc");
+  if (!toc) return;
+  const items = [...toc.querySelectorAll("li")];
+  const secs = items.map((li) => document.querySelector(li.querySelector("a").getAttribute("href")));
+  const handle = toc.querySelector(".toc-handle");
+  const n = items.length, segs = n - 1, MINOR = 3;
+  // засечки: мажорная на начале каждого раздела, между ними по три мелкие
+  const frag = document.createDocumentFragment();
+  for (let k = 0; k <= segs * (MINOR + 1); k++) {
+    if (k % (MINOR + 1) === 0) continue;
+    const t = document.createElement("i"); t.className = "toc-tick"; t.style.top = (k / (segs * (MINOR + 1)) * 100) + "%"; frag.append(t);
+  }
+  toc.prepend(frag);
+  items.forEach((li, i) => { li.style.top = (i / segs * 100) + "%"; });
+  let ys = [], max = 1, h = 1, active = -1;
+  const measure = () => {
+    max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+    const line = innerHeight * 0.35;  // раздел становится текущим, когда его заголовок поднялся до трети экрана
+    ys = [0];
+    secs.slice(1).forEach((s) => ys.push(Math.max(ys[ys.length - 1] + 1, Math.min(max, s.getBoundingClientRect().top + scrollY - line))));
+    h = toc.clientHeight;
+    update();
+  };
+  const toT = (y) => {
+    if (y >= ys[segs]) return 1;
+    for (let k = 0; k < segs; k++) if (y < ys[k + 1]) return (k + Math.max(0, (y - ys[k]) / (ys[k + 1] - ys[k]))) / segs;
+  };
+  const toY = (t) => { const x = Math.min(1, Math.max(0, t)) * segs, k = Math.min(segs - 1, Math.floor(x)); return ys[k] + (x - k) * (ys[k + 1] - ys[k]); };
+  const update = () => {
+    const y = scrollY;
+    handle.style.transform = `translateY(${(toT(y) * h).toFixed(1)}px)`;
+    let a = 0; for (let i = 0; i < n; i++) if (y >= ys[i] - 1) a = i;
+    if (a !== active) {
+      items.forEach((li, i) => { li.classList.toggle("is-active", i === a); li.querySelector("a").toggleAttribute("aria-current", i === a); });
+      if (a >= 0) items[a].querySelector("a").setAttribute("aria-current", "location");
+      active = a;
+    }
+  };
+  // перетаскивание: шкала — это полоса прокрутки страницы; клик без движения по подписи — обычный переход по якорю
+  let drag = null;
+  const yAt = (e) => { const r = toc.getBoundingClientRect(); return (e.clientY - r.top) / r.height; };
+  toc.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0) return;
+    drag = { id: e.pointerId, y0: e.clientY, moved: false, link: e.target.closest("a") };
+    if (!drag.link) { e.preventDefault(); toc.setPointerCapture(e.pointerId); toc.classList.add("is-dragging"); scrollTo({ top: toY(yAt(e)), behavior: "instant" }); drag.moved = true; }
+  });
+  toc.addEventListener("pointermove", (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    if (!drag.moved) { if (Math.abs(e.clientY - drag.y0) < 4) return; drag.moved = true; toc.setPointerCapture(e.pointerId); toc.classList.add("is-dragging"); }
+    scrollTo({ top: toY(yAt(e)), behavior: "instant" });
+  });
+  const end = () => { if (drag && drag.moved) { toc.classList.remove("is-dragging"); toc.addEventListener("click", (ev) => ev.preventDefault(), { once: true, capture: true }); setTimeout(() => { drag = null; }, 0); } else drag = null; };
+  toc.addEventListener("pointerup", end); toc.addEventListener("pointercancel", end);
+  // наведение мышью (десктоп): засечки в радиусе четырёх шагов от курсора вытягиваются, как у шкалы мозга на главной
+  const steps = segs * (MINOR + 1);
+  const dockEls = [...toc.querySelectorAll(".toc-tick")].map((t) => [t, parseFloat(t.style.top) / 100 * steps, 12])
+    .concat(items.map((li, i) => [li, i * (MINOR + 1), 18]));
+  const dockOn = window.matchMedia("(hover: hover) and (pointer: fine) and (min-width: 768px)");
+  const smooth = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
+  toc.addEventListener("pointermove", (e) => {
+    if (e.pointerType !== "mouse" || !dockOn.matches || drag) return;
+    const hi = yAt(e) * steps;
+    toc.classList.add("is-dock");
+    dockEls.forEach(([el, k, base]) => el.style.setProperty("--tw", (base + 30 * smooth(1 - Math.abs(k - hi) / 4)).toFixed(1) + "px"));
+  });
+  toc.addEventListener("pointerleave", () => { toc.classList.remove("is-dock"); dockEls.forEach(([el]) => el.style.removeProperty("--tw")); });
+  addEventListener("scroll", update, { passive: true });
+  addEventListener("resize", measure);
+  addEventListener("load", measure);
+  if ("ResizeObserver" in window) new ResizeObserver(measure).observe(document.body);
+  measure();
+  toc.classList.add("is-ready");
+})();
+</script>
+<script>
+// Слайдер тем: тянем за любую точку картинки (pointer capture), клавиатура — через скрытый range.
+// Наклон обложки и глубина телефонов — только с мышью, как у обложки на главной.
+document.querySelectorAll("[data-sp]").forEach((sp) => {
+  const range = sp.querySelector(".sp-range");
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const fine = window.matchMedia("(hover: hover) and (pointer: fine) and (min-width: 768px)");
+  let pos = 50, drag = false, sx = 0, sy = 0, decided = false;
+  const set = (v) => {
+    pos = Math.min(100, Math.max(0, v));
+    sp.style.setProperty("--pos", pos.toFixed(2) + "%");
+    range.value = Math.round(pos);
+  };
+  const fromX = (x) => { const r = sp.getBoundingClientRect(); return (x - r.left) / r.width * 100; };
+  sp.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0) return;
+    sp.classList.remove("is-hint");
+    drag = true; decided = e.pointerType === "mouse"; sx = e.clientX; sy = e.clientY;
+    if (decided) { sp.setPointerCapture(e.pointerId); sp.classList.add("is-drag"); set(fromX(e.clientX)); e.preventDefault(); }
+  });
+  sp.addEventListener("pointermove", (e) => {
+    if (fine.matches && e.pointerType === "mouse") tilt(e);
+    if (!drag) return;
+    if (!decided) {  // палец: решаем по первому движению, это свайп по ручке или скролл страницы
+      const dx = Math.abs(e.clientX - sx), dy = Math.abs(e.clientY - sy);
+      if (dx + dy < 6) return;
+      if (dy > dx) { drag = false; return; }
+      decided = true; sp.setPointerCapture(e.pointerId); sp.classList.add("is-drag");
+    }
+    set(fromX(e.clientX));
+  });
+  const end = () => { drag = false; sp.classList.remove("is-drag"); };
+  sp.addEventListener("pointerup", end); sp.addEventListener("pointercancel", end);
+  range.addEventListener("input", () => { sp.classList.remove("is-hint"); set(+range.value); });
+  // наклон к курсору: до 4° по вертикали и 5° по горизонтали, глубина карточек через --px/--py
+  let tx = 0, ty = 0, x = 0, y = 0, raf = 0;
+  const put = () => {
+    sp.style.setProperty("--rx", (-y * 8).toFixed(2) + "deg"); sp.style.setProperty("--ry", (x * 10).toFixed(2) + "deg");
+    sp.style.setProperty("--px", (x * 2).toFixed(3)); sp.style.setProperty("--py", (y * 2).toFixed(3));
+  };
+  const step = () => { const k = reduce.matches ? 1 : 0.28; x += (tx - x) * k; y += (ty - y) * k; put(); raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.002 ? requestAnimationFrame(step) : 0; };
+  const tilt = (e) => {
+    if (reduce.matches) return;
+    const r = sp.getBoundingClientRect(); tx = (e.clientX - r.left) / r.width - 0.5; ty = (e.clientY - r.top) / r.height - 0.5;
+    if (!sp.classList.contains("is-tilt")) { x = tx; y = ty; put(); sp.classList.add("is-tilt"); }
+    if (!raf) raf = requestAnimationFrame(step);
+  };
+  sp.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse" && !drag) sp.classList.remove("is-tilt"); });
+  sp.addEventListener("lostpointercapture", () => { if (!sp.matches(":hover")) sp.classList.remove("is-tilt"); });
+  set(50);
+  // подсказка: при первом появлении граница один раз съезжает вправо и возвращается
+  if (!reduce.matches && "IntersectionObserver" in window) {
+    const io = new IntersectionObserver((es) => {
+      if (!es[0].isIntersecting) return; io.disconnect();
+      sp.classList.add("is-hint");
+      setTimeout(() => { if (sp.classList.contains("is-hint")) set(62); }, 400);
+      setTimeout(() => { if (sp.classList.contains("is-hint")) set(50); }, 1200);
+      setTimeout(() => sp.classList.remove("is-hint"), 2000);
+    }, { threshold: 0.6 });
+    io.observe(sp);
+  }
+});
+</script>
+<script>
+// Наклон к курсору для картинок с data-tilt: до 4° по вертикали и 5° по горизонтали, глубина слоёв через --px/--py
+document.querySelectorAll("[data-tilt]").forEach((el) => {
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const fine = window.matchMedia("(hover: hover) and (pointer: fine) and (min-width: 768px)");
+  let tx = 0, ty = 0, x = 0, y = 0, raf = 0;
+  const put = () => {
+    el.style.setProperty("--rx", (-y * 8).toFixed(2) + "deg"); el.style.setProperty("--ry", (x * 10).toFixed(2) + "deg");
+    el.style.setProperty("--px", (x * 2).toFixed(3)); el.style.setProperty("--py", (y * 2).toFixed(3));
+  };
+  const step = () => { x += (tx - x) * 0.28; y += (ty - y) * 0.28; put(); raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.002 ? requestAnimationFrame(step) : 0; };
+  el.addEventListener("pointermove", (e) => {
+    if (e.pointerType !== "mouse" || !fine.matches || reduce.matches) return;
+    const r = el.getBoundingClientRect(); tx = (e.clientX - r.left) / r.width - 0.5; ty = (e.clientY - r.top) / r.height - 0.5;
+    if (!el.classList.contains("is-tilt")) { x = tx; y = ty; put(); el.classList.add("is-tilt"); }
+    if (!raf) raf = requestAnimationFrame(step);
+  });
+  el.addEventListener("pointerleave", () => el.classList.remove("is-tilt"));
+});
+
+// Слайд «Что дальше»: анимация телефонов идёт, только пока слайд на экране
+document.querySelectorAll(".pz").forEach((el) => {
+  if (!("IntersectionObserver" in window)) { el.classList.add("is-playing"); return; }
+  new IntersectionObserver((es) => el.classList.toggle("is-playing", es[0].isIntersecting), { threshold: 0.2 }).observe(el);
+});
+
+// Лента слайдов: драг мышью с инерцией, на тач-экранах родной скролл
+document.querySelectorAll("[data-rail]").forEach((rail) => {
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let down = false, moved = false, sx = 0, sl = 0, lx = 0, lt = 0, v = 0, glide = 0;
+  rail.addEventListener("pointerdown", (e) => {
+    if (e.pointerType !== "mouse" || e.button !== 0) return;
+    cancelAnimationFrame(glide); down = true; moved = false; sx = lx = e.clientX; sl = rail.scrollLeft; lt = performance.now(); v = 0;
+  });
+  rail.addEventListener("pointermove", (e) => {
+    if (!down) return;
+    const dx = e.clientX - sx;
+    if (!moved && Math.abs(dx) > 4) { moved = true; rail.classList.add("is-drag"); rail.setPointerCapture(e.pointerId); }
+    if (!moved) return;
+    const now = performance.now(), dt = Math.max(1, now - lt);
+    v = 0.8 * ((lx - e.clientX) / dt) + 0.2 * v; lx = e.clientX; lt = now;
+    rail.scrollLeft = sl - dx;
+  });
+  const end = () => {
+    if (!down) return; down = false;
+    if (!moved) return;
+    rail.classList.remove("is-drag");
+    if (reduce.matches) return;
+    let last = performance.now();
+    const go = (t) => { const dt = t - last; last = t; rail.scrollLeft += v * dt; v *= Math.pow(0.94, dt / 16); if (Math.abs(v) > 0.02) glide = requestAnimationFrame(go); };
+    glide = requestAnimationFrame(go);
+  };
+  rail.addEventListener("pointerup", end); rail.addEventListener("pointercancel", end);
+  rail.addEventListener("click", (e) => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+  // оглавление справа прячется, пока лента в середине экрана: она идёт до края окна
+  const toc = document.querySelector(".toc");
+  if (toc && "IntersectionObserver" in window) new IntersectionObserver((es) => toc.classList.toggle("is-under-rail", es[0].isIntersecting), { rootMargin: "-20% 0px -20% 0px" }).observe(rail);
+  rail.addEventListener("dragstart", (e) => e.preventDefault());
+});
+</script>
+<script src="../../cases.js" defer></script>
+</body>
+</html>
