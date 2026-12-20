@@ -782,7 +782,7 @@ a { color: inherit; text-decoration: none; }
     position: absolute; top: calc(var(--safe-t) + 16px); right: 16px; width: 44px; height: 44px; padding: 0;
     display: grid; place-items: center; border-radius: 50%; cursor: pointer; color: var(--fg);
   }
-  .brain-pop-close svg { width: 18px; height: 18px; }
+  .brain-pop-close svg { width: 20px; height: 20px; }  /* Material Symbols close */
   /* the popup's own horizontal timeline: it moves only the brain's slice, never the page */
   .pop-tl {
     position: relative; flex: none; width: calc(100% - 48px); height: 48px;
@@ -892,7 +892,7 @@ a { color: inherit; text-decoration: none; }
     position: absolute; top: 24px; right: var(--gutter); width: 44px; height: 44px; padding: 0;
     display: grid; place-items: center; border-radius: 50%; cursor: pointer; color: var(--fg);
   }
-  .brain-pop-close svg { width: 18px; height: 18px; }
+  .brain-pop-close svg { width: 20px; height: 20px; }  /* Material Symbols close */
   /* vertical scale at the right edge: the top is the whole brain, down cuts deeper; the counter sits above it */
   .pop-tl {
     position: absolute; right: var(--gutter); top: 50%; transform: translateY(-50%);
@@ -1027,7 +1027,7 @@ a { color: inherit; text-decoration: none; }
     <span class="pop-tl-track" id="pop-tl-track"><span class="pop-tl-ticks" id="pop-tl-ticks"></span><span class="pop-tl-handle" id="pop-tl-handle"></span></span>
   </div>
   <button class="brain-pop-close" id="brain-pop-close" type="button" aria-label="Закрыть">
-    <svg viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 3l12 12M15 3L3 15"/></svg>
+    <svg viewBox="0 -960 960 960" aria-hidden="true" fill="currentColor"><path d="m256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z"/></svg>
   </button>
 </div>
 
@@ -1098,7 +1098,7 @@ a { color: inherit; text-decoration: none; }
         <div class="p-achievements">
           <ul>${p.achievements.map((a) => `<li>${esc(a)}</li>`).join("")}</ul>
         </div>
-        ${caseUrl(p) ? `<a class="p-case-btn" href="${esc(caseUrl(p))}"${caseExt(p)}><span class="p-case-label">Смотреть кейс</span><svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12M11 5l5 5-5 5"/></svg></a>` : ""}
+        ${caseUrl(p) ? `<a class="p-case-btn" href="${esc(caseUrl(p))}"${caseExt(p)}><span class="p-case-label">Смотреть кейс</span><svg viewBox="0 -960 960 960" aria-hidden="true" fill="currentColor"><path d="M647-440H160v-80h487L423-744l57-56 320 320-320 320-57-56 224-224Z"/></svg></a>` : ""}
       </div>
     </article>`).join("");
 
