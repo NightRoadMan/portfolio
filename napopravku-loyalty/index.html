@@ -558,6 +558,14 @@ body { overflow-x: clip; }  /* 100vw ленты шире окна на шири�
 @keyframes ca-t3 { 0%, 42.50% { opacity: 0; transform: scale(1.4); } 44.00% { opacity: 1; transform: scale(1); } 44.60% { opacity: 1; transform: scale(.8); } 45.20% { opacity: .9; transform: scale(.95); } 46.67%, 100% { opacity: 0; transform: scale(1.5); } }
 @keyframes ca-t4 { 0%, 71.83% { opacity: 0; transform: scale(1.4); } 73.33% { opacity: 1; transform: scale(1); } 73.93% { opacity: 1; transform: scale(.8); } 74.53% { opacity: .9; transform: scale(.95); } 76.00%, 100% { opacity: 0; transform: scale(1.5); } }
 @media (prefers-reduced-motion: reduce) { .ca .ca-lists, .ca .ca-list-end, .ca-dim, .ca-sh, .ca-ld, .ca .pr-tap, .pr.ca .ca-spin { animation: none; } }
+
+/* Следующий кейс */
+.next { display: block; margin-top: 160px; padding-top: 24px; border-top: 1px solid var(--line); text-decoration: none; }
+.next small { display: block; color: var(--fg-3); font-size: .875rem; transition: color 150ms ease-out; }
+.next span { display: block; margin-top: 8px; font-family: var(--font-head); font-weight: 300; font-size: var(--t-title); line-height: 1.2; letter-spacing: -.02em; text-wrap: balance; transition: color 150ms ease-out; }
+.next span::after { content: " →"; }
+@media (hover: hover) { .next:hover span, .next:hover small { color: #3df5af; } }
+.next + .footer { margin-top: 48px; }
 </style>
 </head>
 <body>
@@ -961,5 +969,6 @@ document.querySelectorAll("[data-sp]").forEach((sp) => {
   }
 });
 </script>
+<script src="../cases.js" defer></script>
 </body>
 </html>
