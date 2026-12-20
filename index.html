@@ -489,6 +489,7 @@ a { color: inherit; text-decoration: none; }
 .about { display: grid; gap: var(--s-8); padding-top: var(--s-8); }
 .about .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); gap: var(--s-8); }
 .about .text { display: grid; gap: var(--s-4); }
+.about .text.is-approach { grid-column: -2 / -1; }  /* no label: the text keeps to the content column, aligned with the career table below */
 .about p { margin: 0; max-width: 58ch; color: var(--fg-2); text-wrap: pretty; }
 .about p strong { color: var(--fg); font-weight: var(--w-regular); }
 /* about (desktop): the brain has left with the projects, so this part runs gutter to gutter (variant B):
@@ -971,11 +972,11 @@ a { color: inherit; text-decoration: none; }
     <h2 class="label" id="about-title">Обо мне</h2>
     <p class="about-lead">Веду продукт от&nbsp;исследования и&nbsp;первых идей до&nbsp;прототипа, тестов и&nbsp;запуска.</p>
     <div class="cols">
-      <h3 class="sub">Подход</h3>
-      <div class="text is-2col">
-        <p>Понимаю, как&nbsp;устроена разработка, поэтому мои решения доходят до&nbsp;продакшена. Умею просто рассказывать о&nbsp;сложном: через прототипы, презентации и&nbsp;визуальные истории.</p>
-        <p>В&nbsp;НаПоправку курирую отдел продуктового дизайна. До&nbsp;этого два года руководил дизайном на&nbsp;проектах Syngenta в&nbsp;EPAM: 14&nbsp;дизайнеров на&nbsp;12&nbsp;проектах. Стоял у&nbsp;истоков дизайн-системы SynUI, сейчас на&nbsp;ней больше 30&nbsp;внутренних B2B-продуктов. Из&nbsp;шести пресейлов четыре выиграли и&nbsp;принесли EPAM новые проекты.</p>
-        <p>Дизайн-системы и&nbsp;токены, мобильные и&nbsp;адаптивные интерфейсы, interaction design. Исследования: интервью, JTBD, CJM, персоны, воркшопы, метрики и&nbsp;гипотезы.</p>
+      <div class="text is-2col is-approach">
+        <p>Понимаю, как&nbsp;устроена разработка, поэтому мои решения доходят до&nbsp;продакшена. Сложное показываю через прототипы, презентации и&nbsp;визуальные истории: команда и&nbsp;заказчик видят продукт ещё до&nbsp;начала разработки.</p>
+        <p>Проверяю решения на&nbsp;людях и&nbsp;в&nbsp;цифрах: интервью и&nbsp;UX-тесты до&nbsp;разработки, A/B-тесты после запуска. С&nbsp;продактом и&nbsp;аналитиком работаю с&nbsp;самого начала задачи.</p>
+        <p>Строю то, что&nbsp;помогает команде работать быстрее: дизайн-системы на&nbsp;токенах, правила тёмной темы, единые правила постановки задач и&nbsp;передачи макетов в&nbsp;разработку. Развиваю дизайнеров через ревью и&nbsp;1-to-1.</p>
+        <p>Мобильные и&nbsp;адаптивные интерфейсы, interaction design. Исследования: интервью, JTBD, CJM, персоны, воркшопы, метрики и&nbsp;гипотезы.</p>
       </div>
     </div>
     <div class="cols">
