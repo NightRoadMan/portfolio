@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="alternate" hreflang="ru" href="https://nightroadman.github.io/portfolio/">
+<link rel="alternate" hreflang="en" href="https://nightroadman.github.io/portfolio/en/">
 <title>Artem Li. Product Designer</title>
 <meta name="description" content="Artem Li, product designer with 7 years of experience in MedTech, Life Sciences, and Biotech. NaPopravku and Syngenta case studies, career history, and contact details.">
 <meta property="og:type" content="website">
@@ -20,7 +22,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="../icons/favicon-32.png?v=2">
 <link rel="icon" type="image/png" sizes="16x16" href="../icons/favicon-16.png?v=2">
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png?v=3">
-<link rel="manifest" href="../site.webmanifest?v=3">
+<link rel="manifest" href="site.webmanifest?v=3">
 <meta name="theme-color" content="#050807">
 <link rel="preload" href="../fonts/MedeoSansVariable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../fonts/Unbounded-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
@@ -918,6 +920,31 @@ a { color: inherit; text-decoration: none; }
 /* a mouse or trackpad (the main pointer hovers and is precise): no idle spin, the brain turns to the cursor and otherwise holds
    still. Touch screens (phones, tablets) keep the spin. A media query, not the width, so touch laptops and tablets keep it too. */
 @media (hover: hover) and (pointer: fine) { #brain, #brain-mini { --brain-spin: 0; } }
+
+/* language switch: a round glass button 16px right of the menu capsule; the capsule stays centred (grid 1fr auto 1fr) */
+.topbar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+.topbar > .capsule { grid-column: 2; }
+.lang {
+  grid-column: 3; justify-self: start; margin-left: 16px; pointer-events: auto;
+  display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
+  border: 1px solid transparent;  /* forced-colors edge, as on the capsule */
+  background: rgba(24, 26, 25, .56);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), inset 0 0 0 1px rgba(255, 255, 255, .08), 0 8px 24px rgb(0 0 0 / .3);
+}
+.lang svg { display: block; width: 24px; height: 24px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(255, 255, 255, .14); transition: transform 150ms ease-out; }
+.lang:focus-visible { outline: 2px solid var(--fg); outline-offset: 4px; border-radius: 50%; }
+@media (hover: hover) { .lang:hover svg { transform: scale(1.08); } }
+@media (prefers-reduced-motion: reduce) { .lang svg { transition: none; } }
+/* phones: the menu and the flag are centred together, so both fit on a 360px screen */
+@media (max-width: 767.98px) {
+  .topbar { grid-template-columns: auto auto; justify-content: center; }
+  .topbar > .capsule, .lang { grid-column: auto; }
+}
+@media (max-width: 767.98px) {
+  .lang { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), inset 0 0 0 1px rgba(255, 255, 255, .08), 0 -6px 20px rgb(0 0 0 / .3), 0 2px 6px rgb(0 0 0 / .2); }  /* same cut-safe shadow as the capsule */
+}
+@media (max-width: 379.98px) { .capsule, .nav { gap: 12px; } }  /* 360px phones: the menu plus the flag fit without a sideways scroll */
 </style>
 </head>
 <body>
@@ -933,6 +960,7 @@ a { color: inherit; text-decoration: none; }
     </nav>
     <span class="nav-indicator" id="nav-indicator" aria-hidden="true"></span>
   </div>
+  <a class="lang" href="../" hreflang="ru" lang="ru" aria-label="Русская версия"><svg viewBox="0 0 24 24" aria-hidden="true"><clipPath id="lang-c"><circle cx="12" cy="12" r="12"/></clipPath><g clip-path="url(#lang-c)"><rect width="24" height="8" fill="#fff"/><rect y="8" width="24" height="8" fill="#0039A6"/><rect y="16" width="24" height="8" fill="#D52B1E"/></g></svg></a>
 </header>
 
 
