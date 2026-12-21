@@ -505,7 +505,8 @@ figure { margin-block: 48px; }
 .fl .fl-a { animation-name: fl-a; } .fl .fl-list { animation-name: fl-list; } .fl .fl-off { animation-name: fl-off; } .fl .fl-on { animation-name: fl-on; }
 .fl .fl-btn.is-2 { animation-name: fl-b2; } .fl .fl-btn.is-3 { animation-name: fl-b3; } .fl .fl-res { animation-name: fl-res; }
 .fl .fl-t1 { animation-name: fl-t1; } .fl .fl-t2 { animation-name: fl-t2; } .fl .fl-t3 { animation-name: fl-t3; } .fl .fl-t4 { animation-name: fl-t4; }
-@keyframes fl-list { 0%, 7.14% { transform: none; animation-timing-function: cubic-bezier(.45, .05, .2, 1); } 15.71%, 50% { transform: translateY(calc(-579 * var(--u))); } 50.1%, 100% { transform: none; } }
+/* прокрутка списка фильтров двигает top, а не transform: Safari на iPhone не дорисовывал композитный слой списка (как в анимации отмены, PR 147) */
+@keyframes fl-list { 0%, 7.14% { top: calc(118 * var(--u)); animation-timing-function: cubic-bezier(.45, .05, .2, 1); } 15.71%, 50% { top: calc(-461 * var(--u)); } 50.1%, 100% { top: calc(118 * var(--u)); } }
 @keyframes fl-off { 0%, 21.79% { opacity: 1; } 23.21%, 50% { opacity: 0; } 50.1%, 100% { opacity: 1; } }
 @keyframes fl-on { 0%, 31.07% { opacity: 0; } 32.50%, 50% { opacity: 1; } 50.1%, 100% { opacity: 0; } }
 @keyframes fl-b2 { 0%, 21.79% { opacity: 0; } 23.21%, 50% { opacity: 1; } 50.1%, 100% { opacity: 0; } }
@@ -920,18 +921,23 @@ document.querySelectorAll("[data-tilt]").forEach((el) => {
   el.addEventListener("pointerleave", () => el.classList.remove("is-tilt"));
 });
 // Ленты в телефонах листаются, только пока картинка на экране
+// Ленты и анимации играют, только пока картинка на экране.
+// Анимации телефонов (.pr) стартуют, только когда все их слои загружены и раскодированы: иначе Safari на iPhone
+// в первом прогоне показывал пустой экран (слой рисовался до картинки и не перерисовывался). Слои за краем кадра
+// с loading="lazy" Safari сам не грузит, поэтому за 800 px до экрана переводим их в eager.
 document.querySelectorAll(".hc, .hs, .pc, .pr").forEach((el) => {
   if (!("IntersectionObserver" in window)) { el.classList.add("is-playing"); return; }
-  new IntersectionObserver((es) => el.classList.toggle("is-playing", es[0].isIntersecting), { threshold: 0.2 }).observe(el);
-});
-// Слои анимаций, спрятанные за краем кадра (шторка, выдача, второй и третий текст кнопки), Safari с loading="lazy" не грузит:
-// они уезжают за overflow, и ленивая загрузка их не видит. Когда фигура подходит к экрану, грузим все её картинки сразу.
-document.querySelectorAll(".pr").forEach((el) => {
-  const fig = el.closest("figure") || el;
-  const load = () => el.querySelectorAll('img[loading="lazy"]').forEach((i) => { i.loading = "eager"; });
-  if (!("IntersectionObserver" in window)) { load(); return; }
-  const io = new IntersectionObserver((es) => { if (es[0].isIntersecting) { load(); io.disconnect(); } }, { rootMargin: "800px 0px" });
-  io.observe(fig);
+  const isPr = el.classList.contains("pr");
+  let vis = false, ready = !isPr;
+  const set = () => el.classList.toggle("is-playing", vis && ready);
+  new IntersectionObserver((es) => { vis = es[0].isIntersecting; set(); }, { threshold: 0.2 }).observe(el);
+  if (!isPr) return;
+  const prep = () => Promise.all([...el.querySelectorAll("img")].map((i) => {
+    if (i.loading === "lazy") i.loading = "eager";
+    return i.decode ? i.decode().catch(() => {}) : null;
+  })).then(() => { ready = true; set(); });
+  const io = new IntersectionObserver((es) => { if (es[0].isIntersecting) { io.disconnect(); prep(); } }, { rootMargin: "800px 0px" });
+  io.observe(el.closest("figure") || el);
 });
 // Пауза анимации «Объяснение цены»
 document.querySelectorAll(".pr-pause").forEach((b) => {
