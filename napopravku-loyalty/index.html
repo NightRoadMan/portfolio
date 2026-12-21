@@ -138,14 +138,11 @@ figure { margin-block: 48px; }
 .results span { max-width: 36rem; color: var(--fg-2); font-size: .9375rem; line-height: 1.5; text-wrap: pretty; }
 .results.is-head { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 40px; }
 .results.is-head span { max-width: none; }
-/* Цифры в шапке: лента на всю ширину окна, первая цифра по левому краю колонки; тянется мышью с инерцией (JS [data-rail]), палец листает сам */
-.results.is-head { display: flex; gap: 40px; width: 100vw; margin-inline: calc(50% - 50vw); padding: 4px calc(50vw - 50%) 8px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; cursor: grab; }
-.results.is-head::-webkit-scrollbar { display: none; }
-.results.is-head li { flex: 0 0 auto; width: 220px; }
-.results.is-head.is-drag { cursor: grabbing; user-select: none; -webkit-user-select: none; }
-.results.is-head:focus-visible { outline: 2px solid #3df5af; outline-offset: -2px; }
-body { overflow-x: clip; }  /* 100vw ленты шире окна на ширину системного скроллбара */
-@media (max-width: 767.98px) { .results.is-head { gap: 28px; } .results.is-head li { display: grid; grid-template-columns: none; width: 200px; gap: 6px; } .results.is-head b { font-size: var(--t-title); } .results { gap: 20px; } .results li { grid-template-columns: 5.5rem minmax(0, 1fr); align-items: baseline; gap: 16px; } .results b { font-size: 1.5rem; } }
+/* Цифры в шапке: сетка 2 × 2 в колонке текста, цифры одной строки выровнены по верху, между рядами тонкая линия */
+.results.is-head { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; margin-top: 40px; }
+.results.is-head li { padding: 20px 0; border-top: 1px solid var(--line, oklch(1 0 0 / .1)); }
+.results.is-head span { max-width: 17rem; }
+@media (max-width: 767.98px) { .results.is-head { gap: 0 20px; } .results.is-head li { display: grid; grid-template-columns: none; gap: 6px; padding: 16px 0; } .results.is-head b { font-size: 2rem; } .results.is-head span { font-size: .875rem; } .results { gap: 20px; } .results li { grid-template-columns: 5.5rem minmax(0, 1fr); align-items: baseline; gap: 16px; } .results b { font-size: 1.5rem; } }
 .res { max-width: calc(var(--text) + 96px); padding: 48px 48px 40px; border-radius: 24px; background: var(--surface); }
 .res .sources { margin-top: 28px; }
 .res .after { margin-top: 32px; }
@@ -648,7 +645,7 @@ body { overflow-x: clip; }  /* 100vw ленты шире окна на шири�
       <div><dt>Платформы</dt><dd>Сайт, iOS, Android</dd></div>
       <div><dt>Запуск</dt><dd>Горящие цены&nbsp;— апрель 2026<br>Запись за&nbsp;баллы&nbsp;— июль 2026</dd></div>
     </dl>
-    <ul class="results is-head" data-rail tabindex="0" aria-label="Результаты, лента листается вбок">
+    <ul class="results is-head" aria-label="Результаты">
       <li><b>×1,6</b><span>выросла доля онлайн-записей по&nbsp;горящим ценам в&nbsp;Москве и&nbsp;Петербурге с&nbsp;мая по&nbsp;ноябрь</span></li>
       <li><b>×2,7</b><span>выросла доля онлайн-записей с&nbsp;оплатой баллами в&nbsp;Москве и&nbsp;Петербурге с&nbsp;августа по&nbsp;ноябрь</span></li>
       <li><b>493</b><span>клиники по&nbsp;всей России, где в&nbsp;ноябре записывались по&nbsp;горящей цене, в&nbsp;мае таких было 124</span></li>
