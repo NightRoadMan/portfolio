@@ -524,7 +524,8 @@ body { overflow-x: clip; }  /* 100vw ленты шире окна на шири�
    Экран 402 × 874 в точке (99; 137) обрезан краем слайда, поэтому список подскролливается к кнопкам, а шторки выезжают от нижнего края слайда и видны целиком */
 .ca-scr { position: absolute; left: calc(99 * var(--u)); top: calc(137 * var(--u)); width: calc(402 * var(--u)); bottom: 0; overflow: hidden; border-radius: calc(51 * var(--u)) calc(51 * var(--u)) 0 0; isolation: isolate; --f: var(--u); }
 .ca-scr > * { position: absolute; left: 0; width: 100%; }
-.ca-lists { top: calc(146 * var(--u)); }
+/* Скролл списка двигает top, а не transform: Safari на iPhone рисовал композитный слой списка только в пределах первого кадра, и после прокрутки низ экрана был пустым */
+.ca-lists { top: calc(146 * var(--u)); height: calc(1274 * var(--u)); }
 .pr.ca .ca-lists img { left: 0; top: 0; width: 100%; height: auto; }
 .pr.ca .ca-list-end { opacity: 0; }
 .pr.ca .ca-head { top: 0; height: auto; }
@@ -549,7 +550,7 @@ body { overflow-x: clip; }  /* 100vw ленты шире окна на шири�
 .ca-sh.is-1 { animation-name: ca-sh1; } .ca-sh.is-2 { animation-name: ca-sh2; } .ca-sh.is-3 { animation-name: ca-sh3; }
 .ca .ca-t1 { animation-name: ca-t1; } .ca .ca-t2 { animation-name: ca-t2; } .ca .ca-t3 { animation-name: ca-t3; } .ca .ca-t4 { animation-name: ca-t4; }
 @keyframes ca-spin { to { transform: rotate(1turn); } }
-@keyframes ca-scroll { 0%, 3.33% { transform: none; animation-timing-function: cubic-bezier(.45, .05, .2, 1); } 10.00%, 79.33% { transform: translateY(calc(-150 * var(--u))); animation-timing-function: cubic-bezier(.45, .05, .2, 1); } 85.33%, 100% { transform: none; } }
+@keyframes ca-scroll { 0%, 3.33% { top: calc(146 * var(--u)); animation-timing-function: cubic-bezier(.45, .05, .2, 1); } 10.00%, 79.33% { top: calc(-4 * var(--u)); animation-timing-function: cubic-bezier(.45, .05, .2, 1); } 85.33%, 100% { top: calc(146 * var(--u)); } }
 @keyframes ca-dim { 0%, 14.00% { opacity: 0; } 16.33%, 75.00% { opacity: 1; } 77.33%, 100% { opacity: 0; } }
 @keyframes ca-sh1 { 0%, 14.00% { transform: translateY(100%); animation-timing-function: cubic-bezier(.2, .8, .2, 1); } 17.33%, 28.33% { transform: none; animation-timing-function: cubic-bezier(.5, 0, .75, 0); } 30.33%, 100% { transform: translateY(100%); } }
 @keyframes ca-sh2 { 0%, 30.00% { transform: translateY(100%); animation-timing-function: cubic-bezier(.2, .8, .2, 1); } 33.33%, 54.67% { transform: none; animation-timing-function: cubic-bezier(.5, 0, .75, 0); } 56.67%, 100% { transform: translateY(100%); } }
