@@ -430,7 +430,7 @@ figure { margin-block: 48px; }
 .h-coin { display: inline-block; vertical-align: -0.3em; width: 1.5em; height: auto; margin: -0.4em 0 -0.4em 0.04em; pointer-events: none; }
 .h-flame { display: inline-block; vertical-align: -0.12em; width: 1.1em; height: auto; margin: -0.126em -0.175em -0.206em -0.03em; pointer-events: none; }
 /* Объяснение цены: телефон из обложки 600 × 750 (--u). 9 с: тап по цене → затемнение и шторка снизу → тап «Понятно» → шторка уезжает. */
-.pr { position: relative; width: min(100%, 560px); margin-inline: auto; --dim-top: 137; aspect-ratio: 600 / 750; overflow: hidden; border-radius: 16px; container-type: inline-size; background: #0e0d14; }
+.pr { position: relative; width: min(100%, 560px); margin-inline: auto; --dim-top: 97; aspect-ratio: 600 / 750; overflow: hidden; border-radius: 16px; container-type: inline-size; background: #0e0d14; }
 .pr > * { --u: calc(100cqw / 600); }
 .pr img { position: absolute; display: block; max-width: none; border-radius: 0; outline: 0; }
 .pr .pr-base { inset: 0; width: 100%; height: 100%; }
@@ -438,10 +438,10 @@ figure { margin-block: 48px; }
 .pr .pr-sheet { left: calc(99 * var(--u)); top: calc(448 * var(--u)); width: calc(402 * var(--u)); height: auto; transform: translateY(calc(310 * var(--u))); }
 .pr-tap { position: absolute; z-index: 2; width: calc(52 * var(--u)); height: calc(52 * var(--u)); margin: calc(-26 * var(--u)) 0 0 calc(-26 * var(--u)); border-radius: 50%; opacity: 0; pointer-events: none;
   background: rgb(40 40 56 / .32); box-shadow: inset 0 0 0 calc(2.5 * var(--u)) rgb(255 255 255 / .9), 0 0 0 calc(1 * var(--u)) rgb(0 0 0 / .12), 0 calc(3 * var(--u)) calc(12 * var(--u)) rgb(0 0 0 / .22); }
-.pr-t1 { left: calc(178 * var(--u)); top: calc(526 * var(--u)); }
+.pr-t1 { left: calc(178 * var(--u)); top: calc(486 * var(--u)); }
 .pr-t2 { left: calc(300 * var(--u)); top: calc(676 * var(--u)); }
-.pr.is-nap { --dim-top: 132; }  /* во втором кадре телефон на 5 px выше */
-.pr.is-nap .pr-t1 { top: calc(521 * var(--u)); }
+.pr.is-nap { --dim-top: 92; }  /* во втором кадре телефон на 5 px выше */
+.pr.is-nap .pr-t1 { top: calc(481 * var(--u)); }
 /* вторая анимация отстаёт на 3 с: шторки не выезжают одновременно, но и не ждут друг друга */
 .pr.is-nap .pr-dim, .pr.is-nap .pr-sheet, .pr.is-nap .pr-tap { animation-delay: 3s; }
 /* Лента из двух анимаций цены: на всю ширину окна, листается драгом мышью (с инерцией) и пальцем, как лента покупок в «Витринах врачей» */
@@ -452,7 +452,10 @@ figure { margin-block: 48px; }
 .rail.is-drag { cursor: grabbing; user-select: none; -webkit-user-select: none; }
 .rail.is-drag * { pointer-events: none; }
 .rail:focus-visible { outline: 2px solid #3df5af; outline-offset: -2px; }
-.rail .pr { flex: 0 0 auto; width: min(560px, 82vw, calc((100svh - 140px) * 600 / 750)); margin: 0; }
+.rail .pr-item { flex: 0 0 auto; width: min(560px, 82vw, calc((100svh - 140px) * 600 / 750)); margin: 0; }
+.rail .pr-item .pr { width: 100%; }
+/* подписи под анимациями телефонов, как под слайдерами в «Витринах врачей» */
+.pr-cap { margin-top: 16px; color: var(--fg); text-align: center; font-family: var(--font-sans); font-size: 16px; line-height: 1.5; text-wrap: balance; }
 @media (max-width: 767.98px) { .rail { gap: 12px; } }
 .pr-dim, .pr .pr-sheet, .pr-tap { animation-duration: 9s; animation-iteration-count: infinite; animation-timing-function: linear; animation-fill-mode: both; animation-play-state: paused; }
 .pr.is-playing .pr-dim, .pr.is-playing .pr-sheet, .pr.is-playing .pr-tap { animation-play-state: running; }
@@ -478,7 +481,7 @@ figure { margin-block: 48px; }
 @media (prefers-reduced-motion: reduce) { .pr-dim, .pr .pr-sheet, .pr-tap { animation: none; } .pr-pause { display: none; } }
 /* Фильтры по скидкам: тот же кадр 600 × 750 (--u), 14 с. Прокрутка к механикам → «Горящая цена» → «Оплата баллами»
    (текст кнопки 1 → 2 → 3 фильтра) → «Применить», выдача въезжает справа (Move in) → «Назад», выдача уезжает, всё как в начале. */
-.fl-scr { position: absolute; left: calc(99 * var(--u)); top: calc(137 * var(--u)); width: calc(402 * var(--u)); bottom: 0; overflow: hidden; border-radius: calc(51 * var(--u)) calc(51 * var(--u)) 0 0; background: #fff; isolation: isolate; }
+.fl-scr { position: absolute; left: calc(99 * var(--u)); top: calc(97 * var(--u)); width: calc(402 * var(--u)); bottom: 0; overflow: hidden; border-radius: calc(51 * var(--u)) calc(51 * var(--u)) 0 0; background: #fff; isolation: isolate; }
 .fl-scr > * { position: absolute; left: 0; top: 0; width: 100%; }
 .fl-a { height: 100%; }
 .fl-a > * { position: absolute; }
@@ -491,14 +494,14 @@ figure { margin-block: 48px; }
 .fl .fl-btn { left: calc(16 * var(--u)); top: calc(541 * var(--u)); width: calc(370 * var(--u)); height: auto; z-index: 3; }
 .fl .fl-btn.is-2, .fl .fl-btn.is-3 { opacity: 0; }
 .fl .fl-res { height: auto; z-index: 4; transform: translateX(100%); box-shadow: calc(-6 * var(--u)) 0 calc(24 * var(--u)) rgb(0 0 0 / .14); }
-.fl-isl { position: absolute; z-index: 5; left: calc(251 * var(--u)); top: calc(158 * var(--u)); width: calc(99 * var(--u)); height: calc(29 * var(--u)); border-radius: 99px; background: #08080a; }
-.fl-cam { position: absolute; z-index: 5; left: calc(333 * var(--u)); top: calc(169 * var(--u)); width: calc(8 * var(--u)); height: calc(8 * var(--u)); border-radius: 50%; background: #1a1a24; }
+.fl-isl { position: absolute; z-index: 5; left: calc(251 * var(--u)); top: calc(118 * var(--u)); width: calc(99 * var(--u)); height: calc(29 * var(--u)); border-radius: 99px; background: #08080a; }
+.fl-cam { position: absolute; z-index: 5; left: calc(333 * var(--u)); top: calc(129 * var(--u)); width: calc(8 * var(--u)); height: calc(8 * var(--u)); border-radius: 50%; background: #1a1a24; }
 .fl .fl-coin { left: calc(436.68 * var(--u)); top: calc(537.43 * var(--u)); width: calc(163.32 * var(--u)); height: auto; z-index: 6; }
 .fl .pr-tap { z-index: 7; }
-.fl-t1 { left: calc(465 * var(--u)); top: calc(310 * var(--u)); }
-.fl-t2 { left: calc(465 * var(--u)); top: calc(380 * var(--u)); }
-.fl-t3 { left: calc(300 * var(--u)); top: calc(706 * var(--u)); }
-.fl-t4 { left: calc(137 * var(--u)); top: calc(211 * var(--u)); }
+.fl-t1 { left: calc(465 * var(--u)); top: calc(270 * var(--u)); }
+.fl-t2 { left: calc(465 * var(--u)); top: calc(340 * var(--u)); }
+.fl-t3 { left: calc(300 * var(--u)); top: calc(666 * var(--u)); }
+.fl-t4 { left: calc(137 * var(--u)); top: calc(171 * var(--u)); }
 .fl .fl-a, .fl .fl-list, .fl .fl-tg, .fl .fl-btn, .fl .fl-res, .fl .pr-tap { animation-duration: 14s; animation-iteration-count: infinite; animation-timing-function: linear; animation-fill-mode: both; animation-play-state: paused; }
 .fl.is-playing .fl-a, .fl.is-playing .fl-list, .fl.is-playing .fl-tg, .fl.is-playing .fl-btn, .fl.is-playing .fl-res, .fl.is-playing .pr-tap { animation-play-state: running; }
 .fl.is-paused .fl-a, .fl.is-paused .fl-list, .fl.is-paused .fl-tg, .fl.is-paused .fl-btn, .fl.is-paused .fl-res, .fl.is-paused .pr-tap { animation-play-state: paused !important; }
@@ -826,6 +829,7 @@ figure { margin-block: 48px; }
 
   <figure class="rail-fig">
     <div class="rail" data-rail tabindex="0" role="group" aria-label="Две анимации объяснения цены: горящая цена и скидка НаПоправку с оплатой баллами, лента листается вбок">
+      <figure class="pr-item">
       <div class="pr">
         <img class="pr-base" src="img/pr-base.webp" srcset="img/pr-base-1x.webp 600w, img/pr-base.webp 1200w" sizes="min(560px, 82vw)" width="1200" height="1500" alt="Приложение НаПоправку, список клиник. Нажатие на цену 2 475 ₽ открывает нижнюю шторку «Скидки на приём»: скидка по горящей цене −15% действует только на этот приём, и для записи доступно списание 500 рублей по программе лояльности. Нажатие «Понятно» закрывает шторку." loading="lazy" decoding="async">
         <i class="pr-dim"></i>
@@ -833,6 +837,8 @@ figure { margin-block: 48px; }
         <i class="pr-tap pr-t1"></i><i class="pr-tap pr-t2"></i>
         <button class="pr-pause" type="button" aria-pressed="false" aria-label="Остановить анимацию"><svg class="i-pause" viewBox="0 -960 960 960" aria-hidden="true" fill="currentColor"><path d="M560-200v-560h160v560H560Zm-320 0v-560h160v560H240Z"/></svg><svg class="i-play" viewBox="0 -960 960 960" aria-hidden="true" fill="currentColor"><path d="M320-200v-560l440 280-440 280Z"/></svg></button>
       </div>
+      <figcaption class="pr-cap">Горящая цена с&nbsp;оплатой баллами</figcaption></figure>
+      <figure class="pr-item">
       <div class="pr is-nap">
         <img class="pr-base" src="img/pr2-base.webp" srcset="img/pr2-base-1x.webp 600w, img/pr2-base.webp 1200w" sizes="min(560px, 82vw)" width="1200" height="1500" alt="Приложение НаПоправку, список клиник. Нажатие на цену 2 650 ₽ открывает нижнюю шторку «Скидки на приём»: скидка НаПоправку −10% действует только на первый визит, и для записи доступно списание 500 рублей по программе лояльности. Нажатие «Понятно» закрывает шторку." loading="lazy" decoding="async">
         <i class="pr-dim"></i>
@@ -840,6 +846,7 @@ figure { margin-block: 48px; }
         <i class="pr-tap pr-t1"></i><i class="pr-tap pr-t2"></i>
         <button class="pr-pause" type="button" aria-pressed="false" aria-label="Остановить анимацию"><svg class="i-pause" viewBox="0 -960 960 960" aria-hidden="true" fill="currentColor"><path d="M560-200v-560h160v560H560Zm-320 0v-560h160v560H240Z"/></svg><svg class="i-play" viewBox="0 -960 960 960" aria-hidden="true" fill="currentColor"><path d="M320-200v-560l440 280-440 280Z"/></svg></button>
       </div>
+      <figcaption class="pr-cap">Скидка НаПоправку с&nbsp;оплатой баллами</figcaption></figure>
     </div>
   </figure>
 
@@ -859,13 +866,14 @@ figure { margin-block: 48px; }
           <img class="fl-btn is-2" src="img/fl-btn2.webp" srcset="img/fl-btn2-1x.webp 370w, img/fl-btn2.webp 740w" sizes="calc(min(560px, 100vw - 32px) * 0.62)" width="740" height="112" alt="" loading="lazy" decoding="async">
           <img class="fl-btn is-3" src="img/fl-btn3.webp" srcset="img/fl-btn3-1x.webp 370w, img/fl-btn3.webp 740w" sizes="calc(min(560px, 100vw - 32px) * 0.62)" width="740" height="112" alt="" loading="lazy" decoding="async">
         </div>
-        <img class="fl-res" src="img/fl-res.webp" srcset="img/fl-res-1x.webp 402w, img/fl-res.webp 804w" sizes="calc(min(560px, 100vw - 32px) * 0.67)" width="804" height="1226" alt="" loading="lazy" decoding="async">
+        <img class="fl-res" src="img/fl-res.webp" srcset="img/fl-res-1x.webp 402w, img/fl-res.webp 804w" sizes="calc(min(560px, 100vw - 32px) * 0.67)" width="804" height="1306" alt="" loading="lazy" decoding="async">
       </div>
       <i class="fl-isl"></i><i class="fl-cam"></i>
       <img class="fl-coin" src="img/fl-coin.webp" srcset="img/fl-coin-1x.webp 163w, img/fl-coin.webp 326w" sizes="calc(min(560px, 100vw - 32px) * 0.28)" width="327" height="368" alt="" loading="lazy" decoding="async">
       <i class="pr-tap fl-t1"></i><i class="pr-tap fl-t2"></i><i class="pr-tap fl-t3"></i><i class="pr-tap fl-t4"></i>
       <button class="pr-pause" type="button" aria-pressed="false" aria-label="Остановить анимацию"><svg class="i-pause" viewBox="0 -960 960 960" aria-hidden="true" fill="currentColor"><path d="M560-200v-560h160v560H560Zm-320 0v-560h160v560H240Z"/></svg><svg class="i-play" viewBox="0 -960 960 960" aria-hidden="true" fill="currentColor"><path d="M320-200v-560l440 280-440 280Z"/></svg></button>
     </div>
+    <figcaption class="pr-cap">Фильтры по&nbsp;типу скидки</figcaption>
   </figure>
 
   <section class="col cont">
