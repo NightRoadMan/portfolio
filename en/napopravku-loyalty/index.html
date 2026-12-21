@@ -928,6 +928,15 @@ document.querySelectorAll(".hc, .hs, .pc, .pr").forEach((el) => {
   if (!("IntersectionObserver" in window)) { el.classList.add("is-playing"); return; }
   new IntersectionObserver((es) => el.classList.toggle("is-playing", es[0].isIntersecting), { threshold: 0.2 }).observe(el);
 });
+// Слои анимаций, спрятанные за краем кадра (шторка, выдача, второй и третий текст кнопки), Safari с loading="lazy" не грузит:
+// они уезжают за overflow, и ленивая загрузка их не видит. Когда фигура подходит к экрану, грузим все её картинки сразу.
+document.querySelectorAll(".pr").forEach((el) => {
+  const fig = el.closest("figure") || el;
+  const load = () => el.querySelectorAll('img[loading="lazy"]').forEach((i) => { i.loading = "eager"; });
+  if (!("IntersectionObserver" in window)) { load(); return; }
+  const io = new IntersectionObserver((es) => { if (es[0].isIntersecting) { load(); io.disconnect(); } }, { rootMargin: "800px 0px" });
+  io.observe(fig);
+});
 // Пауза анимации «Объяснение цены»
 document.querySelectorAll(".pr-pause").forEach((b) => {
   const pr = b.closest(".pr");
