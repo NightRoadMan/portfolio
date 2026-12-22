@@ -778,8 +778,9 @@ a { color: inherit; text-decoration: none; }
   .brain-pop-stage { position: relative; width: 100vw; height: min(100vw, 100vh - 200px); }
   .brain-pop > :not(.brain-pop-stage) { opacity: 0; transition: opacity 120ms linear; }  /* on close the button and timeline go at once */
   .brain-pop.is-open > :not(.brain-pop-stage) { opacity: 1; transition: opacity 260ms var(--ease) 160ms; }
-  .brain-pop #brain-mini { --brain-fit: 1.55; --brain-dot: 1.6; --brain-dpr: 2.5; --brain-zoom: 3; pointer-events: auto; }  /* pinch up to 3×, double tap zooms in / back */  /* bigger dots: the popup brain is large */
+  .brain-pop #brain-mini { --brain-fit: 1.55; --brain-dot: 1.6; --brain-dpr: 2.5; --brain-zoom: 3; pointer-events: auto; }  /* pinch up to 3×, double tap zooms in / back */  /* dot: the size before the popup's extra dots come (setDense), then they shrink */
   .brain-pop #brain-mini .bh-stage { pointer-events: auto; touch-action: none; }  /* in the popup the finger turns the brain */
+  .brain-col.is-away #brain .bh-stage { opacity: 0; transition: opacity 240ms var(--ease); }  /* the brain is in the popup: its page copy must not show through the blur; back at once when the popup has landed */
   .brain-pop-close {
     position: absolute; top: calc(var(--safe-t) + 16px); right: 16px; width: 44px; height: 44px; padding: 0;
     display: grid; place-items: center; border-radius: 50%; cursor: pointer; color: var(--fg);
@@ -885,7 +886,7 @@ a { color: inherit; text-decoration: none; }
   .brain-pop-stage { position: relative; width: min(88vh, calc(100vw - 280px)); height: min(88vh, calc(100vw - 280px)); }
   .brain-pop > :not(.brain-pop-stage) { opacity: 0; transition: opacity 120ms linear; }
   .brain-pop.is-open > :not(.brain-pop-stage) { opacity: 1; transition: opacity 260ms var(--ease) 160ms; }
-  .brain-pop #brain-mini { --brain-fit: 1.25; --brain-glow: 1; --brain-zoom: 3; --brain-drag: 1; pointer-events: auto; }  /* double click zooms in / back */
+  .brain-pop #brain-mini { --brain-fit: 1.25; --brain-glow: 1; --brain-dpr: 2; --brain-zoom: 3; --brain-drag: 1; pointer-events: auto; }  /* double click zooms in / back */
   .brain-pop #brain-mini .bh-stage { pointer-events: auto; touch-action: none; }
   .brain-col.is-away #brain .bh-stage { visibility: hidden; }  /* the brain is in the popup, not in two places */
   #brain.is-openable .bh-stage { cursor: pointer; }  /* over the brain itself: a click opens it */
@@ -1454,7 +1455,7 @@ a { color: inherit; text-decoration: none; }
 </script>
 <script type="module">
   // BrainTM: scrolling the projects moves the axial slice from the top of the brain down.
-  import { mountBrainHero } from "../brain/brain-hero.js?v=35";
+  import { mountBrainHero } from "../brain/brain-hero.js?v=36";
   const root = document.getElementById("brain");
   const counter = document.getElementById("slice-counter");
   const tlN = document.getElementById("tl-n");
@@ -1549,7 +1550,7 @@ a { color: inherit; text-decoration: none; }
   let colVisible = true, colAbove = false, isOpen = false, closeTimer = 0, popAnim = null;
   const ensureMini = () => {
     if (miniHero) return;
-    miniHero = mountBrainHero(mini, { dataUrl: "../brain/data/", points: dots, intro: phone.matches });  // desktop: it only ever shows up in the popup, already assembled
+    miniHero = mountBrainHero(mini, { dataUrl: "../brain/data/", points: dots, more: 360000, intro: phone.matches });  // desktop: it only ever shows up in the popup, already assembled
     brainEn(mini);
     miniHero.setPaused(true);  // loads now, starts drawing (and assembling) when it first appears
     apply();
@@ -1643,10 +1644,11 @@ a { color: inherit; text-decoration: none; }
     if (!bubbleWanted()) miniHero.setView(hero.getView());  // opened from the intro card: same angle as there
     isOpen = popFull = true; popF = 0; popStage.appendChild(mini); apply(); buildPopTl();
     popTl.setAttribute("aria-orientation", phone.matches ? "horizontal" : "vertical"); popHandle.style.transform = ""; placePopTl();
-    if (!phone.matches) col.classList.add("is-away");
+    col.classList.add("is-away");
     pop.classList.add("is-open"); pop.setAttribute("aria-hidden", "false");
     document.documentElement.classList.add("is-pop");
     sync(); closeBtn.focus({ preventScroll: true });
+    miniHero.setDense(true);  // the popup brain is large: more dots (three times as many on phones), each smaller
     if (src && !reduce.matches) popAnim = flip(src, true);
   }
   function closePop() {
@@ -1654,13 +1656,14 @@ a { color: inherit; text-decoration: none; }
     isOpen = false;
     if (popAnim) { popAnim.cancel(); popAnim = null; }
     popFull = false; apply();  // the slice eases back to the page's own on the way, not at the end
+    miniHero.setDense(false);  // back to the page's dots on the way home
     miniHero.resetZoom(true);  // zoom eases back to 1× while the brain flies home, not with a jump at the end
     pop.classList.remove("is-open"); pop.setAttribute("aria-hidden", "true");
     document.documentElement.classList.remove("is-pop");
     if (!bubbleWanted()) hero.setView(miniHero.getView());  // back to the intro card: it shows the angle the popup was left at
     const done = () => {
       clearTimeout(closeTimer); if (isOpen || mini.parentNode === bubble) return;
-      popFull = false; miniHero.resetZoom(); miniHero.setDot(1); apply(); bubble.appendChild(mini);
+      popFull = false; miniHero.resetZoom(); miniHero.setDense(false, true); miniHero.setDot(1); apply(); bubble.appendChild(mini);
       col.classList.remove("is-away");
       if (popAnim) { popAnim.cancel(); popAnim = null; }
       sync();

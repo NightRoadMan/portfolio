@@ -27,6 +27,14 @@ export function prepare(vol, budget, edgeTable, triTable) {
   return { pts: packPoints(pts, open, size), shell: shellArrays(env, dims, size, edgeTable, triTable) };
 }
 
+/* more dots for the same brain, for when it is shown large (setDense): drawn on top of the first ones, so together they are
+   simply a finer cloud. Another seed, or they would land on the same places. */
+export function prepareMore({ data, dims, mm }, budget) {
+  const longest = Math.max(...dims), size = { x: dims[0] / longest, y: dims[1] / longest, z: dims[2] / longest };
+  const pts = buildPoints(data, dims, size, budget, mm, envelope(data, dims, mm), 7331);
+  return packPoints(pts, openness(data, dims, pts, mm), size);
+}
+
 /* how open each dot lies, 1 on the crown of a fold .. 0 at the bottom of a sulcus: from the dot, look outwards along its
    normal and at four leaning directions, and count the tissue met 4, 7 and 11 mm away. This is what makes the folds readable:
    without it the crowns and the sulci are equally bright and only the brain's outline shows. */
@@ -101,7 +109,7 @@ export const smooth01 = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a)
    of the sulci, the ventricles), strongest in the outer ~14 mm, so the folds of the cortex carry the picture.
    Per dot: aVal = edge strength, aNormal = outward normal (towards darker), aTissue = 1 cortex .. 0 deep.
    Gradients come from a 3-tap blurred copy. */
-export function buildPoints(d, [X, Y, Z], size, budget, mm, env) {
+export function buildPoints(d, [X, Y, Z], size, budget, mm, env, seed = 1337) {
   const XY = X * Y, N = XY * Z, gs = 1.55 / mm;   // gradient per ~1.5 mm, so the thresholds hold for any voxel size
   let A = new Float32Array(N), B = new Float32Array(N);
   for (let i = 0; i < N; i++) A[i] = d[i] / 255;
@@ -124,7 +132,7 @@ export function buildPoints(d, [X, Y, Z], size, budget, mm, env) {
       if (w > 0) { W[i] = w; wsum += w; }
     }
   }
-  let seed = 1337; const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+  const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
   const k = budget / wsum, cap = Math.ceil(budget * 1.05);
   const pos = new Float32Array(cap * 3), val = new Float32Array(cap), tis = new Float32Array(cap), nrm = new Int8Array(cap * 3);
   let n = 0;

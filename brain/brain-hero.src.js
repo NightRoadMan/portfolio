@@ -11,8 +11,9 @@
  * Options
  *   dataUrl       folder with brain_atlas.webp|png, brain_meta.json, poster.png   (default 'data/')
  *   points        number of dots                                                  (default 400000)
+ *   more          extra dots for a brain shown large, on after setDense(true)       (default 0)
  *   intro         false skips the opening animation (dots flying in)  (default true)
- *   features      turn single touches off, e.g. { breathe: false }: beat (heartbeat), sharp / grey
+ *   features      turn single touches off, e.g. { breathe: false }: sharp / grey
  *                 (slice frame), perf (DPR 1.25, 30 fps when calm and less when left alone, fewer dots while dragging, pause off
  *                 screen), adapt (fewer dots on a device that can't keep up), grab (zoom while
  *                 held), breathe (idle camera drift), dock / ghost / step (the built-in scale), spin
@@ -93,7 +94,7 @@ const ptVert = waveGlsl + /* glsl */`
   uniform sampler3D uWaveVol; uniform vec3 uBox, uSpan;
   attribute vec4 aAtt;   // the dot's normal (octahedral), openness, tissue: see packPoints
   uniform float uSize, uClipZ, uPixelRatio, uTime, uSpin, uSpinEnergy, uSliceEnergy, uSliceVel, uSizeZ;
-  uniform float uAssemble, uFocusDepth, uPointerStrength, uAspect, uLit, uOpacity, uBeat, uKeep;
+  uniform float uAssemble, uFocusDepth, uPointerStrength, uAspect, uLit, uOpacity, uGrow, uGlow;
   uniform vec2 uPointer;
   uniform vec3 uColor, uColorDeep, uKey, uFill;
   uniform float uRelief, uGain, uEdge;
@@ -150,11 +151,10 @@ const ptVert = waveGlsl + /* glsl */`
 
     float flicker = 0.75 + 0.25 * sin(uTime * (6.0 + 8.0 * h) + h * 6.283);
     float excite = 1.0 + uSpinEnergy * (0.12 + 0.25 * flicker) + kick * 0.9 + band * 0.35 + rip * 0.4 + wv * 3.2 - wake * 0.35;
-    excite *= 1.0 + 0.22 * uBeat * uLit * (0.6 + 0.4 * aTissue);   // heartbeat, the cortex a touch more
     vColor = mix(uColorDeep, uColor, aTissue) * lit * fog * excite;
-    // uKeep < 1: only that share of the dots is drawn (see drawShare); they grow and brighten a little, so the brain looks as full
-    vAlpha = (0.45 + 0.55 * aOpen) * uOpacity * (1.0 - 0.92 * uAssemble) * pow(uKeep, -0.3);
-    gl_PointSize = max(1.0, uSize * uPixelRatio * pow(uKeep, -0.35) * (0.8 + 0.4 * aOpen) * (1.0 + 0.15 * uSpinEnergy + 0.5 * kick + 0.25 * rip + 0.55 * wv) * (1.0 + 0.06 * uBeat * uLit) * (1.0 - 0.25 * far) / -mv.z);
+    // uGrow, uGlow: fewer dots are drawn larger and brighter, more dots smaller, so the brain looks as full (see drawShare)
+    vAlpha = (0.45 + 0.55 * aOpen) * uOpacity * (1.0 - 0.92 * uAssemble) * uGlow;
+    gl_PointSize = max(1.0, uSize * uPixelRatio * uGrow * (0.8 + 0.4 * aOpen) * (1.0 + 0.15 * uSpinEnergy + 0.5 * kick + 0.25 * rip + 0.55 * wv) * (1.0 - 0.25 * far) / -mv.z);
     if (clipped > 0.5) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
   }`;
 const ptFrag = /* glsl */`
@@ -230,7 +230,7 @@ const capFrag = /* glsl */`
 const spVert = waveGlsl + /* glsl */`
   uniform sampler2D uWaveTex; uniform vec2 uTexel;
   uniform sampler2D uSlice, uSlice2;   // position = the dot's u, v on the frame and its random number
-  uniform float uMix, uTime, uSize, uPixelRatio, uOpacity, uAspect, uPtr, uKeep; uniform vec2 uPlane, uPointer;
+  uniform float uMix, uTime, uSize, uPixelRatio, uOpacity, uAspect, uPtr, uGrow, uGlow; uniform vec2 uPlane, uPointer;
   uniform vec3 uColor, uColorDeep;
   varying vec3 vColor; varying float vAlpha;
   void main() {
@@ -264,8 +264,8 @@ const spVert = waveGlsl + /* glsl */`
     float tw = 0.75 + 0.25 * sin(uTime * (2.0 + 5.0 * aH) + aH * 6.283);
     float lift = 1.0 + 1.1 * rip + 1.2 * ring;
     vColor = mix(uColorDeep, uColor, b) * (0.8 + 0.6 * b) * tw * lift;
-    vAlpha = m * (0.03 + 0.97 * pow(b, 2.6) + 0.5 * rim * (1.0 + 1.6 * ring) + (0.35 * rip + 0.5 * ring) * b) * (1.0 - 0.7 * wake) * uOpacity * pow(uKeep, -0.3);
-    gl_PointSize = max(1.0, uSize * uPixelRatio * pow(uKeep, -0.35) * (0.55 + 0.7 * b) * (1.0 + 0.6 * rip + 0.5 * ring) / -mv.z);
+    vAlpha = m * (0.03 + 0.97 * pow(b, 2.6) + 0.5 * rim * (1.0 + 1.6 * ring) + (0.35 * rip + 0.5 * ring) * b) * (1.0 - 0.7 * wake) * uOpacity * uGlow;
+    gl_PointSize = max(1.0, uSize * uPixelRatio * uGrow * (0.55 + 0.7 * b) * (1.0 + 0.6 * rip + 0.5 * ring) / -mv.z);
     if (m < 0.05) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
   }`;
 const spFrag = /* glsl */`
@@ -305,7 +305,7 @@ const toneFrag = /* glsl */`
    runs in a Web Worker, so the page keeps scrolling and answering taps meanwhile. The main thread only fetches the two
    files (the page preloads them) and gets typed arrays back. Without Worker/OffscreenCanvas, or if the worker fails,
    the same code (brain-core.js) runs here, as it always did. */
-const WORKER_URL = new URL('./brain-worker.js?v=4', import.meta.url);   // bump ?v= when brain-worker.js is rebuilt
+const WORKER_URL = new URL('./brain-worker.js?v=5', import.meta.url);   // bump ?v= when brain-worker.js is rebuilt
 const cache = new Map();   // dataUrl|budget -> Promise<{ vol, pts, shell }>: a second mount (the phone bubble) reuses it
 
 function inWorker(meta, blob, budget) {
@@ -315,11 +315,14 @@ function inWorker(meta, blob, budget) {
     // the worker then stays, asleep, to work out tap waves: built.wave(tap) -> { vol, flat, max } or null
     let gotMasks; const masks = new Promise(r => { gotMasks = r; });
     const waves = []; const wave = tap => new Promise(r => { waves.push(r); w.postMessage({ tap }); });
+    // more(budget): extra dots, worked out on request (null if that failed)
+    let gotMore; const more = budget => new Promise(r => { gotMore = r; w.postMessage({ more: budget }); });
     w.onmessage = e => {
+      if ('more' in e.data) { gotMore?.(e.data.more); return; }
       if ('wave' in e.data) { waves.shift()?.(e.data.wave); return; }
       if (e.data.masks || e.data.masksError) { if (!e.data.masks) w.terminate(); gotMasks(e.data.masks || null); return; }
       if (e.data.error) { w.terminate(); gotMasks(null); reject(new Error(e.data.error)); return; }
-      resolve({ ...e.data, masks, wave });
+      resolve({ ...e.data, masks, wave, more });
     };
     w.onerror = e => { e.preventDefault?.(); w.terminate(); reject(new Error(e.message || 'brain worker failed to start')); };
     w.postMessage({ meta, blob, budget, edgeTable, triTable });
@@ -375,8 +378,8 @@ export function mountBrainHero(root, opts = {}) {
   const q = s => root.querySelector(s);
   const el = { stage: q('[data-stage]'), loader: q('[data-loader]'), ticks: q('[data-ticks]'), handle: q('[data-handle]'), readout: q('[data-readout]'), reset: q('[data-reset]') };
   const prefersReduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // touches borrowed from brain.jonny.design, all on; opts.features turns single ones off ({ beat: false, ... })
-  const L = { beat: true, sharp: true, grey: false, perf: true, adapt: true, grab: true, breathe: true, dock: true, ghost: true, step: true, spin: true, dotSlice: true, tilt: true, ...(opts.features || {}) };
+  // touches borrowed from brain.jonny.design, all on; opts.features turns single ones off ({ breathe: false, ... })
+  const L = { sharp: true, grey: false, perf: true, adapt: true, grab: true, breathe: true, dock: true, ghost: true, step: true, spin: true, dotSlice: true, tilt: true, ...(opts.features || {}) };
 
   if (!document.createElement('canvas').getContext('webgl2')) {
     el.loader.remove();
@@ -384,7 +387,7 @@ export function mountBrainHero(root, opts = {}) {
     // the same API as the real hero (the page calls all of it), doing nothing: the poster just sits there
     const noop = () => {};
     return { setSlice: noop, reset: noop, getView: () => ({ yaw: 0, pitch: 0.21, targetPitch: 0.21, vel: 0, zoom: 1 }), setView: noop, resetZoom: noop,
-             setDot: noop, getLook: () => ({ k: 1, fit: 1 }), setPaused: noop, setGhost: noop, stats: () => ({ drawn: 0, level: 0, share: 1 }), destroy() { root.innerHTML = ''; root.classList.remove('bh'); } };
+             setDot: noop, setDense: noop, getLook: () => ({ k: 1, fit: 1 }), setPaused: noop, setGhost: noop, stats: () => ({ drawn: 0, level: 0, share: 1 }), destroy() { root.innerHTML = ''; root.classList.remove('bh'); } };
   }
 
   /* scene */
@@ -413,14 +416,14 @@ export function mountBrainHero(root, opts = {}) {
 
   const fx = { uTime: { value: 0 }, uSpin: { value: 0 }, uSpinEnergy: { value: 0 }, uSliceEnergy: { value: 0 }, uSliceVel: { value: 0 }, uSizeZ: { value: 1 },
                uAssemble: { value: 1 }, uFocusDepth: { value: 3.3 }, uPointerStrength: { value: 0 }, uAspect: { value: 1 }, uPointer: { value: new THREE.Vector2() },
-               uBeat: { value: 0 }, uKeep: { value: 1 }, uRelief: { value: C.relief }, uGain: { value: C.gain }, uEdge: { value: C.edge },
+               uGrow: { value: 1 }, uGlow: { value: 1 }, uRelief: { value: C.relief }, uGain: { value: C.gain }, uEdge: { value: C.edge },
                uFront: { value: 0 }, uWaveMax: { value: 1 }, uWaveOn: { value: 0 }, uWaveVol: { value: null }, uBox: { value: new THREE.Vector3(1, 1, 1) }, uSpan: { value: new THREE.Vector3(1, 1, 1) } };
-  let pulse = 0;   // the heartbeat's clock
   let ghost = [], capU, masks = null, capTex2, capData2, capZ2 = -1, spU = null, occ = null;
   const capTime = { value: 0 }, capPtr = { value: 0 };   // the slice dots' own clock (still with reduced motion), mouse stir   // two ghost frames (current + fading trail) for the slice under the mouse
   const layers = [];          // point-layer uniforms that follow the slice clip
   let wGrid = null, waveTex = null, runWave = null, waveId = 0;   // tap wave: the coarse volume it runs through, and its arrival times on the cut
-  let cloud = null, shares = [], sliceDots = null;   // the packed dots, their LODS draw calls, the dots of the cut
+  let cloud = null, sliceDots = null;   // the packed dots with their LODS draw calls, the dots of the cut
+  const dense = { on: false, mix: 0, ratio: 0, asked: false, make: null, cloud: null, slice: null };   // the extra dots of a brain shown large (setDense)
   let dims, size, cap, capTex, capData, volData, capZ = -1, dust, shellU, raf = 0, destroyed = false;
 
   const S = {
@@ -453,7 +456,7 @@ export function mountBrainHero(root, opts = {}) {
     const points = (pts, { gm, wm, size: sz, opacity, order, lit }) => {
       const xyz = new THREE.BufferAttribute(pts.xyz, 4, true), att = new THREE.BufferAttribute(pts.att, 4, true);
       const u = { ...fx, uSpan: pts.span ? { value: pts.span } : fx.uSpan, uSize: { value: sz }, uClipZ: { value: 10 }, uPixelRatio: { value: renderer.getPixelRatio() * (renderer._bhK || 1) }, uLit: { value: lit ? 1 : 0 },
-                  uColor: { value: new THREE.Color(gm) }, uColorDeep: { value: new THREE.Color(wm) }, uOpacity: { value: opacity * (renderer._bhG ?? 1) }, _o: opacity,
+                  uColor: { value: new THREE.Color(gm) }, uColorDeep: { value: new THREE.Color(wm) }, uOpacity: { value: opacity * (renderer._bhG ?? 1) }, _o: opacity, _mix: 1,
                   uKey: { value: new THREE.Vector3(...C.key).normalize() }, uFill: { value: new THREE.Vector3(...C.fillDir).normalize() } };
       const mat = new THREE.ShaderMaterial({ vertexShader: ptVert, fragmentShader: ptFrag, uniforms: u, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending });
       const all = new THREE.Group();
@@ -461,18 +464,25 @@ export function mountBrainHero(root, opts = {}) {
         const g = new THREE.BufferGeometry(); g.setAttribute('position', xyz); g.setAttribute('aAtt', att); g.setDrawRange(pts.start?.[i] ?? 0, n);
         const m = new THREE.Points(g, mat); m.frustumCulled = false; m.renderOrder = order; all.add(m);
       });
-      if (lit) layers.push(u); return all;
+      if (lit) layers.push(u); all.userData.u = u; return all;
     };
     if (!built.geom) {   // the glass shell's geometry, built once and shared by both mounts
       built.geom = new THREE.BufferGeometry();
       built.geom.setAttribute('position', new THREE.BufferAttribute(built.shell.P, 3));
       built.geom.setAttribute('normal', new THREE.BufferAttribute(built.shell.N, 3));
     }
-    const dots = points(built.pts, { gm: C.gm, wm: C.wm, size: C.dotSize, opacity: C.dotsOpacity * (hdr ? 1 : 0.6), order: 2, lit: true });
-    shares = dots.children;
-    if (hdr) { for (const m of shares) m.layers.set(1); shares[0].material.depthTest = true; }   // drawn into the float buffer, then tone-mapped onto the canvas; the cap's depth hides what is under the cut
-    frame.add(dots);
-    cloud = built.pts;
+    const addCloud = pts => {
+      const dots = points(pts, { gm: C.gm, wm: C.wm, size: C.dotSize, opacity: C.dotsOpacity * (hdr ? 1 : 0.6), order: 2, lit: true }), shares = dots.children;
+      if (hdr) { for (const m of shares) m.layers.set(1); shares[0].material.depthTest = true; }   // drawn into the float buffer, then tone-mapped onto the canvas; the cap's depth hides what is under the cut
+      frame.add(dots);
+      return { ...pts, shares, u: dots.userData.u, total: pts.xyz.length / 4 };
+    };
+    cloud = addCloud(built.pts);
+    if (opts.more && built.more) dense.make = async () => {
+      const pts = await (built.extra ??= built.more(opts.more)); if (!pts || destroyed) return;
+      dense.cloud = addCloud(pts); dense.ratio = dense.cloud.total / cloud.total; fitDots();
+    };
+    if (dense.on) askDense();
     dust = points(buildDust(140, 1.6), { gm: C.dust, wm: C.dust, size: 4, opacity: 0.22, order: 1, lit: false });
     scene.add(dust);
 
@@ -527,10 +537,10 @@ export function mountBrainHero(root, opts = {}) {
     for (let i = 0; i < n; i++) { out[i * 2] = src[i]; out[i * 2 + 1] = mk[i] ? 255 : 0; }
   }
   // slice dots on a jittered grid over the union of the masks: no dot is wasted outside the brain, no clumps or gaps
-  function buildSliceDots() {
+  function sliceGrid(want) {
     const [X, Y] = dims, U = masks.union;
     let area = 0; for (let i = 0; i < U.length; i++) area += U[i];
-    const want = Math.round((opts.points ?? 400000) * 0.15), step = Math.sqrt(area / want);
+    const step = Math.sqrt(area / want);
     const uvh = [];
     let seed = 0x9e3779b9;   // a fixed seed: the same layout on every visit (and in the tests)
     const rnd = () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -543,34 +553,58 @@ export function mountBrainHero(root, opts = {}) {
     const g = new THREE.BufferGeometry(), n = uvh.length / 3;
     for (let i = n - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); for (let k = 0; k < 3; k++) { const t = uvh[i * 3 + k]; uvh[i * 3 + k] = uvh[j * 3 + k]; uvh[j * 3 + k] = t; } }   // shuffled: any first part covers the whole cut, only sparser
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(uvh), 3));
+    return { g, n };
+  }
+  const SLICE_SHARE = 0.15;   // dots on the cut per dot of the cloud
+  function buildSliceDots() {
+    const [X, Y] = dims, first = sliceGrid(Math.round((opts.points ?? 400000) * SLICE_SHARE));
     waveTex = new THREE.DataTexture(new Uint8Array(X * Y), X, Y, THREE.RedFormat, THREE.UnsignedByteType);
     waveTex.minFilter = waveTex.magFilter = THREE.LinearFilter; waveTex.unpackAlignment = 1; waveTex.needsUpdate = true;
     spU = { uSlice: capU.uSlice, uSlice2: capU.uSlice2, uMix: capU.uMix, uTime: capTime, uSize: { value: C.dotSize * 1.15 }, uPixelRatio: { value: 1 },
-            uOpacity: { value: 1 }, uPointer: fx.uPointer, uAspect: fx.uAspect, uPtr: capPtr, uFront: fx.uFront, uWaveMax: fx.uWaveMax, uWaveOn: fx.uWaveOn, uWaveTex: { value: waveTex }, uTexel: capU.uTexel, uKeep: fx.uKeep,
+            uOpacity: { value: 1 }, uPointer: fx.uPointer, uAspect: fx.uAspect, uPtr: capPtr, uFront: fx.uFront, uWaveMax: fx.uWaveMax, uWaveOn: fx.uWaveOn, uWaveTex: { value: waveTex }, uTexel: capU.uTexel, uGrow: fx.uGrow, uGlow: fx.uGlow,
             uPlane: { value: new THREE.Vector2(size.x, size.y) }, uColor: { value: new THREE.Color(C.gm) }, uColorDeep: { value: new THREE.Color(C.wm) } };
-    const sp = new THREE.Points(g, new THREE.ShaderMaterial({ vertexShader: spVert, fragmentShader: spFrag, uniforms: spU,
+    const sp = new THREE.Points(first.g, new THREE.ShaderMaterial({ vertexShader: spVert, fragmentShader: spFrag, uniforms: spU,
       transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending }));   // no depth test: nothing sits above the cut, and a pushed dot must not sink behind the tilted cap
     sp.frustumCulled = false; sp.position.z = 0.002;
     if (hdr) sp.layers.set(1); else sp.renderOrder = 4.5;
-    cap.add(sp); sliceDots = { g, n }; fitSliceDots();
-    root.dataset.sliceDots = n;   // how many: the tests tell these buffers from the cloud's
+    cap.add(sp); sliceDots = { ...first, sp }; fitDots();
+    root.dataset.sliceDots = first.n;   // how many: the tests tell these buffers from the cloud's
   }
   // which dots to draw: none above the cut (they used to cost as much as the visible ones), and only so many of the shares
-  let drawn = 0;
-  function drawShare(clipZ) {
-    const n = Math.max(1, Math.min(LODS - level, L.perf && (S.dragging || pinch) ? 2 : LODS));
-    const z = clipZ > 9 ? 2 : clipZ / size.z + 0.5, thick = 1.01 / dims[2];
-    drawn = 0;
-    shares.forEach((m, i) => {
+  let drawn = 0, share = 1;
+  function drawCloud(c, n, z, thick) {
+    c.shares.forEach((m, i) => {
       m.visible = i < n; if (!m.visible) return;
-      const k = z >= 1 ? cloud.count[i] : dotsBelow(cloud.xyz, cloud.start[i], cloud.count[i], z, thick);
-      m.geometry.setDrawRange(cloud.start[i], k); drawn += k;
+      const k = z >= 1 ? c.count[i] : dotsBelow(c.xyz, c.start[i], c.count[i], z, thick);
+      m.geometry.setDrawRange(c.start[i], k); drawn += k;
     });
-    fx.uKeep.value = n / LODS;
-    sliceDots?.g.setDrawRange(0, Math.round(sliceDots.n * n / LODS));
   }
-  // as bright as the cloud: the same opacity in the float buffer; without it (straight additive) dimmer, like the cloud
-  function fitSliceDots() {
+  function drawShare(clipZ) {
+    const more = dense.cloud && dense.mix > 0;
+    // while the brain is turned half the dots do, unless it is shown large: there the change would be seen
+    const n = Math.max(1, Math.min(LODS - level, L.perf && !more && (S.dragging || pinch) ? 2 : LODS)), extra = more ? Math.max(0, LODS - 2 * level) : 0;
+    const z = clipZ > 9 ? 2 : clipZ / size.z + 0.5, thick = 1.01 / dims[2];
+    drawn = 0; share = n / LODS;
+    drawCloud(cloud, n, z, thick);
+    if (dense.cloud) drawCloud(dense.cloud, extra, z, thick);
+    // d = how dense the brain is, 1 = all of its first dots. More dots are smaller by a bit more than the area they cover asks
+    // (that would be -0.5), so the folds come out sharper; and zoomed in they grow slower than the brain
+    const d = share + dense.ratio * (extra / LODS) * dense.mix;
+    fx.uGrow.value = d < 1 ? d ** -0.35 : d ** -0.6 * S.zoom ** (-0.4 * dense.mix); fx.uGlow.value = d < 1 ? d ** -0.3 : 1;
+    if (!sliceDots) return;
+    if (more && !dense.slice) dense.slice = sliceGrid(Math.round(sliceDots.n * (1 + dense.ratio)));
+    const s = more ? dense.slice : sliceDots;
+    sliceDots.sp.geometry = s.g; s.g.setDrawRange(0, Math.round(more ? s.n * d / (1 + dense.ratio) : s.n * d));
+  }
+  // the extra dots are worked out the first time they are needed, in the worker; until they come the brain looks as usual
+  function askDense() {
+    if (dense.asked || !dense.make) return;
+    dense.asked = true; dense.make().catch(err => console.warn('brain-hero: no extra dots:', err));
+  }
+  // sizes and opacity of all dots for the current canvas; the slice dots are as bright as the cloud: the same opacity in the
+  // float buffer; without it (straight additive) dimmer, like the cloud
+  function fitDots() {
+    for (const u of layers) { u.uPixelRatio.value = renderer.getPixelRatio() * (renderer._bhK || 1) * dotMul; u.uOpacity.value = u._o * u._mix * (renderer._bhG ?? 1); }
     if (!spU) return;
     spU.uPixelRatio.value = renderer.getPixelRatio() * (renderer._bhK || 1) * dotMul;
     spU.uOpacity.value = C.sliceOpacity * (hdr ? 1 : 0.6) * (renderer._bhG ?? 1);
@@ -598,8 +632,7 @@ export function mountBrainHero(root, opts = {}) {
     const glow = parseFloat(cs.getPropertyValue('--brain-glow')); renderer._bhG = glow >= 0 ? glow : 1;
     const spin = parseFloat(cs.getPropertyValue('--brain-spin'));
     S.auto = prefersReduced ? 0 : 0.14 * (spin >= 0 ? spin : 1);  // idle spin speed, --brain-spin multiplies it (0 = no idle spin)
-    for (const u of layers) { u.uPixelRatio.value = renderer.getPixelRatio() * renderer._bhK * dotMul; if (u._o != null) u.uOpacity.value = u._o * renderer._bhG; }
-    fitSliceDots();
+    fitDots();
     if (hdr) { renderer.getDrawingBufferSize(_buf); dotsRT.setSize(_buf.x, _buf.y); }
     if (dims && !paused) draw();  // redraw now: setSize cleared the canvas, a blank frame would flash
   }
@@ -815,7 +848,6 @@ export function mountBrainHero(root, opts = {}) {
   io.observe(root);
   const onVis = () => wake(); document.addEventListener('visibilitychange', onVis);
   let lastDraw = 0;
-  const beatAt = t => { const c = t * 0.72 - Math.floor(t * 0.72); return Math.exp(-(((c - 0.12) / 0.055) ** 2)) + 0.42 * Math.exp(-(((c - 0.28) / 0.075) ** 2)); };
   /* a device that can't keep up gets fewer dots: 4 shares -> 3 -> 2. The sign is slow frames while something moves (over 24 ms,
      the median of 20 in a row). But a screen may simply run at 30 Hz (iPhone's low power mode), and fewer dots would not help
      there: so first three frames go by without drawing, and only if they come fast the dots are to blame. */
@@ -842,7 +874,7 @@ export function mountBrainHero(root, opts = {}) {
     if (destroyed) return;
     ticked = true;
     if (stopped()) { raf = 0; return; }
-    const busy = S.dragging || S.navDrag || pinch || S.stepTarget != null || Math.abs(S.navVel) > 0.01 || Math.abs(S.sliceTarget - S.slice) > 0.002 || now - S.lastInput < 800 || S.intro < 3 || fx.uWaveOn.value > 0;
+    const busy = S.dragging || S.navDrag || pinch || S.stepTarget != null || Math.abs(S.navVel) > 0.01 || Math.abs(S.sliceTarget - S.slice) > 0.002 || now - S.lastInput < 800 || S.intro < 3 || fx.uWaveOn.value > 0 || (dense.cloud && dense.mix !== +dense.on);
     if (watch(now, busy)) { raf = requestAnimationFrame(tick); return; }
     if (L.perf && !busy && now - lastDraw < pace(now - S.lastInput)) { raf = requestAnimationFrame(tick); return; }
     lastDraw = now;
@@ -893,7 +925,6 @@ export function mountBrainHero(root, opts = {}) {
     S.grab += ((L.grab && S.dragging ? 1.04 : 1) - S.grab) * (1 - Math.exp(-dt / 0.14));
     if (Math.abs(S.zoomTarget - S.zoom) > 1e-4) S.zoom += (S.zoomTarget - S.zoom) * Math.min(1, dt * 12);
     camera.position.z = baseZ / (S.zoom * S.grab);
-    fx.uBeat.value = L.beat && !prefersReduced ? beatAt(pulse) * Math.min(1, S.intro / 2) : 0;
 
     const extra = (S.yaw - S.prevYaw) / dt - (S.dragging ? 0 : S.auto * (L.spin ? 1 : 0) * (1 - S.look)) - lookW;  // turning to the mouse is calm: no spin smear
     S.prevYaw = S.yaw;
@@ -901,7 +932,7 @@ export function mountBrainHero(root, opts = {}) {
     if (!Number.isFinite(S.spinEnergy + S.sliceEnergy + fx.uSpin.value)) { S.spinEnergy = S.sliceEnergy = fx.uSpin.value = 0; S.prevYaw = S.yaw; S.prevSlice = S.slice; }  // heal, never stay broken
     fx.uSpinEnergy.value = THREE.MathUtils.smoothstep(S.spinEnergy, 0, 1);
     fx.uSpin.value = ease(fx.uSpin.value, THREE.MathUtils.clamp(extra / 3, -1, 1), dt, 8, 2.5);
-    fx.uTime.value += dt; pulse += dt;
+    fx.uTime.value += dt;
     S.pointerIdle += dt;
     if (!prefersReduced) capTime.value += dt;
     if (fx.uWaveOn.value) { fx.uFront.value += dt * WAVE_SPEED; if (fx.uFront.value > fx.uWaveMax.value + 90) fx.uWaveOn.value = 0; }
@@ -936,6 +967,10 @@ export function mountBrainHero(root, opts = {}) {
     fx.uSliceEnergy.value = L.dotSlice ? 0 : THREE.MathUtils.smoothstep(S.sliceEnergy, 0, 1); fx.uSliceVel.value = sv;
     const f = (S.slice - 1) / (S.count - 1), clipZ = f >= 0.999 ? 10 : (-0.47 + f * 0.97) * size.z;
     for (const u of layers) u.uClipZ.value = clipZ;
+    if (dense.cloud) {   // the extra dots fade in and out while all of them shrink or grow, so the brain gets finer, not brighter
+      dense.mix = THREE.MathUtils.clamp(dense.mix + (dense.on ? dt / 0.6 : -dt / 0.35), 0, 1);
+      dense.cloud.u._mix = dense.mix; fitDots();
+    }
     drawShare(clipZ);
     shellU.uClipZ.value = clipZ; shellU.uOpacity.value = C.shellOpacity * (renderer._bhG ?? 1) * (1 - fx.uAssemble.value);
     if (L.tilt) {   // lean the brain towards the viewer while it is cut, so the slice faces you instead of lying edge-on
@@ -960,11 +995,13 @@ export function mountBrainHero(root, opts = {}) {
     setView(v) { if (!v) return; S.yaw = S.prevYaw = v.yaw; S.pitch = v.pitch; S.targetPitch = v.targetPitch; S.vel = v.vel || 0; S.idle = 2; },
     resetZoom(smooth) { S.zoomTarget = 1; if (!smooth) { S.zoom = 1; camera.position.z = baseZ; } },
     // scale the dots live (a page transition that resizes the brain keeps them in step); 1 = normal
-    setDot(k) { dotMul = k > 0 ? k : 1; for (const u of layers) u.uPixelRatio.value = renderer.getPixelRatio() * (renderer._bhK || 1) * dotMul; fitSliceDots(); },
+    setDot(k) { dotMul = k > 0 ? k : 1; fitDots(); },
+    // the brain is shown large: more dots (opts.more on top of the first ones), each smaller. now = without the fade
+    setDense(on, now) { dense.on = !!on; if (dense.on) askDense(); if (now && dense.cloud) dense.mix = +dense.on; },
     // the numbers resize() uses, so a page transition can match two layouts exactly
     getLook() { return { k: renderer._bhK || 1, fit: parseFloat(getComputedStyle(root).getPropertyValue('--brain-fit')) || 1 }; },
     setPaused(v) { paused = !!v; wake(); },
-    stats: () => ({ drawn, level, share: fx.uKeep.value }),   // for the tests
+    stats: () => ({ drawn, level, share, dense: dense.cloud ? dense.mix : 0 }),   // for the tests
     // a page's own slice scale: show slice n (1..count) as a ghost through the brain while the mouse is over it; null hides it
     setGhost(n) { S.hover = n == null || !dims ? -1 : Math.round(THREE.MathUtils.clamp(n, 1, S.count)) - 1; },
     destroy() {
