@@ -780,6 +780,7 @@ a { color: inherit; text-decoration: none; }
   .brain-pop.is-open > :not(.brain-pop-stage) { opacity: 1; transition: opacity 260ms var(--ease) 160ms; }
   .brain-pop #brain-mini { --brain-fit: 1.55; --brain-dot: 1.6; --brain-dpr: 2.5; --brain-zoom: 3; pointer-events: auto; }  /* pinch up to 3×, double tap zooms in / back */  /* dot: the size before the popup's extra dots come (setDense), then they shrink */
   .brain-pop #brain-mini .bh-stage { pointer-events: auto; touch-action: none; }  /* in the popup the finger turns the brain */
+  .brain-col.is-away #brain .bh-stage { opacity: 0; transition: opacity 240ms var(--ease); }  /* the brain is in the popup: its page copy must not show through the blur; back at once when the popup has landed */
   .brain-pop-close {
     position: absolute; top: calc(var(--safe-t) + 16px); right: 16px; width: 44px; height: 44px; padding: 0;
     display: grid; place-items: center; border-radius: 50%; cursor: pointer; color: var(--fg);
@@ -1639,7 +1640,7 @@ a { color: inherit; text-decoration: none; }
     if (!bubbleWanted()) miniHero.setView(hero.getView());  // opened from the intro card: same angle as there
     isOpen = popFull = true; popF = 0; popStage.appendChild(mini); apply(); buildPopTl();
     popTl.setAttribute("aria-orientation", phone.matches ? "horizontal" : "vertical"); popHandle.style.transform = ""; placePopTl();
-    if (!phone.matches) col.classList.add("is-away");
+    col.classList.add("is-away");
     pop.classList.add("is-open"); pop.setAttribute("aria-hidden", "false");
     document.documentElement.classList.add("is-pop");
     sync(); closeBtn.focus({ preventScroll: true });
