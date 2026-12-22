@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>SynUI: палитра и тарелка</title>
+<meta name="claude:search" content="Прототип двух интерактивных блоков для кейса о дизайн-системе SynUI. В первом читатель выбирает бренд-цвет, и из него строятся 28 оттенков и перекрашивается кусок интерфейса. Во втором лабораторная тарелка раскрашивается по выбранному признаку. Тёмная страница портфолио со светлыми окнами продукта.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<style>
+@font-face { font-family: "Unbounded"; src: url("fonts/Unbounded-cyrillic.woff2") format("woff2"); font-weight: 300 700; font-display: swap; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Unbounded"; src: url("fonts/Unbounded-latin.woff2") format("woff2"); font-weight: 300 700; font-display: swap; unicode-range: U+0000-00FF, U+2000-206F; }
+@font-face { font-family: "Medeo Sans"; src: url("fonts/MedeoSansVariable.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+:root {
+  color-scheme: dark;
+  --bg: #050807; --surface: #0e100f; --line: rgba(255,255,255,.09); --fg: #ececec; --fg-2: #a3a3a3; --fg-3: #7a7a7a;
+  --font-sans: "Medeo Sans", ui-sans-serif, system-ui, sans-serif; --font-head: "Unbounded", var(--font-sans);
+  --t-title: clamp(1.5rem, 1.2rem + 1.1vw, 2.25rem);
+  --text: 640px; --wide: 960px; --pad: clamp(20px, 5vw, 48px);
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 1.0625rem/1.7 var(--font-sans); -webkit-font-smoothing: antialiased; }
+h2, p, figure { margin: 0; }
+button, input { font: inherit; color: inherit; }
+main { padding: 64px var(--pad) 96px; }
+.col { max-width: var(--text); margin-inline: auto; }
+section + section { margin-top: clamp(96px, 12vw, 160px); }
+h2 { font-family: var(--font-head); font-weight: 300; font-size: var(--t-title); line-height: 1.2; letter-spacing: -.02em; text-wrap: balance; }
+.col p { margin-top: 16px; color: var(--fg-2); text-wrap: pretty; }
+
+.demo { max-width: var(--wide); margin: 48px auto 0; padding: 24px; border-radius: 24px; background: var(--surface); }
+.demo figcaption { margin-top: 20px; color: var(--fg-2); font-size: .9375rem; line-height: 1.5; text-wrap: pretty; }
+.demo :is(button, input):focus-visible { outline: 2px solid #3df5af; outline-offset: 3px; }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 20px; }
+
+/* 1. палитра */
+.sw { display: flex; flex-wrap: wrap; gap: 4px; margin-left: -6px; }
+.sw button { width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; display: grid; place-items: center; }
+.sw button::before { content: ""; width: 28px; height: 28px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 1px rgba(255,255,255,.14); }
+.sw button[aria-pressed=true]::before { box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--fg); }
+.pick { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 16px 0 8px; border-radius: 999px; background: rgba(255,255,255,.06); cursor: pointer; font-size: .9375rem; font-variant-numeric: tabular-nums; }
+.pick input { width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+.pick input::-webkit-color-swatch-wrapper { padding: 0; } .pick input::-webkit-color-swatch { border: 0; border-radius: 50%; } .pick input::-moz-color-swatch { border: 0; border-radius: 50%; }
+.tones { display: grid; gap: 6px; margin-bottom: 20px; }
+.tones div { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); height: 44px; border-radius: 10px; overflow: hidden; }
+.aa { color: var(--fg-2); font-size: .9375rem; line-height: 1.4; }
+.aa b { font-weight: 500; color: #3df5af; } .aa.bad b { color: #ff7a6b; }
+
+/* окно продукта */
+.win { border-radius: 16px; overflow: hidden; background: #fff; color: var(--b5d); font-size: 14px; line-height: 1.4; border-top: 4px solid var(--b); }
+.win .top { display: flex; align-items: center; gap: 12px; padding: 14px 20px; border-bottom: 1px solid var(--n15); font-weight: 600; font-size: 16px; }
+.win .logo { flex: none; width: 24px; height: 24px; border-radius: 7px; background: var(--b); }
+.steps { display: flex; gap: 20px; padding: 0 20px; border-bottom: 1px solid var(--n15); color: var(--n70); white-space: nowrap; overflow: hidden; }
+.steps span { padding: 12px 0; } .steps .on { color: var(--b); font-weight: 600; box-shadow: inset 0 -2px var(--b); }
+.body { padding: 20px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.chips span { padding: 4px 10px; border-radius: 6px; background: var(--b15); color: var(--b60d); }
+.row { display: grid; grid-template-columns: 20px 44px minmax(0,1fr) 88px; gap: 12px; align-items: center; padding: 10px 12px; border-bottom: 1px solid var(--n10); }
+.row.h { background: var(--n5); color: var(--n70); font-size: 13px; } .row.on { background: var(--b5); }
+.row i { width: 16px; height: 16px; border-radius: 4px; border: 1.5px solid var(--n60); }
+.row.on i { border-color: var(--b); background: var(--b) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='2'%3E%3Cpath d='M3.5 8.2l3 3 6-6.4'/%3E%3C/svg%3E"); }
+.acts { display: flex; justify-content: flex-end; gap: 12px; margin-top: 20px; }
+.acts span { padding: 8px 16px; border-radius: 6px; font-weight: 600; }
+.acts .p { background: var(--b); color: #fff; } .acts .s { color: var(--n70); box-shadow: inset 0 0 0 1px var(--n15); }
+
+/* 2. тарелка */
+.seg { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 22px; background: rgba(255,255,255,.06); }
+.seg button { min-height: 40px; padding: 0 16px; border: 0; border-radius: 18px; background: none; color: var(--fg-2); font-size: .9375rem; cursor: pointer; }
+.seg button[aria-pressed=true] { background: var(--fg); color: #111; }
+.pw { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 32px; padding: 28px; border-radius: 16px; background: #fff; color: #1d2430; font-size: 14px; line-height: 1.4; }
+.plate { display: grid; grid-template-columns: 20px repeat(6, minmax(0, 1fr)); gap: 10px; align-items: center; justify-items: center; color: #5b6675; font-size: 13px; }
+.well { width: 100%; aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--w); background: color-mix(in srgb, var(--w) 20%, #fff); color: #1d2430; font-weight: 600; font-size: clamp(11px, 1.6vw, 16px); transition: background-color .25s, border-color .25s, opacity .15s; }
+.dim { opacity: .18; }
+.key { display: grid; align-content: start; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.key button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 32px; padding: 2px 8px; border: 0; border-radius: 6px; background: none; text-align: left; cursor: pointer; }
+.key button[aria-pressed=true] { background: #eef1f5; }
+.key i { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--w); background: color-mix(in srgb, var(--w) 20%, #fff); font: 600 10px/1 var(--font-sans); }
+.info { grid-column: 1 / -1; min-height: 20px; color: #5b6675; }
+@media (hover: hover) { .key button:hover { background: #eef1f5; } .seg button:not([aria-pressed=true]):hover { color: var(--fg); } }
+@media (max-width: 767.98px) {
+  .seg { display: flex; } .seg button { flex: 1 1 auto; }
+  .demo { padding: 12px; margin-inline: -8px; } .demo figcaption, .aa { padding-inline: 4px; }
+  .pw { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 16px; } .plate { gap: 6px; }
+  .key { grid-template-columns: repeat(2, minmax(0, 1fr)); } .key button { min-height: 44px; font-size: 13px; }
+  .body { padding: 12px; } .row { grid-template-columns: 20px 32px minmax(0,1fr) 64px; gap: 8px; padding: 10px 8px; }
+  .tones div { height: 32px; } .seg button { padding: 0 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .well { transition: none; } }
+</style>
+</head>
+<body>
+<main>
+<section>
+  <div class="col"><h2>Вся палитра из одного цвета</h2>
+  <p>Выбери цвет продукта. Остальные оттенки, включая серые, считаются от него сами.</p></div>
+  <figure class="demo" id="pal">
+    <div class="bar"><div class="sw" role="group" aria-label="Готовые цвета"></div>
+      <label class="pick"><input type="color" id="own-color" value="#1976d2" aria-label="Свой цвет"><span id="hex">#1976D2</span></label></div>
+    <div class="tones" role="img" aria-label="28 оттенков, построенных из выбранного цвета"><div id="tb"></div><div id="tn"></div></div>
+    <div class="win" aria-hidden="true">
+      <div class="top"><span class="logo"></span>Reaction Data Management</div>
+      <div class="steps"><span>General Info</span><span class="on">Plate Layout</span><span>Weighing</span><span>Results</span></div>
+      <div class="body"><div class="chips"><span>Toluene</span><span>t-AmOH</span><span>All catalysts</span></div>
+        <div class="row h"><i></i><span>ID</span><span>Catalyst</span><span>Position</span></div>
+        <div class="row on"><i></i><span>001</span><span>JackiePhos Pd G3</span><span>A1</span></div>
+        <div class="row on"><i></i><span>002</span><span>XPhos Pd G3</span><span>A2</span></div>
+        <div class="row"><i></i><span>003</span><span>RuPhos Pd G3</span><span>A3</span></div>
+        <div class="acts"><span class="s">Clear All</span><span class="p">Complete Layout</span></div></div>
+    </div>
+    <figcaption class="aa" id="aa" aria-live="polite"></figcaption>
+  </figure>
+</section>
+<section>
+  <div class="col"><h2>Тарелка, которую можно читать</h2>
+  <p>Тарелка одна, а признак для показа выбирает учёный. Пока значений мало, хватает цвета. Когда их много, к цвету добавляются римские цифры.</p></div>
+  <figure class="demo" id="pl">
+    <div class="bar"><div class="seg" role="group" aria-label="Что показывает тарелка"></div></div>
+    <div class="pw"><div class="plate" role="img"></div><ul class="key"></ul><p class="info" aria-live="polite"></p></div>
+    <figcaption>Наведи на ячейку или нажми на неё, чтобы увидеть состав. Выбери значение в списке, чтобы найти его на тарелке. Данные условные.</figcaption>
+  </figure>
+</section>
+</main>
+<script>
+{
+  // Формула из стилей SynUI: слой белого или чёрного поверх бренд-цвета; серые = бренд + 70% чёрного + белый
+  const $ = (s) => document.querySelector(s);
+  const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const mix = (c, to, a) => c.map((v) => v * (1 - a) + to * a);
+  const css = (c) => `rgb(${c.map(Math.round).join(' ')})`;
+  const lum = (c) => c.map((v) => v / 255).map((v) => (v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)).reduce((s, v, i) => s + v * [.2126, .7152, .0722][i], 0);
+  const D = [5, 20, 30, 60, 80], L = [80, 60, 40, 30, 25, 20, 15, 10, 5, 3], N = [80, 70, 60, 50, 40, 30, 20, 15, 10, 7, 5, 3];
+  const presets = [['Blue', '#1976d2'], ['Green', '#4caf50'], ['Purple', '#673ab7'], ['Emerald', '#13715a'], ['Orange', '#f06030'], ['Teal', '#26a69a'], ['Жёлтый', '#ffc400']];
+  const box = $('#pal'), win = $('.win'), own = $('#own-color');
+  $('.sw').innerHTML = presets.map(([n, c]) => `<button type="button" data-c="${c}" style="--c:${c}" aria-label="${n}"></button>`).join('');
+  const paint = (hex) => {
+    const b = rgb(hex), k = mix(b, 0, .7), set = (n, c) => (win.style.setProperty(n, css(c)), css(c));
+    const brand = [...D.map((d) => set(`--b${d}d`, mix(b, 0, 1 - d / 100))), set('--b', b), ...L.map((l) => set(`--b${l}`, mix(b, 255, 1 - l / 100)))];
+    const grey = N.map((l) => set(`--n${l}`, mix(k, 255, 1 - l / 100)));
+    const cells = (a) => a.map((c) => `<span style="background:${c}"></span>`).join('');
+    $('#tb').innerHTML = cells(brand); $('#tn').innerHTML = cells(grey);
+    $('#hex').textContent = hex.toUpperCase(); own.value = hex;
+    box.querySelectorAll('.sw button').forEach((x) => x.setAttribute('aria-pressed', x.dataset.c === hex));
+    const r = 1.05 / (lum(b) + .05), ok = r >= 4.5, s = (Math.floor(r * 10) / 10).toFixed(1).replace('.', ',');
+    $('#aa').className = ok ? 'aa' : 'aa bad';
+    $('#aa').innerHTML = `Белый текст на кнопке: <b>контраст ${s} : 1</b>. ` + (ok ? 'Это проходит уровень AA.' : 'Для уровня AA нужно 4,5 : 1. С такими цветами дизайнеру нужна осторожность.');
+  };
+  $('.sw').addEventListener('click', (e) => { const x = e.target.closest('button'); if (x) paint(x.dataset.c); });
+  own.addEventListener('input', () => paint(own.value));
+  paint('#1976d2');
+
+  // Тарелка 4 × 6
+  const hues = ['#1976d2', '#e8710a', '#2e9e44', '#8e44ad', '#d81b60', '#00939c'];
+  const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+  const attrs = [
+    { name: 'Растворитель', v: ['Toluene', 't-AmOH'], at: (r) => (r < 2 ? 0 : 1) },
+    { name: 'Вещество', v: ['Вещество A', 'Вещество B', 'Вещество C'], at: (r, c) => c >> 1 },
+    { name: 'Катализатор', v: ['JackiePhos', 'XPhos', 'RuPhos', 'SPhos', 'BrettPhos', 'tBuXPhos', 'DavePhos', 'JohnPhos', 'CPhos', 'XantPhos', 'BINAP', 'dppf'], at: (r, c) => (r % 2) * 6 + c },
+  ];
+  const plate = $('.plate'), key = $('.key'), info = $('.info'), seg = $('.seg');
+  seg.innerHTML = attrs.map((a, i) => `<button type="button" data-i="${i}">${a.name}</button>`).join('');
+  plate.innerHTML = '<span></span>' + [1, 2, 3, 4, 5, 6].map((n) => `<span>${n}</span>`).join('') +
+    [0, 1, 2, 3].map((r) => `<span>${'ABCD'[r]}</span>` + [0, 1, 2, 3, 4, 5].map((c) => `<span class="well" data-r="${r}" data-c="${c}"></span>`).join('')).join('');
+  const wells = [...plate.querySelectorAll('.well')];
+  let cur = 0, pin = -1;
+  const val = (w) => attrs[cur].at(+w.dataset.r, +w.dataset.c);
+  const focus = (v) => wells.forEach((w) => w.classList.toggle('dim', v >= 0 && val(w) !== v));
+  const mark = () => { key.querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-pressed', i === pin)); focus(pin); };
+  const rest = () => { const a = attrs[cur]; info.textContent = pin < 0 ? `Показан признак: ${a.name.toLowerCase()}, значений: ${a.v.length}` : `${a.v[pin]}: ${wells.filter((w) => val(w) === pin).map((w) => 'ABCD'[w.dataset.r] + (+w.dataset.c + 1)).join(', ')}`; };
+  const show = (i) => {
+    cur = i; pin = -1;
+    const a = attrs[i], many = a.v.length > hues.length;
+    wells.forEach((w) => { const v = val(w); w.style.setProperty('--w', hues[v % hues.length]); w.textContent = many ? roman[v] : ''; });
+    key.innerHTML = a.v.map((n, v) => `<li><button type="button" data-v="${v}"><i style="--w:${hues[v % hues.length]}">${many ? roman[v] : ''}</i>${n}</button></li>`).join('');
+    seg.querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-pressed', k === i));
+    plate.setAttribute('aria-label', `Тарелка на 24 ячейки, показан признак «${a.name}»`);
+    mark(); rest();
+  };
+  seg.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) show(+b.dataset.i); });
+  key.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { pin = pin === +b.dataset.v ? -1 : +b.dataset.v; mark(); rest(); } });
+  plate.addEventListener('pointerover', (e) => { const w = e.target.closest('.well'); if (w) { const r = +w.dataset.r, c = +w.dataset.c; info.textContent = `${'ABCD'[r]}${c + 1}: ` + attrs.map((a) => a.v[a.at(r, c)]).join(', '); } });
+  plate.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') rest(); });
+  show(0);
+}
+</script>
+</body>
+</html>
