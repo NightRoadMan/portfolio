@@ -2,8 +2,8 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<title>SynUI: палитра и тарелка</title>
-<meta name="claude:search" content="Прототип двух интерактивных блоков для кейса о дизайн-системе SynUI. В первом читатель выбирает бренд-цвет, и из него строятся 28 оттенков и перекрашивается кусок интерфейса. Во втором лабораторная тарелка раскрашивается по выбранному признаку. Тёмная страница портфолио со светлыми окнами продукта.">
+<title>SynUI: иллюстрации кейса</title>
+<meta name="claude:search" content="Прототип трёх иллюстраций для кейса о дизайн-системе SynUI: изометрическая стена компонентов, лабораторная тарелка с переключением признака и недельный ритм созвонов дизайна и разработки. Светлые иллюстрации с мятным и персиковым свечением на тёмной странице портфолио.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <style>
@@ -15,7 +15,7 @@
   --bg: #050807; --surface: #0e100f; --line: rgba(255,255,255,.09); --fg: #ececec; --fg-2: #a3a3a3; --fg-3: #7a7a7a;
   --font-sans: "Medeo Sans", ui-sans-serif, system-ui, sans-serif; --font-head: "Unbounded", var(--font-sans);
   --t-title: clamp(1.5rem, 1.2rem + 1.1vw, 2.25rem);
-  --text: 640px; --wide: 960px; --pad: clamp(20px, 5vw, 48px);
+  --g: #1aa057; --ink: #141414; --cap: #67676b; --hair: #e7e7e7; --text: 640px; --wide: 960px; --pad: clamp(20px, 5vw, 48px);
 }
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--fg); font: 1.0625rem/1.7 var(--font-sans); -webkit-font-smoothing: antialiased; }
@@ -27,128 +27,142 @@ section + section { margin-top: clamp(96px, 12vw, 160px); }
 h2 { font-family: var(--font-head); font-weight: 300; font-size: var(--t-title); line-height: 1.2; letter-spacing: -.02em; text-wrap: balance; }
 .col p { margin-top: 16px; color: var(--fg-2); text-wrap: pretty; }
 
-.demo { max-width: var(--wide); margin: 48px auto 0; padding: 24px; border-radius: 24px; background: var(--surface); }
-.demo figcaption { margin-top: 20px; color: var(--fg-2); font-size: .9375rem; line-height: 1.5; text-wrap: pretty; }
-.demo :is(button, input):focus-visible { outline: 2px solid #3df5af; outline-offset: 3px; }
-.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 20px; }
+/* Иллюстрация: светлый фон со свечением, 1em = 1/96 ширины */
+.demo { max-width: var(--wide); margin: 48px auto 0; container-type: inline-size; }
+.demo figcaption { margin-top: 16px; color: var(--fg-2); font-size: .9375rem; line-height: 1.5; text-wrap: pretty; }
+.art { position: relative; isolation: isolate; overflow: hidden; border-radius: 24px; background: #f8f8fa; color: var(--ink); font-size: calc(100cqw / 96); line-height: 1.4; }
+.art::before { content: ""; position: absolute; inset: 0; z-index: -1; background:
+  radial-gradient(48% 46% at 46% 108%, rgb(26 160 87 / .24), transparent),
+  radial-gradient(30% 40% at 2% 92%, rgb(227 174 25 / .2), transparent),
+  radial-gradient(26% 34% at -4% 84%, rgb(223 83 48 / .15), transparent); }
+.big { font: 700 6.4em/1 var(--font-head); letter-spacing: -.02em; color: var(--g); }
+.lead { color: var(--cap); font-size: 1.9em; line-height: 1.4; }
 
-/* 1. палитра */
-.sw { display: flex; flex-wrap: wrap; gap: 4px; margin-left: -6px; }
-.sw button { width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; display: grid; place-items: center; }
-.sw button::before { content: ""; width: 28px; height: 28px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 1px rgba(255,255,255,.14); }
-.sw button[aria-pressed=true]::before { box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--fg); }
-.pick { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 16px 0 8px; border-radius: 999px; background: rgba(255,255,255,.06); cursor: pointer; font-size: .9375rem; font-variant-numeric: tabular-nums; }
-.pick input { width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
-.pick input::-webkit-color-swatch-wrapper { padding: 0; } .pick input::-webkit-color-swatch { border: 0; border-radius: 50%; } .pick input::-moz-color-swatch { border: 0; border-radius: 50%; }
-.tones { display: grid; gap: 6px; margin-bottom: 20px; }
-.tones div { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); height: 44px; border-radius: 10px; overflow: hidden; }
-.aa { color: var(--fg-2); font-size: .9375rem; line-height: 1.4; }
-.aa b { font-weight: 500; color: #3df5af; } .aa.bad b { color: #ff7a6b; }
-
-/* окно продукта */
-.win { border-radius: 16px; overflow: hidden; background: #fff; color: var(--b5d); font-size: 14px; line-height: 1.4; border-top: 4px solid var(--b); }
-.win .top { display: flex; align-items: center; gap: 12px; padding: 14px 20px; border-bottom: 1px solid var(--n15); font-weight: 600; font-size: 16px; }
-.win .logo { flex: none; width: 24px; height: 24px; border-radius: 7px; background: var(--b); }
-.steps { display: flex; gap: 20px; padding: 0 20px; border-bottom: 1px solid var(--n15); color: var(--n70); white-space: nowrap; overflow: hidden; }
-.steps span { padding: 12px 0; } .steps .on { color: var(--b); font-weight: 600; box-shadow: inset 0 -2px var(--b); }
-.body { padding: 20px; }
-.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-.chips span { padding: 4px 10px; border-radius: 6px; background: var(--b15); color: var(--b60d); }
-.row { display: grid; grid-template-columns: 20px 44px minmax(0,1fr) 88px; gap: 12px; align-items: center; padding: 10px 12px; border-bottom: 1px solid var(--n10); }
-.row.h { background: var(--n5); color: var(--n70); font-size: 13px; } .row.on { background: var(--b5); }
-.row i { width: 16px; height: 16px; border-radius: 4px; border: 1.5px solid var(--n60); }
-.row.on i { border-color: var(--b); background: var(--b) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='2'%3E%3Cpath d='M3.5 8.2l3 3 6-6.4'/%3E%3C/svg%3E"); }
-.acts { display: flex; justify-content: flex-end; gap: 12px; margin-top: 20px; }
-.acts span { padding: 8px 16px; border-radius: 6px; font-weight: 600; }
-.acts .p { background: var(--b); color: #fff; } .acts .s { color: var(--n70); box-shadow: inset 0 0 0 1px var(--n15); }
+/* 1. стена компонентов */
+.wall { height: 68em; }
+.wall .cap { position: absolute; left: 4.8em; bottom: 4.4em; width: 32em; z-index: 1; }
+.wall .lead { margin-top: .7em; }
+.sheet { position: absolute; left: calc(var(--x) * 1em); top: calc(var(--y) * 1em); width: calc(var(--w) * 1em); transform-origin: 0 0; transform: matrix(.866, -.5, .866, .5, 0, 0); border-radius: 1.4em; background: #fff; box-shadow: 0 0 0 1px rgb(20 20 20 / .05), -.6em .9em 2.4em rgb(16 24 40 / .1); overflow: hidden; }
+.sheet img { display: block; width: 100%; height: auto; }
 
 /* 2. тарелка */
-.seg { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 22px; background: rgba(255,255,255,.06); }
-.seg button { min-height: 40px; padding: 0 16px; border: 0; border-radius: 18px; background: none; color: var(--fg-2); font-size: .9375rem; cursor: pointer; }
-.seg button[aria-pressed=true] { background: var(--fg); color: #111; }
-.pw { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 32px; padding: 28px; border-radius: 16px; background: #fff; color: #1d2430; font-size: 14px; line-height: 1.4; }
-.plate { display: grid; grid-template-columns: 20px repeat(6, minmax(0, 1fr)); gap: 10px; align-items: center; justify-items: center; color: #5b6675; font-size: 13px; }
-.well { width: 100%; aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--w); background: color-mix(in srgb, var(--w) 20%, #fff); color: #1d2430; font-weight: 600; font-size: clamp(11px, 1.6vw, 16px); transition: background-color .25s, border-color .25s, opacity .15s; }
-.dim { opacity: .18; }
-.key { display: grid; align-content: start; gap: 2px; margin: 0; padding: 0; list-style: none; }
-.key button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 32px; padding: 2px 8px; border: 0; border-radius: 6px; background: none; text-align: left; cursor: pointer; }
-.key button[aria-pressed=true] { background: #eef1f5; }
-.key i { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--w); background: color-mix(in srgb, var(--w) 20%, #fff); font: 600 10px/1 var(--font-sans); }
-.info { grid-column: 1 / -1; min-height: 20px; color: #5b6675; }
-@media (hover: hover) { .key button:hover { background: #eef1f5; } .seg button:not([aria-pressed=true]):hover { color: var(--fg); } }
+.lab { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr); min-height: 60em; }
+.side { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; padding: 40px 0 32px 40px; font-size: 15px; }
+.seg { display: grid; gap: 2px; margin-left: -12px; }
+.seg button { min-height: 44px; padding: 0 12px; border: 0; border-radius: 10px; background: none; color: var(--cap); font: 700 20px/1.2 var(--font-head); letter-spacing: -.02em; text-align: left; cursor: pointer; }
+.seg button[aria-pressed=true] { color: var(--g); }
+.key { display: grid; grid-auto-flow: column; grid-template-rows: repeat(6, auto); justify-content: start; gap: 0 4px; margin: 0 0 0 -8px; padding: 0; list-style: none; }
+.key button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 36px; padding: 2px 10px 2px 8px; border: 0; border-radius: 10px; background: none; text-align: left; white-space: nowrap; cursor: pointer; }
+.key button[aria-pressed=true] { background: #fff; box-shadow: 0 0 0 1px var(--hair); }
+.key i { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border: 1.5px solid var(--w); background: color-mix(in srgb, var(--w) 10%, #fff); font: 600 10px/1 var(--font-sans); }
+.info { margin-top: auto; min-height: 42px; color: var(--cap); line-height: 1.4; }
+.dish { position: relative; display: grid; place-items: center; padding: 40px 40px 40px 24px; }
+.ring { position: absolute; left: 50%; top: 50%; z-index: -1; width: calc(var(--d) * 1em); height: calc(var(--d) * 1em); margin: calc(var(--d) * -.5em) 0 0 calc(var(--d) * -.5em); border-radius: 50%; border: 1px solid var(--hair); background: #fff; box-shadow: 0 0 10em rgb(0 0 0 / .08); }
+.ring:first-child { background: none; box-shadow: none; }
+.plate { display: grid; grid-template-columns: 1.6em repeat(6, minmax(0, 1fr)); gap: .8em; align-items: center; justify-items: center; width: 100%; color: var(--cap); font-size: max(1em, 5px); }
+.plate > span:not(.well) { font-size: max(1.4em, 12px); }
+.well { width: 100%; aspect-ratio: 1; display: grid; place-items: center; border: 1.5px solid var(--w); background: color-mix(in srgb, var(--w) 10%, #fff); color: var(--ink); cursor: default; transition: background-color .25s, border-color .25s, opacity .15s; }
+.well b { font: 600 max(1.7em, 12px)/1 var(--font-sans); }
+.well.on { background: color-mix(in srgb, var(--w) 30%, #fff); }
+.dim { opacity: .2; }
+
+/* 3. недельный ритм */
+.week { height: 58em; }
+.circ { position: absolute; top: 5em; width: 40em; height: 40em; border-radius: 50%; border: 1px solid var(--hair); background: rgb(248 248 250 / .4); box-shadow: 0 0 10em rgb(0 0 0 / .12); }
+.lens { position: absolute; left: 39em; top: 5em; width: 18em; height: 40em; }
+.lens svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 0 2em rgb(0 0 0 / .1)); }
+.lens span { position: absolute; inset: 0; display: grid; place-items: center; color: var(--g); font: 700 2.4em/1 var(--font-head); letter-spacing: -.02em; }
+.team { position: absolute; top: 11.5em; width: 18em; }
+.team .lead { margin-top: .3em; }
+.dots { display: flex; flex-wrap: wrap; gap: .8em; margin-top: 2em; }
+.dots i { width: 2em; height: 2em; border-radius: 50%; background: var(--c); }
+.meet { position: absolute; bottom: 4.8em; width: 34em; padding: 2em 2.2em 2.2em; border-radius: 10px; background: #fff; box-shadow: 0 .4em .6em -.2em rgb(16 24 40 / .03), 0 1.2em 1.6em -.4em rgb(16 24 40 / .08); }
+.meet h3 { position: relative; margin: 0; padding-left: 1.4em; font: 600 1.9em/1.3 var(--font-sans); }
+.meet h3::before { content: ""; position: absolute; left: 0; top: .28em; width: .75em; height: .75em; border-radius: .25em; background: #d15b56; }
+.meet p { margin-top: .4em; padding-left: 1.66em; color: var(--cap); font-size: 1.6em; line-height: 1.45; }
+.art :is(button):focus-visible { outline: 2px solid var(--g); outline-offset: 2px; }
+@media (hover: hover) { .key button:hover { background: rgb(255 255 255 / .8); } .seg button:not([aria-pressed=true]):hover { color: var(--ink); } }
+
 @media (max-width: 767.98px) {
-  .seg { display: flex; } .seg button { flex: 1 1 auto; }
-  .demo { padding: 12px; margin-inline: -8px; } .demo figcaption, .aa { padding-inline: 4px; }
-  .pw { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 16px; } .plate { gap: 6px; }
-  .key { grid-template-columns: repeat(2, minmax(0, 1fr)); } .key button { min-height: 44px; font-size: 13px; }
-  .body { padding: 12px; } .row { grid-template-columns: 20px 32px minmax(0,1fr) 64px; gap: 8px; padding: 10px 8px; }
-  .tones div { height: 32px; } .seg button { padding: 0 12px; }
+  .demo { margin-inline: -8px; } .demo figcaption { padding-inline: 8px; }
+  .art { font-size: calc(100cqw / 48); border-radius: 20px; }
+  .big { font-size: 5.4em; } .lead { font-size: max(2em, 15px); }
+  .wall { height: 72em; } .wall .cap { left: 20px; bottom: 20px; width: 160px; } .stage { position: absolute; left: -10em; top: 2em; font-size: .92em; }
+  .lab { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .side { padding: 20px 20px 0; gap: 12px; width: 100%; } .ring { display: none; } .dish { order: -1; padding: 28px 20px 20px 12px; }
+  .seg button { font-size: 17px; } .seg { width: 100%; }
+  .key { grid-auto-flow: row; grid-template: none; grid-template-columns: repeat(2, minmax(0, 1fr)); width: calc(100% + 16px); } .key button { min-height: 44px; }
+  .info { margin: 0 0 20px; }
+  .week { height: auto; padding: 30em 2.4em 2.4em; }
+  .circ { top: 2.4em; width: 26em; height: 26em; } .lens { left: 18em; top: 2.4em; width: 11.6em; height: 26em; } .lens span { font-size: 1.8em; }
+  .team { top: 6em; width: 11.5em; } .team .big { font-size: 3.4em; } .team .lead { font-size: 13px; } .dots { gap: .5em; margin-top: 1.2em; } .dots i { width: 1.3em; height: 1.3em; }
+  .meet { position: static; width: auto; padding: 16px; } .meet + .meet { margin-top: 12px; } .meet h3 { font-size: 16px; } .meet p { font-size: 15px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sheet { transition: translate 1.1s cubic-bezier(.2, .7, .2, 1) calc(var(--i) * 70ms), opacity .6s calc(var(--i) * 70ms); }
+  .wall.wait .sheet { translate: 9em 5.2em; opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .well { transition: none; } }
+.week { --l1: 17em; --l2: 39em; } .t1 { left: 21em; } .t2 { left: 58.5em; } .m1 { left: 12em; } .m2 { right: 12em; }
+@media (max-width: 767.98px) { .week { --l1: 3.8em; --l2: 18.2em; } .t1 { left: 6.4em; } .t2 { left: 30.4em; } }
 </style>
 </head>
 <body>
 <main>
 <section>
-  <div class="col"><h2>Вся палитра из одного цвета</h2>
-  <p>Выбери цвет продукта. Остальные оттенки, включая серые, считаются от него сами.</p></div>
-  <figure class="demo" id="pal">
-    <div class="bar"><div class="sw" role="group" aria-label="Готовые цвета"></div>
-      <label class="pick"><input type="color" id="own-color" value="#1976d2" aria-label="Свой цвет"><span id="hex">#1976D2</span></label></div>
-    <div class="tones" role="img" aria-label="28 оттенков, построенных из выбранного цвета"><div id="tb"></div><div id="tn"></div></div>
-    <div class="win" aria-hidden="true">
-      <div class="top"><span class="logo"></span>Reaction Data Management</div>
-      <div class="steps"><span>General Info</span><span class="on">Plate Layout</span><span>Weighing</span><span>Results</span></div>
-      <div class="body"><div class="chips"><span>Toluene</span><span>t-AmOH</span><span>All catalysts</span></div>
-        <div class="row h"><i></i><span>ID</span><span>Catalyst</span><span>Position</span></div>
-        <div class="row on"><i></i><span>001</span><span>JackiePhos Pd G3</span><span>A1</span></div>
-        <div class="row on"><i></i><span>002</span><span>XPhos Pd G3</span><span>A2</span></div>
-        <div class="row"><i></i><span>003</span><span>RuPhos Pd G3</span><span>A3</span></div>
-        <div class="acts"><span class="s">Clear All</span><span class="p">Complete Layout</span></div></div>
+  <div class="col"><h2>Почему не хватило Angular Material</h2></div>
+  <figure class="demo">
+    <div class="art wall" role="img" aria-label="Листы компонентов SynUI: Popover, Notification Modal, Inline Validation, Explanation Banner, Buttons и редактор молекул">
+      <div class="cap"><div class="big">30+</div><p class="lead">внутренних продуктов собрано на&nbsp;SynUI</p></div>
+      <div class="stage">
+      <div class="sheet" style="--i:0;--x:1.50;--y:27.36;--w:37.40"><img src="img/popover.webp" width="809" height="1465" alt=""></div>
+      <div class="sheet" style="--i:1;--x:33.09;--y:-13.95;--w:47.55"><img src="img/notification.webp" width="1037" height="1863" alt=""></div>
+      <div class="sheet" style="--i:2;--x:7.98;--y:5.04;--w:42.18"><img src="img/validation.webp" width="923" height="1450" alt=""></div>
+      <div class="sheet" style="--i:3;--x:57.75;--y:8.73;--w:64.34"><img src="img/banner.webp" width="1408" height="1497" alt=""></div>
+      <div class="sheet" style="--i:4;--x:40.47;--y:34.11;--w:55.90"><img src="img/buttons.webp" width="1220" height="1374" alt=""></div>
+      <div class="sheet" style="--i:5;--x:38.76;--y:56.25;--w:48.99"><img src="img/marvin.webp" width="1089" height="554" alt=""></div>
+      </div>
     </div>
-    <figcaption class="aa" id="aa" aria-live="polite"></figcaption>
+    <figcaption>Листы библиотеки: от кнопок до редактора молекул.</figcaption>
   </figure>
 </section>
 <section>
   <div class="col"><h2>Тарелка, которую можно читать</h2>
   <p>Тарелка одна, а признак для показа выбирает учёный. Пока значений мало, хватает цвета. Когда их много, к цвету добавляются римские цифры.</p></div>
   <figure class="demo" id="pl">
-    <div class="bar"><div class="seg" role="group" aria-label="Что показывает тарелка"></div></div>
-    <div class="pw"><div class="plate" role="img"></div><ul class="key"></ul><p class="info" aria-live="polite"></p></div>
-    <figcaption>Наведи на ячейку или нажми на неё, чтобы увидеть состав. Выбери значение в списке, чтобы найти его на тарелке. Данные условные.</figcaption>
+    <div class="art lab">
+      <div class="side"><div class="seg" role="group" aria-label="Что показывает тарелка"></div><ul class="key"></ul><p class="info" aria-live="polite"></p></div>
+      <div class="dish"><span class="ring" style="--d:104"></span><span class="ring" style="--d:84"></span><span class="ring" style="--d:66"></span><div class="plate" role="img"></div></div>
+    </div>
+    <figcaption>Переключи признак или выбери значение, чтобы найти его на тарелке. Данные условные.</figcaption>
+  </figure>
+</section>
+<section>
+  <div class="col"><h2>Шаблон вместо чистого листа</h2></div>
+  <figure class="demo">
+    <div class="art week">
+      <div class="circ" style="left:var(--l1)"></div><div class="circ" style="left:var(--l2)"></div>
+      <div class="lens"><svg viewBox="0 0 18 40" preserveAspectRatio="none" aria-hidden="true"><path d="M9 3.30A20 20 0 0 1 9 36.70A20 20 0 0 1 9 3.30Z" fill="#fff" stroke="#e7e7e7" stroke-width="1" vector-effect="non-scaling-stroke"/></svg><span>SynUI</span></div>
+      <div class="team t1"><div class="big">14</div><p class="lead">дизайнеров</p><div class="dots"><i style="--c:#1aa057"></i><i style="--c:#8fd3ae"></i><i style="--c:#c9e8d6"></i><i style="--c:#1aa057"></i><i style="--c:#8fd3ae"></i><i style="--c:#c9e8d6"></i><i style="--c:#1aa057"></i><i style="--c:#8fd3ae"></i><i style="--c:#c9e8d6"></i><i style="--c:#1aa057"></i><i style="--c:#8fd3ae"></i><i style="--c:#c9e8d6"></i><i style="--c:#1aa057"></i><i style="--c:#8fd3ae"></i></div></div>
+      <div class="team t2"><div class="big">26</div><p class="lead">фронтендеров</p><div class="dots"><i style="--c:#e3ae19"></i><i style="--c:#f0cd74"></i><i style="--c:#eb9c84"></i><i style="--c:#e3ae19"></i><i style="--c:#f0cd74"></i><i style="--c:#eb9c84"></i><i style="--c:#e3ae19"></i><i style="--c:#f0cd74"></i><i style="--c:#eb9c84"></i><i style="--c:#e3ae19"></i><i style="--c:#f0cd74"></i><i style="--c:#eb9c84"></i><i style="--c:#e3ae19"></i><i style="--c:#f0cd74"></i><i style="--c:#eb9c84"></i><i style="--c:#e3ae19"></i><i style="--c:#f0cd74"></i><i style="--c:#eb9c84"></i><i style="--c:#e3ae19"></i><i style="--c:#f0cd74"></i><i style="--c:#eb9c84"></i><i style="--c:#e3ae19"></i><i style="--c:#f0cd74"></i><i style="--c:#eb9c84"></i><i style="--c:#e3ae19"></i><i style="--c:#f0cd74"></i></div></div>
+      <div class="meet m1"><h3>UX Syngenta Sync</h3><p>Каждую неделю. Дизайнеры показывают новые компоненты и правки к старым.</p></div>
+      <div class="meet m2"><h3>Dev + Designers Sync</h3><p>На следующий день. Разработчики просят дорисовать поведение или исправить компонент.</p></div>
+    </div>
+    <figcaption>Библиотеку обновляли два созвона подряд: сначала дизайн, потом разработка.</figcaption>
   </figure>
 </section>
 </main>
 <script>
 {
-  // Формула из стилей SynUI: слой белого или чёрного поверх бренд-цвета; серые = бренд + 70% чёрного + белый
   const $ = (s) => document.querySelector(s);
-  const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
-  const mix = (c, to, a) => c.map((v) => v * (1 - a) + to * a);
-  const css = (c) => `rgb(${c.map(Math.round).join(' ')})`;
-  const lum = (c) => c.map((v) => v / 255).map((v) => (v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)).reduce((s, v, i) => s + v * [.2126, .7152, .0722][i], 0);
-  const D = [5, 20, 30, 60, 80], L = [80, 60, 40, 30, 25, 20, 15, 10, 5, 3], N = [80, 70, 60, 50, 40, 30, 20, 15, 10, 7, 5, 3];
-  const presets = [['Blue', '#1976d2'], ['Green', '#4caf50'], ['Purple', '#673ab7'], ['Emerald', '#13715a'], ['Orange', '#f06030'], ['Teal', '#26a69a'], ['Жёлтый', '#ffc400']];
-  const box = $('#pal'), win = $('.win'), own = $('#own-color');
-  $('.sw').innerHTML = presets.map(([n, c]) => `<button type="button" data-c="${c}" style="--c:${c}" aria-label="${n}"></button>`).join('');
-  const paint = (hex) => {
-    const b = rgb(hex), k = mix(b, 0, .7), set = (n, c) => (win.style.setProperty(n, css(c)), css(c));
-    const brand = [...D.map((d) => set(`--b${d}d`, mix(b, 0, 1 - d / 100))), set('--b', b), ...L.map((l) => set(`--b${l}`, mix(b, 255, 1 - l / 100)))];
-    const grey = N.map((l) => set(`--n${l}`, mix(k, 255, 1 - l / 100)));
-    const cells = (a) => a.map((c) => `<span style="background:${c}"></span>`).join('');
-    $('#tb').innerHTML = cells(brand); $('#tn').innerHTML = cells(grey);
-    $('#hex').textContent = hex.toUpperCase(); own.value = hex;
-    box.querySelectorAll('.sw button').forEach((x) => x.setAttribute('aria-pressed', x.dataset.c === hex));
-    const r = 1.05 / (lum(b) + .05), ok = r >= 4.5, s = (Math.floor(r * 10) / 10).toFixed(1).replace('.', ',');
-    $('#aa').className = ok ? 'aa' : 'aa bad';
-    $('#aa').innerHTML = `Белый текст на кнопке: <b>контраст ${s} : 1</b>. ` + (ok ? 'Это проходит уровень AA.' : 'Для уровня AA нужно 4,5 : 1. С такими цветами дизайнеру нужна осторожность.');
-  };
-  $('.sw').addEventListener('click', (e) => { const x = e.target.closest('button'); if (x) paint(x.dataset.c); });
-  own.addEventListener('input', () => paint(own.value));
-  paint('#1976d2');
+  const wall = $('.wall');
+  if ('IntersectionObserver' in window) {
+    wall.classList.add('wait');
+    new IntersectionObserver((es, o) => { if (es.some((e) => e.isIntersecting)) { wall.classList.remove('wait'); o.disconnect(); } }, { threshold: .25 }).observe(wall);
+  }
 
   // Тарелка 4 × 6
-  const hues = ['#1976d2', '#e8710a', '#2e9e44', '#8e44ad', '#d81b60', '#00939c'];
+  const hues = ['#1aa057', '#e3ae19', '#df5330', '#1976d2', '#8e44ad', '#00939c'];
   const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
   const attrs = [
     { name: 'Растворитель', v: ['Toluene', 't-AmOH'], at: (r) => (r < 2 ? 0 : 1) },
@@ -162,13 +176,13 @@ h2 { font-family: var(--font-head); font-weight: 300; font-size: var(--t-title);
   const wells = [...plate.querySelectorAll('.well')];
   let cur = 0, pin = -1;
   const val = (w) => attrs[cur].at(+w.dataset.r, +w.dataset.c);
-  const focus = (v) => wells.forEach((w) => w.classList.toggle('dim', v >= 0 && val(w) !== v));
+  const focus = (v) => wells.forEach((w) => { w.classList.toggle('dim', v >= 0 && val(w) !== v); w.classList.toggle('on', v >= 0 && val(w) === v); });
   const mark = () => { key.querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-pressed', i === pin)); focus(pin); };
   const rest = () => { const a = attrs[cur]; info.textContent = pin < 0 ? `Показан признак: ${a.name.toLowerCase()}, значений: ${a.v.length}` : `${a.v[pin]}: ${wells.filter((w) => val(w) === pin).map((w) => 'ABCD'[w.dataset.r] + (+w.dataset.c + 1)).join(', ')}`; };
   const show = (i) => {
     cur = i; pin = -1;
     const a = attrs[i], many = a.v.length > hues.length;
-    wells.forEach((w) => { const v = val(w); w.style.setProperty('--w', hues[v % hues.length]); w.textContent = many ? roman[v] : ''; });
+    wells.forEach((w) => { const v = val(w); w.style.setProperty('--w', hues[v % hues.length]); w.innerHTML = many ? `<b>${roman[v]}</b>` : ''; });
     key.innerHTML = a.v.map((n, v) => `<li><button type="button" data-v="${v}"><i style="--w:${hues[v % hues.length]}">${many ? roman[v] : ''}</i>${n}</button></li>`).join('');
     seg.querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-pressed', k === i));
     plate.setAttribute('aria-label', `Тарелка на 24 ячейки, показан признак «${a.name}»`);
