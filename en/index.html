@@ -138,7 +138,7 @@ a { color: inherit; text-decoration: none; }
   position: fixed; z-index: 0; top: 0; right: 0; bottom: 0;
   width: var(--bw);
 }
-#brain { position: absolute; inset: 0; --brain-follow: 1; --brain-fit: 1.1; --brain-offset-x: -0.12; --brain-offset-y: -0.02; --bh-mono: var(--font-sans); }
+#brain { position: absolute; inset: 0; --brain-follow: 1; --brain-fit: 1.1; --brain-dpr: 2; --brain-offset-x: -0.12; --brain-offset-y: -0.02; --bh-mono: var(--font-sans); }
 #brain .bh-stage {
   touch-action: pan-y;
   transform: translateX(var(--bx, 0px)) scale(var(--bs)); transform-origin: 41.4% 50%; will-change: transform;  /* shrink around the brain itself, then slide into the free lane */
@@ -737,7 +737,7 @@ a { color: inherit; text-decoration: none; }
     background: var(--bg); border-radius: 0 0 var(--island-r) var(--island-r);
   }
   #brain { top: -10px; bottom: calc(var(--card-pb) - 20px); height: auto; }  /* 20px of headroom above and below so a tilted brain is not cut; the component's .bh sets height:100%, which would override bottom */
-  #brain { --brain-fit: 1.44; --brain-offset-x: 0; --brain-offset-y: 0; --brain-glow: 0.85; --brain-drag: 1.3; --brain-spin: 1.3; --brain-dpr: 2.5; --brain-dot: 1.25; }  /* 2.5 pixels per CSS px: at 1.25 the dots showed as a pixel grid on a 3x screen */  /* finger rotation and idle spin 30% faster */
+  #brain { --brain-fit: 1.44; --brain-offset-x: 0; --brain-offset-y: 0; --brain-glow: 0.85; --brain-drag: 1.3; --brain-spin: 1.3; --brain-dpr: 2.5; --brain-dot: 1.35; }  /* 2.5 pixels per CSS px: at 1.25 the dots showed as a pixel grid on a 3x screen */  /* finger rotation and idle spin 30% faster */
   #brain .bh-stage { transform: none; touch-action: pan-y; }  /* a vertical swipe on the brain still scrolls the page */
 
   /* the bubble: 35% tint + blur, thin light ring; flies in from above with a little overshoot, leaves upwards */
@@ -1455,7 +1455,7 @@ a { color: inherit; text-decoration: none; }
 </script>
 <script type="module">
   // BrainTM: scrolling the projects moves the axial slice from the top of the brain down.
-  import { mountBrainHero } from "../brain/brain-hero.js?v=36";
+  import { mountBrainHero } from "../brain/brain-hero.js?v=37";
   const root = document.getElementById("brain");
   const counter = document.getElementById("slice-counter");
   const tlN = document.getElementById("tl-n");
@@ -1473,7 +1473,10 @@ a { color: inherit; text-decoration: none; }
     };
     fix(); new MutationObserver(fix).observe(el, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["aria-label", "alt"] });
   };
-  const hero = mountBrainHero(root, { dataUrl: "../brain/data/", points: dots });
+  const hero = mountBrainHero(root, { dataUrl: "../brain/data/", points: dots, more: 360000 });
+  // phones: once the brain is there, half of the extra dots join in (180k more), so it looks as fine as in the popup
+  const pageDense = () => (matchMedia("(max-width: 767.98px)").matches ? 0.5 : 0);
+  hero.setDense(pageDense());
   brainEn(root);
   let count = 0, last = 0;
   let miniHero = null, popFull = false, popF = 0;  // in the popup the slice follows its own timeline (popF 0 = whole brain), not the scroll
@@ -1550,7 +1553,7 @@ a { color: inherit; text-decoration: none; }
   let colVisible = true, colAbove = false, isOpen = false, closeTimer = 0, popAnim = null;
   const ensureMini = () => {
     if (miniHero) return;
-    miniHero = mountBrainHero(mini, { dataUrl: "../brain/data/", points: dots, more: 360000, intro: phone.matches });  // desktop: it only ever shows up in the popup, already assembled
+    miniHero = mountBrainHero(mini, { dataUrl: "../brain/data/", points: dots, more: 360000, clickWave: true, intro: phone.matches });  // desktop: it only ever shows up in the popup, already assembled
     brainEn(mini);
     miniHero.setPaused(true);  // loads now, starts drawing (and assembling) when it first appears
     apply();
@@ -1573,7 +1576,7 @@ a { color: inherit; text-decoration: none; }
   new IntersectionObserver(([e]) => {
     colVisible = e.isIntersecting; colAbove = e.boundingClientRect.bottom <= 0; sync();
   }).observe(col);
-  phone.addEventListener("change", () => { if (isOpen) closePop(); sync(); });
+  phone.addEventListener("change", () => { if (isOpen) closePop(); hero.setDense(pageDense()); sync(); });
   // Desktop: the brain ends with the projects. As «обо мне» comes up from the bottom of the screen,
   // the docked brain column is pushed up by exactly as much, so it leaves glued to the last project.
   const aboutEl = document.getElementById("about");
@@ -1648,7 +1651,8 @@ a { color: inherit; text-decoration: none; }
     pop.classList.add("is-open"); pop.setAttribute("aria-hidden", "false");
     document.documentElement.classList.add("is-pop");
     sync(); closeBtn.focus({ preventScroll: true });
-    miniHero.setDense(true);  // the popup brain is large: more dots (three times as many on phones), each smaller
+    if (!bubbleWanted()) miniHero.setDense(pageDense(), true);  // start as fine as the page brain it grows out of
+    miniHero.setDense(1);  // the popup brain is large: more dots (three times as many on phones), each smaller
     if (src && !reduce.matches) popAnim = flip(src, true);
   }
   function closePop() {
@@ -1656,14 +1660,14 @@ a { color: inherit; text-decoration: none; }
     isOpen = false;
     if (popAnim) { popAnim.cancel(); popAnim = null; }
     popFull = false; apply();  // the slice eases back to the page's own on the way, not at the end
-    miniHero.setDense(false);  // back to the page's dots on the way home
+    miniHero.setDense(bubbleWanted() ? 0 : pageDense());  // back to the dots of the page brain or the bubble on the way home
     miniHero.resetZoom(true);  // zoom eases back to 1× while the brain flies home, not with a jump at the end
     pop.classList.remove("is-open"); pop.setAttribute("aria-hidden", "true");
     document.documentElement.classList.remove("is-pop");
     if (!bubbleWanted()) hero.setView(miniHero.getView());  // back to the intro card: it shows the angle the popup was left at
     const done = () => {
       clearTimeout(closeTimer); if (isOpen || mini.parentNode === bubble) return;
-      popFull = false; miniHero.resetZoom(); miniHero.setDense(false, true); miniHero.setDot(1); apply(); bubble.appendChild(mini);
+      popFull = false; miniHero.resetZoom(); miniHero.setDense(0, true); miniHero.setDot(1); apply(); bubble.appendChild(mini);
       col.classList.remove("is-away");
       if (popAnim) { popAnim.cancel(); popAnim = null; }
       sync();
