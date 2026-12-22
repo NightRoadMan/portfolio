@@ -522,8 +522,8 @@ figure { margin-block: 48px; }
 @keyframes fl-t4 { 0%, 67.14% { opacity: 0; transform: scale(1.4); } 70.00% { opacity: 1; transform: scale(1); } 71.00% { opacity: 1; transform: scale(.8); } 72.00% { opacity: .9; transform: scale(.95); } 74.29%, 100% { opacity: 0; transform: scale(1.5); } }
 @media (prefers-reduced-motion: reduce) { .fl .fl-a, .fl .fl-list, .fl .fl-tg, .fl .fl-btn, .fl .fl-res, .fl .pr-tap { animation: none; } }
 /* «Цена отмены видна заранее»: слайд 600 × 750 из Figma (1658:155951), в экране телефона — сценарий отмены записи за баллы (1627:149497), 15 с по кругу.
-   Экран 402 × 874 в точке (99; 137) обрезан краем слайда, поэтому список подскролливается к кнопкам, а шторки выезжают от нижнего края слайда и видны целиком */
-.ca-scr { position: absolute; left: calc(99 * var(--u)); top: calc(137 * var(--u)); width: calc(402 * var(--u)); bottom: 0; overflow: hidden; border-radius: calc(51 * var(--u)) calc(51 * var(--u)) 0 0; isolation: isolate; --f: var(--u); }
+   Экран 402 × 874 в точке (99; 97) обрезан краем слайда, поэтому список подскролливается к кнопкам, а шторки выезжают от нижнего края слайда и видны целиком */
+.ca-scr { position: absolute; left: calc(99 * var(--u)); top: calc(97 * var(--u)); width: calc(402 * var(--u)); bottom: 0; overflow: hidden; border-radius: calc(51 * var(--u)) calc(51 * var(--u)) 0 0; isolation: isolate; --f: var(--u); }
 .ca-scr > * { position: absolute; left: 0; width: 100%; }
 /* Скролл списка двигает top, а не transform: Safari на iPhone рисовал композитный слой списка только в пределах первого кадра, и после прокрутки низ экрана был пустым */
 .ca-lists { top: calc(146 * var(--u)); height: calc(1274 * var(--u)); }
@@ -537,10 +537,10 @@ figure { margin-block: 48px; }
 .pr.ca .ca-ld img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .pr.ca .ca-ld .ca-spin { inset: auto; left: calc(173 * var(--f)); top: calc(16 * var(--f)); width: calc(24 * var(--f)); height: calc(24 * var(--f)); animation: ca-spin .9s linear infinite; }
 /* Dynamic Island поверх затемнения, как в телефоне на слайде */
-.ca-isl { position: absolute; z-index: 3; left: calc(250.5 * var(--u)); top: calc(158 * var(--u)); width: calc(99 * var(--u)); height: calc(29 * var(--u)); border-radius: 99px; background: #08080a; }
-.ca-cam { position: absolute; z-index: 3; left: calc(333 * var(--u)); top: calc(168.75 * var(--u)); width: calc(7.5 * var(--u)); height: calc(7.5 * var(--u)); border-radius: 50%; background: #1a1a24; }
+.ca-isl { position: absolute; z-index: 3; left: calc(250.5 * var(--u)); top: calc(118 * var(--u)); width: calc(99 * var(--u)); height: calc(29 * var(--u)); border-radius: 99px; background: #08080a; }
+.ca-cam { position: absolute; z-index: 3; left: calc(333 * var(--u)); top: calc(128.75 * var(--u)); width: calc(7.5 * var(--u)); height: calc(7.5 * var(--u)); border-radius: 50%; background: #1a1a24; }
 .ca .pr-tap { z-index: 4; }
-.ca-t1 { left: calc(376 * var(--u)); top: calc(622 * var(--u)); }
+.ca-t1 { left: calc(376 * var(--u)); top: calc(582 * var(--u)); }
 .ca-t2 { left: calc(239 * var(--u)); top: calc(642 * var(--u)); }
 .ca-t3 { left: calc(300 * var(--u)); top: calc(650 * var(--u)); }
 .ca-t4 { left: calc(300 * var(--u)); top: calc(698 * var(--u)); }
@@ -700,7 +700,7 @@ figure { margin-block: 48px; }
     <p>Клиника задаёт правило: размер скидки и, если нужно, минимальное число свободных окон, при&nbsp;котором скидка действует.</p>
 
     <h3>Огонь на&nbsp;окне</h3>
-    <p>Горящая цена должна заметно отличаться от&nbsp;постоянных акций, иначе её&nbsp;не&nbsp;увидят. Я&nbsp;предложил отмечать огнём сами окна в&nbsp;расписании, а&nbsp;если скидка действует несколько дней, то и&nbsp;эти дни в&nbsp;календаре. Для этого я&nbsp;переделал календарь записи. На карте огонь стоит вместо знака рубля.</p>
+    <p>Горящая цена должна заметно отличаться от&nbsp;постоянных акций, иначе её&nbsp;не&nbsp;увидят. Я&nbsp;предложил отмечать огнём сами окна в&nbsp;расписании, а&nbsp;если скидка действует несколько дней, то и&nbsp;эти дни в&nbsp;календаре. Для этого я&nbsp;переделал календарь записи.</p>
 
     <h3>Почему я&nbsp;выбрал красный</h3>
     <p>Команда опасалась, что&nbsp;пациенты примут красную цену за&nbsp;ошибку. Я&nbsp;показал, как&nbsp;красный выглядит на&nbsp;экранах записи, в&nbsp;баннерах и&nbsp;маркетинговой графике. В&nbsp;итоге команда согласилась: красный лучше всего передаёт, что&nbsp;предложение выгодное и&nbsp;действует недолго.</p>
@@ -896,6 +896,7 @@ figure { margin-block: 48px; }
       <i class="pr-tap ca-t1"></i><i class="pr-tap ca-t2"></i><i class="pr-tap ca-t3"></i><i class="pr-tap ca-t4"></i>
       <button class="pr-pause" type="button" aria-pressed="false" aria-label="Остановить анимацию"><svg class="i-pause" viewBox="0 -960 960 960" aria-hidden="true" fill="currentColor"><path d="M560-200v-560h160v560H560Zm-320 0v-560h160v560H240Z"/></svg><svg class="i-play" viewBox="0 -960 960 960" aria-hidden="true" fill="currentColor"><path d="M320-200v-560l440 280-440 280Z"/></svg></button>
     </div>
+    <figcaption class="pr-cap">Баллы при&nbsp;отмене записи</figcaption>
   </figure>
 
   <section class="col cont res">
