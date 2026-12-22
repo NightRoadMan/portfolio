@@ -21,7 +21,7 @@ self.onmessage = async ({ data: { meta, blob, budget, edgeTable, triTable, tap }
     const vol = unpackAtlas(ctx.getImageData(0, 0, bmp.width, bmp.height).data, bmp.width, meta);
     const { pts, shell } = prepare(vol, budget, edgeTable, triTable), keep = vol.data.slice();
     self.postMessage({ vol, pts, shell },
-      [vol.data.buffer, pts.pos.buffer, pts.val.buffer, pts.tis.buffer, pts.nrm.buffer, shell.P.buffer, shell.N.buffer]);
+      [vol.data.buffer, pts.xyz.buffer, pts.att.buffer, shell.P.buffer, shell.N.buffer]);
     try {   // after the brain is on screen: every frame's mask (the volume went to the page, so from a copy kept here)
       volume = { data: keep, dims: vol.dims }; grid = waveGrid(keep, vol.dims, WAVE_CELL);
       const masks = { ...sliceMasks(volume), grid };
