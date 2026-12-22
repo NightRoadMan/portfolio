@@ -14,10 +14,9 @@
  *   more          extra dots for a brain shown large, shown with setDense(0..1)          (default 0)
  *   clickWave     a mouse click sends the tap wave too, as a finger does            (default false)
  *   intro         false skips the opening animation (dots flying in)  (default true)
- *   features      turn single touches off, e.g. { breathe: false }: sharp / grey
+ *   features      turn single touches off, e.g. { ghost: false }: sharp / grey
  *                 (slice frame), perf (DPR 1.25, 30 fps when calm and less when left alone, fewer dots while dragging, pause off
- *                 screen), adapt (fewer dots on a device that can't keep up), grab (zoom while
- *                 held), breathe (idle camera drift), dock / ghost / step (the built-in scale), spin
+ *                 screen), adapt (fewer dots on a device that can't keep up), dock / ghost / step (the built-in scale), spin
  *   level         start with fewer dots: 0 all, 1 three quarters, 2 half                (default 0, adapt raises it when needed)
  *   scrollDriver  element whose scroll progress drives the slice (optional);
  *                 the container emits 'brainhero:scroll' with { progress } as it moves
@@ -225,7 +224,7 @@ const capFrag = /* glsl */`
   }`;
 
 // Slice dots: the MRI frame drawn as dots like the cloud, laid out once on a jittered grid over the union of all frames'
-// masks. Each dot reads the frame (two neighbouring frames mixed, drifting slowly) where it sits: outside this frame's mask
+// masks. Each dot reads the frame (the two nearest frames mixed) where it sits: outside this frame's mask
 // it is dropped, inside it takes size and brightness from the intensity, and near the mask's edge it glows like the cut.
 // They go into the same float buffer as the cloud, so the tone map treats both alike. The mouse parts them like water;
 // a tap (touch) sends a wave through them that follows the frame's anatomy.
@@ -237,7 +236,7 @@ const spVert = waveGlsl + /* glsl */`
   varying vec3 vColor; varying float vAlpha;
   void main() {
     float aH = position.z;
-    vec2 uv = position.xy + 0.0018 * vec2(sin(uTime * 0.7 + aH * 40.0), cos(uTime * 0.6 + aH * 25.0));
+    vec2 uv = position.xy;
     vec2 s = mix(texture2D(uSlice, uv).rg, texture2D(uSlice2, uv).rg, uMix);
     float m = smoothstep(0.3, 0.7, s.g), b = smoothstep(0.08, 0.9, s.r);
     float rim = 1.0 - smoothstep(0.0, 0.3, abs(s.g - 0.5));
@@ -263,7 +262,7 @@ const spVert = waveGlsl + /* glsl */`
     vec2 dir = dp / max(dl, 1e-4);
     // mostly a swirl (dots circle round the cursor), a little outward push: the slice stirs, no hole opens under the mouse
     gl_Position.xy += (vec2(-dir.y, dir.x) * (0.8 + 0.4 * sin(uTime * 2.0 + aH * 12.0)) + dir * 0.25) * vec2(1.0 / uAspect, 1.0) * rip * smoothstep(0.0, 0.08, dl) * (0.02 + 0.02 * aH) * gl_Position.w;
-    float tw = 0.75 + 0.25 * sin(uTime * (2.0 + 5.0 * aH) + aH * 6.283);
+    float tw = 0.75 + 0.25 * sin(aH * 6.283);   // each dot has its own brightness and keeps it: twinkling read as a pulse
     float lift = 1.0 + 1.1 * rip + 1.2 * ring;
     vColor = mix(uColorDeep, uColor, b) * (0.8 + 0.6 * b) * tw * lift;
     vAlpha = m * (0.03 + 0.97 * pow(b, 2.6) + 0.5 * rim * (1.0 + 1.6 * ring) + (0.35 * rip + 0.5 * ring) * b) * (1.0 - 0.7 * wake) * uOpacity * uGlow;
@@ -380,8 +379,8 @@ export function mountBrainHero(root, opts = {}) {
   const q = s => root.querySelector(s);
   const el = { stage: q('[data-stage]'), loader: q('[data-loader]'), ticks: q('[data-ticks]'), handle: q('[data-handle]'), readout: q('[data-readout]'), reset: q('[data-reset]') };
   const prefersReduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // touches borrowed from brain.jonny.design, all on; opts.features turns single ones off ({ breathe: false, ... })
-  const L = { sharp: true, grey: false, perf: true, adapt: true, grab: true, breathe: true, dock: true, ghost: true, step: true, spin: true, dotSlice: true, tilt: true, ...(opts.features || {}) };
+  // touches borrowed from brain.jonny.design, all on; opts.features turns single ones off ({ ghost: false, ... })
+  const L = { sharp: true, grey: false, perf: true, adapt: true, dock: true, ghost: true, step: true, spin: true, dotSlice: true, tilt: true, ...(opts.features || {}) };
 
   if (!document.createElement('canvas').getContext('webgl2')) {
     el.loader.remove();
@@ -421,7 +420,7 @@ export function mountBrainHero(root, opts = {}) {
                uGrow: { value: 1 }, uGlow: { value: 1 }, uRelief: { value: C.relief }, uGain: { value: C.gain }, uEdge: { value: C.edge },
                uFront: { value: 0 }, uWaveMax: { value: 1 }, uWaveOn: { value: 0 }, uWaveVol: { value: null }, uBox: { value: new THREE.Vector3(1, 1, 1) }, uSpan: { value: new THREE.Vector3(1, 1, 1) } };
   let ghost = [], capU, masks = null, capTex2, capData2, capZ2 = -1, spU = null, occ = null;
-  const capTime = { value: 0 }, capPtr = { value: 0 };   // the slice dots' own clock (still with reduced motion), mouse stir   // two ghost frames (current + fading trail) for the slice under the mouse
+  const capTime = { value: 0 }, capPtr = { value: 0 };   // the clock of the swirl under the mouse, how much it stirs   // two ghost frames (current + fading trail) for the slice under the mouse
   const layers = [];          // point-layer uniforms that follow the slice clip
   let wGrid = null, waveTex = null, runWave = null, waveId = 0;   // tap wave: the coarse volume it runs through, and its arrival times on the cut
   let cloud = null, sliceDots = null;   // the packed dots with their LODS draw calls, the dots of the cut
@@ -433,7 +432,7 @@ export function mountBrainHero(root, opts = {}) {
     slice: 1, sliceTarget: 1, sliceFloat: 1, count: 1, navVel: 0, navDrag: false, navLastT: 0, prevSlice: 1, sliceEnergy: 0,
     intro: 0, pointerOn: 0, pointerIdle: 9,
     zoom: 1, zoomTarget: 1, follow: 0,
-    grab: 1, calm: 0, mt: 0, wNext: 3, wT: 9, wN: 1, wDir: [0, 0], hover: -1, ghostIdx: -1, stepTarget: null, stepAcc: 0, stepFast: false, pend: null, lastInput: 0,
+    hover: -1, ghostIdx: -1, stepTarget: null, stepAcc: 0, stepFast: false, pend: null, lastInput: 0,
     look: 0, lookIdle: 99, lookBlock: 0, px: 0, py: 0, lp: 0,   // look at the mouse: weight, time since the mouse moved, pause after a drag, pointer, pitch offset
   };
   let baseZ = 3.3, dotMul = 1;   // dotMul: live dot-size factor for transitions (setDot)
@@ -815,8 +814,8 @@ export function mountBrainHero(root, opts = {}) {
     const [X, Y, Z] = dims, zf = 0.03 + f * 0.97, z = Math.min(Z - 1, Math.max(0, Math.round(zf * Z - 0.5)));
     cap.visible = true; cap.position.z = (zf - 0.5) * size.z - 0.0015;
     if (!spU) { if (z !== capZ) { fillFrame(z, capData); capTex.needsUpdate = true; capZ = z; } return; }
-    // slice dots: between two neighbouring frames, drifting ±0.7 of a frame, so the anatomy slowly shifts (still with reduced motion)
-    const zc = THREE.MathUtils.clamp(zf * Z - 0.5 + 0.7 * Math.sin(capTime.value * 0.9), 0, Z - 1.001), z0 = Math.floor(zc);
+    // slice dots: the mix of the two nearest frames; it holds still (a slow drift between frames read as a pulse)
+    const zc = THREE.MathUtils.clamp(zf * Z - 0.5, 0, Z - 1.001), z0 = Math.floor(zc);
     spU.uMix.value = zc - z0;
     if (z0 !== capZ) { fillFrame(z0, capData); capTex.needsUpdate = true; capZ = z0; }
     if (z0 + 1 !== capZ2) { fillFrame(z0 + 1, capData2); capTex2.needsUpdate = true; capZ2 = z0 + 1; }
@@ -873,8 +872,8 @@ export function mountBrainHero(root, opts = {}) {
     if (mid > 24) { probe = 3; return true; }
     return false;
   }
-  // how long a frame may wait: every frame while something happens, 30 fps when calm; left alone for a while the brain only
-  // breathes and twinkles, 20 fps and then 12 are enough (a brain that spins by itself keeps 30 and 20, slower would stutter)
+  // how long a frame may wait: every frame while something happens, 30 fps when calm; left alone for a while it holds still,
+  // 20 fps and then 12 are enough (a brain that spins by itself keeps 30 and 20, slower would stutter)
   const pace = quiet => (S.auto && !S.look ? (quiet < 30000 ? 32 : 48) : quiet < 2500 ? 32 : quiet < 30000 ? 48 : 80);
   function tick(now) {
     if (destroyed) return;
@@ -915,22 +914,9 @@ export function mountBrainHero(root, opts = {}) {
     }
     S.pitch += (S.targetPitch - S.pitch) * Math.min(1, dt * 6);
     S.lp += (lpT * S.look - S.lp) * Math.min(1, dt * 4);
-    // breathing: when calm, slow sines (9.5-31 s) plus now and then 1-3 small twitches; never touches S.yaw, so no spin smear
-    S.calm = !L.breathe || prefersReduced || S.dragging || S.look > 0.05 ? 0 : S.calm + dt;
-    const bw = THREE.MathUtils.smoothstep(S.calm, 0.3, 2.1);
-    S.mt += dt;
-    const T2 = Math.PI * 2, t = S.mt;
-    let by = 0.065 * (0.55 * Math.sin(T2 * t / 9.5) + 0.3 * Math.sin(T2 * t / 17.3 + 1.1) + 0.15 * Math.sin(T2 * t / 31 + 2.3));
-    let bp = 0.05 * (0.5 * Math.sin(T2 * t / 12.7 + 0.4) + 0.35 * Math.sin(T2 * t / 23.1 + 2) + 0.15 * Math.sin(T2 * t / 29));
-    S.wT += dt;
-    if (bw > 0.5 && S.wT > S.wNext) { S.wT = 0; S.wNext = 3.6 + Math.random() * 5.4; S.wN = 1 + Math.floor(Math.random() * 3); const a = Math.random() * T2; S.wDir = [Math.cos(a), Math.sin(a)]; }
-    const wd = 0.42 * S.wN;
-    if (S.wT < wd) { const k = 0.014 * Math.sin(T2 * S.wN * S.wT / wd) * (1 - S.wT / wd) ** 2; by += k * S.wDir[0]; bp += k * S.wDir[1]; }
-    rig.rotation.y = S.yaw + by * bw; tilt.rotation.x = S.pitch + S.lp + bp * bw;
-    // grab zoom: while the brain is held it comes 4% closer
-    S.grab += ((L.grab && S.dragging ? 1.04 : 1) - S.grab) * (1 - Math.exp(-dt / 0.14));
+    rig.rotation.y = S.yaw; tilt.rotation.x = S.pitch + S.lp;   // nothing sways, swells or beats by itself: Artem found it restless
     if (Math.abs(S.zoomTarget - S.zoom) > 1e-4) S.zoom += (S.zoomTarget - S.zoom) * Math.min(1, dt * 12);
-    camera.position.z = baseZ / (S.zoom * S.grab);
+    camera.position.z = baseZ / S.zoom;
 
     const extra = (S.yaw - S.prevYaw) / dt - (S.dragging ? 0 : S.auto * (L.spin ? 1 : 0) * (1 - S.look)) - lookW;  // turning to the mouse is calm: no spin smear
     S.prevYaw = S.yaw;
