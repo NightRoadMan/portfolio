@@ -128,7 +128,7 @@ h2 { font-family: var(--font-head); font-weight: 300; font-size: var(--t-title);
 </section>
 <section>
   <div class="col"><h2>Тарелка, которую можно читать</h2>
-  <p>Тарелка одна, а признак для показа выбирает учёный. Пока значений мало, хватает цвета. Когда их много, к цвету добавляются римские цифры.</p></div>
+  <p>Тарелка одна, а признак для показа выбирает учёный. Пока значений мало, хватает цвета. Когда их много, к цвету добавляются номера.</p></div>
   <figure class="demo" id="pl">
     <div class="art lab">
       <div class="side"><div class="seg" role="group" aria-label="Что показывает тарелка"></div><ul class="key"></ul><p class="info" aria-live="polite"></p></div>
@@ -145,10 +145,10 @@ h2 { font-family: var(--font-head); font-weight: 300; font-size: var(--t-title);
       <div class="lens"><svg viewBox="0 0 18 40" preserveAspectRatio="none" aria-hidden="true"><path d="M9 3.30A20 20 0 0 1 9 36.70A20 20 0 0 1 9 3.30Z" fill="#fff" stroke="#e7e7e7" stroke-width="1" vector-effect="non-scaling-stroke"/></svg><span>SynUI</span></div>
       <div class="team t1"><div class="big">14</div><p class="lead">дизайнеров</p><div class="dots"><i style="--c:#1aa057"></i><i style="--c:#8fd3ae"></i><i style="--c:#c9e8d6"></i><i style="--c:#1aa057"></i><i style="--c:#8fd3ae"></i><i style="--c:#c9e8d6"></i><i style="--c:#1aa057"></i><i style="--c:#8fd3ae"></i><i style="--c:#c9e8d6"></i><i style="--c:#1aa057"></i><i style="--c:#8fd3ae"></i><i style="--c:#c9e8d6"></i><i style="--c:#1aa057"></i><i style="--c:#8fd3ae"></i></div></div>
       <div class="team t2"><div class="big">26</div><p class="lead">фронтендеров</p><div class="dots"><i style="--c:#e3ae19"></i><i style="--c:#f0cd74"></i><i style="--c:#eb9c84"></i><i style="--c:#e3ae19"></i><i style="--c:#f0cd74"></i><i style="--c:#eb9c84"></i><i style="--c:#e3ae19"></i><i style="--c:#f0cd74"></i><i style="--c:#eb9c84"></i><i style="--c:#e3ae19"></i><i style="--c:#f0cd74"></i><i style="--c:#eb9c84"></i><i style="--c:#e3ae19"></i><i style="--c:#f0cd74"></i><i style="--c:#eb9c84"></i><i style="--c:#e3ae19"></i><i style="--c:#f0cd74"></i><i style="--c:#eb9c84"></i><i style="--c:#e3ae19"></i><i style="--c:#f0cd74"></i><i style="--c:#eb9c84"></i><i style="--c:#e3ae19"></i><i style="--c:#f0cd74"></i><i style="--c:#eb9c84"></i><i style="--c:#e3ae19"></i><i style="--c:#f0cd74"></i></div></div>
-      <div class="meet m1"><h3>UX Syngenta Sync</h3><p>Каждую неделю. Дизайнеры показывают новые компоненты и правки к старым.</p></div>
-      <div class="meet m2"><h3>Dev + Designers Sync</h3><p>На следующий день. Разработчики просят дорисовать поведение или исправить компонент.</p></div>
+      <div class="meet m1"><h3>UX Syngenta Sync</h3><p>Созвон дизайнеров. Показываем новые компоненты и правки к старым.</p></div>
+      <div class="meet m2"><h3>Dev + Designers Sync</h3><p>Созвон дизайнеров с разработкой. Решаем, что дорисовать и что исправить.</p></div>
     </div>
-    <figcaption>Библиотеку обновляли два созвона подряд: сначала дизайн, потом разработка.</figcaption>
+    <figcaption>Каждую неделю я собирал два созвона: с дизайнерами и дизайнеров с разработкой.</figcaption>
   </figure>
 </section>
 </main>
@@ -163,11 +163,10 @@ h2 { font-family: var(--font-head); font-weight: 300; font-size: var(--t-title);
 
   // Тарелка 4 × 6
   const hues = ['#1aa057', '#e3ae19', '#df5330', '#1976d2', '#8e44ad', '#00939c'];
-  const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
   const attrs = [
     { name: 'Растворитель', v: ['Toluene', 't-AmOH'], at: (r) => (r < 2 ? 0 : 1) },
     { name: 'Вещество', v: ['Вещество A', 'Вещество B', 'Вещество C'], at: (r, c) => c >> 1 },
-    { name: 'Катализатор', v: ['JackiePhos', 'XPhos', 'RuPhos', 'SPhos', 'BrettPhos', 'tBuXPhos', 'DavePhos', 'JohnPhos', 'CPhos', 'XantPhos', 'BINAP', 'dppf'], at: (r, c) => (r % 2) * 6 + c },
+    { name: 'Катализатор', v: ['JackiePhos', 'XPhos', 'RuPhos', 'SPhos', 'BrettPhos', 'tBuXPhos', 'DavePhos', 'JohnPhos', 'CPhos', 'XantPhos', 'BINAP', 'dppf'], at: (r, c) => c * 2 + (r % 2) },
   ];
   const plate = $('.plate'), key = $('.key'), info = $('.info'), seg = $('.seg');
   seg.innerHTML = attrs.map((a, i) => `<button type="button" data-i="${i}">${a.name}</button>`).join('');
@@ -182,8 +181,8 @@ h2 { font-family: var(--font-head); font-weight: 300; font-size: var(--t-title);
   const show = (i) => {
     cur = i; pin = -1;
     const a = attrs[i], many = a.v.length > hues.length;
-    wells.forEach((w) => { const v = val(w); w.style.setProperty('--w', hues[v % hues.length]); w.innerHTML = many ? `<b>${roman[v]}</b>` : ''; });
-    key.innerHTML = a.v.map((n, v) => `<li><button type="button" data-v="${v}"><i style="--w:${hues[v % hues.length]}">${many ? roman[v] : ''}</i>${n}</button></li>`).join('');
+    wells.forEach((w) => { const v = val(w); w.style.setProperty('--w', hues[v % hues.length]); w.innerHTML = many ? `<b>${v + 1}</b>` : ''; });
+    key.innerHTML = a.v.map((n, v) => `<li><button type="button" data-v="${v}"><i style="--w:${hues[v % hues.length]}">${many ? v + 1 : ''}</i>${n}</button></li>`).join('');
     seg.querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-pressed', k === i));
     plate.setAttribute('aria-label', `Тарелка на 24 ячейки, показан признак «${a.name}»`);
     mark(); rest();
