@@ -25,7 +25,7 @@
  */
 import * as THREE from 'three';
 import { edgeTable, triTable } from 'three/examples/jsm/objects/MarchingCubes.js';
-import { unpackAtlas, prepare, capFrame, sliceMasks } from './brain-core.js';
+import { unpackAtlas, prepare, capFrame, sliceMasks, waveGrid, waveMap, WAVE_CELL } from './brain-core.js';
 
 /* ------------------------------------------------------------------ look */
 const C = {   // mint theme, base #3DF5B8
@@ -76,10 +76,19 @@ const HTML = /* html */`
 <div class="bh-loader" data-loader>Загружаем МРТ</div>`;
 
 /* ------------------------------------------------------------------ shaders */
+// Tap wave, shared by the cloud and the slice dots: t = when the front gets here (see waveMap). x = the bright front,
+// y = the dimmer wake right behind it, which makes the front read as a line on an already bright slice. Both fade as it runs out.
+const waveGlsl = /* glsl */`
+  uniform float uFront, uWaveMax, uWaveOn;
+  vec2 waveAt(float t) {
+    float d = uFront - t, k = 1.0 - 0.4 * clamp(t / uWaveMax, 0.0, 1.0);
+    return vec2(exp(-d * d / (d < 0.0 ? 10.0 : 45.0)), smoothstep(3.0, 14.0, d) * exp(-max(d, 0.0) / 28.0)) * k;
+  }`;
 // Dots: small soft sprites, coloured by tissue (grey/white matter) and lit by a key light + rim on the surface normal taken
 // from the volume gradient (uLit 0 = the background dust, unlit). They add up in a float buffer, and a tone-map pass turns
 // that sum into colour with a soft shoulder: dense folds read brighter without burning out to white.
-const ptVert = /* glsl */`
+const ptVert = waveGlsl + /* glsl */`
+  uniform sampler3D uWaveVol; uniform vec3 uBox, uSpan;
   attribute float aVal, aTissue;
   attribute vec3 aNormal;
   uniform float uSize, uClipZ, uPixelRatio, uTime, uSpin, uSpinEnergy, uSliceEnergy, uSliceVel, uSizeZ;
@@ -106,6 +115,13 @@ const ptVert = /* glsl */`
     float kick = band * uSliceEnergy;
     p.xy += n.xy * 0.02 * kick;
     p.z  -= (0.012 + 0.02 * h) * kick * sign(uSliceVel + 1e-4);
+    // tap wave: crowns of the folds first, the floors of the sulci a little later; the surface swells along its own normal
+    float wv = 0.0, wake = 0.0;
+    if (uWaveOn * uLit > 0.5) {
+      vec2 w = waveAt(texture(uWaveVol, (position + 0.5 * uSpan) / uBox).r * uWaveMax + 14.0 * (1.0 - aTissue));
+      wv = w.x; wake = w.y;
+      p += aNormal * wv * (0.01 + 0.016 * h);
+    }
 
     vec4 mv = modelViewMatrix * vec4(p, 1.0);
     gl_Position = projectionMatrix * mv;
@@ -125,13 +141,13 @@ const ptVert = /* glsl */`
     float lit = mix(1.0, mix(0.72, shade, aVal), uLit);
 
     float flicker = 0.75 + 0.25 * sin(uTime * (6.0 + 8.0 * h) + h * 6.283);
-    float excite = 1.0 + uSpinEnergy * (0.12 + 0.25 * flicker) + kick * 0.9 + band * 0.35 + rip * 0.4;
+    float excite = 1.0 + uSpinEnergy * (0.12 + 0.25 * flicker) + kick * 0.9 + band * 0.35 + rip * 0.4 + wv * 3.2 - wake * 0.35;
     excite *= 1.0 + 0.22 * uBeat * uLit * (0.6 + 0.4 * aTissue);   // heartbeat, the cortex a touch more
     vColor = mix(uColorDeep, uColor, aTissue) * lit * fog * excite;
     // uKeep < 1 drops a random share of the dots (while dragging) and lifts the rest so the brightness holds
     float keep = step(fract(h * 7.31), uKeep);
     vAlpha = (0.45 + 0.55 * aVal) * uOpacity * (1.0 - clipped) * (1.0 - 0.92 * uAssemble) * min(1.0 / max(uKeep, 0.05), 2.0);
-    gl_PointSize = max(1.0, uSize * uPixelRatio * (0.8 + 0.4 * aVal) * (1.0 + 0.15 * uSpinEnergy + 0.5 * kick + 0.25 * rip) * (1.0 + 0.06 * uBeat * uLit) * (1.0 - 0.25 * far) / -mv.z) * (1.0 - clipped);
+    gl_PointSize = max(1.0, uSize * uPixelRatio * (0.8 + 0.4 * aVal) * (1.0 + 0.15 * uSpinEnergy + 0.5 * kick + 0.25 * rip + 0.55 * wv) * (1.0 + 0.06 * uBeat * uLit) * (1.0 - 0.25 * far) / -mv.z) * (1.0 - clipped);
     if (keep < 0.5) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
   }`;
 const ptFrag = /* glsl */`
@@ -203,11 +219,12 @@ const capFrag = /* glsl */`
 // masks. Each dot reads the frame (two neighbouring frames mixed, drifting slowly) where it sits: outside this frame's mask
 // it is dropped, inside it takes size and brightness from the intensity, and near the mask's edge it glows like the cut.
 // They go into the same float buffer as the cloud, so the tone map treats both alike. The mouse parts them like water;
-// a tap (touch) sends a ring through them.
-const spVert = /* glsl */`
+// a tap (touch) sends a wave through them that follows the frame's anatomy.
+const spVert = waveGlsl + /* glsl */`
+  uniform sampler2D uWaveTex; uniform vec2 uTexel;
   attribute vec2 aUv; attribute float aH;
   uniform sampler2D uSlice, uSlice2;
-  uniform float uMix, uTime, uSize, uPixelRatio, uOpacity, uAspect, uPtr, uWave, uKeep; uniform vec2 uPlane, uPointer, uWaveAt;
+  uniform float uMix, uTime, uSize, uPixelRatio, uOpacity, uAspect, uPtr, uKeep; uniform vec2 uPlane, uPointer;
   uniform vec3 uColor, uColorDeep;
   varying vec3 vColor; varying float vAlpha;
   void main() {
@@ -215,21 +232,26 @@ const spVert = /* glsl */`
     vec2 s = mix(texture2D(uSlice, uv).rg, texture2D(uSlice2, uv).rg, uMix);
     float m = smoothstep(0.3, 0.7, s.g), b = smoothstep(0.08, 0.9, s.r);
     float rim = 1.0 - smoothstep(0.0, 0.3, abs(s.g - 0.5));
-    vec4 mv = modelViewMatrix * vec4((uv - 0.5) * uPlane, 0.0, 1.0);
+    // tap wave: the front pushes the dots the way it runs (up the slope of its arrival times) and lifts them off the cut
+    float ring = 0.0, wake = 0.0; vec3 q = vec3((uv - 0.5) * uPlane, 0.0);
+    if (uWaveOn > 0.5) {
+      vec2 w = waveAt(texture2D(uWaveTex, uv).r * uWaveMax); ring = w.x; wake = w.y;
+      vec2 ex = vec2(uTexel.x * 2.0, 0.0), ey = vec2(0.0, uTexel.y * 2.0);
+      vec2 g = vec2(texture2D(uWaveTex, uv + ex).r - texture2D(uWaveTex, uv - ex).r, texture2D(uWaveTex, uv + ey).r - texture2D(uWaveTex, uv - ey).r);
+      q += vec3(g / max(length(g), 0.004) * 0.012, 0.02 * (0.5 + aH)) * ring;
+    }
+    vec4 mv = modelViewMatrix * vec4(q, 1.0);
     gl_Position = projectionMatrix * mv;
     vec2 dp = (gl_Position.xy / gl_Position.w - uPointer) * vec2(uAspect, 1.0);
     float dl = length(dp), rip = smoothstep(0.26, 0.0, dl) * uPtr;
     vec2 dir = dp / max(dl, 1e-4);
     // mostly a swirl (dots circle round the cursor), a little outward push: the slice stirs, no hole opens under the mouse
     gl_Position.xy += (vec2(-dir.y, dir.x) * (0.8 + 0.4 * sin(uTime * 2.0 + aH * 12.0)) + dir * 0.25) * vec2(1.0 / uAspect, 1.0) * rip * smoothstep(0.0, 0.08, dl) * (0.02 + 0.02 * aH) * gl_Position.w;
-    vec2 dw = (gl_Position.xy / gl_Position.w - uWaveAt) * vec2(uAspect, 1.0);
-    float r = uWave * 0.9, ring = exp(-pow((length(dw) - r) / 0.045, 2.0)) * max(0.0, 1.0 - uWave / 0.9);
-    gl_Position.xy += normalize(dw + 1e-5) * vec2(1.0 / uAspect, 1.0) * ring * 0.025 * gl_Position.w;
     float tw = 0.75 + 0.25 * sin(uTime * (2.0 + 5.0 * aH) + aH * 6.283);
     float lift = 1.0 + 1.1 * rip + 1.2 * ring;
     vColor = mix(uColorDeep, uColor, b) * (0.8 + 0.6 * b) * tw * lift;
     float keep = step(fract(aH * 7.31), uKeep);
-    vAlpha = m * (0.03 + 0.97 * pow(b, 2.6) + 0.5 * rim + 0.35 * (rip + ring) * b) * uOpacity * min(1.0 / max(uKeep, 0.05), 2.0);
+    vAlpha = m * (0.03 + 0.97 * pow(b, 2.6) + 0.5 * rim * (1.0 + 1.6 * ring) + (0.35 * rip + 0.5 * ring) * b) * (1.0 - 0.7 * wake) * uOpacity * min(1.0 / max(uKeep, 0.05), 2.0);
     gl_PointSize = max(1.0, uSize * uPixelRatio * (0.55 + 0.7 * b) * (1.0 + 0.6 * rip + 0.5 * ring) / -mv.z);
     if (m < 0.05 || keep < 0.5) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
   }`;
@@ -269,18 +291,21 @@ const toneFrag = /* glsl */`
    runs in a Web Worker, so the page keeps scrolling and answering taps meanwhile. The main thread only fetches the two
    files (the page preloads them) and gets typed arrays back. Without Worker/OffscreenCanvas, or if the worker fails,
    the same code (brain-core.js) runs here, as it always did. */
-const WORKER_URL = new URL('./brain-worker.js?v=2', import.meta.url);   // bump ?v= when brain-worker.js is rebuilt
+const WORKER_URL = new URL('./brain-worker.js?v=3', import.meta.url);   // bump ?v= when brain-worker.js is rebuilt
 const cache = new Map();   // dataUrl|budget -> Promise<{ vol, pts, shell }>: a second mount (the phone bubble) reuses it
 
 function inWorker(meta, blob, budget) {
   return new Promise((resolve, reject) => {
     const w = new Worker(WORKER_URL);
     // first answer: the brain (shown at once); second: the slice masks, worked out after it (built.masks is a promise)
+    // the worker then stays, asleep, to work out tap waves: built.wave(tap) -> { vol, flat, max } or null
     let gotMasks; const masks = new Promise(r => { gotMasks = r; });
+    const waves = []; const wave = tap => new Promise(r => { waves.push(r); w.postMessage({ tap }); });
     w.onmessage = e => {
-      if (e.data.masks || e.data.masksError) { w.terminate(); gotMasks(e.data.masks || null); return; }
+      if ('wave' in e.data) { waves.shift()?.(e.data.wave); return; }
+      if (e.data.masks || e.data.masksError) { if (!e.data.masks) w.terminate(); gotMasks(e.data.masks || null); return; }
       if (e.data.error) { w.terminate(); gotMasks(null); reject(new Error(e.data.error)); return; }
-      resolve({ ...e.data, masks });
+      resolve({ ...e.data, masks, wave });
     };
     w.onerror = e => { e.preventDefault?.(); w.terminate(); reject(new Error(e.message || 'brain worker failed to start')); };
     w.postMessage({ meta, blob, budget, edgeTable, triTable });
@@ -295,7 +320,9 @@ async function onMainThread(dataUrl, meta, budget) {
   ctx.drawImage(img, 0, 0);
   const vol = unpackAtlas(ctx.getImageData(0, 0, c.width, c.height).data, c.width, meta);
   // slice masks a beat later, so the brain shows up first (no worker here, so this one blocks for a moment)
-  return { vol, ...prepare(vol, budget, edgeTable, triTable), masks: new Promise(r => setTimeout(() => r(sliceMasks(vol)), 300)) };
+  let grid;
+  return { vol, ...prepare(vol, budget, edgeTable, triTable), wave: async tap => waveMap(vol, grid, tap),
+    masks: new Promise(r => setTimeout(() => { grid = waveGrid(vol.data, vol.dims, WAVE_CELL); r({ ...sliceMasks(vol), grid }); }, 300)) };
 }
 function loadBrain(dataUrl, budget) {
   const key = dataUrl + '|' + budget;
@@ -396,6 +423,7 @@ totalEmissiveRadiance *= mix(0.7 + 0.7 * wv * wv, 0.5 + 3.2 * fl, uFlow);`)
 }
 
 /* ------------------------------------------------------------------ mount */
+const WAVE_SPEED = 170;   // tap wave: mm of tissue per second
 export function mountBrainHero(root, opts = {}) {
   const dataUrl = opts.dataUrl ?? 'data/';
   if (!document.querySelector('style[data-brain-hero]')) {
@@ -448,11 +476,13 @@ export function mountBrainHero(root, opts = {}) {
   const cutPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 10), growPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 10);
   const fx = { uTime: { value: 0 }, uSpin: { value: 0 }, uSpinEnergy: { value: 0 }, uSliceEnergy: { value: 0 }, uSliceVel: { value: 0 }, uSizeZ: { value: 1 },
                uAssemble: { value: 1 }, uFocusDepth: { value: 3.3 }, uPointerStrength: { value: 0 }, uAspect: { value: 1 }, uPointer: { value: new THREE.Vector2() },
-               uBeat: { value: 0 }, uKeep: { value: 1 } };
+               uBeat: { value: 0 }, uKeep: { value: 1 },
+               uFront: { value: 0 }, uWaveMax: { value: 1 }, uWaveOn: { value: 0 }, uWaveVol: { value: null }, uBox: { value: new THREE.Vector3(1, 1, 1) }, uSpan: { value: new THREE.Vector3(1, 1, 1) } };
   const pulse = { value: 0 }, flow = { value: L.flow ? 1 : 0 };
   let ghost = [], capU, masks = null, capTex2, capData2, capZ2 = -1, spU = null, occ = null;
-  const capTime = { value: 0 }, capPtr = { value: 0 }, wave = { value: 9 }, waveAt = { value: new THREE.Vector2() };   // the slice dots' own clock (still with reduced motion), mouse stir, tap ring   // two ghost frames (current + fading trail) for the slice under the mouse
+  const capTime = { value: 0 }, capPtr = { value: 0 };   // the slice dots' own clock (still with reduced motion), mouse stir   // two ghost frames (current + fading trail) for the slice under the mouse
   const layers = [];          // point-layer uniforms that follow the slice clip
+  let wGrid = null, waveTex = null, runWave = null, waveId = 0;   // tap wave: the coarse volume it runs through, and its arrival times on the cut
   let dims, size, cap, capTex, capData, volData, capZ = -1, dust, shellU, raf = 0, destroyed = false;
 
   const S = {
@@ -473,6 +503,9 @@ export function mountBrainHero(root, opts = {}) {
     const longest = Math.max(...dims);
     size = new THREE.Vector3(dims[0] / longest, dims[1] / longest, dims[2] / longest);
     fx.uSizeZ.value = size.z;
+    const wd = dims.map(v => Math.ceil(v / WAVE_CELL)), wv = new THREE.Data3DTexture(new Uint8Array(wd[0] * wd[1] * wd[2]), ...wd);
+    wv.format = THREE.RedFormat; wv.minFilter = wv.magFilter = THREE.LinearFilter; wv.unpackAlignment = 1; wv.needsUpdate = true;
+    fx.uWaveVol.value = wv; fx.uSpan.value.copy(size); fx.uBox.value.set(...wd.map(v => v * WAVE_CELL / longest));
 
     const frame = new THREE.Group();
     frame.rotation.set(-Math.PI / 2, Math.PI, 0, 'YXZ');   // superior -> +y, anterior -> +z
@@ -528,7 +561,7 @@ export function mountBrainHero(root, opts = {}) {
         occ = new THREE.Mesh(cap.geometry, new THREE.ShaderMaterial({ vertexShader: capVert, fragmentShader: occFrag, uniforms: { uSlice: capU.uSlice }, colorWrite: false, side: THREE.DoubleSide }));
         occ.layers.set(1); occ.renderOrder = 0; cap.add(occ);
       }
-      Promise.resolve(built.masks).then(mk => { if (!destroyed && mk) { masks = mk; buildSliceDots(); capZ = capZ2 = -1; } });
+      Promise.resolve(built.masks).then(mk => { if (!destroyed && mk) { masks = mk; wGrid = mk.grid; runWave = built.wave; buildSliceDots(); capZ = capZ2 = -1; } });
     }
     for (let k = 0; k < 2; k++) {   // ghost frames: no depth test so they read through the dots, additive so they never darken them
       const data = new Uint8Array(dims[0] * dims[1] * 2), tex = new THREE.DataTexture(data, dims[0], dims[1], THREE.RGFormat, THREE.UnsignedByteType);
@@ -570,8 +603,10 @@ export function mountBrainHero(root, opts = {}) {
     const g = new THREE.BufferGeometry(), n = hh.length;
     g.setAttribute('aUv', new THREE.BufferAttribute(new Float32Array(uv), 2)); g.setAttribute('aH', new THREE.BufferAttribute(new Float32Array(hh), 1));
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+    waveTex = new THREE.DataTexture(new Uint8Array(X * Y), X, Y, THREE.RedFormat, THREE.UnsignedByteType);
+    waveTex.minFilter = waveTex.magFilter = THREE.LinearFilter; waveTex.unpackAlignment = 1; waveTex.needsUpdate = true;
     spU = { uSlice: capU.uSlice, uSlice2: { value: capTex2 }, uMix: { value: 0 }, uTime: capTime, uSize: { value: C.dotSize * 1.15 }, uPixelRatio: { value: 1 },
-            uOpacity: { value: 1 }, uPointer: fx.uPointer, uAspect: fx.uAspect, uPtr: capPtr, uWave: wave, uWaveAt: waveAt, uKeep: fx.uKeep,
+            uOpacity: { value: 1 }, uPointer: fx.uPointer, uAspect: fx.uAspect, uPtr: capPtr, uFront: fx.uFront, uWaveMax: fx.uWaveMax, uWaveOn: fx.uWaveOn, uWaveTex: { value: waveTex }, uTexel: capU.uTexel, uKeep: fx.uKeep,
             uPlane: { value: new THREE.Vector2(size.x, size.y) }, uColor: { value: new THREE.Color(C.gm) }, uColorDeep: { value: new THREE.Color(C.wm) } };
     const sp = new THREE.Points(g, new THREE.ShaderMaterial({ vertexShader: spVert, fragmentShader: spFrag, uniforms: spU,
       transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending }));   // no depth test: nothing sits above the cut, and a pushed dot must not sink behind the tilted cap
@@ -616,6 +651,43 @@ export function mountBrainHero(root, opts = {}) {
   }
   const ro = new ResizeObserver(resize); ro.observe(el.stage);
 
+  /* tap wave: find the spot of the brain under the finger, work out when the wave reaches every other part, let it run */
+  const ray = new THREE.Raycaster(), inv = new THREE.Matrix4(), hitP = new THREE.Vector3(), ndc = new THREE.Vector2();
+  // the tapped spot in the volume's voxels and whether it is on the cut; a near miss lands on the closest edge, a far one is null
+  function hitBrain(cx, cy) {
+    const r = el.stage.getBoundingClientRect(), [X, Y, Z] = dims, L1 = Math.max(X, Y, Z), { mean, f, dims: [nx, ny, nz] } = wGrid;
+    camera.updateMatrixWorld(); cap.parent.updateWorldMatrix(true, false);
+    ray.setFromCamera(ndc.set(((cx - r.left) / r.width) * 2 - 1, 1 - ((cy - r.top) / r.height) * 2), camera);
+    ray.ray.applyMatrix4(inv.copy(cap.parent.matrixWorld).invert());
+    const { origin: o, direction: d } = ray.ray, clip = layers[0].uClipZ.value, mid = -o.dot(d) / d.lengthSq();
+    const vox = p => [(p.x + size.x / 2) * L1, (p.y + size.y / 2) * L1, (p.z + size.z / 2) * L1];
+    let above = false;
+    for (let t = mid - 0.9; t < mid + 0.9; t += 0.004) {
+      hitP.copy(o).addScaledVector(d, t);
+      if (hitP.z > clip) { above = true; continue; }
+      const [x, y, z] = vox(hitP), inside = x >= 0 && y >= 0 && z >= 0 && x < X && y < Y && z < Z;
+      if (above && inside && capZ >= 0 && masks.mask[capZ * X * Y + (y | 0) * X + (x | 0)]) return { at: [x, y, z], cut: true };
+      above = false;
+      if (inside && mean[Math.floor(z / f) * nx * ny + Math.floor(y / f) * nx + Math.floor(x / f)] > 45) return { at: [x, y, z], cut: false };
+    }
+    let best = 0.12 ** 2, at = null;   // a fingertip beside the brain
+    for (let k = 0, i = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let l = 0; l < nx; l++, i++) {
+      if (mean[i] <= 45) continue;
+      hitP.set((l + 0.5) * f / L1 - size.x / 2, (j + 0.5) * f / L1 - size.y / 2, (k + 0.5) * f / L1 - size.z / 2);
+      if (hitP.z > clip) continue;
+      const dd = ray.ray.distanceSqToPoint(hitP); if (dd < best) { best = dd; at = vox(hitP); }
+    }
+    return at && { at, cut: false };
+  }
+  async function startWave(cx, cy) {
+    if (!runWave) return;   // the brain is still loading
+    const hit = hitBrain(cx, cy), clip = layers[0].uClipZ.value, id = ++waveId; if (!hit) return;
+    const w = await runWave({ ...hit, frame: cap.visible && spU ? capZ : -1, top: clip > 9 ? dims[2] : (clip + size.z / 2) * Math.max(...dims) });
+    if (!w || destroyed || id !== waveId) return;   // a newer tap won
+    for (const [src, tex] of [[w.vol, fx.uWaveVol.value], [w.flat, waveTex]]) if (tex) { if (src) tex.image.data.set(src); else tex.image.data.fill(255); tex.needsUpdate = true; }
+    fx.uWaveMax.value = w.max; fx.uFront.value = 0; fx.uWaveOn.value = 1; S.lastInput = performance.now();
+  }
+
   /* drag to rotate + pointer ripple */
   let K = 0.0075;  // drag sensitivity; --brain-drag on the container multiplies it (read on each press)
   const setPointer = e => {
@@ -638,7 +710,7 @@ export function mountBrainHero(root, opts = {}) {
     lastTap = { t: now, x: e.clientX, y: e.clientY };
     return pts2.size > 2;
   };
-  const onDown = e => { S.tap = { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId }; S.lastInput = performance.now(); if (zoomDown(e)) return; K = 0.0075 * (parseFloat(getComputedStyle(root).getPropertyValue('--brain-drag')) || 1); S.dragging = true; el.stage.classList.add('dragging'); el.stage.setPointerCapture(e.pointerId); S.lastX = e.clientX; S.lastY = e.clientY; S.lastT = performance.now(); S.vel = 0; S.idle = 0; setPointer(e); };
+  const onDown = e => { S.tap = { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId }; S.lastInput = performance.now(); if (zoomDown(e)) { S.tap = null; return; } K = 0.0075 * (parseFloat(getComputedStyle(root).getPropertyValue('--brain-drag')) || 1); S.dragging = true; el.stage.classList.add('dragging'); el.stage.setPointerCapture(e.pointerId); S.lastX = e.clientX; S.lastY = e.clientY; S.lastT = performance.now(); S.vel = 0; S.idle = 0; setPointer(e); };
   const onMove = e => {
     if (pts2.has(e.pointerId)) { const p = pts2.get(e.pointerId); p.x = e.clientX; p.y = e.clientY; if (lastTap && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) > 10) lastTap = null; }
     if (pinch) { if (pts2.size === 2) S.zoomTarget = THREE.MathUtils.clamp(pinch.z * pinchDist() / pinch.d, 1, zoomMax()); return; }
@@ -651,11 +723,10 @@ export function mountBrainHero(root, opts = {}) {
   };
   const onUp = e => {
     pts2.delete(e.pointerId);
-    // a tap (touch or pen) sends a ring through the slice dots; a swipe only turns the brain
+    // a tap (touch or pen) sends a wave through the brain; a swipe only turns the brain
     const tp = S.tap; S.tap = null;
     if (tp && e.pointerType !== 'mouse' && tp.id === e.pointerId && !pinch && performance.now() - tp.t < 320 && Math.hypot(e.clientX - tp.x, e.clientY - tp.y) < 10 && !prefersReduced) {
-      const r = el.stage.getBoundingClientRect();
-      waveAt.value.set(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2); wave.value = 0; S.lastInput = performance.now();
+      startWave(e.clientX, e.clientY);
     }
     if (pinch) { if (pts2.size < 2) { pinch = null; S.dragging = false; S.vel = 0; } return; }
     onUp0();
@@ -798,7 +869,7 @@ export function mountBrainHero(root, opts = {}) {
     if (destroyed) return;
     ticked = true;
     if (stopped()) { raf = 0; return; }
-    const busy = S.dragging || S.navDrag || pinch || S.stepTarget != null || Math.abs(S.navVel) > 0.01 || Math.abs(S.sliceTarget - S.slice) > 0.002 || now - S.lastInput < 800 || S.intro < 3 || wave.value < 1;
+    const busy = S.dragging || S.navDrag || pinch || S.stepTarget != null || Math.abs(S.navVel) > 0.01 || Math.abs(S.sliceTarget - S.slice) > 0.002 || now - S.lastInput < 800 || S.intro < 3 || fx.uWaveOn.value > 0;
     if (L.perf && !busy && now - lastDraw < 32) { raf = requestAnimationFrame(tick); return; }   // 30 fps when calm
     lastDraw = now;
     // rAF's timestamp is the frame's start, so after wake() (last = performance.now() in a scroll/IO/visibility callback) it can
@@ -861,10 +932,10 @@ export function mountBrainHero(root, opts = {}) {
     fx.uTime.value += dt; pulse.value += dt;
     S.pointerIdle += dt;
     if (!prefersReduced) capTime.value += dt;
-    wave.value += dt;
-    // slice dots part under the mouse only (a finger on the brain turns it; a tap sends the ring instead)
+    if (fx.uWaveOn.value) { fx.uFront.value += dt * WAVE_SPEED; if (fx.uFront.value > fx.uWaveMax.value + 90) fx.uWaveOn.value = 0; }
+    // slice dots part under the mouse only (a finger on the brain turns it; a tap sends the wave instead)
     capPtr.value = ease(capPtr.value, prefersReduced || !S.mouse ? 0 : S.pointerOn * (S.pointerIdle < 0.6 ? 1 : 0), dt, 7, 0.9);
-    fx.uPointerStrength.value = ease(fx.uPointerStrength.value, S.pointerOn * (S.pointerIdle < 0.5 ? 1 : 0), dt, 10, 1.6);
+    fx.uPointerStrength.value = ease(fx.uPointerStrength.value, !S.mouse ? 0 : S.pointerOn * (S.pointerIdle < 0.5 ? 1 : 0), dt, 10, 1.6);
     fx.uFocusDepth.value = camera.position.distanceTo(tilt.position) * Math.cos(S.pitch * 0.3);
 
     if (!S.navDrag && Math.abs(S.navVel) > 0.01) {                // scale inertia + snap to major ticks
@@ -925,7 +996,7 @@ export function mountBrainHero(root, opts = {}) {
     destroy() {
       destroyed = true; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); document.removeEventListener('visibilitychange', onVis); removeEventListener('scroll', onScroll);
       removeEventListener('pointermove', onFollow); document.removeEventListener('mouseout', onFollowOut);
-      dotsRT?.dispose(); renderer.dispose(); root.innerHTML = ''; root.classList.remove('bh');
+      dotsRT?.dispose(); fx.uWaveVol.value?.dispose(); waveTex?.dispose(); renderer.dispose(); root.innerHTML = ''; root.classList.remove('bh');
     },
   };
 }
