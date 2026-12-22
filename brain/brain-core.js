@@ -22,8 +22,69 @@ export function unpackAtlas(px, width, meta) {
 export function prepare(vol, budget, edgeTable, triTable) {
   const { data, dims, mm } = vol, longest = Math.max(...dims);
   const size = { x: dims[0] / longest, y: dims[1] / longest, z: dims[2] / longest };
-  const env = envelope(data, dims, mm);
-  return { pts: buildPoints(data, dims, size, budget, mm, env), shell: shellArrays(env, dims, size, edgeTable, triTable) };
+  const env = envelope(data, dims, mm), pts = buildPoints(data, dims, size, budget, mm, env);
+  const open = openness(data, dims, pts, mm);
+  return { pts: packPoints(pts, open, size), shell: shellArrays(env, dims, size, edgeTable, triTable) };
+}
+
+/* how open each dot lies, 1 on the crown of a fold .. 0 at the bottom of a sulcus: from the dot, look outwards along its
+   normal and at four leaning directions, and count the tissue met 4, 7 and 11 mm away. This is what makes the folds readable:
+   without it the crowns and the sulci are equally bright and only the brain's outline shows. */
+export function openness(d, [X, Y, Z], { pos, nrm }, mm) {
+  const n = pos.length / 3, L = Math.max(X, Y, Z), hx = X / 2, hy = Y / 2, hz = Z / 2, out = new Float32Array(n), XY = X * Y;
+  const steps = [4 / mm, 7 / mm, 11 / mm], lean = 0.9, k = 1 / Math.hypot(1, lean);
+  for (let i = 0, j = 0; i < n; i++, j += 3) {
+    const px = pos[j] * L + hx, py = pos[j + 1] * L + hy, pz = pos[j + 2] * L + hz;
+    const nx = nrm[j] / 127, ny = nrm[j + 1] / 127, nz = nrm[j + 2] / 127;
+    // two directions across the normal: t = n × (the axis it leans on least), b = n × t
+    let tx, ty, tz;
+    if (Math.abs(nx) < 0.8) { tx = 0; ty = nz; tz = -ny; } else { tx = -nz; ty = 0; tz = nx; }
+    const l = Math.hypot(tx, ty, tz) || 1; tx /= l; ty /= l; tz /= l;
+    const bx = ny * tz - nz * ty, by = nz * tx - nx * tz, bz = nx * ty - ny * tx;
+    let hits = 0;
+    for (let q = 0; q < 5; q++) {
+      const a = q === 1 ? lean : q === 2 ? -lean : 0, b = q === 3 ? lean : q === 4 ? -lean : 0, m = q ? k : 1;
+      const dx = (nx + a * tx + b * bx) * m, dy = (ny + a * ty + b * by) * m, dz = (nz + a * tz + b * bz) * m;
+      for (let s = 0; s < 3; s++) {
+        const x = Math.floor(px + dx * steps[s]), y = Math.floor(py + dy * steps[s]), z = Math.floor(pz + dz * steps[s]);
+        if (x >= 0 && y >= 0 && z >= 0 && x < X && y < Y && z < Z && d[z * XY + y * X + x] > 60) hits++;
+      }
+    }
+    out[i] = 1 - hits / 15;
+  }
+  return out;
+}
+
+/* how many dots of the share [from, from + count) can lie at or below height z (0..1 of the box): the dots are sorted only
+   to a voxel layer (thick, in box units), so that much more is kept, and the shader hides the few that are above the cut */
+export function dotsBelow(xyz, from, count, z, thick) {
+  const lim = (z + thick) * 65535; let a = 0, b = count;
+  while (a < b) { const m = (a + b) >> 1; if (xyz[(from + m) * 4 + 2] <= lim) a = m + 1; else b = m; }
+  return a;
+}
+
+export const LODS = 4;   // the cloud is stored as this many equal random shares, each sorted from the bottom of the brain up
+
+/* the dots as the GPU reads them, 12 bytes each instead of 23:
+   xyz: Uint16 ×4, the place in the brain's box (0..1; the 4th is padding, GPUs like 4-byte steps);
+   att: Uint8 ×4, the normal (octahedral, 2 bytes), openness, tissue (1 cortex .. 0 deep, sulci darker).
+   Any share alone is the whole brain, only sparser, so a slow device draws fewer shares; and inside a share the dots go
+   bottom to top, so everything above the cut is simply not drawn (dotsBelow finds where it ends). */
+export function packPoints({ pos, tis, nrm }, open, size) {
+  const n = tis.length, xyz = new Uint16Array(n * 4), att = new Uint8Array(n * 4), share = new Uint8Array(n), count = new Array(LODS).fill(0);
+  let seed = 7; const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+  for (let i = 0; i < n; i++) count[share[i] = Math.floor(rnd() * LODS)]++;
+  const start = count.map((_, k) => count.slice(0, k).reduce((a, b) => a + b, 0)), next = start.slice();
+  const u16 = v => Math.min(65535, Math.max(0, Math.round(v * 65535))), u8 = v => Math.min(255, Math.max(0, Math.round(v * 255)));
+  for (let i = 0; i < n; i++) {   // buildPoints goes up layer by layer, so every share comes out sorted by itself
+    const o = next[share[i]]++ * 4, j = i * 3;
+    xyz[o] = u16(pos[j] / size.x + 0.5); xyz[o + 1] = u16(pos[j + 1] / size.y + 0.5); xyz[o + 2] = u16(pos[j + 2] / size.z + 0.5);
+    let x = nrm[j], y = nrm[j + 1]; const z = nrm[j + 2], l = Math.abs(x) + Math.abs(y) + Math.abs(z) || 1;
+    x /= l; y /= l;
+    if (z < 0) { const a = (1 - Math.abs(y)) * (x < 0 ? -1 : 1), b = (1 - Math.abs(x)) * (y < 0 ? -1 : 1); x = a; y = b; }
+    att[o] = u8(x * 0.5 + 0.5); att[o + 1] = u8(y * 0.5 + 0.5); att[o + 2] = u8(open[i]); att[o + 3] = u8(tis[i] * (0.35 + 0.65 * open[i]));
+  }
+  return { xyz, att, start, count };
 }
 
 // 3-tap [1 2 1]/4 blur along one axis (stride st, length len); the two end samples are copied
