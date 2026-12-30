@@ -206,6 +206,12 @@ figure { margin-block: 48px; }
 .list b { color: var(--fg); font-weight: 500; }
 .list + p { margin-top: 16px; }
 
+/* Палитра: одна рамка для всех цветов, место под неё задано до загрузки. */
+.palette { position: relative; aspect-ratio: 2 / 1; overflow: hidden; border-radius: 16px; outline: 1px solid oklch(1 0 0 / 0.1); outline-offset: -1px; }
+.palette img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.palette > img { opacity: 0; }
+@media (max-width: 767.98px) { .palette { aspect-ratio: 9 / 16; } }
+
 /* Заплатка: место под иллюстрацию. Убрать вместе с последней из них */
 .slot { border: 1px dashed rgba(255, 255, 255, .3); }
 .shot.r-1610 { aspect-ratio: 1600 / 1000; }
@@ -300,8 +306,12 @@ figure { margin-block: 48px; }
   </section>
 
   <figure class="col-wide">
-    <div class="shot r-1610 slot"><span>Иллюстрация 03<br>2400 × 1500, для телефона 1200 × 1500, можно анимацию</span></div>
-    <p class="brief"><b>Переключение бренда.</b> Один и&nbsp;тот же экран меняет цвет: синий, зелёный, фиолетовый. Рядом поле с&nbsp;HEX и&nbsp;полоса из&nbsp;28&nbsp;оттенков, которая пересчитывается вместе с&nbsp;экраном. Главное, чтобы было видно: меняется одно значение, а&nbsp;перекрашивается всё.</p>
+    <div class="palette">
+      <picture>
+        <source media="(max-width: 767.98px)" srcset="img/03-palette-violet-m.webp" width="1080" height="1920">
+        <img src="img/03-palette-violet.webp" width="2400" height="1200" loading="lazy" decoding="async" alt="Из одного бренд-цвета SynUI строит палитру из 28 оттенков и перекрашивает вкладки, таблицу и кнопки интерфейса.">
+      </picture>
+    </div>
   </figure>
   </div>
 
@@ -383,6 +393,79 @@ figure { margin-block: 48px; }
 
 </main>
 <script>
+// Палитра: Violet всегда непрозрачен. Остальные кадры загружаем при появлении в окне.
+(() => {
+  const palette = document.querySelector(".palette");
+  const first = palette.querySelector("img");
+  const mobile = matchMedia(palette.querySelector("source").media);
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  if (!("IntersectionObserver" in window) || !first.decode || !first.animate || !reduce.addEventListener) return;
+  const brands = ["syngenta", "blue", "orange", "teal"];
+  const hold = 1600, fade = 1200, step = hold + fade, duration = step * (brands.length + 1);
+  let visible = false, raf = 0, layers = [], animations = [];
+
+  const prepare = async () => {
+    const frames = brands.map((brand) => {
+      const img = new Image();
+      img.alt = "";
+      img.setAttribute("aria-hidden", "true");
+      img.decoding = "async";
+      img.src = `img/03-palette-${brand}${mobile.matches ? "-m" : ""}.webp`;
+      palette.append(img);
+      return img;
+    });
+    layers = frames;
+    try {
+      await Promise.all([first, ...frames].map((img) => img.decode()));
+    } catch { return; } // Если кадр недоступен, оставляем Violet.
+    if (frames !== layers) return; // Пока грузились, мог смениться формат экрана.
+    animations = frames.map((img, i) => {
+      // Прячем слой, когда следующий уже полностью закрыл его. Teal открывает Violet сам.
+      const end = i === frames.length - 1 ? step : step + fade;
+      return img.animate([
+        { opacity: 0, easing: "ease-in-out" },
+        { opacity: 1, offset: fade / duration },
+        { opacity: 1, offset: end / duration, easing: "ease-in-out" },
+        { opacity: 0, offset: (end + fade) / duration },
+        { opacity: 0 }
+      ], { duration, delay: hold + i * step, iterations: Infinity });
+    });
+    sync();
+  };
+
+  const scroll = () => {
+    raf = 0;
+    // Измеряем неподвижный figure, чтобы сдвиг рамки не влиял на расчёт.
+    const r = palette.parentElement.getBoundingClientRect();
+    const sy = (r.top + r.height / 2 - innerHeight / 2) / (innerHeight / 2 + r.height / 2);
+    const y = Math.max(-1, Math.min(1, sy)) * (mobile.matches ? -24 : -40);
+    palette.style.transform = `translate3d(0, ${y.toFixed(2)}px, 0)`;
+  };
+  const request = () => { if (visible && !raf && !reduce.matches) raf = requestAnimationFrame(scroll); };
+  const sync = () => {
+    const play = visible && !document.hidden && !reduce.matches;
+    if (play && !layers.length) prepare();
+    animations.forEach((a) => play ? a.play() : a.pause());
+    request();
+  };
+  const reset = () => {
+    cancelAnimationFrame(raf);
+    raf = 0;
+    palette.style.transform = "";
+    animations.forEach((a) => a.cancel());
+    animations = [];
+    layers.forEach((img) => img.remove());
+    layers = [];
+    sync();
+  };
+  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); }).observe(palette);
+  addEventListener("scroll", request, { passive: true });
+  addEventListener("resize", request);
+  document.addEventListener("visibilitychange", sync);
+  mobile.addEventListener("change", reset);
+  reduce.addEventListener("change", reset);
+})();
+
 // Лента слайдов: драг мышью с инерцией (палец листает сам)
 document.querySelectorAll("[data-rail]").forEach((rail) => {
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
