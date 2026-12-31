@@ -236,18 +236,19 @@ figure { margin-block: 48px; }
 .palette img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .palette > img { opacity: 0; }
 /* Сетка не меняет ширину: запас на длинную чёрточку переходит от ячейки к ячейке. */
-.palette-progress {
+.illustration-progress {
   --extra: 32px;
   display: grid; grid-auto-flow: column; grid-auto-columns: 16px; gap: 8px;
   width: max-content; height: 4px; padding-right: var(--extra); margin: 20px auto 0; pointer-events: none;
 }
-.palette-progress span { position: relative; width: calc(16px + var(--extra)); height: 100%; overflow: hidden; border-radius: 2px; }
-.palette-progress i, .palette-progress b { position: absolute; inset: 0; border-radius: inherit; }
-.palette-progress i { background: rgb(255 255 255 / .24); }
-.palette-progress b { background: white; transform: translateX(-100%); }
+.illustration-progress span { position: relative; width: calc(16px + var(--extra)); height: 100%; overflow: hidden; border-radius: 2px; }
+.illustration-progress i, .illustration-progress b { position: absolute; inset: 0; border-radius: inherit; }
+.illustration-progress i { background: rgb(255 255 255 / .24); }
+.illustration-progress b { background: white; transform: translateX(-100%); }
 @media (max-width: 767.98px) {
   .palette { aspect-ratio: 9 / 16; }
-  .palette-progress { margin-top: 16px; }
+  .illustration-progress { margin-top: 16px; }
+  .plate-reel { padding-bottom: 8px; }
 }
 
 /* Одна матрица для трёх способов раскраски. Единица макета зависит от ширины иллюстрации. */
@@ -416,6 +417,7 @@ figure { margin-block: 48px; }
   .plate-legend span { font-size: calc(28 * var(--u)); }
 }
 @media (prefers-reduced-motion: reduce) {
+  .plate-reel .illustration-progress { visibility: hidden; }
   .plate-demo *, .plate-demo *::before { transition: none !important; }
 }
 
@@ -694,7 +696,7 @@ figure { margin-block: 48px; }
           <img src="img/03-palette-violet.webp" width="2400" height="1200" loading="lazy" decoding="async" alt="Из одного бренд-цвета SynUI строит палитру из 28 оттенков и перекрашивает вкладки, таблицу и кнопки интерфейса.">
         </picture>
       </div>
-      <div class="palette-progress" aria-hidden="true"></div>
+      <div class="illustration-progress" aria-hidden="true"></div>
     </div>
   </figure>
   </div>
@@ -707,89 +709,92 @@ figure { margin-block: 48px; }
   </section>
 
   <figure class="col-wide" aria-label="Одна тарелка на 24 ячейки. Выберите окраску по растворителю, веществу или концентрации.">
-    <div class="plate-demo" data-mode="solvent" lang="en">
-      <div class="plate-card">
-        <div class="plate-tabs" aria-hidden="true">
-          <span>Samples</span><span>Plates</span><span>History</span><span>Filters</span>
-        </div>
-        <div class="plate-controls">
-          <div class="plate-heading" id="plate-color-by">Color by</div>
-          <div class="plate-switch" role="group" aria-labelledby="plate-color-by">
-            <button type="button" value="solvent" aria-pressed="true">Solvent</button>
-            <button type="button" value="compound" aria-pressed="false">Compound</button>
-            <button type="button" value="concentration" aria-pressed="false">Concentration</button>
+    <div class="plate-reel">
+      <div class="plate-demo" data-mode="solvent" lang="en">
+        <div class="plate-card">
+          <div class="plate-tabs" aria-hidden="true">
+            <span>Samples</span><span>Plates</span><span>History</span><span>Filters</span>
           </div>
-        </div>
-        <div class="plate-matrix" aria-hidden="true">
-          <div class="plate-row">
-            <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span>
+          <div class="plate-controls">
+            <div class="plate-heading" id="plate-color-by">Color by</div>
+            <div class="plate-switch" role="group" aria-labelledby="plate-color-by">
+              <button type="button" value="solvent" aria-pressed="true">Solvent</button>
+              <button type="button" value="compound" aria-pressed="false">Compound</button>
+              <button type="button" value="concentration" aria-pressed="false">Concentration</button>
+            </div>
           </div>
-          <div class="plate-row" style="--row: 0; --solvent: var(--mint)">
-            <span>A</span>
-            <i style="--compound: var(--k1)"><b>1</b></i>
-            <i style="--compound: var(--k2)"><b>2</b></i>
-            <i style="--compound: var(--k3)"><b>3</b></i>
-            <i style="--compound: var(--k4)"><b>4</b></i>
-            <i style="--compound: var(--k5)"><b>5</b></i>
-            <i style="--compound: var(--k6)"><b>6</b></i>
+          <div class="plate-matrix" aria-hidden="true">
+            <div class="plate-row">
+              <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span>
+            </div>
+            <div class="plate-row" style="--row: 0; --solvent: var(--mint)">
+              <span>A</span>
+              <i style="--compound: var(--k1)"><b>1</b></i>
+              <i style="--compound: var(--k2)"><b>2</b></i>
+              <i style="--compound: var(--k3)"><b>3</b></i>
+              <i style="--compound: var(--k4)"><b>4</b></i>
+              <i style="--compound: var(--k5)"><b>5</b></i>
+              <i style="--compound: var(--k6)"><b>6</b></i>
+            </div>
+            <div class="plate-row" style="--row: 1; --solvent: var(--mint)">
+              <span>B</span>
+              <i style="--compound: var(--k7)"><b>7</b></i>
+              <i style="--compound: var(--k8)"><b>8</b></i>
+              <i style="--compound: var(--k9)"><b>9</b></i>
+              <i style="--compound: var(--k10)"><b>10</b></i>
+              <i style="--compound: var(--k1)"><b>1</b></i>
+              <i style="--compound: var(--k2)"><b>2</b></i>
+            </div>
+            <div class="plate-row" style="--row: 2; --solvent: var(--blue)">
+              <span>C</span>
+              <i style="--compound: var(--k3)"><b>3</b></i>
+              <i style="--compound: var(--k4)"><b>4</b></i>
+              <i style="--compound: var(--k5)"><b>5</b></i>
+              <i style="--compound: var(--k6)"><b>6</b></i>
+              <i style="--compound: var(--k7)"><b>7</b></i>
+              <i style="--compound: var(--k8)"><b>8</b></i>
+            </div>
+            <div class="plate-row" style="--row: 3; --solvent: var(--apricot)">
+              <span>D</span>
+              <i style="--compound: var(--k9)"><b>9</b></i>
+              <i style="--compound: var(--k10)"><b>10</b></i>
+              <i style="--compound: var(--k1)"><b>1</b></i>
+              <i style="--compound: var(--k2)"><b>2</b></i>
+              <i style="--compound: var(--k3)"><b>3</b></i>
+              <i style="--compound: var(--k4)"><b>4</b></i>
+            </div>
           </div>
-          <div class="plate-row" style="--row: 1; --solvent: var(--mint)">
-            <span>B</span>
-            <i style="--compound: var(--k7)"><b>7</b></i>
-            <i style="--compound: var(--k8)"><b>8</b></i>
-            <i style="--compound: var(--k9)"><b>9</b></i>
-            <i style="--compound: var(--k10)"><b>10</b></i>
-            <i style="--compound: var(--k1)"><b>1</b></i>
-            <i style="--compound: var(--k2)"><b>2</b></i>
+          <div class="plate-legend">
+            <div class="plate-heading">Legend</div>
+            <ul class="plate-solvents" aria-hidden="false">
+              <li><i style="--ink: var(--mint)"></i>DMSO<span>12 wells</span></li>
+              <li><i style="--ink: var(--blue)"></i>Water<span>6 wells</span></li>
+              <li><i style="--ink: var(--apricot)"></i>Ethanol<span>6 wells</span></li>
+            </ul>
+            <ul aria-hidden="true">
+              <li><i style="--ink: var(--k1)"><b>1</b></i>Cmpd-01<span>3 wells</span></li>
+              <li><i style="--ink: var(--k2)"><b>2</b></i>Cmpd-02<span>3 wells</span></li>
+              <li><i style="--ink: var(--k3)"><b>3</b></i>Cmpd-03<span>3 wells</span></li>
+              <li><i style="--ink: var(--k4)"><b>4</b></i>Cmpd-04<span>3 wells</span></li>
+              <li><i style="--ink: var(--k5)"><b>5</b></i>Cmpd-05<span>2 wells</span></li>
+              <li><i style="--ink: var(--k6)"><b>6</b></i>Cmpd-06<span>2 wells</span></li>
+              <li><i style="--ink: var(--k7)"><b>7</b></i>Cmpd-07<span>2 wells</span></li>
+              <li><i style="--ink: var(--k8)"><b>8</b></i>Cmpd-08<span>2 wells</span></li>
+              <li><i style="--ink: var(--k9)"><b>9</b></i>Cmpd-09<span>2 wells</span></li>
+              <li><i style="--ink: var(--k10)"><b>10</b></i>Cmpd-10<span>2 wells</span></li>
+            </ul>
+            <ul class="plate-doses" aria-hidden="true">
+              <li><i style="--dose: var(--c1)"></i>100 µM<span>4 wells</span></li>
+              <li><i style="--dose: var(--c2)"></i>30 µM<span>4 wells</span></li>
+              <li><i style="--dose: var(--c3)"></i>10 µM<span>4 wells</span></li>
+              <li><i style="--dose: var(--c4)"></i>3 µM<span>4 wells</span></li>
+              <li><i style="--dose: var(--c5)"></i>1 µM<span>4 wells</span></li>
+              <li><i style="--dose: var(--c6)"></i>0.3 µM<span>4 wells</span></li>
+            </ul>
           </div>
-          <div class="plate-row" style="--row: 2; --solvent: var(--blue)">
-            <span>C</span>
-            <i style="--compound: var(--k3)"><b>3</b></i>
-            <i style="--compound: var(--k4)"><b>4</b></i>
-            <i style="--compound: var(--k5)"><b>5</b></i>
-            <i style="--compound: var(--k6)"><b>6</b></i>
-            <i style="--compound: var(--k7)"><b>7</b></i>
-            <i style="--compound: var(--k8)"><b>8</b></i>
-          </div>
-          <div class="plate-row" style="--row: 3; --solvent: var(--apricot)">
-            <span>D</span>
-            <i style="--compound: var(--k9)"><b>9</b></i>
-            <i style="--compound: var(--k10)"><b>10</b></i>
-            <i style="--compound: var(--k1)"><b>1</b></i>
-            <i style="--compound: var(--k2)"><b>2</b></i>
-            <i style="--compound: var(--k3)"><b>3</b></i>
-            <i style="--compound: var(--k4)"><b>4</b></i>
-          </div>
-        </div>
-        <div class="plate-legend">
-          <div class="plate-heading">Legend</div>
-          <ul class="plate-solvents" aria-hidden="false">
-            <li><i style="--ink: var(--mint)"></i>DMSO<span>12 wells</span></li>
-            <li><i style="--ink: var(--blue)"></i>Water<span>6 wells</span></li>
-            <li><i style="--ink: var(--apricot)"></i>Ethanol<span>6 wells</span></li>
-          </ul>
-          <ul aria-hidden="true">
-            <li><i style="--ink: var(--k1)"><b>1</b></i>Cmpd-01<span>3 wells</span></li>
-            <li><i style="--ink: var(--k2)"><b>2</b></i>Cmpd-02<span>3 wells</span></li>
-            <li><i style="--ink: var(--k3)"><b>3</b></i>Cmpd-03<span>3 wells</span></li>
-            <li><i style="--ink: var(--k4)"><b>4</b></i>Cmpd-04<span>3 wells</span></li>
-            <li><i style="--ink: var(--k5)"><b>5</b></i>Cmpd-05<span>2 wells</span></li>
-            <li><i style="--ink: var(--k6)"><b>6</b></i>Cmpd-06<span>2 wells</span></li>
-            <li><i style="--ink: var(--k7)"><b>7</b></i>Cmpd-07<span>2 wells</span></li>
-            <li><i style="--ink: var(--k8)"><b>8</b></i>Cmpd-08<span>2 wells</span></li>
-            <li><i style="--ink: var(--k9)"><b>9</b></i>Cmpd-09<span>2 wells</span></li>
-            <li><i style="--ink: var(--k10)"><b>10</b></i>Cmpd-10<span>2 wells</span></li>
-          </ul>
-          <ul class="plate-doses" aria-hidden="true">
-            <li><i style="--dose: var(--c1)"></i>100 µM<span>4 wells</span></li>
-            <li><i style="--dose: var(--c2)"></i>30 µM<span>4 wells</span></li>
-            <li><i style="--dose: var(--c3)"></i>10 µM<span>4 wells</span></li>
-            <li><i style="--dose: var(--c4)"></i>3 µM<span>4 wells</span></li>
-            <li><i style="--dose: var(--c5)"></i>1 µM<span>4 wells</span></li>
-            <li><i style="--dose: var(--c6)"></i>0.3 µM<span>4 wells</span></li>
-          </ul>
         </div>
       </div>
+      <div class="illustration-progress" aria-hidden="true"></div>
     </div>
   </figure>
   </div>
@@ -1003,15 +1008,43 @@ function moveIllustration(block) {
 })();
 </script>
 <script>
+// Двигаем маску и дорожку внутри неё, сохраняя радиусы и ширину ряда.
+function createIllustrationProgress(progress, count) {
+  const change = 240, easing = "cubic-bezier(0.2, 0, 0, 1)";
+  const extra = getComputedStyle(progress).getPropertyValue("--extra").trim();
+  const short = `translateX(-${extra})`;
+  progress.innerHTML = "<span><i></i><b></b></span>".repeat(count);
+  const marks = [...progress.children].map((mark, i) => {
+    const [track, fill] = mark.children;
+    const shift = active => i > active ? `translateX(${extra})` : "none";
+    const length = active => i === active ? "none" : short;
+    return { mark, track, fill, shift, length };
+  });
+  return { marks, change, easing, short };
+}
+
 // Одна и та же тарелка. После ручного выбора автопоказ не возобновляется.
 (() => {
-  const plate = document.querySelector(".plate-demo");
+  const reel = document.querySelector(".plate-reel");
+  const plate = reel.querySelector(".plate-demo");
   const buttons = [...plate.querySelectorAll("button")];
   const legends = plate.querySelectorAll(".plate-legend ul");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   const hold = 2800, wave = 350 + 8 * 45;
   let index = 0, manual = false, visible = false, hover = false;
-  let timer = 0, remaining = hold, deadline = 0, raf = 0;
+  let clock = null, raf = 0;
+  const { marks, change, easing, short } = createIllustrationProgress(reel.querySelector(".illustration-progress"), buttons.length);
+  marks.forEach(({ mark, track }) => {
+    mark.style.transition = track.style.transition = `transform ${change}ms ${easing}`;
+  });
+  const updateMarks = () => {
+    marks.forEach(({ mark, track, shift, length }, i) => {
+      mark.style.transform = shift(index);
+      track.style.transform = length(index);
+      track.style.backgroundColor = manual && i === index ? "white" : "";
+    });
+  };
+  updateMarks();
 
   const select = (i) => {
     index = i;
@@ -1020,26 +1053,31 @@ function moveIllustration(block) {
       button.setAttribute("aria-pressed", n === i);
       legends[n].setAttribute("aria-hidden", n !== i);
     });
+    updateMarks();
+  };
+  // Заполнение задаёт время до смены режима. Перед первым показом нет волны перекраски.
+  const start = (duration) => {
+    const { fill } = marks[index];
+    clock = fill.animate([{ transform: "translateX(-100%)" }, { transform: "none" }], { duration, fill: "forwards" });
+    clock.onfinish = () => {
+      if (manual) return;
+      clock.cancel();
+      fill.animate([{ transform: "none", opacity: 1 }, { transform: short, opacity: 0 }], { duration: change, easing });
+      select((index + 1) % buttons.length);
+      start(wave + hold);
+      sync();
+    };
   };
   const sync = () => {
-    const play = visible && !document.hidden && !reduce.matches && !manual && !hover && !plate.matches(":focus-within");
-    if (play && !timer) {
-      deadline = performance.now() + remaining;
-      timer = setTimeout(() => {
-        timer = 0;
-        select((index + 1) % buttons.length);
-        remaining = wave + hold;
-        sync();
-      }, remaining);
-    } else if (!play && timer) {
-      clearTimeout(timer);
-      timer = 0;
-      remaining = Math.max(0, deadline - performance.now());
-    }
+    if (manual) return;
+    const play = visible && !document.hidden && !reduce.matches && !hover && !plate.matches(":focus-within");
+    if (play && !clock) start(hold);
+    else if (play && clock.playState === "paused") clock.play();
+    else if (!play && clock?.playState === "running") clock.pause();
   };
   buttons.forEach((button, i) => button.addEventListener("click", () => {
     manual = true;
-    sync();
+    clock?.cancel();
     select(i);
   }));
   plate.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") { hover = true; sync(); } });
@@ -1049,7 +1087,7 @@ function moveIllustration(block) {
 
   const scroll = () => {
     raf = 0;
-    moveIllustration(plate);
+    moveIllustration(reel);
   };
   const request = () => { if (visible && !raf && !reduce.matches) raf = requestAnimationFrame(scroll); };
   addEventListener("scroll", request, { passive: true });
@@ -1058,7 +1096,7 @@ function moveIllustration(block) {
   reduce.addEventListener("change", () => {
     cancelAnimationFrame(raf);
     raf = 0;
-    plate.style.transform = "";
+    reel.style.transform = "";
     request();
     sync();
   });
@@ -1066,7 +1104,7 @@ function moveIllustration(block) {
     visible = entry.isIntersecting;
     request();
     sync();
-  }).observe(plate);
+  }).observe(reel);
 })();
 </script>
 <script>
@@ -1074,7 +1112,7 @@ function moveIllustration(block) {
 (() => {
   const reel = document.querySelector(".palette-reel");
   const palette = document.querySelector(".palette");
-  const progress = reel.querySelector(".palette-progress");
+  const progress = reel.querySelector(".illustration-progress");
   const first = palette.querySelector("img");
   const mobile = matchMedia(palette.querySelector("source").media);
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
@@ -1087,9 +1125,7 @@ function moveIllustration(block) {
   const addProgress = () => {
     // В начале цикла Violet уже прошёл половину перехода от Teal.
     const timing = { duration, delay: -fade / 2, iterations: Infinity };
-    const change = 240, easing = "cubic-bezier(0.2, 0, 0, 1)";
-    const extra = getComputedStyle(progress).getPropertyValue("--extra").trim();
-    const short = `translateX(-${extra})`;
+    const { marks, change, easing, short } = createIllustrationProgress(progress, count);
     const positions = (at) => {
       const moves = [{ transform: at(count - 1), offset: 0, easing }];
       for (let j = 0; j < count; j++) {
@@ -1098,12 +1134,9 @@ function moveIllustration(block) {
       }
       return moves;
     };
-    progress.innerHTML = "<span><i></i><b></b></span>".repeat(count);
-    [...progress.children].forEach((mark, i) => {
-      // Двигаем маску и дорожку внутри неё, сохраняя радиусы и ширину ряда.
-      const [track, fill] = mark.children;
-      animations.push(mark.animate(positions(j => i > j ? `translateX(${extra})` : "none"), timing));
-      animations.push(track.animate(positions(j => i === j ? "none" : short), timing));
+    marks.forEach(({ mark, track, fill, shift, length }, i) => {
+      animations.push(mark.animate(positions(shift), timing));
+      animations.push(track.animate(positions(length), timing));
       animations.push(fill.animate([
         { transform: "translateX(-100%)", opacity: 1 },
         { transform: "translateX(0%)", opacity: 1, offset: step / duration, easing },
