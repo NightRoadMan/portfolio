@@ -9,6 +9,7 @@
     { path: "napopravku-home/", title: "Новый главный экран: все сервисы на\u00a0одном экране", en: "Every service on the new home screen" },
     { path: "napopravku-loyalty/", title: "Механики скидок на\u00a0записи: Горящая\u00a0цена и\u00a0запись за\u00a0баллы", en: "Appointment discounts with Hot\u00a0Price and Pay with points" },
     { path: "cso/", title: "Chemical Search and Ordering: одна точка входа для заказа реактивов в\u00a0трёх лабораториях", en: "Chemical Search and Ordering gives three labs one place to order reagents" },
+    { path: "synui/", title: "SynUI: от компонентов к команде", en: "SynUI: from components to team" },
   ];
   const here = location.pathname.replace(/index\.html$/, "");
   const en = /\/en\/[^/]+\/$/.test(here);  // English copy of a case: en/<case>/
