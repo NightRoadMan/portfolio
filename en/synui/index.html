@@ -1,0 +1,863 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="alternate" hreflang="ru" href="https://nightroadman.github.io/portfolio/synui/">
+<link rel="alternate" hreflang="en" href="https://nightroadman.github.io/portfolio/en/synui/">
+<title>SynUI, Syngenta’s design system · Artem Li</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Syngenta and EPAM case study on SynUI, the design system behind more than 30 internal products, and the team of 14 designers who used it.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="SynUI, Syngenta’s design system">
+<meta property="og:description" content="Syngenta and EPAM case study on SynUI, the design system behind more than 30 internal products, and the team of 14 designers who used it.">
+<meta property="og:locale" content="en_US">
+<meta name="theme-color" content="#050807">
+<link rel="icon" href="../../favicon.ico?v=2" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="../../icons/favicon-32.png?v=2">
+<link rel="icon" type="image/png" sizes="16x16" href="../../icons/favicon-16.png?v=2">
+<link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png?v=2">
+<link rel="manifest" href="../site.webmanifest?v=2">
+<link rel="preload" href="../../fonts/Unbounded-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Unbounded, Caveat: SIL OFL 1.1, self-hosted (were Google Fonts) */
+@font-face { font-family: "Unbounded"; src: url("../../fonts/Unbounded-cyrillic.woff2") format("woff2"); font-weight: 300 700; font-style: normal; font-display: swap; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Unbounded"; src: url("../../fonts/Unbounded-latin.woff2") format("woff2"); font-weight: 300 700; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Medeo Sans"; src: url("../../fonts/MedeoSansVariable.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
+
+:root {
+  color-scheme: dark;
+  --bg: #050807;
+  --surface: #0e100f;
+  --line: rgba(255, 255, 255, 0.09);
+  --fg: #ececec;
+  --fg-2: #a3a3a3;
+  --fg-3: #7a7a7a;
+  --font-sans: "Medeo Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-head: "Unbounded", var(--font-sans);
+  /* the home page's type scale */
+  --t-display: clamp(1.75rem, 0.9rem + 2.2vw, 3.25rem);
+  --t-title: clamp(1.5rem, 1.2rem + 1.1vw, 2.25rem);
+  --t-lead: clamp(1.125rem, 1rem + 0.35vw, 1.3125rem);
+  --text: 640px;   /* reading column */
+  --wide: 960px;   /* illustrations */
+  --pad: clamp(20px, 5vw, 48px);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font: 1.0625rem/1.7 var(--font-sans); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+}
+a { color: inherit; }
+a:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; border-radius: 2px; }
+h1, h2, h3, p, figure, dl, dd { margin: 0; }
+
+.topbar {
+  position: fixed; z-index: 10; inset: calc(env(safe-area-inset-top, 0px) + 16px) 0 auto;
+  display: flex; justify-content: center; padding-inline: 16px; pointer-events: none;
+}
+.capsule {
+  pointer-events: auto; display: flex; align-items: center; gap: 16px;
+  height: 44px; padding: 0 20px 0 4px; border: 1px solid transparent; border-radius: 999px;  /* same capsule as on the home page */
+  background: rgba(24, 26, 25, .56);  /* same glass as the home page capsule */
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), inset 0 0 0 1px rgba(255, 255, 255, .08), 0 8px 24px rgb(0 0 0 / .3);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4);
+}
+.avatar { display: block; width: 34px; height: 34px; border-radius: 50%; background: var(--surface); }
+.back { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: .875rem; font-weight: 500; color: var(--fg-2); text-decoration: none; transition: color 150ms ease-out; }
+.back svg { width: 16px; height: 16px; flex: none; }  /* Material Symbols arrow_back */
+
+/* language switch: a round glass button 8px right of the menu capsule; the capsule stays centred (grid 1fr auto 1fr) */
+.topbar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+.topbar > .capsule { grid-column: 2; }
+.lang {
+  grid-column: 3; justify-self: start; margin-left: 8px; pointer-events: auto;
+  display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
+  border: 1px solid transparent;  /* forced-colors edge, as on the capsule */
+  background: rgba(24, 26, 25, .56);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), inset 0 0 0 1px rgba(255, 255, 255, .08), 0 8px 24px rgb(0 0 0 / .3);
+}
+.lang svg { display: block; width: 24px; height: 24px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(255, 255, 255, .14); transition: transform 150ms ease-out; }
+.lang:focus-visible { outline: 2px solid var(--fg); outline-offset: 4px; border-radius: 50%; }
+@media (hover: hover) { .lang:hover svg { transform: scale(1.08); } }
+@media (prefers-reduced-motion: reduce) { .lang svg { transition: none; } }
+/* phones: the menu and the flag are centred together, so both fit on a 360px screen */
+@media (max-width: 767.98px) {
+  .topbar { grid-template-columns: auto auto; justify-content: center; }
+  .topbar > .capsule, .lang { grid-column: auto; }
+}
+.back { min-width: 7.621em; justify-content: center; }
+/* hover hint under the flag (mouse only): the language it switches to */
+@media (hover: hover) and (pointer: fine) {
+  .lang { position: relative; }
+  .lang::after {
+    content: attr(data-tip); position: absolute; top: calc(100% + 8px); left: 50%; transform: translate(-50%, -4px);
+    padding: 6px 10px; border-radius: 999px; white-space: nowrap; pointer-events: none;
+    font-size: 12px; font-weight: 500; line-height: 1; color: rgba(255, 255, 255, .86);
+    background: rgba(24, 26, 25, .92); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08), 0 6px 16px rgb(0 0 0 / .3);
+    opacity: 0; transition: opacity 150ms ease-out, transform 150ms ease-out;
+  }
+  .lang:hover::after, .lang:focus-visible::after { opacity: 1; transform: translate(-50%, 0); }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce) { .lang::after { transition: none; } }
+
+.case { padding: clamp(128px, 16vw, 200px) var(--pad) 96px; }
+.col { max-width: var(--text); margin-inline: auto; }
+.col-wide { max-width: var(--wide); margin-inline: auto; }
+
+.meta { color: var(--fg-3); font-size: .9375rem; }
+.case-logo { display: block; width: auto; height: 28px; color: var(--fg); }
+.case-logos { display: flex; align-items: center; gap: 28px; }
+h1 {
+  margin-top: 20px; font-family: var(--font-head); font-weight: 300;
+  font-size: var(--t-display); line-height: 1.15; letter-spacing: -.02em; text-wrap: balance;
+}
+@media (max-width: 359px) { h1 { font-size: 7.8vw; } }
+.lead { margin-top: 28px; color: var(--fg-2); font-size: var(--t-lead); line-height: 1.6; text-wrap: pretty; }
+
+.facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--line); font-size: .9375rem; line-height: 1.5; }
+.facts dt { color: var(--fg-3); }
+.facts dd { margin-top: 4px; }
+
+section { margin-top: clamp(96px, 12vw, 160px); }
+section.cont { margin-top: 0; }
+section.cont > h3:first-child { margin-top: 0; }
+h2 { font-family: var(--font-head); font-weight: 300; font-size: var(--t-title); line-height: 1.2; letter-spacing: -.02em; text-wrap: balance; }
+h3 { margin-top: 56px; font-size: 1.125rem; font-weight: 550; line-height: 1.4; text-wrap: balance; }
+.col p { color: var(--fg-2); text-wrap: pretty; }
+h2 + p, h3 + p, p + p { margin-top: 16px; }
+
+figure { margin-block: 48px; }
+
+.quote { margin: 24px 0 0; padding-left: 20px; border-left: 2px solid var(--fg-3); color: var(--fg); font-size: var(--t-lead); line-height: 1.5; text-wrap: pretty; }
+.col .quote p { color: inherit; }
+.quote + p { margin-top: 24px; }
+.hypothesis { margin-top: 24px; padding: 24px; border-radius: 16px; background: var(--surface); }
+.col .hypothesis p { color: var(--fg); font-size: var(--t-lead); line-height: 1.5; }
+.hypothesis .label { display: block; margin-bottom: 8px; color: var(--fg-3); font-size: .8125rem; letter-spacing: .04em; text-transform: uppercase; }
+.hypothesis + p { margin-top: 24px; }
+.hypothesis + .hypothesis { margin-top: 12px; }
+.hypothesis .label.is-yes { color: #3df5af; }
+.hypothesis .label.is-no { color: #ff7a6b; }
+.prompt { margin-top: 24px; padding: 20px; border-radius: 16px; background: var(--surface); color: var(--fg-2); font: .8125rem/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+.prompt b { display: block; margin-bottom: 4px; color: var(--fg-3); font-weight: 400; }
+.prompt b:not(:first-child) { margin-top: 16px; }
+.prompt + p { margin-top: 24px; }
+.sources { margin-top: 24px; font-size: .9375rem; }
+.sources a { color: var(--fg-3); text-underline-offset: .25em; text-decoration-thickness: from-font; text-decoration-color: var(--line); }
+.sources a + a { margin-left: 24px; }
+
+.footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 160px; padding-top: 24px; border-top: 1px solid var(--line); color: var(--fg-3); font-size: .875rem; }
+.footer a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+@media (hover: hover) {
+  .sources a:hover, .footer a:hover, .back:hover { color: var(--fg); }
+}
+
+.results { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin: 40px 0 0; padding: 0; list-style: none; }
+.results li { display: grid; gap: 6px; align-content: start; }
+.results b { font-family: var(--font-head); font-weight: 300; font-size: var(--t-title); line-height: 1.1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.results span { color: var(--fg-2); font-size: .9375rem; line-height: 1.5; text-wrap: pretty; }
+.results.x2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.results.is-list { grid-template-columns: minmax(0, 1fr); gap: 20px; margin: 32px 0; }
+.results.is-list li { grid-template-columns: 5.5rem minmax(0, 1fr); align-items: baseline; gap: 16px; }
+.results.is-list b { font-size: 1.5rem; }
+/* Results extend 48px beyond the text column on both sides. */
+#result { max-width: calc(var(--text) + 96px); padding: 48px 48px 40px; border-radius: 24px; background: var(--surface); }
+#result .results.is-list { margin-bottom: 0; }
+@media (max-width: 767.98px) { #result { margin-inline: calc(var(--pad) * -1 + 8px); padding: 32px calc(var(--pad) - 8px) 28px; } }
+
+@media (max-width: 767.98px) {
+  .results { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .results li { grid-template-columns: 5.5rem minmax(0, 1fr); align-items: baseline; gap: 16px; }
+  .results b { font-size: 1.5rem; }
+  .topbar { top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 16px); }
+  .case { padding-top: 64px; padding-bottom: 120px; }
+  .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .results.x2 { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* Next case */
+.next { display: block; margin-top: 160px; padding-top: 24px; border-top: 1px solid var(--line); text-decoration: none; }
+.next small { display: block; color: var(--fg-3); font-size: .875rem; transition: color 150ms ease-out; }
+.next span { display: block; margin-top: 8px; font-family: var(--font-head); font-weight: 300; font-size: var(--t-title); line-height: 1.2; letter-spacing: -.02em; text-wrap: balance; transition: color 150ms ease-out; }
+/* Material Symbols arrow_forward, weight 300 like the heading */
+.next span::after { content: ""; display: inline-block; width: 1em; height: 1em; margin-left: .15em; vertical-align: -.12em; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='M665.08-450H180v-60h485.08L437.23-737.85 480-780l300 300-300 300-42.77-42.15L665.08-450Z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='M665.08-450H180v-60h485.08L437.23-737.85 480-780l300 300-300 300-42.77-42.15L665.08-450Z'/%3E%3C/svg%3E") center / contain no-repeat; }
+@media (hover: hover) { .next:hover span, .next:hover small { color: #3df5af; } }
+.next + .footer { margin-top: 48px; }
+
+/* On phones, each section and its illustrations share a rounded panel.
+   The home page uses the same colors, 8px gap and 24px radius.
+   The wrapper has no effect on tablets or desktop. */
+.isl { display: contents; }
+@media (max-width: 767.98px) {
+  :root { --pad: 24px; --island-gap: #111113; --island-gap-h: 8px; --island-r: 24px; }
+  body { background: var(--island-gap); }
+  .case { display: grid; gap: var(--island-gap-h); padding: env(safe-area-inset-top, 0px) 0 calc(env(safe-area-inset-bottom, 0px) + 88px); }  /* 88px for the bottom menu */
+  .isl, .case > .next { display: block; min-width: 0; padding: 24px var(--pad) 32px; background: var(--bg); border-radius: var(--island-r); }
+  .isl > :first-child { margin-top: 0; }
+  .isl > :last-child { margin-bottom: 0; }
+  .case > .next { max-width: none; margin: 0; border-top: 0; }
+  /* The panel already provides the background for the results. */
+  #result { max-width: none; margin: 0; padding: 0; border-radius: 0; background: none; }
+}
+
+.list { display: grid; gap: 8px; margin: 16px 0 0; padding-left: 20px; color: var(--fg-2); text-wrap: pretty; }
+.list li::marker { color: var(--fg-3); }
+.list b { color: var(--fg); font-weight: 500; }
+.list + p { margin-top: 16px; }
+
+/* Even at maximum displacement, the cover stays 24px below the figures. */
+@media (min-width: 768px) { .case-cover { margin-top: 64px; } }
+/* SynUI layers in the 1200×750 and 600×750 covers. */
+.is-synui { position: relative; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 16px; outline: 1px solid oklch(1 0 0 / 0.1); outline-offset: -1px; background: #f8f8fa; }
+.is-synui picture { position: absolute; inset: 0; pointer-events: none; }
+.is-synui img { display: block; width: 100%; height: auto; }
+.is-synui .sy-sheet { inset: auto; translate: calc(var(--px, 0) * var(--d) * 1px) calc(var(--py, 0) * var(--d) * 1px); }
+.is-synui .sy-popover { left: 38.91667%; top: 40.53333%; width: 64.08333%; --d: 5; }
+.is-synui .sy-notification { left: 61.16667%; top: -9.6%; width: 42.75%; --d: 8; }
+.is-synui .sy-validation { left: 43.33333%; top: 12.4%; width: 61.41667%; --d: 11; }
+.is-synui .sy-banner { left: 78.5%; top: 4.13333%; width: 27%; --d: 14; }
+.is-synui .sy-buttons { left: 66.41667%; top: 37.6%; width: 39.83333%; --d: 17; }
+.is-synui .sy-marvin { left: 64.66667%; top: 66.13333%; width: 42.41667%; --d: 20; }
+@media (max-width: 767.98px) {
+  .is-synui { aspect-ratio: 4 / 5; }
+  .is-synui .sy-notification { display: none; }
+  .is-synui .sy-popover { left: 11.5%; top: 47.46667%; width: 87.66667%; --d: 3; }
+  .is-synui .sy-validation { left: 17.5%; top: 28.13333%; width: 87%; --d: 5; }
+  .is-synui .sy-banner { left: 65.83333%; top: 22.53333%; width: 39.33333%; --d: 7; }
+  .is-synui .sy-buttons { left: 49.16667%; top: 45.46667%; width: 56.83333%; --d: 9; }
+  .is-synui .sy-marvin { left: 59%; top: 64.53333%; width: 48%; --d: 12; }
+}
+
+/* All palette colors share one frame with space reserved before the images load. */
+.palette { position: relative; aspect-ratio: 2 / 1; overflow: hidden; border-radius: 16px; outline: 1px solid oklch(1 0 0 / 0.1); outline-offset: -1px; }
+.palette img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.palette > img { opacity: 0; }
+@media (max-width: 767.98px) { .palette { aspect-ratio: 9 / 16; } }
+
+/* One matrix for all three color modes, scaled to the illustration width. */
+@font-face { font-family: "Open Sans"; src: url("../../fonts/OpenSans-SynUI.woff2") format("woff2"); font-weight: 400 600; font-display: swap; }
+.plate-demo {
+  container-type: inline-size; position: relative; aspect-ratio: 2 / 1; overflow: hidden;
+  border-radius: 16px; outline: 1px solid oklch(1 0 0 / 0.1); outline-offset: -1px; background: #f8f8f9;
+  --violet: #5247b2; --muted: #5e5b72; --rule: #dddce1;
+  --mint: #279778; --blue: #4685d0; --apricot: #e18e35;
+  --k1: var(--mint); --k2: var(--blue); --k3: var(--apricot); --k4: #9060c6; --k5: #d25e95;
+  --k6: #269fb2; --k7: #87a13d; --k8: #dd6f5a; --k9: #696dc1; --k10: #c0a025;
+  --c1: var(--violet); --c2: color-mix(in srgb, var(--violet) 82%, white); --c3: color-mix(in srgb, var(--violet) 64%, white);
+  --c4: color-mix(in srgb, var(--violet) 46%, white); --c5: color-mix(in srgb, var(--violet) 28%, white); --c6: color-mix(in srgb, var(--violet) 10%, white);
+}
+.plate-card {
+  --u: calc(100cqw / 2400); --pad: calc(56 * var(--u)); --side: calc(792 * var(--u));
+  --pitch: calc(176 * var(--u)); --head: calc(48 * var(--u));
+  position: absolute; inset: calc(96 * var(--u)) calc(144 * var(--u)); border-radius: calc(28 * var(--u));
+  background: white; color: #040409; color-scheme: light; white-space: nowrap; user-select: none; -webkit-user-select: none;
+  font: 400 calc(32 * var(--u))/1.32 "Open Sans", sans-serif; letter-spacing: calc(.2035 * var(--u));
+  box-shadow: inset 0 0 0 calc(1.75 * var(--u)) #f4f3f5, 0 calc(3.5 * var(--u)) calc(10.5 * var(--u)) #0000000a, 0 calc(21 * var(--u)) calc(63 * var(--u)) #0000001a;
+}
+.plate-card::before {
+  content: ""; position: absolute; left: calc(1199 * var(--u)); top: calc(168 * var(--u));
+  width: calc(2 * var(--u)); height: calc(776 * var(--u)); background: var(--rule);
+}
+.plate-tabs {
+  position: absolute; inset: calc(24 * var(--u)) var(--pad) auto; height: calc(84 * var(--u));
+  display: flex; align-items: center; text-align: center; font-size: calc(24.5 * var(--u)); font-weight: 600;
+  letter-spacing: calc(.1559 * var(--u)); box-shadow: inset 0 calc(-2 * var(--u)) var(--rule);
+}
+.plate-tabs span { display: grid; place-items: center; width: calc(154 * var(--u)); height: 100%; }
+.plate-tabs span:first-child { width: calc(182 * var(--u)); }
+.plate-tabs span:nth-child(2) { color: var(--violet); background: url("data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjE1NCIgaGVpZ2h0PSIzLjUiIHZpZXdCb3g9IjAgMCAxNTQgMy41IiBmaWxsPSJub25lIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPgo8cGF0aCBpZD0iUmVjdGFuZ2xlIDQiIGQ9Ik0wIDBIMTU0VjMuNUgwVjBaIiBmaWxsPSIjNTI0N0IyIi8+Cjwvc3ZnPgo=") center bottom / 100% calc(3.5 * var(--u)) no-repeat; }
+.plate-tabs span:last-child {
+  display: flex; justify-content: center; gap: calc(7 * var(--u)); margin-left: auto; align-self: flex-start;
+  margin-top: calc(7 * var(--u)); height: calc(63 * var(--u)); color: var(--violet);
+  border-radius: calc(5.25 * var(--u)); box-shadow: inset 0 0 0 calc(1.75 * var(--u)) var(--rule);
+}
+.plate-tabs span:last-child::before {
+  content: ""; width: calc(28 * var(--u)); aspect-ratio: 1; background: url("data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjI4IiBoZWlnaHQ9IjI4IiB2aWV3Qm94PSIwIDAgMjggMjgiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJpY29uLzE2L2ZpbHRlciI+CjxwYXRoIGlkPSJWZWN0b3IiIGQ9Ik0yNi4xNDUzIDIuNDI3NjRDMjYuMzQyMiAyLjkwMjU3IDI2LjI2MTIgMy4zMDc5OSAyNS45MDIxIDMuNjQzOTJMMTcuMzM2MSAxMi4yMVYyNS4xMDI1QzE3LjMzNjEgMjUuNTg5IDE3LjExMDIgMjUuOTMwOCAxNi42NTg0IDI2LjEyNzdDMTYuNTA3OCAyNi4xODU2IDE2LjM2MzEgMjYuMjE0NSAxNi4yMjQxIDI2LjIxNDVDMTUuOTExMyAyNi4yMTQ1IDE1LjY1MDcgMjYuMTA0NCAxNS40NDIyIDI1Ljg4NDRMMTAuOTk0MSAyMS40MzYzQzEwLjc3NCAyMS4yMTYxIDEwLjY2MzkgMjAuOTU1NSAxMC42NjM5IDIwLjY1NDRWMTIuMjFMMi4wOTc4NyAzLjY0MzkyQzEuNzM4NzggMy4zMDc5OSAxLjY1NzY5IDIuOTAyNTcgMS44NTQ2MiAyLjQyNzY0QzIuMDUxNTQgMS45NzU4OCAyLjM5MzI1IDEuNzUgMi44Nzk3NiAxLjc1SDI1LjEyMDJDMjUuNjA2NyAxLjc1IDI1Ljk0ODUgMS45NzU4OCAyNi4xNDUzIDIuNDI3NjRaIiBmaWxsPSIjNTI0N0IyIi8+CjwvZz4KPC9zdmc+Cg==") center / contain no-repeat;
+}
+.plate-controls, .plate-legend { position: absolute; right: var(--pad); width: var(--side); }
+.plate-controls { top: calc(176 * var(--u)); }
+.plate-heading { display: flex; align-items: center; height: var(--head); font-weight: 600; }
+.plate-switch {
+  --first: calc(208 * var(--u)); --second: calc(256 * var(--u)); --third: calc(312 * var(--u));
+  position: relative; display: grid; grid-template-columns: var(--first) var(--second) var(--third); grid-template-rows: 100%; align-items: center;
+  height: calc(88 * var(--u)); margin-top: calc(16 * var(--u)); padding-inline: calc(8 * var(--u));
+  border-radius: calc(8 * var(--u)); background: #efeff1;
+}
+.plate-switch::before {
+  content: ""; position: absolute; inset: calc(8 * var(--u)) auto calc(8 * var(--u)) calc(8 * var(--u));
+  width: var(--first); border-radius: calc(5 * var(--u)); background: white;
+  box-shadow: 0 calc(6 * var(--u)) calc(16 * var(--u)) #0000001f, 0 calc(6 * var(--u)) calc(2 * var(--u)) #0000000a;
+  transition: transform 300ms ease-in-out, width 300ms ease-in-out;
+}
+[data-mode="compound"] .plate-switch::before { transform: translateX(var(--first)); width: var(--second); }
+[data-mode="concentration"] .plate-switch::before { transform: translateX(calc(var(--first) + var(--second))); width: var(--third); }
+.plate-switch button {
+  position: relative; align-self: center; height: calc(100% - 16 * var(--u)); padding: 0; border: 0; appearance: none;
+  background: transparent; color: var(--muted); font: inherit; font-size: calc(28 * var(--u)); font-weight: 600;
+  letter-spacing: .00636em; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: color 300ms;
+}
+.plate-switch button[aria-pressed="true"] { color: var(--violet); }
+.plate-switch button:focus-visible { outline: 2px solid var(--violet); outline-offset: 1px; border-radius: calc(5 * var(--u)); z-index: 1; }
+.plate-switch button + button::before {
+  content: ""; position: absolute; top: 50%; left: calc(-1 * var(--u)); transform: translateY(-50%);
+  width: calc(2 * var(--u)); height: calc(40 * var(--u)); background: #d1d0d7; opacity: 0; transition: opacity 150ms;
+}
+.plate-switch button[aria-pressed="false"] + button[aria-pressed="false"]::before { opacity: 1; }
+
+.plate-matrix { position: absolute; left: var(--pad); top: calc(160 * var(--u)); color: var(--muted); }
+.plate-row {
+  display: grid; grid-template-columns: calc(40 * var(--u)) repeat(6, var(--pitch));
+  height: var(--pitch); place-items: center;
+}
+.plate-row:first-child { height: calc(64 * var(--u)); }
+.plate-row:first-child span:first-child { grid-column: 2; }
+.plate-card i {
+  display: grid; place-items: center; border-radius: 50%; aspect-ratio: 1; font-style: normal;
+  color: var(--ink); background-color: color-mix(in srgb, currentColor 20%, white);
+  box-shadow: inset 0 0 0 calc(2 * var(--u)) currentColor;
+}
+.plate-row i {
+  --ink: var(--solvent); --delay: calc((var(--row) + var(--col)) * 45ms);
+  width: calc(var(--pitch) - 16 * var(--u)); box-shadow: inset 0 0 0 calc(3 * var(--u)) currentColor;
+  transition: color 350ms ease-out var(--delay), background-color 350ms ease-out var(--delay);
+}
+.plate-row i:nth-of-type(1) { --col: 0; --dose: var(--c1); }
+.plate-row i:nth-of-type(2) { --col: 1; --dose: var(--c2); }
+.plate-row i:nth-of-type(3) { --col: 2; --dose: var(--c3); }
+.plate-row i:nth-of-type(4) { --col: 3; --dose: var(--c4); }
+.plate-row i:nth-of-type(5) { --col: 4; --dose: var(--c5); }
+.plate-row i:nth-of-type(6) { --col: 5; --dose: var(--c6); }
+.plate-card b { color: #191535; font-weight: 600; letter-spacing: .00636em; }
+.plate-row b {
+  font-size: calc(48 * var(--u)); opacity: 0; transform: scale(.8);
+  transition: opacity 150ms ease-out var(--delay), transform 150ms ease-out var(--delay);
+}
+[data-mode="compound"] .plate-row i { --ink: var(--compound); }
+[data-mode="compound"] .plate-row b { opacity: 1; transform: scale(1); transition-duration: 350ms; }
+[data-mode="concentration"] .plate-row i, .plate-doses i {
+  --ink: color-mix(in srgb, var(--dose) 45%, #342d72); background-color: var(--dose);
+}
+.plate-legend { top: calc(400 * var(--u)); height: calc(536 * var(--u)); }
+.plate-legend ul {
+  position: absolute; inset: calc(72 * var(--u)) 0 auto; margin: 0; padding: 0; list-style: none;
+  display: grid; grid-auto-flow: column; grid-template-rows: repeat(5, calc(80 * var(--u)));
+  grid-template-columns: repeat(2, 1fr); gap: calc(16 * var(--u)) calc(24 * var(--u));
+}
+.plate-legend .plate-solvents { grid-template-columns: 1fr; grid-template-rows: repeat(3, calc(136 * var(--u))); row-gap: calc(24 * var(--u)); }
+.plate-legend .plate-doses { grid-template-rows: repeat(3, calc(80 * var(--u))); }
+.plate-legend li {
+  display: flex; align-items: center; gap: calc(16 * var(--u)); padding-inline: calc(24 * var(--u));
+  border-radius: calc(8 * var(--u)); box-shadow: inset 0 0 0 calc(2 * var(--u)) var(--rule);
+  font-size: calc(28 * var(--u)); letter-spacing: .00636em; opacity: 0; transform: translateY(5px);
+  transition: opacity 150ms, transform 150ms;
+}
+.plate-legend ul[aria-hidden="false"] li {
+  opacity: 1; transform: none; transition-duration: 200ms; transition-delay: calc(150ms + var(--line-index) * 32ms);
+}
+.plate-legend li:nth-child(5n + 1), .plate-legend .plate-doses li:nth-child(3n + 1) { --line-index: 0; }
+.plate-legend li:nth-child(5n + 2), .plate-legend .plate-doses li:nth-child(3n + 2) { --line-index: 1; }
+.plate-legend li:nth-child(5n + 3), .plate-legend .plate-doses li:nth-child(3n) { --line-index: 2; }
+.plate-legend li:nth-child(5n + 4) { --line-index: 3; }
+.plate-legend li:nth-child(5n) { --line-index: 4; }
+.plate-legend .plate-solvents li { gap: calc(32 * var(--u)); padding-inline: calc(32 * var(--u)); }
+.plate-legend i { width: calc(56 * var(--u)); font-size: calc(24 * var(--u)); }
+.plate-solvents i { width: calc(80 * var(--u)); }
+.plate-legend span { margin-left: auto; color: var(--muted); font-size: calc(24 * var(--u)); letter-spacing: .00636em; }
+
+@media (max-width: 767.98px) {
+  .plate-demo { aspect-ratio: 9 / 16; }
+  .plate-card {
+    --u: calc(100cqw / 1080); --pad: calc(40 * var(--u)); --side: calc(904 * var(--u)); --pitch: calc(144 * var(--u));
+    inset-inline: calc(48 * var(--u)); border-radius: calc(40 * var(--u));
+  }
+  .plate-card::before { left: var(--pad); top: calc(1040 * var(--u)); width: var(--side); height: calc(2 * var(--u)); }
+  .plate-tabs { height: calc(96 * var(--u)); font-size: calc(32 * var(--u)); }
+  .plate-tabs span { width: calc(192 * var(--u)); }
+  .plate-tabs span:first-child { width: calc(224 * var(--u)); }
+  .plate-tabs span:nth-child(2) { background-image: url("data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjE5MiIgaGVpZ2h0PSI0IiB2aWV3Qm94PSIwIDAgMTkyIDQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxwYXRoIGlkPSJSZWN0YW5nbGUgNCIgZD0iTTAgMEgxOTJWNEgwVjBaIiBmaWxsPSIjNTI0N0IyIi8+Cjwvc3ZnPgo="); background-size: 100% calc(4 * var(--u)); }
+  .plate-tabs span:last-child {
+    margin-top: calc(8 * var(--u)); height: calc(80 * var(--u)); gap: calc(12.8 * var(--u));
+    border-radius: calc(6.6 * var(--u)); box-shadow: inset 0 0 0 calc(2.2 * var(--u)) var(--rule);
+  }
+  .plate-tabs span:last-child::before { width: calc(35.2 * var(--u)); background-image: url("data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjM1LjIiIGhlaWdodD0iMzUuMiIgdmlld0JveD0iMCAwIDM1LjIgMzUuMiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgaWQ9Imljb24vMTYvZmlsdGVyIj4KPHBhdGggaWQ9IlZlY3RvciIgZD0iTTMyLjg2ODggMy4wNTE4OUMzMy4xMTYzIDMuNjQ4OTQgMzMuMDE0NSA0LjE1ODYyIDMyLjU2MyA0LjU4MDkzTDIxLjc5NDMgMTUuMzQ5N1YzMS41NTc1QzIxLjc5NDMgMzIuMTY5MSAyMS41MTAzIDMyLjU5ODcgMjAuOTQyNCAzMi44NDYyQzIwLjc1MzEgMzIuOTE5IDIwLjU3MTEgMzIuOTU1MyAyMC4zOTYzIDMyLjk1NTNDMjAuMDAzMiAzMi45NTUzIDE5LjY3NTUgMzIuODE3IDE5LjQxMzQgMzIuNTQwNEwxMy44MjE1IDI2Ljk0ODVDMTMuNTQ0OCAyNi42NzE3IDEzLjQwNjUgMjYuMzQ0MSAxMy40MDY1IDI1Ljk2NTVWMTUuMzQ5N0wyLjYzNzcxIDQuNTgwOTNDMi4xODYyOCA0LjE1ODYyIDIuMDg0MzUgMy42NDg5NCAyLjMzMTkxIDMuMDUxODlDMi41Nzk0NyAyLjQ4Mzk2IDMuMDA5MDUgMi4yIDMuNjIwNjYgMi4ySDMxLjU4MDFDMzIuMTkxNyAyLjIgMzIuNjIxMyAyLjQ4Mzk2IDMyLjg2ODggMy4wNTE4OVoiIGZpbGw9IiM1MjQ3QjIiLz4KPC9nPgo8L3N2Zz4K"); }
+  .plate-controls { top: calc(168 * var(--u)); }
+  .plate-heading { font-size: calc(36 * var(--u)); letter-spacing: .00636em; }
+  .plate-switch {
+    --first: calc(232 * var(--u)); --second: calc(296 * var(--u)); --third: calc(360 * var(--u));
+    height: calc(96 * var(--u));
+  }
+  .plate-switch button { font-size: calc(32 * var(--u)); min-height: 44px; }
+  .plate-matrix { top: calc(368 * var(--u)); }
+  .plate-row:first-child { height: calc(48 * var(--u)); }
+  .plate-row b { font-size: calc(44 * var(--u)); }
+  .plate-legend { top: calc(1096 * var(--u)); height: calc(576 * var(--u)); }
+  .plate-legend ul { grid-template-rows: repeat(5, calc(88 * var(--u))); }
+  .plate-legend .plate-solvents { grid-template-rows: repeat(3, calc(152 * var(--u))); }
+  .plate-legend .plate-doses { grid-template-rows: repeat(3, calc(88 * var(--u))); }
+  .plate-legend li { font-size: calc(32 * var(--u)); }
+  .plate-legend i { font-size: calc(26 * var(--u)); }
+  .plate-solvents i { width: calc(88 * var(--u)); }
+  .plate-legend span { font-size: calc(28 * var(--u)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .plate-demo *, .plate-demo *::before { transition: none !important; }
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <nav class="capsule" aria-label="Portfolio navigation">
+    <a href="../" aria-label="Artem Li’s portfolio, home"><img class="avatar" src="../../avatar.jpg" width="34" height="34" alt=""></a>
+    <a class="back" href="../#synui"><svg viewBox="0 -960 960 960" aria-hidden="true" fill="currentColor"><path d="m313-440 224 224-57 56-320-320 320-320 57 56-224 224h487v80H313Z"/></svg>all projects</a>
+  </nav>
+  <a class="lang" data-tip="Русский" href="../../synui/" hreflang="ru" lang="ru" aria-label="Русская версия"><svg viewBox="0 0 24 24" aria-hidden="true"><clipPath id="lang-c"><circle cx="12" cy="12" r="12"/></clipPath><g clip-path="url(#lang-c)"><rect width="24" height="8" fill="#fff"/><rect y="8" width="24" height="8" fill="#0039A6"/><rect y="16" width="24" height="8" fill="#D52B1E"/></g></svg></a>
+</header>
+
+<main class="case">
+  <div class="isl">
+  <header class="col">
+    <div class="case-logos">
+      <svg class="case-logo" viewBox="0 0 43.2 15.29" role="img" aria-label="EPAM" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M17.0993 0C18.5196 0 19.2193 0.956347 19.2194 2.37988V9.89844C19.2194 11.322 18.5197 12.2783 17.0993 12.2783C16.138 12.2782 15.4603 11.8115 15.0671 11.4111V15.2861H13.4069V0.133789H15.0671V0.912109C15.4603 0.489561 16.138 0.000152568 17.0993 0ZM9.66178 0C11.4319 3.39034e-05 12.3278 0.912061 12.3278 2.71387L12.3219 6.82617H8.30143L8.30729 9.63184C8.30736 10.3435 8.65695 10.6992 9.35611 10.6992H9.66178C10.361 10.6992 10.7105 10.3434 10.7106 9.63184V8.25293H12.3278V9.56543C12.3276 11.3668 11.4317 12.2783 9.66178 12.2783H9.31217C7.542 12.2783 6.64615 11.3662 6.64615 9.77539V2.9248C6.64615 0.912049 7.542 0 9.31217 0L9.66178 0ZM23.194 0C24.9638 0.000105895 25.86 0.912132 25.86 2.71387V12.1455H24.1989V11.3887C23.7401 11.8335 23.1281 12.2783 22.1667 12.2783C20.8337 12.2783 20.2213 11.4995 20.2213 10.165V7.96387C20.2213 6.47352 20.703 5.87256 21.9704 5.42773L24.1989 4.64941V2.64746C24.1989 1.9357 23.8493 1.55762 23.1501 1.55762H22.8796C22.1803 1.55762 21.8307 1.9357 21.8307 2.64746V4.34863H20.2135V2.71387C20.2136 0.912027 21.1096 0 22.8796 0L23.194 0ZM34.609 0C35.8983 5.5096e-05 36.5534 0.801052 36.5534 2.11328V12.1455H34.8932V2.46875C34.8931 1.86839 34.6086 1.60156 34.1061 1.60156C33.6474 1.6016 33.1666 1.77949 32.5768 2.20215V12.1455H30.9157V2.46875C30.9155 1.8685 30.6319 1.60166 30.1296 1.60156C29.6706 1.60156 29.1894 1.77936 28.5993 2.20215V12.1455H26.9391V0.133789H28.5993V0.912109C29.08 0.445133 29.7139 0.000132528 30.6315 0C31.4835 0 32.0522 0.355797 32.3581 0.978516C32.9481 0.46692 33.6477 0 34.609 0ZM16.5973 1.60156C16.051 1.60156 15.5259 1.82421 15.0671 2.22461V10.0547C15.5259 10.4551 16.051 10.6768 16.5973 10.6768C17.2091 10.6767 17.5583 10.3877 17.5583 9.69824V2.58008C17.5581 1.89073 17.209 1.60164 16.5973 1.60156ZM22.6911 6.74023C22.0794 6.98491 21.8825 7.29606 21.8825 7.98535V9.80957C21.8825 10.3878 22.1667 10.6767 22.6911 10.6768C23.1935 10.6768 23.6526 10.4991 24.1989 10.1211V6.15918L22.6911 6.74023ZM9.35611 1.5791C8.65688 1.5791 8.30729 1.9357 8.30729 2.64746V5.19824H10.6667V2.64746C10.6667 1.9357 10.3172 1.5791 9.61783 1.5791H9.35611Z"/><path fill="#44BAC7" d="M4.31934 3.56751L1.49023 6.31361L4.31934 9.01185V11.298L0 7.16126L0 5.51478L4.31934 1.32923V3.56751ZM43.2002 5.51478V7.16126L38.8809 11.298V9.01185L41.71 6.31361L38.8809 3.56751V1.32923L43.2002 5.51478Z"/></svg>
+      <svg class="case-logo" viewBox="0 0 175 53" role="img" aria-label="Syngenta" xmlns="http://www.w3.org/2000/svg"><path fill="#019934" fill-rule="evenodd" d="M89.9883 17.2452C87.1082 17.2359 85.9759 17.4742 84.3558 18.0182C81.7367 8.37089 86.0905 2.41325 102.359 0.712046C101.103 2.61677 99.9659 5.52822 99.5718 8.09233C98.7259 13.5996 96.5338 17.2662 89.9883 17.2452Z"/><path fill="currentColor" fill-rule="evenodd" d="M168.411 34.994V30.9881C167.429 31.026 166.425 31.147 165.614 31.2096C163.929 31.3399 162.442 32.062 162.212 34.147C162.313 35.9297 163.478 36.5264 165.195 36.7176C166.51 36.4152 167.611 35.948 168.411 34.994ZM174.981 26.4359L175 40.7567H168.495V39.1274C167.442 40.3056 165.6 40.9993 162.585 41.1422C158.705 41.3263 155.215 39.3471 155.512 34.9326C155.6 29.2489 161.036 27.4925 164.962 27.1244C166.14 27.0139 167.325 27.0032 168.411 27.0452V26.7571C168.411 24.4622 167.225 23.2016 164.589 23.3607C161.776 23.5303 159.538 24.6183 158.27 25.504L156.573 21.5246C159.055 20.0538 163.383 18.2887 167.805 18.8624C173.463 19.5967 174.816 21.8679 174.981 26.4359ZM137.988 19.253H141.423V14.5267L148.157 12.61V19.253H154.126V23.5368H148.157V33.286C148.213 35.7711 149.417 36.7867 151.604 36.5745C152.297 36.5124 153.102 36.4504 153.795 36.3882L154.126 40.7962C152.335 41.077 150.871 41.2873 148.936 41.2657C142.97 41.1988 141.203 38.4578 141.423 33.0357V23.5368H137.988V19.253ZM105.139 27.1593C105.161 26.8147 105.174 26.4014 105.135 25.9205C104.946 24.2822 103.487 23.1416 101.604 23.2524C99.2943 23.3884 98.1316 25.0654 97.678 27.1593H105.139ZM97.4901 31.4949C97.8731 35.3608 100.103 36.6904 103.732 36.5455C105.866 36.4602 108.126 35.7074 109.392 34.8302L111.182 38.7849C108.573 40.1005 104.96 41.2488 101.41 41.2146C94.697 41.1499 90.0725 36.8621 90.429 29.9228C90.7057 24.5336 93.9594 19.0426 101.894 18.7739C105.362 18.6563 108.388 19.9786 110.021 21.966C112.064 24.4509 112.245 27.3046 112.11 31.4864L97.4901 31.4949ZM78.1974 41.8488C80.8444 41.8739 83.732 41.6615 83.6777 44.347C83.4977 46.3748 82.4189 47.9832 78.1318 48.0949C75.29 48.0396 72.4317 47.1293 72.6263 44.8654C72.7169 43.8115 73.6415 42.3267 75.3569 41.8123C76.1494 41.821 76.8452 41.8234 77.8085 41.8431H77.8128C77.9358 41.8457 78.0632 41.8484 78.1958 41.8514L78.1974 41.8488ZM79.4276 18.6838C72.3269 18.6492 68.7269 21.7484 68.6209 25.7892C68.5653 27.9078 69.6743 29.7641 71.5918 31.0511C69.2327 32.2088 67.4716 34.2009 67.4347 36.3631C67.4008 38.3702 68.5865 40.0536 70.5598 40.9955C68.2795 42.4158 67.0038 44.1607 67.0804 46.0215C67.1748 50.0684 70.6979 52.6304 77.6864 52.6304C87.1691 52.6304 90.2769 47.6739 90.438 43.3502C90.608 38.7857 87.1734 36.5629 83.3133 36.3333C81.7997 36.3432 80.2859 36.3533 78.7722 36.3631H77.6193C74.4788 36.2917 73.7738 35.4786 73.7997 34.5035C73.823 33.6344 74.5819 33.0452 75.5345 32.6279C76.4698 32.8168 77.4771 32.9177 78.5423 32.9177C84.442 32.9177 88.4639 29.7951 88.4639 25.7892C88.4639 21.7832 86.5285 18.7187 79.4276 18.6838ZM78.6131 22.5204C80.6222 22.5204 81.932 24.0074 81.932 25.8412C81.932 27.6751 80.6928 29.1623 78.6131 29.1623C76.5332 29.1623 75.2942 27.6751 75.2942 25.8412C75.2942 24.0074 76.6038 22.5204 78.6131 22.5204ZM114.709 19.1008L121.459 19.089V21.0775C123.469 19.7682 126.052 18.6464 128.516 18.6347C132.466 18.616 135.575 20.6344 135.725 24.669L135.715 40.6327L128.967 40.6224L128.86 26.5707C128.88 24.7644 127.976 23.5443 125.481 23.6651C123.87 23.7433 122.588 24.613 121.603 25.5806V40.5289H114.709V19.1008ZM43.7427 19.2649L50.4929 19.253V21.2417C52.5033 19.9324 55.0857 18.8103 57.5502 18.7987C61.4998 18.7801 64.6093 20.7986 64.7593 24.8329L64.7488 40.7967L58.0013 40.7863C57.9655 36.1024 57.9296 31.4185 57.894 26.7347C57.914 24.9284 57.0096 23.7085 54.5148 23.8293C52.9037 23.9073 51.6223 24.777 50.6374 25.7446V40.6931H43.7427V19.2649ZM25.8909 19.2398L18.6136 19.239L27.0552 40.5703L25.6841 43.8453C23.82 47.3719 21.7832 48.5201 18.0745 47.252L16.9984 51.6428C25.0819 53.2768 29.1814 50.9425 31.9102 44.6781L42.4407 19.2416H36.1376L30.8199 33.284L30.6114 32.0424L25.8909 19.2398ZM9.42072 18.4632C12.3964 18.3365 14.9138 18.7408 17.0997 19.4005L15.4688 23.7674C14.1567 23.2241 12.4386 22.904 11.188 22.8138C9.54708 22.6953 7.36697 23.0453 7.34845 24.6377C7.33589 25.713 8.2572 26.3151 10.4746 26.6787C15.5871 27.517 18.5593 29.2329 18.5941 33.8401C18.6266 38.157 15.3785 41.0715 9.25897 41.2022C5.56695 41.2813 1.75104 40.3281 0 39.3775L1.86175 35.0611C3.36709 35.7151 5.18295 36.573 8.02816 36.617C9.99857 36.6474 11.7655 36.098 11.7986 34.5607C11.8356 32.8454 10.126 32.7207 7.9263 32.3004C3.28662 31.4133 0.204552 29.7458 0.505413 25.4229C0.820678 20.8918 4.21102 18.6849 9.42072 18.4632Z"/></svg>
+    </div>
+    <h1>SynUI: how 14 designers across 12 Syngenta projects found a common language</h1>
+    <p class="lead">Syngenta scientists use several apps at once to plan experiments. At EPAM, we built SynUI, a shared design system for those apps. I started by designing the first components. Later, I took responsibility for SynUI and led the design team that used it.</p>
+    <dl class="facts">
+      <div><dt>Platform</dt><dd>Web, internal systems</dd></div>
+      <div><dt>Role</dt><dd>Designer of the first components, then lead for the design system and the team</dd></div>
+    </dl>
+    <ul class="results" aria-label="Project scope">
+      <li><b>30+</b><span>internal products built on SynUI</span></li>
+      <li><b>14</b><span>designers on the team</span></li>
+      <li><b>12</b><span>Syngenta projects</span></li>
+    </ul>
+  </header>
+
+  <figure class="col-wide case-cover">
+    <div class="is-synui">
+      <picture class="sy-bg">
+        <source media="(max-width: 767.98px)" srcset="../../covers/synui/m-bg-1x.webp 600w, ../../covers/synui/m-bg.webp 1200w" sizes="90vw" width="1200" height="1500">
+        <img src="../../covers/synui/bg.webp" srcset="../../covers/synui/bg-1x.webp 1200w, ../../covers/synui/bg.webp 2400w" sizes="(min-width: 1056px) 960px, 91vw" width="2400" height="1500" alt="" decoding="async">
+      </picture>
+      <picture class="sy-sheet sy-popover">
+        <source media="(max-width: 767.98px)" srcset="../../covers/synui/m-popover-1x.webp 526w, ../../covers/synui/m-popover.webp 1052w" sizes="79vw" width="1052" height="640">
+        <img src="../../covers/synui/popover.webp" srcset="../../covers/synui/popover-1x.webp 769w, ../../covers/synui/popover.webp 1538w" sizes="(min-width: 1056px) 616px, 58vw" width="1538" height="934" alt="" decoding="async">
+      </picture>
+      <picture class="sy-sheet sy-notification">
+        <source media="(max-width: 767.98px)" srcset="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">
+        <img src="../../covers/synui/notification.webp" srcset="../../covers/synui/notification-1x.webp 513w, ../../covers/synui/notification.webp 1026w" sizes="(min-width: 1056px) 411px, 39vw" width="1026" height="1140" alt="" decoding="async">
+      </picture>
+      <picture class="sy-sheet sy-validation">
+        <source media="(max-width: 767.98px)" srcset="../../covers/synui/m-validation-1x.webp 522w, ../../covers/synui/m-validation.webp 1044w" sizes="78vw" width="1044" height="778">
+        <img src="../../covers/synui/validation.webp" srcset="../../covers/synui/validation-1x.webp 737w, ../../covers/synui/validation.webp 1474w" sizes="(min-width: 1056px) 590px, 56vw" width="1474" height="1134" alt="" decoding="async">
+      </picture>
+      <picture class="sy-sheet sy-banner">
+        <source media="(max-width: 767.98px)" srcset="../../covers/synui/m-banner-1x.webp 236w, ../../covers/synui/m-banner.webp 472w" sizes="35vw" width="472" height="902">
+        <img src="../../covers/synui/banner.webp" srcset="../../covers/synui/banner-1x.webp 324w, ../../covers/synui/banner.webp 648w" sizes="(min-width: 1056px) 260px, 25vw" width="648" height="1316" alt="" decoding="async">
+      </picture>
+      <picture class="sy-sheet sy-buttons">
+        <source media="(max-width: 767.98px)" srcset="../../covers/synui/m-buttons-1x.webp 341w, ../../covers/synui/m-buttons.webp 682w" sizes="51vw" width="682" height="724">
+        <img src="../../covers/synui/buttons.webp" srcset="../../covers/synui/buttons-1x.webp 478w, ../../covers/synui/buttons.webp 956w" sizes="(min-width: 1056px) 383px, 36vw" width="956" height="1056" alt="" decoding="async">
+      </picture>
+      <picture class="sy-sheet sy-marvin">
+        <source media="(max-width: 767.98px)" srcset="../../covers/synui/m-marvin-1x.webp 288w, ../../covers/synui/m-marvin.webp 576w" sizes="43vw" width="576" height="476">
+        <img src="../../covers/synui/marvin.webp" srcset="../../covers/synui/marvin-1x.webp 509w, ../../covers/synui/marvin.webp 1018w" sizes="(min-width: 1056px) 408px, 39vw" width="1018" height="692" alt="" decoding="async">
+      </picture>
+      <picture class="sy-text">
+        <source media="(max-width: 767.98px)" srcset="../../covers/synui/en-m-text-1x.webp 600w, ../../covers/synui/en-m-text.webp 1200w" sizes="90vw" width="1200" height="1500">
+        <img src="../../covers/synui/en-text.webp" srcset="../../covers/synui/en-text-1x.webp 1200w, ../../covers/synui/en-text.webp 2400w" sizes="(min-width: 1056px) 960px, 91vw" width="2400" height="1500" alt="SynUI: from components to team. A design system for chemistry and biology, built on Angular Material. 30+ apps built on the Syngenta design system." decoding="async" fetchpriority="high">
+      </picture>
+    </div>
+  </figure>
+  </div>
+
+  <div class="isl">
+  <section id="start" class="col">
+    <h2>It started with one project</h2>
+    <p>Our first project was Reaction Data Management, an app where chemists plan reactions and record the results. It was a big project, but we knew it covered only part of what scientists do to prepare for an experiment. Other apps would follow, and the same people would use them. So from the start, we designed components we could reuse on the next project.</p>
+    <p>We formed a working group. My design lead at the time and a member of the front-end team led it together. I built the components in Sketch. A year later, I suggested we switch to Figma, and we did.</p>
+  </section>
+  </div>
+
+  <div class="isl">
+  <section id="material" class="col">
+    <h2>Why Angular Material wasn’t enough</h2>
+    <p>We started building Reaction Data Management with standard Angular Material components. We quickly found that they didn’t display complex scientific data well. Angular Material also lacked components chemists needed, like well plates and multilevel tables.</p>
+    <p>We kept Angular Material as the foundation so we could still get framework updates. On top of it, we developed our own visual language and built components for chemistry and biology.</p>
+    <p>Four types of components were the hardest to design.</p>
+    <ul class="list">
+      <li>Well plates in different configurations</li>
+      <li>Tables with column filters and options to pin, show, or hide columns</li>
+      <li>Form builders</li>
+      <li>Charts with up to 10 y-axes</li>
+    </ul>
+  </section>
+  </div>
+
+  <div class="isl">
+  <section id="palette" class="col">
+    <h2>A whole palette from one color</h2>
+    <p>Scientists work in several apps at once during an experiment. When all the apps look alike, it’s easy to click the wrong tab. We needed a way to tell them apart by color without designing a separate palette for each one.</p>
+    <p>I built a palette that generates 28 shades from a single brand color. Overlays of white or black create lighter and darker shades. Even the grays pick up a hint of each product’s brand color.</p>
+    <p>The palette uses layered fills in Figma and color mixing in Angular. Changing one HEX value in the front-end code updates the colors throughout the app.</p>
+  </section>
+
+  <figure class="col-wide">
+    <div class="palette">
+      <picture>
+        <source media="(max-width: 767.98px)" srcset="../../synui/img/03-palette-violet-m.webp" width="1080" height="1920">
+        <img src="../../synui/img/03-palette-violet.webp" width="2400" height="1200" loading="lazy" decoding="async" alt="SynUI generates 28 shades from a single brand color and applies them to tabs, a table, and buttons.">
+      </picture>
+    </div>
+  </figure>
+  </div>
+
+  <div class="isl">
+  <section id="plate" class="col">
+    <h2>An easier way to read a well plate</h2>
+    <p>A plate has 24, 96, or 384 wells, each with its own mix of substances. At one stage of an experiment, scientists may need to know which wells contain a particular solvent. At another, they may be looking for an active ingredient.</p>
+    <p>We let scientists choose which property to display. The colors of the wells change to reflect that choice. When there were too many values to tell apart by color alone, we added numbers to the wells.</p>
+  </section>
+
+  <figure class="col-wide" aria-label="A 24-well plate. Choose whether to color the wells by solvent, compound, or concentration.">
+    <div class="plate-demo" data-mode="solvent" lang="en">
+      <div class="plate-card">
+        <div class="plate-tabs" aria-hidden="true">
+          <span>Samples</span><span>Plates</span><span>History</span><span>Filters</span>
+        </div>
+        <div class="plate-controls">
+          <div class="plate-heading" id="plate-color-by">Color by</div>
+          <div class="plate-switch" role="group" aria-labelledby="plate-color-by">
+            <button type="button" value="solvent" aria-pressed="true">Solvent</button>
+            <button type="button" value="compound" aria-pressed="false">Compound</button>
+            <button type="button" value="concentration" aria-pressed="false">Concentration</button>
+          </div>
+        </div>
+        <div class="plate-matrix" aria-hidden="true">
+          <div class="plate-row">
+            <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span>
+          </div>
+          <div class="plate-row" style="--row: 0; --solvent: var(--mint)">
+            <span>A</span>
+            <i style="--compound: var(--k1)"><b>1</b></i>
+            <i style="--compound: var(--k2)"><b>2</b></i>
+            <i style="--compound: var(--k3)"><b>3</b></i>
+            <i style="--compound: var(--k4)"><b>4</b></i>
+            <i style="--compound: var(--k5)"><b>5</b></i>
+            <i style="--compound: var(--k6)"><b>6</b></i>
+          </div>
+          <div class="plate-row" style="--row: 1; --solvent: var(--mint)">
+            <span>B</span>
+            <i style="--compound: var(--k7)"><b>7</b></i>
+            <i style="--compound: var(--k8)"><b>8</b></i>
+            <i style="--compound: var(--k9)"><b>9</b></i>
+            <i style="--compound: var(--k10)"><b>10</b></i>
+            <i style="--compound: var(--k1)"><b>1</b></i>
+            <i style="--compound: var(--k2)"><b>2</b></i>
+          </div>
+          <div class="plate-row" style="--row: 2; --solvent: var(--blue)">
+            <span>C</span>
+            <i style="--compound: var(--k3)"><b>3</b></i>
+            <i style="--compound: var(--k4)"><b>4</b></i>
+            <i style="--compound: var(--k5)"><b>5</b></i>
+            <i style="--compound: var(--k6)"><b>6</b></i>
+            <i style="--compound: var(--k7)"><b>7</b></i>
+            <i style="--compound: var(--k8)"><b>8</b></i>
+          </div>
+          <div class="plate-row" style="--row: 3; --solvent: var(--apricot)">
+            <span>D</span>
+            <i style="--compound: var(--k9)"><b>9</b></i>
+            <i style="--compound: var(--k10)"><b>10</b></i>
+            <i style="--compound: var(--k1)"><b>1</b></i>
+            <i style="--compound: var(--k2)"><b>2</b></i>
+            <i style="--compound: var(--k3)"><b>3</b></i>
+            <i style="--compound: var(--k4)"><b>4</b></i>
+          </div>
+        </div>
+        <div class="plate-legend">
+          <div class="plate-heading">Legend</div>
+          <ul class="plate-solvents" aria-hidden="false">
+            <li><i style="--ink: var(--mint)"></i>DMSO<span>12 wells</span></li>
+            <li><i style="--ink: var(--blue)"></i>Water<span>6 wells</span></li>
+            <li><i style="--ink: var(--apricot)"></i>Ethanol<span>6 wells</span></li>
+          </ul>
+          <ul aria-hidden="true">
+            <li><i style="--ink: var(--k1)"><b>1</b></i>Cmpd-01<span>3 wells</span></li>
+            <li><i style="--ink: var(--k2)"><b>2</b></i>Cmpd-02<span>3 wells</span></li>
+            <li><i style="--ink: var(--k3)"><b>3</b></i>Cmpd-03<span>3 wells</span></li>
+            <li><i style="--ink: var(--k4)"><b>4</b></i>Cmpd-04<span>3 wells</span></li>
+            <li><i style="--ink: var(--k5)"><b>5</b></i>Cmpd-05<span>2 wells</span></li>
+            <li><i style="--ink: var(--k6)"><b>6</b></i>Cmpd-06<span>2 wells</span></li>
+            <li><i style="--ink: var(--k7)"><b>7</b></i>Cmpd-07<span>2 wells</span></li>
+            <li><i style="--ink: var(--k8)"><b>8</b></i>Cmpd-08<span>2 wells</span></li>
+            <li><i style="--ink: var(--k9)"><b>9</b></i>Cmpd-09<span>2 wells</span></li>
+            <li><i style="--ink: var(--k10)"><b>10</b></i>Cmpd-10<span>2 wells</span></li>
+          </ul>
+          <ul class="plate-doses" aria-hidden="true">
+            <li><i style="--dose: var(--c1)"></i>100 µM<span>4 wells</span></li>
+            <li><i style="--dose: var(--c2)"></i>30 µM<span>4 wells</span></li>
+            <li><i style="--dose: var(--c3)"></i>10 µM<span>4 wells</span></li>
+            <li><i style="--dose: var(--c4)"></i>3 µM<span>4 wells</span></li>
+            <li><i style="--dose: var(--c5)"></i>1 µM<span>4 wells</span></li>
+            <li><i style="--dose: var(--c6)"></i>0.3 µM<span>4 wells</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </figure>
+  </div>
+
+  <div class="isl">
+  <section id="template" class="col">
+    <h2>Starting with a template</h2>
+    <p>We started SynUI at EPAM because we wanted to show the client prototypes sooner. Two years later, we had a template for new projects. From day one, teams had a dashboard, a way to sign in with SSO, and pages with forms. Almost every internal product needed those basics.</p>
+    <p>As a senior designer, I worked on SynUI and built components myself. In 2024, I started leading design across Syngenta projects and took over SynUI. I set up two weekly calls. On the first, designers showed new components and changes to existing ones. Developers joined us on the second call. They pointed out where we hadn’t documented how a component should behave and what needed fixing. Designers got my approval before adding a new component.</p>
+    <p>We knew SynUI’s limits, too. We designed it for chemistry and biology, so we didn’t use it for marketing sites or computer vision projects.</p>
+  </section>
+  </div>
+
+  <div class="isl">
+  <section id="team" class="col">
+    <h2>From components to team</h2>
+    <p>I gradually moved into management. I took over some of my lead’s work, then became the resource manager for two designers. When my lead left, I had the most experience on Syngenta projects. In 2024, I took over the entire team and SynUI along with it. Over that period, the team grew by three, bringing us to 14 designers.</p>
+    <p>I assigned designers to projects, handled conflicts within the team, and introduced new hires to the design system and the science behind the products.</p>
+    <p>I hired designers both for my team and for roles with the client, mainly in Eastern Europe, Armenia, and Argentina. The work required specialized knowledge. Along with portfolios, I looked for case studies in medicine or chemistry, or relevant training. A candidate might have trained as a physician or a lab technician, for example.</p>
+  </section>
+  </div>
+
+  <div class="isl">
+  <section id="library" class="col">
+    <h2>A library without a dedicated team</h2>
+    <p>SynUI never had a dedicated team. Designers and developers contributed when they had time outside their regular project work. By the time I became the lead, the code had fallen far behind the designs, and technical debt had piled up. It was hard to get new team members interested in taking on extra work. If we fell much further behind, the library would be too outdated for teams to keep using it.</p>
+    <p>First, I showed EPAM’s delivery manager for Syngenta the risks this posed to our projects. We agreed on three changes.</p>
+    <ul class="list">
+      <li><b>Time.</b> Project managers started setting aside time for developers to work on the library.</li>
+      <li><b>One task per quarter.</b> Each developer could choose any task. It paid to sign up early, while the most interesting tasks and the smallest ones were still available.</li>
+      <li><b>Recognition.</b> I secured bonuses for people who had spent years working on the library on top of their regular duties.</li>
+    </ul>
+    <p>In six months, we cleared the entire backlog and updated the library to the latest version of Angular available at the time.</p>
+  </section>
+  </div>
+
+  <div class="isl">
+  <section id="figma" class="col">
+    <h2>Sharing a Figma workspace with the client</h2>
+    <p>I showed SynUI to Syngenta’s designers and moved our work into the client’s Figma workspace. I got approval for the move and handled the paperwork. That cut licensing costs for the project. More importantly, the client could see firsthand how our designers worked.</p>
+  </section>
+  </div>
+
+  <div class="isl">
+  <section id="result" class="col">
+    <h2>Results</h2>
+    <p>SynUI started as a set of components for one project. By the time I left EPAM, more than 30 internal Syngenta products used it.</p>
+    <p>Without a dedicated team, it took us six months to clear the backlog and update the library to the latest version of Angular.</p>
+    <p>Syngenta’s designers started using our components, approach to color, and visual style in their own B2B projects.</p>
+  </section>
+  </div>
+
+</main>
+<script>
+// Measure the stationary figure so the illustration’s offset doesn’t affect scroll progress.
+const narrowIllustration = matchMedia("(max-width: 767.98px)");
+function moveIllustration(block) {
+  const { top, height } = block.parentElement.getBoundingClientRect();
+  const progress = Math.max(-1, Math.min(1, (innerHeight - 2 * top - height) / (innerHeight + height)));
+  const y = progress * (narrowIllustration.matches ? 24 : 40);
+  block.style.transform = `translate3d(0, ${y.toFixed(2)}px, 0)`;
+  return progress;
+}
+
+(() => {
+  const cover = document.querySelector(".is-synui");
+  if (!cover || !("IntersectionObserver" in window)) return;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  let visible = false, frame = 0, x = 0, y = 0, tx = 0, ty = 0;
+  const request = () => { if (!frame) frame = requestAnimationFrame(update); };
+  function update() {
+    frame = 0;
+    const progress = moveIllustration(cover);
+    x += (tx - x) * 0.22;
+    y += (ty - y) * 0.22;
+    if (Math.abs(tx - x) + Math.abs(ty - y) > 0.001) request();
+    else { x = tx; y = ty; }
+    cover.style.setProperty("--px", x.toFixed(3));
+    cover.style.setProperty("--py", (y + progress).toFixed(3));
+  }
+  const move = (e) => {
+    if (e.pointerType !== "mouse") return;
+    const r = cover.getBoundingClientRect();
+    tx = 2 * (e.clientX - r.left) / r.width - 1;
+    ty = 2 * (e.clientY - r.top) / r.height - 1;
+    request();
+  };
+  const leave = () => { tx = ty = 0; request(); };
+  const sync = () => {
+    if (visible && !reduce.matches && !document.hidden) {
+      addEventListener("scroll", request, { passive: true });
+      addEventListener("resize", request, { passive: true });
+      cover.addEventListener("pointermove", move, { passive: true });
+      cover.addEventListener("pointerleave", leave, { passive: true });
+      request();
+    } else {
+      removeEventListener("scroll", request);
+      removeEventListener("resize", request);
+      cover.removeEventListener("pointermove", move);
+      cover.removeEventListener("pointerleave", leave);
+      cancelAnimationFrame(frame);
+      frame = x = y = tx = ty = 0;
+      if (reduce.matches) cover.style.transform = "";
+      // Position the cover just outside the viewport so it doesn’t jump when it comes into view.
+      else if (!visible && !document.hidden) moveIllustration(cover);
+      cover.style.removeProperty("--px");
+      cover.style.removeProperty("--py");
+    }
+  };
+  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); }).observe(cover);
+  reduce.addEventListener("change", sync);
+  document.addEventListener("visibilitychange", sync);
+})();
+</script>
+<script>
+// Selecting a mode manually stops autoplay.
+(() => {
+  const plate = document.querySelector(".plate-demo");
+  const buttons = [...plate.querySelectorAll("button")];
+  const legends = plate.querySelectorAll(".plate-legend ul");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  const hold = 2800, wave = 350 + 8 * 45;
+  let index = 0, manual = false, visible = false, hover = false;
+  let timer = 0, remaining = hold, deadline = 0, raf = 0;
+
+  const select = (i) => {
+    index = i;
+    plate.dataset.mode = buttons[i].value;
+    buttons.forEach((button, n) => {
+      button.setAttribute("aria-pressed", n === i);
+      legends[n].setAttribute("aria-hidden", n !== i);
+    });
+  };
+  const sync = () => {
+    const play = visible && !document.hidden && !reduce.matches && !manual && !hover && !plate.matches(":focus-within");
+    if (play && !timer) {
+      deadline = performance.now() + remaining;
+      timer = setTimeout(() => {
+        timer = 0;
+        select((index + 1) % buttons.length);
+        remaining = wave + hold;
+        sync();
+      }, remaining);
+    } else if (!play && timer) {
+      clearTimeout(timer);
+      timer = 0;
+      remaining = Math.max(0, deadline - performance.now());
+    }
+  };
+  buttons.forEach((button, i) => button.addEventListener("click", () => {
+    manual = true;
+    sync();
+    select(i);
+  }));
+  plate.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") { hover = true; sync(); } });
+  plate.addEventListener("pointerleave", () => { hover = false; sync(); });
+  plate.addEventListener("focusin", sync);
+  plate.addEventListener("focusout", () => queueMicrotask(sync));
+
+  const scroll = () => {
+    raf = 0;
+    moveIllustration(plate);
+  };
+  const request = () => { if (visible && !raf && !reduce.matches) raf = requestAnimationFrame(scroll); };
+  addEventListener("scroll", request, { passive: true });
+  addEventListener("resize", request);
+  document.addEventListener("visibilitychange", sync);
+  reduce.addEventListener("change", () => {
+    cancelAnimationFrame(raf);
+    raf = 0;
+    plate.style.transform = "";
+    request();
+    sync();
+  });
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    request();
+    sync();
+  }).observe(plate);
+})();
+</script>
+<script>
+// Violet stays opaque. Load the other colors when the palette enters the viewport.
+(() => {
+  const palette = document.querySelector(".palette");
+  const first = palette.querySelector("img");
+  const mobile = matchMedia(palette.querySelector("source").media);
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  if (!("IntersectionObserver" in window) || !first.decode || !first.animate || !reduce.addEventListener) return;
+  const brands = ["syngenta", "blue", "orange", "teal"];
+  const hold = 1600, fade = 1200, step = hold + fade, duration = step * (brands.length + 1);
+  let visible = false, raf = 0, layers = [], animations = [];
+
+  const prepare = async () => {
+    const frames = brands.map((brand) => {
+      const img = new Image();
+      img.alt = "";
+      img.setAttribute("aria-hidden", "true");
+      img.decoding = "async";
+      img.src = `../../synui/img/03-palette-${brand}${mobile.matches ? "-m" : ""}.webp`;
+      palette.append(img);
+      return img;
+    });
+    layers = frames;
+    try {
+      await Promise.all([first, ...frames].map((img) => img.decode()));
+    } catch { return; } // Keep the violet frame if another image is unavailable.
+    if (frames !== layers) return; // The viewport may have changed while the images loaded.
+    animations = frames.map((img, i) => {
+      // Hide each layer once the next one covers it. Teal fades back to violet.
+      const end = i === frames.length - 1 ? step : step + fade;
+      return img.animate([
+        { opacity: 0, easing: "ease-in-out" },
+        { opacity: 1, offset: fade / duration },
+        { opacity: 1, offset: end / duration, easing: "ease-in-out" },
+        { opacity: 0, offset: (end + fade) / duration },
+        { opacity: 0 }
+      ], { duration, delay: hold + i * step, iterations: Infinity });
+    });
+    sync();
+  };
+
+  const scroll = () => {
+    raf = 0;
+    moveIllustration(palette);
+  };
+  const request = () => { if (visible && !raf && !reduce.matches) raf = requestAnimationFrame(scroll); };
+  const sync = () => {
+    const play = visible && !document.hidden && !reduce.matches;
+    if (play && !layers.length) prepare();
+    animations.forEach((a) => play ? a.play() : a.pause());
+    request();
+  };
+  const reset = () => {
+    cancelAnimationFrame(raf);
+    raf = 0;
+    palette.style.transform = "";
+    animations.forEach((a) => a.cancel());
+    animations = [];
+    layers.forEach((img) => img.remove());
+    layers = [];
+    sync();
+  };
+  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); }).observe(palette);
+  addEventListener("scroll", request, { passive: true });
+  addEventListener("resize", request);
+  document.addEventListener("visibilitychange", sync);
+  mobile.addEventListener("change", reset);
+  reduce.addEventListener("change", reset);
+})();
+</script>
+<script src="../../cases.js" defer></script>
+</body>
+</html>
