@@ -626,6 +626,25 @@ figure { margin-block: 48px; }
   .team-orbits i { animation-direction: reverse; }
   .team-orbits.running span, .team-orbits.running i { animation-play-state: running; }
 }
+
+/* Illustrations of shared components and the two teams. */
+.case-art, .material-demos { pointer-events: none; user-select: none; -webkit-user-select: none; }
+.case-art, .case-art img, .material-demos svg { display: block; width: 100%; height: auto; }
+.case-art img, .material-demos svg {
+  border-radius: 16px; outline: 1px solid oklch(1 0 0 / 0.1); outline-offset: -1px;
+}
+.material-demos {
+  --violet: #5247b2; --muted: #5e5b72; --rule: #dddce1; --ink: #191535; --paper: #f8f8f9;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px;
+}
+.material-demos svg {
+  aspect-ratio: 4 / 5; background: var(--paper);
+  font: 400 46px "Open Sans", sans-serif; letter-spacing: -.016em;
+}
+.material-demos .demo-chart { font-weight: 600; }
+@media (max-width: 767.98px) {
+  .material-demos { grid-template-columns: minmax(0, 1fr); }
+}
 </style>
 </head>
 <body>
@@ -701,6 +720,13 @@ figure { margin-block: 48px; }
     <p>Our first project was Reaction Data Management, an app where chemists plan reactions and record the results. It was a big project, but we knew it covered only part of what scientists do to prepare for an experiment. Other apps would follow, and the same people would use them. So from the start, we designed components we could reuse on the next project.</p>
     <p>We formed a working group. My design lead at the time and a member of the front-end team led it together. I built the components in Sketch. A year later, I suggested we switch to Figma, and we did.</p>
   </section>
+
+  <figure class="col-wide">
+    <picture class="case-art">
+      <source media="(max-width: 767.98px)" srcset="../../synui/img/01-products-m.webp" width="1200" height="1500">
+      <img src="../../synui/img/01-products.webp" width="2400" height="1500" loading="lazy" decoding="async" alt="Reaction Data Management and Sample Library share a table, a type filter and a create button, each styled in the product’s own colors.">
+    </picture>
+  </figure>
   </div>
 
   <div class="isl">
@@ -716,6 +742,354 @@ figure { margin-block: 48px; }
       <li>Charts with up to 10&nbsp;y-axes</li>
     </ul>
   </section>
+
+  <figure class="col-wide" role="img" aria-label="A table filters samples by the Control type, a number field is added to a form, and a chart shows five measurements at a given time.">
+    <div class="material-demos" aria-hidden="true" lang="en">
+      <svg viewBox="0 0 1200 1500" fill="none" class="demo-table" focusable="false">
+        <defs>
+          <clipPath id="demo-frame">
+            <rect x="56" y="96" width="1088" height="1308" rx="28"/>
+          </clipPath>
+          <filter id="demo-paper">
+            <feDropShadow dx="0" dy="21" stdDeviation="30" flood-opacity=".07"/>
+            <feDropShadow dx="0" dy="3.5" stdDeviation="5.25" flood-opacity=".04"/>
+          </filter>
+          <filter id="demo-popup" x="-25%" y="-30%" width="150%" height="180%">
+            <feDropShadow dx="0" dy="11.6" stdDeviation="7.25" flood-opacity=".1"/>
+            <feDropShadow dx="0" dy="12" stdDeviation="21" flood-opacity=".13"/>
+          </filter>
+          <filter id="demo-pinned" x="-400%" width="1000%">
+            <feDropShadow dx="7" dy="0" stdDeviation="12" flood-color="#0e0a26" flood-opacity=".23"/>
+          </filter>
+          <filter id="demo-button" x="-25%" y="-25%" width="150%" height="165%">
+            <feDropShadow dx="0" dy="4" stdDeviation="3.5" flood-opacity=".15"/>
+          </filter>
+          <filter id="demo-drag" x="-40%" y="-60%" width="180%" height="250%">
+            <feDropShadow dx="0" dy="7" stdDeviation="9" flood-opacity=".12"/>
+            <feDropShadow dx="0" dy="25" stdDeviation="27.5" flood-opacity=".18"/>
+          </filter>
+          <filter id="demo-hand" x="-40%" y="-40%" width="180%" height="190%">
+            <feDropShadow dx="0" dy="6" stdDeviation="5" flood-opacity=".22"/>
+            <feDropShadow dx="0" dy="17.4" stdDeviation="8.7" flood-opacity=".22"/>
+          </filter>
+        </defs>
+        <rect x="56" y="96" width="1088" height="1308" rx="28" fill="white" filter="url(#demo-paper)"/>
+        <g clip-path="url(#demo-frame)">
+          <rect width="1088" height="946" transform="translate(56 96)" fill="white"/>
+          <rect width="1088" height="126" transform="translate(56 96)" fill="#EFEFF1"/>
+          <text fill="var(--muted)" x="288" y="175.845" font-weight="600">Batch</text>
+          <path d="M460.671 180.249L473.844 167.225C474.48 166.597 474.48 165.579 473.844 164.951L472.308 163.432C471.674 162.804 470.646 162.803 470.01 163.429L459.521 173.751L449.032 163.429C448.396 162.803 447.368 162.804 446.734 163.432L445.197 164.951C444.562 165.578 444.562 166.597 445.197 167.225L458.37 180.249C459.006 180.877 460.036 180.877 460.671 180.249Z" fill-rule="evenodd" fill="var(--muted)"/>
+          <path d="M460.671 136.791L473.844 149.816C474.48 150.444 474.48 151.462 473.844 152.09L472.308 153.609C471.674 154.236 470.646 154.237 470.01 153.612L459.521 143.29L449.032 153.612C448.396 154.237 447.368 154.236 446.734 153.609L445.197 152.09C444.562 151.462 444.562 150.444 445.197 149.816L458.37 136.791C459.006 136.163 460.036 136.163 460.671 136.791Z" fill-rule="evenodd" fill="var(--muted)"/>
+          <text fill="var(--violet)" x="586" y="175.845" font-weight="600">Type</text>
+          <path d="M740.671 180.249L753.844 167.225C754.48 166.597 754.48 165.579 753.844 164.951L752.308 163.432C751.674 162.804 750.646 162.803 750.01 163.429L739.521 173.751L729.032 163.429C728.396 162.803 727.368 162.804 726.734 163.432L725.197 164.951C724.562 165.578 724.562 166.597 725.197 167.225L738.37 180.249C739.006 180.877 740.036 180.877 740.671 180.249Z" fill-rule="evenodd" fill="var(--muted)"/>
+          <path d="M740.671 136.791L753.844 149.816C754.48 150.444 754.48 151.462 753.844 152.09L752.308 153.609C751.674 154.236 750.646 154.237 750.01 153.612L739.521 143.29L729.032 153.612C728.396 154.237 727.368 154.236 726.734 153.609L725.197 152.09C724.562 151.462 724.562 150.444 725.197 149.816L738.37 136.791C739.006 136.163 740.036 136.163 740.671 136.791Z" fill-rule="evenodd" fill="var(--muted)"/>
+          <g class="demo-filter">
+            <rect x="992" y="114" width="94" height="90" rx="10" fill="#DCDAF0"/>
+            <path d="M1033.75 174.119H1043.93V169.025H1033.75V174.119ZM1015.92 143.559V148.652H1061.76V143.559H1015.92ZM1023.56 161.385H1054.12V156.292H1023.56V161.385Z" fill-rule="evenodd" fill="var(--violet)"/>
+          </g>
+          <rect width="194" height="126" transform="translate(56 96)" fill="#EFEFF1"/>
+          <text fill="var(--muted)" x="100" y="175.845" font-weight="600">ID</text>
+          <path d="M175.283 178.549L179.877 177.018C179.966 176.988 180.092 176.91 180.159 176.843L186.794 170.208L195.471 178.884C196.316 179.73 197.687 179.73 198.533 178.884C201.799 175.619 201.942 170.629 200.304 166.143L207.069 157.818L209.762 160.51C210.607 161.356 211.978 161.356 212.824 160.51L215.886 157.448C216.732 156.602 216.732 155.231 215.886 154.386L198.533 137.033C197.687 136.187 196.316 136.187 195.471 137.033L192.408 140.095C191.563 140.94 191.563 142.312 192.408 143.157L195.101 145.85L186.775 152.615C182.242 150.959 177.272 151.149 174.034 154.386C173.189 155.231 173.189 156.602 174.034 157.448L182.711 166.124L176.076 172.76C175.996 172.839 175.937 172.936 175.901 173.042L174.37 177.636C174.183 178.199 174.719 178.736 175.283 178.549Z" fill="var(--violet)"/>
+          <g class="demo-sample">
+            <rect width="1088" height="164" transform="translate(56 222)" fill="white"/>
+            <rect x="208" y="257" width="254" height="94" rx="47" fill="#EEEDF7"/>
+            <text fill="var(--ink)" font-size="45" x="303.5" y="321.457">A-01</text>
+            <text fill="#040409" x="586" y="321.845">Sample</text>
+            <rect width="194" height="164" transform="translate(56 222)" fill="white"/>
+            <text fill="#040409" x="100" y="321.845">101</text>
+            <rect x="56" y="222" width="1088" height="3" fill="var(--rule)"/>
+          </g>
+          <g class="demo-control">
+            <rect width="1088" height="164" transform="translate(56 386)" fill="white"/>
+            <rect x="208" y="421" width="254" height="94" rx="47" fill="#EEEDF7"/>
+            <text fill="var(--ink)" font-size="45" x="303.5" y="485.457">A-02</text>
+            <text fill="#040409" x="586" y="485.845">Control</text>
+            <rect width="194" height="164" transform="translate(56 386)" fill="white"/>
+            <text fill="#040409" x="100" y="485.845">102</text>
+            <rect x="56" y="386" width="1088" height="3" fill="var(--rule)"/>
+          </g>
+          <g class="demo-sample">
+            <rect width="1088" height="164" transform="translate(56 550)" fill="white"/>
+            <rect x="208" y="585" width="254" height="94" rx="47" fill="#EEEDF7"/>
+            <text fill="var(--ink)" font-size="45" x="303.5" y="649.457">A-03</text>
+            <text fill="#040409" x="586" y="649.845">Sample</text>
+            <rect width="194" height="164" transform="translate(56 550)" fill="white"/>
+            <text fill="#040409" x="100" y="649.845">103</text>
+            <rect x="56" y="550" width="1088" height="3" fill="var(--rule)"/>
+          </g>
+          <g class="demo-sample">
+            <rect width="1088" height="164" transform="translate(56 714)" fill="white"/>
+            <rect x="208" y="749" width="254" height="94" rx="47" fill="#EEEDF7"/>
+            <text fill="var(--ink)" font-size="45" x="303.5" y="813.457">B-01</text>
+            <text fill="#040409" x="586" y="813.845">Sample</text>
+            <rect width="194" height="164" transform="translate(56 714)" fill="white"/>
+            <text fill="#040409" x="100" y="813.845">104</text>
+            <rect x="56" y="714" width="1088" height="3" fill="var(--rule)"/>
+          </g>
+          <g class="demo-control">
+            <rect width="1088" height="164" transform="translate(56 878)" fill="white"/>
+            <rect x="208" y="913" width="254" height="94" rx="47" fill="#EEEDF7"/>
+            <text fill="var(--ink)" font-size="45" x="303.5" y="977.457">B-02</text>
+            <text fill="#040409" x="586" y="977.845">Control</text>
+            <rect width="194" height="164" transform="translate(56 878)" fill="white"/>
+            <text fill="#040409" x="100" y="977.845">105</text>
+            <rect x="56" y="878" width="1088" height="3" fill="var(--rule)"/>
+          </g>
+          <rect x="244" y="96" width="6" height="946" fill="#D8D7E1" filter="url(#demo-pinned)"/>
+          <rect width="1088" height="362" transform="translate(56 1042)" fill="white"/>
+          <rect x="56" y="1042" width="1088" height="3" fill="var(--rule)"/>
+          <rect x="104" y="1094" width="11" height="36" rx="1" stroke="var(--violet)" stroke-width="4"/>
+          <rect x="122" y="1094" width="11" height="36" rx="1" stroke="var(--violet)" stroke-width="4"/>
+          <rect x="140" y="1094" width="11" height="36" rx="1" stroke="var(--violet)" stroke-width="4"/>
+          <text fill="var(--ink)" font-size="48" x="177" y="1129.62" font-weight="600">Columns</text>
+          <path d="M1067.43 1115.14H1048.33C1047 1115.14 1046.34 1113.54 1047.28 1112.61L1056.83 1103.05C1057.41 1102.47 1058.35 1102.47 1058.93 1103.05L1068.48 1112.61C1069.42 1113.54 1068.76 1115.14 1067.43 1115.14Z" fill-rule="evenodd" fill="var(--muted)"/>
+          <rect x="102" y="1193.95" width="95.4" height="37.1" rx="18.55" fill="var(--violet)" fill-opacity="0.42"/>
+          <circle cx="170.9" cy="1212.5" r="26.5" fill="var(--violet)" filter="url(#demo-button)"/>
+          <path d="M165.951 1224.31L187.676 1202.58C188.015 1202.25 188.015 1201.69 187.676 1201.35L185.626 1199.31C185.287 1198.97 184.736 1198.97 184.397 1199.31L165.336 1218.37L158.333 1211.36C157.993 1211.02 157.443 1211.02 157.103 1211.36L155.054 1213.41C154.714 1213.75 154.714 1214.3 155.054 1214.64L164.721 1224.31C165.061 1224.65 165.611 1224.65 165.951 1224.31Z" fill="white"/>
+          <text fill="var(--ink)" font-size="44" x="228" y="1228.07">ID</text>
+          <rect x="102" y="1297.95" width="95.4" height="37.1" rx="18.55" fill="var(--violet)" fill-opacity="0.42"/>
+          <circle cx="170.9" cy="1316.5" r="26.5" fill="var(--violet)" filter="url(#demo-button)"/>
+          <path d="M165.951 1328.31L187.676 1306.58C188.015 1306.25 188.015 1305.69 187.676 1305.35L185.626 1303.31C185.287 1302.97 184.736 1302.97 184.397 1303.31L165.336 1322.37L158.333 1315.36C157.993 1315.02 157.443 1315.02 157.103 1315.36L155.054 1317.41C154.714 1317.75 154.714 1318.3 155.054 1318.64L164.721 1328.31C165.061 1328.65 165.611 1328.65 165.951 1328.31Z" fill="white"/>
+          <text fill="var(--ink)" font-size="44" x="228" y="1332.07">Batch</text>
+          <rect x="612" y="1193.95" width="95.4" height="37.1" rx="18.55" fill="var(--violet)" fill-opacity="0.42"/>
+          <circle cx="680.9" cy="1212.5" r="26.5" fill="var(--violet)" filter="url(#demo-button)"/>
+          <path d="M675.951 1224.31L697.676 1202.58C698.015 1202.25 698.015 1201.69 697.676 1201.35L695.626 1199.31C695.287 1198.97 694.736 1198.97 694.397 1199.31L675.336 1218.37L668.333 1211.36C667.993 1211.02 667.443 1211.02 667.103 1211.36L665.054 1213.41C664.714 1213.75 664.714 1214.3 665.054 1214.64L674.721 1224.31C675.061 1224.65 675.611 1224.65 675.951 1224.31Z" fill="white"/>
+          <text fill="var(--ink)" font-size="44" x="738" y="1228.07">Type</text>
+          <rect x="612" y="1297.95" width="95.4" height="37.1" rx="18.55" fill="#9390A2" fill-opacity="0.43"/>
+          <circle cx="638.5" cy="1316.5" r="26.5" fill="#9795A5" filter="url(#demo-button)"/>
+          <text fill="var(--muted)" font-size="44" x="738" y="1332.07">Date</text>
+          <g class="demo-menu">
+            <rect x="522" y="222" width="586" height="656" rx="12" fill="white" filter="url(#demo-popup)"/>
+            <text fill="#040409" font-size="48" x="562" y="296.621" font-weight="600">Filter by Type</text>
+            <rect x="561.375" y="333.375" width="507.25" height="104.5" rx="8.25" fill="var(--paper)" stroke="var(--rule)" stroke-width="2.75"/>
+            <path d="M629.243 402.125C630.468 402.125 631.345 401.192 631.345 399.986C631.345 399.419 631.163 398.871 630.742 398.45L622.808 390.497C624.471 388.267 625.459 385.506 625.459 382.526C625.459 375.158 619.425 369.125 612.057 369.125C604.671 369.125 598.656 375.158 598.656 382.526C598.656 389.894 604.671 395.927 612.057 395.927C614.891 395.927 617.524 395.031 619.699 393.514L627.689 401.522C628.109 401.924 628.658 402.125 629.243 402.125ZM612.057 392.801C606.408 392.801 601.764 388.157 601.764 382.526C601.764 376.895 606.408 372.251 612.057 372.251C617.688 372.251 622.332 376.895 622.332 382.526C622.332 388.157 617.688 392.801 612.057 392.801Z" fill-rule="evenodd" fill="var(--muted)"/>
+            <text fill="var(--muted)" font-size="44" letter-spacing="0em" x="659" y="402.694">Search</text>
+            <rect x="562.6" y="479.1" width="43.68" height="43.68" rx="3.12" stroke="var(--muted)" stroke-width="6.24"/>
+            <path d="M565.72 475.98C562.274 475.98 559.48 478.774 559.48 482.22V519.66C559.48 523.107 562.274 525.9 565.72 525.9H603.16C606.607 525.9 609.4 523.107 609.4 519.66V482.22C609.4 478.774 606.607 475.98 603.16 475.98H565.72ZM578.533 516.594L602.919 492.304L599.408 488.793L578.538 509.577L570.145 501.185L566.634 504.696L578.533 516.594Z" fill-rule="evenodd" fill="var(--violet)" class="demo-check-sample"/>
+            <text fill="#040409" x="639" y="518.845">Sample</text>
+            <rect x="562.6" y="565.1" width="43.68" height="43.68" rx="3.12" stroke="var(--muted)" stroke-width="6.24"/>
+            <path d="M565.72 561.98C562.274 561.98 559.48 564.774 559.48 568.22V605.66C559.48 609.107 562.274 611.9 565.72 611.9H603.16C606.607 611.9 609.4 609.107 609.4 605.66V568.22C609.4 564.774 606.607 561.98 603.16 561.98H565.72ZM578.533 602.594L602.919 578.304L599.408 574.793L578.538 595.577L570.145 587.185L566.634 590.696L578.533 602.594Z" fill-rule="evenodd" fill="var(--violet)" class="demo-check-control"/>
+            <text fill="#040409" x="639" y="604.845">Control</text>
+            <path d="M603.16 654.22H565.72V691.66H603.16V654.22ZM565.72 647.98C562.274 647.98 559.48 650.774 559.48 654.22V691.66C559.48 695.107 562.274 697.9 565.72 697.9H603.16C606.607 697.9 609.4 695.107 609.4 691.66V654.22C609.4 650.774 606.607 647.98 603.16 647.98H565.72Z" fill-rule="evenodd" fill="var(--muted)"/>
+            <text fill="#040409" x="639" y="690.845">Blank</text>
+            <rect x="522" y="723" width="586" height="3" fill="var(--rule)"/>
+            <rect x="593.375" y="744.375" width="228.25" height="112.75" rx="8.25" fill="white" stroke="var(--rule)" stroke-width="2.75"/>
+            <text fill="var(--violet)" font-size="44" letter-spacing="0em" x="637" y="817.694" font-weight="600">Cancel</text>
+            <g class="demo-apply">
+              <rect x="847" y="743" width="222.75" height="115.5" rx="9.625" fill="var(--violet)"/>
+              <text fill="white" font-size="44" letter-spacing="0em" x="898.375" y="817.694" font-weight="600">Apply</text>
+            </g>
+          </g>
+        </g>
+        <rect x="56.875" y="96.875" width="1086.25" height="1306.25" rx="27.125" stroke="#F4F3F5" stroke-width="1.75"/>
+      </svg>
+      <svg viewBox="0 0 1200 1500" fill="none" class="demo-form" focusable="false">
+        <rect x="56" y="96" width="1088" height="1308" rx="28" fill="white" filter="url(#demo-paper)"/>
+        <g clip-path="url(#demo-frame)">
+          <rect width="412" height="1308" transform="translate(56 96)" fill="#F4F3F5"/>
+          <rect x="465" y="96" width="3" height="1308" fill="var(--rule)"/>
+          <rect x="82" y="295" width="357" height="136" rx="11" fill="white" filter="url(#demo-button)"/>
+          <rect x="83.5" y="296.5" width="354" height="133" rx="9.5" stroke="var(--rule)" stroke-width="3"/>
+          <circle cx="111" cy="342" r="5" fill="#757386"/>
+          <circle cx="131" cy="342" r="5" fill="#757386"/>
+          <circle cx="111" cy="363" r="5" fill="#757386"/>
+          <circle cx="131" cy="363" r="5" fill="#757386"/>
+          <circle cx="111" cy="384" r="5" fill="#757386"/>
+          <circle cx="131" cy="384" r="5" fill="#757386"/>
+          <text fill="var(--ink)" font-weight="600" x="160" y="379.845">Text</text>
+          <rect x="82" y="506" width="357" height="136" rx="11" fill="white" filter="url(#demo-button)"/>
+          <rect x="83.5" y="507.5" width="354" height="133" rx="9.5" stroke="var(--rule)" stroke-width="3"/>
+          <circle cx="111" cy="553" r="5" fill="#757386"/>
+          <circle cx="131" cy="553" r="5" fill="#757386"/>
+          <circle cx="111" cy="574" r="5" fill="#757386"/>
+          <circle cx="131" cy="574" r="5" fill="#757386"/>
+          <circle cx="111" cy="595" r="5" fill="#757386"/>
+          <circle cx="131" cy="595" r="5" fill="#757386"/>
+          <text fill="var(--ink)" font-weight="600" x="160" y="590.845">Date</text>
+          <g opacity="0.38" class="demo-source">
+            <rect x="83.5" y="718.5" width="354" height="133" rx="9.5" fill="white" stroke="#BAB5DB" stroke-width="3" stroke-dasharray="14 11"/>
+            <circle cx="111" cy="764" r="5" fill="var(--violet)"/>
+            <circle cx="131" cy="764" r="5" fill="var(--violet)"/>
+            <circle cx="111" cy="785" r="5" fill="var(--violet)"/>
+            <circle cx="131" cy="785" r="5" fill="var(--violet)"/>
+            <circle cx="111" cy="806" r="5" fill="var(--violet)"/>
+            <circle cx="131" cy="806" r="5" fill="var(--violet)"/>
+            <text fill="var(--violet)" font-weight="600" x="160" y="801.845">Number</text>
+          </g>
+          <rect x="82" y="928" width="357" height="136" rx="11" fill="white" filter="url(#demo-button)"/>
+          <rect x="83.5" y="929.5" width="354" height="133" rx="9.5" stroke="var(--rule)" stroke-width="3"/>
+          <circle cx="111" cy="975" r="5" fill="#757386"/>
+          <circle cx="131" cy="975" r="5" fill="#757386"/>
+          <circle cx="111" cy="996" r="5" fill="#757386"/>
+          <circle cx="131" cy="996" r="5" fill="#757386"/>
+          <circle cx="111" cy="1017" r="5" fill="#757386"/>
+          <circle cx="131" cy="1017" r="5" fill="#757386"/>
+          <text fill="var(--ink)" font-weight="600" x="160" y="1012.85">Dropdown</text>
+          <rect x="82" y="1139" width="357" height="136" rx="11" fill="white" filter="url(#demo-button)"/>
+          <rect x="83.5" y="1140.5" width="354" height="133" rx="9.5" stroke="var(--rule)" stroke-width="3"/>
+          <circle cx="111" cy="1186" r="5" fill="#757386"/>
+          <circle cx="131" cy="1186" r="5" fill="#757386"/>
+          <circle cx="111" cy="1207" r="5" fill="#757386"/>
+          <circle cx="131" cy="1207" r="5" fill="#757386"/>
+          <circle cx="111" cy="1228" r="5" fill="#757386"/>
+          <circle cx="131" cy="1228" r="5" fill="#757386"/>
+          <text fill="var(--ink)" font-weight="600" x="160" y="1223.85">Checkbox</text>
+          <rect width="1088" height="126" transform="translate(56 96)" fill="#EFEFF1"/>
+          <text fill="var(--violet)" font-weight="600" x="100" y="175.845">Fields</text>
+          <text fill="var(--muted)" font-weight="600" x="519" y="175.845">Form</text>
+          <rect x="465" y="96" width="3" height="126" fill="var(--rule)"/>
+          <rect x="56" y="219" width="1088" height="3" fill="var(--rule)"/>
+          <text fill="var(--ink)" font-weight="600" x="516" y="324.845">Sample name</text>
+          <rect x="517.5" y="363.5" width="577" height="113" rx="9.5" fill="var(--paper)" stroke="var(--rule)" stroke-width="3"/>
+          <text fill="#040409" x="545" y="437.845">Sample 01</text>
+          <text fill="var(--ink)" font-weight="600" x="516" y="599.845">Temperature</text>
+          <rect x="517.5" y="638.5" width="577" height="113" rx="9.5" fill="var(--paper)" stroke="var(--rule)" stroke-width="3"/>
+          <text fill="#040409" x="545" y="712.845">24.0</text>
+          <rect x="916" y="639" width="3" height="112" fill="var(--rule)"/>
+          <text fill="var(--muted)" font-size="44" x="950" y="712.069">°C</text>
+          <path d="M1037.74 687.031H1062.66C1064.39 687.031 1065.25 689.114 1064.03 690.335L1051.57 702.801C1050.82 703.557 1049.59 703.557 1048.83 702.801L1036.37 690.335C1035.15 689.114 1036.01 687.031 1037.74 687.031Z" fill-rule="evenodd" fill="var(--muted)"/>
+          <g class="demo-target">
+            <rect x="518.5" y="839.5" width="575" height="216" rx="10.5" fill="#EEEDF7" stroke="var(--violet)" stroke-width="5" stroke-dasharray="20 14"/>
+            <rect class="demo-light" x="518.5" y="839.5" width="575" height="216" rx="10.5" fill="#dcdaf0" stroke="var(--violet)" stroke-width="5" opacity="0"/>
+            <path d="M976.929 974C979.059 974 980.786 972.273 980.786 970.143V952.786H998.143C1000.27 952.786 1002 951.059 1002 948.929V945.071C1002 942.941 1000.27 941.214 998.143 941.214H980.786V923.857C980.786 921.727 979.059 920 976.929 920H973.071C970.941 920 969.214 921.727 969.214 923.857V941.214H951.857C949.727 941.214 948 942.941 948 945.071V948.929C948 951.059 949.727 952.786 951.857 952.786H969.214V970.143C969.214 972.273 970.941 974 973.071 974H976.929Z" fill-rule="evenodd" fill="var(--violet)"/>
+          </g>
+          <text fill="var(--ink)" font-weight="600" x="516" y="1170.85">pH</text>
+          <rect x="517.5" y="1209.5" width="577" height="113" rx="9.5" fill="var(--paper)" stroke="var(--rule)" stroke-width="3"/>
+          <text fill="#040409" x="545" y="1283.85">7.0</text>
+          <g class="demo-field" opacity="0">
+            <text fill="var(--ink)" font-weight="600" x="516" y="885.85">Number</text>
+            <rect x="517.5" y="924.5" width="577" height="113" rx="9.5" fill="var(--paper)" stroke="var(--rule)" stroke-width="3"/>
+            <text fill="#040409" x="545" y="998.85">0</text>
+          </g>
+          <g class="demo-drag">
+            <rect x="424" y="904" width="468" height="159" rx="12" transform="rotate(-7 424 904)" fill="white" filter="url(#demo-drag)"/>
+            <rect x="425.672" y="905.306" width="465" height="156" rx="10.5" transform="rotate(-7 425.672 905.306)" stroke="#B7B1E4" stroke-width="3"/>
+            <circle cx="464.814" cy="957.424" r="5" fill="var(--violet)"/>
+            <circle cx="484.666" cy="954.986" r="5" fill="var(--violet)"/>
+            <circle cx="467.373" cy="978.267" r="5" fill="var(--violet)"/>
+            <circle cx="487.224" cy="975.83" r="5" fill="var(--violet)"/>
+            <circle cx="469.933" cy="999.111" r="5" fill="var(--violet)"/>
+            <circle cx="489.783" cy="996.674" r="5" fill="var(--violet)"/>
+            <text transform="translate(519.074 931.621) rotate(-7)" fill="var(--violet)" font-size="59" font-weight="600" x="0" y="62.8884">#</text>
+            <text transform="translate(591.025 926.816) rotate(-7)" fill="var(--ink)" font-size="53" font-weight="600" x="0" y="56.5608">Number</text>
+            <g filter="url(#demo-hand)">
+              <path d="M712.307 1055.65L719.271 1053.75L734.661 1067.61L737.954 1065.1L736.88 1009.37L739.407 991.405L744.001 989.352L750.969 990.343L754.258 995.363V1021.48L756.938 1030.31H765.973L770.414 1035.94L778.988 1034.34L784.656 1035.94L788.253 1044.47L791.772 1039.29H798.437L803.183 1042.87L804.1 1065.1V1079.71L798.437 1099.66L781.515 1111.15H761.688L742.548 1099.66L715.212 1073.09L708.4 1062.51L712.307 1055.65Z" fill="white"/>
+              <path d="M796.444 1033.94C798.112 1033.94 799.675 1034.26 801.134 1034.89C802.593 1035.53 803.865 1036.4 804.949 1037.51C806.033 1038.61 806.887 1039.91 807.512 1041.39C808.138 1042.88 808.45 1044.47 808.45 1046.17V1078.8C808.45 1083.85 807.492 1088.61 805.574 1093.07C803.698 1097.53 801.134 1101.42 797.883 1104.73C794.631 1108.04 790.817 1110.68 786.439 1112.63C782.062 1114.54 777.393 1115.5 772.432 1115.5C766.429 1115.5 760.822 1114.33 755.611 1112C750.442 1109.66 745.752 1106.35 741.542 1102.05L712.027 1071.98C710.86 1070.79 709.964 1069.41 709.338 1067.84C708.713 1066.27 708.4 1064.65 708.4 1062.99C708.4 1061.21 708.734 1059.55 709.401 1058.02C710.068 1056.45 710.964 1055.09 712.09 1053.95C713.215 1052.8 714.528 1051.91 716.029 1051.27C717.572 1050.59 719.197 1050.25 720.907 1050.25C722.574 1050.25 724.158 1050.59 725.659 1051.27C727.16 1051.91 728.515 1052.82 729.724 1054.01L736.414 1060.76V997.234C736.414 995.535 736.727 993.942 737.352 992.455C737.978 990.969 738.832 989.673 739.916 988.568C741 987.464 742.272 986.593 743.73 985.956C745.19 985.319 746.753 985 748.42 985C750.088 985 751.651 985.319 753.11 985.956C754.569 986.593 755.841 987.464 756.925 988.568C758.009 989.673 758.863 990.969 759.488 992.455C760.114 993.942 760.426 995.535 760.426 997.234V1026.48C761.802 1026.01 763.136 1025.78 764.428 1025.78C766.513 1025.78 768.451 1026.29 770.244 1027.31C772.036 1028.29 773.475 1029.67 774.558 1031.45C776.434 1030.39 778.394 1029.86 780.436 1029.86C782.521 1029.86 784.459 1030.37 786.252 1031.39C788.044 1032.37 789.483 1033.75 790.566 1035.53C792.442 1034.47 794.402 1033.94 796.444 1033.94ZM800.446 1046.17C800.446 1045.07 800.05 1044.11 799.258 1043.3C798.466 1042.5 797.528 1042.09 796.444 1042.09C795.027 1042.09 794.027 1042.5 793.443 1043.3C792.901 1044.11 792.567 1045.13 792.442 1046.36C792.359 1047.55 792.359 1048.85 792.442 1050.25C792.526 1051.65 792.505 1052.97 792.38 1054.2C792.297 1055.39 791.963 1056.39 791.379 1057.2C790.837 1058 789.858 1058.41 788.44 1058.41C786.898 1058.41 785.835 1057.92 785.251 1056.94C784.709 1055.92 784.397 1054.65 784.313 1053.12C784.23 1051.59 784.272 1049.95 784.438 1048.21C784.605 1046.47 784.647 1044.83 784.563 1043.3C784.48 1041.78 784.147 1040.52 783.563 1039.54C783.021 1038.53 781.979 1038.02 780.436 1038.02C779.019 1038.02 778.019 1038.42 777.435 1039.23C776.893 1040.03 776.559 1041.05 776.434 1042.28C776.351 1043.47 776.351 1044.77 776.434 1046.17C776.518 1047.57 776.497 1048.89 776.372 1050.12C776.289 1051.31 775.955 1052.31 775.371 1053.12C774.829 1053.92 773.85 1054.33 772.432 1054.33C770.89 1054.33 769.827 1053.84 769.243 1052.86C768.701 1051.84 768.389 1050.57 768.305 1049.04C768.222 1047.51 768.264 1045.87 768.43 1044.13C768.597 1042.39 768.639 1040.76 768.555 1039.23C768.472 1037.7 768.139 1036.44 767.555 1035.47C767.013 1034.45 765.971 1033.94 764.428 1033.94C763.011 1033.94 762.011 1034.34 761.427 1035.15C760.885 1035.96 760.551 1036.97 760.426 1038.21C760.343 1039.4 760.343 1040.69 760.426 1042.09C760.51 1043.5 760.489 1044.81 760.364 1046.04C760.281 1047.23 759.947 1048.23 759.363 1049.04C758.821 1049.85 757.842 1050.25 756.424 1050.25C755.34 1050.25 754.403 1049.85 753.611 1049.04C752.818 1048.23 752.422 1047.28 752.422 1046.17V997.234C752.422 996.13 752.026 995.174 751.234 994.367C750.442 993.56 749.504 993.156 748.42 993.156C747.336 993.156 746.399 993.56 745.607 994.367C744.814 995.174 744.418 996.13 744.418 997.234V1063.7C744.418 1064.67 744.231 1065.59 743.856 1066.44C743.522 1067.24 743.043 1067.96 742.417 1068.6C741.834 1069.24 741.125 1069.75 740.291 1070.13C739.458 1070.47 738.582 1070.64 737.665 1070.64C736.748 1070.64 735.852 1070.47 734.976 1070.13C734.142 1069.79 733.392 1069.28 732.725 1068.6L724.033 1059.74C723.158 1058.85 722.116 1058.41 720.907 1058.41C719.698 1058.41 718.635 1058.85 717.718 1059.74C716.842 1060.64 716.404 1061.72 716.404 1062.99C716.404 1064.23 716.842 1065.29 717.718 1066.18L747.232 1096.32C750.734 1099.89 754.569 1102.63 758.738 1104.54C762.907 1106.41 767.472 1107.34 772.432 1107.34C776.309 1107.34 779.936 1106.6 783.313 1105.11C786.731 1103.58 789.691 1101.55 792.192 1099C794.735 1096.41 796.736 1093.39 798.195 1089.95C799.696 1086.46 800.446 1082.75 800.446 1078.8V1046.17Z" fill="black" stroke-width="2.61" stroke="white"/>
+            </g>
+          </g>
+        </g>
+        <rect x="56.875" y="96.875" width="1086.25" height="1306.25" rx="27.125" stroke="#F4F3F5" stroke-width="1.75"/>
+      </svg>
+      <svg viewBox="0 0 1200 1500" fill="none" class="demo-chart" focusable="false">
+        <rect x="56" y="96" width="1088" height="1308" rx="28" fill="white" filter="url(#demo-paper)"/>
+        <g clip-path="url(#demo-frame)">
+          <rect x="350" y="516.5" width="590" height="3" fill="#E8E7EC"/>
+          <rect x="350" y="637.5" width="590" height="3" fill="#E8E7EC"/>
+          <rect x="350" y="758.5" width="590" height="3" fill="#E8E7EC"/>
+          <rect x="350" y="879.5" width="590" height="3" fill="#E8E7EC"/>
+          <rect x="350" y="1000.5" width="590" height="3" fill="#E8E7EC"/>
+          <rect x="350" y="1121.5" width="590" height="3" fill="#E8E7EC"/>
+          <rect x="350" y="1242.5" width="590" height="3" fill="#9A97AD"/>
+          <rect x="348" y="1244" width="4" height="14" fill="#928F9F"/>
+          <text fill="var(--muted)" font-size="42" x="337.5" y="1317.29">0</text>
+          <rect x="496" y="518" width="3" height="726" fill="#E8E7EC"/>
+          <rect x="495.5" y="1244" width="4" height="14" fill="#928F9F"/>
+          <text fill="var(--muted)" font-size="42" x="485" y="1317.29">6</text>
+          <rect x="643.5" y="518" width="3" height="726" fill="#E8E7EC"/>
+          <rect x="643" y="1244" width="4" height="14" fill="#928F9F"/>
+          <text fill="var(--muted)" font-size="42" x="621" y="1317.29">12</text>
+          <rect x="791" y="518" width="3" height="726" fill="#E8E7EC"/>
+          <rect x="790.5" y="1244" width="4" height="14" fill="#928F9F"/>
+          <text fill="var(--muted)" font-size="42" x="768.5" y="1317.29">18</text>
+          <rect x="938" y="1244" width="4" height="14" fill="#928F9F"/>
+          <text fill="var(--muted)" font-size="42" x="916" y="1317.29">24</text>
+          <text fill="var(--muted)" font-size="44" x="561.5" y="1377.07">Time (h)</text>
+          <rect x="163.5" y="518" width="5" height="726" fill="#279778"/>
+          <rect x="152" y="1241.5" width="14" height="5" fill="#279778"/>
+          <text fill="#279778" font-size="40" x="121" y="1259.52">0</text>
+          <rect x="152" y="999.5" width="14" height="5" fill="#279778"/>
+          <text fill="#279778" font-size="40" x="121" y="1017.52">4</text>
+          <rect x="152" y="757.5" width="14" height="5" fill="#279778"/>
+          <text fill="#279778" font-size="40" x="121" y="775.518">8</text>
+          <rect x="152" y="515.5" width="14" height="5" fill="#279778"/>
+          <text fill="#279778" font-size="40" x="98" y="533.518">12</text>
+          <text transform="matrix(0 -1 1 0 91.5 964.5)" fill="#279778" font-size="42" x="0" y="44.7935">Biomass</text>
+          <path d="M350 1213.75C366.389 1211.73 382.778 1210.39 399.167 1207.7C415.556 1205.01 431.944 1200.44 448.333 1195.6C464.722 1190.76 481.111 1185.52 497.5 1177.45C513.889 1169.38 530.278 1156.27 546.667 1141.15C563.056 1126.02 579.444 1104.85 595.833 1080.65C612.222 1056.45 628.611 1023.71 645 989.899C661.389 956.09 677.778 913.266 694.167 874.949C710.556 836.632 726.944 793.808 743.333 759.999C759.722 726.19 776.111 693.449 792.5 669.249C808.889 645.049 825.278 620.273 841.667 608.749C858.056 597.225 874.444 589.927 890.833 584.549C907.222 579.171 923.611 576.482 940 572.449" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" stroke="#279778" class="demo-curve"/>
+          <rect x="255.5" y="518" width="5" height="726" fill="#D25E95"/>
+          <rect x="244" y="1241.5" width="14" height="5" fill="#D25E95"/>
+          <text fill="#D25E95" font-size="40" x="213" y="1259.52">0</text>
+          <rect x="244" y="999.5" width="14" height="5" fill="#D25E95"/>
+          <text fill="#D25E95" font-size="40" x="213" y="1017.52">8</text>
+          <rect x="244" y="757.5" width="14" height="5" fill="#D25E95"/>
+          <text fill="#D25E95" font-size="40" x="190" y="775.518">16</text>
+          <rect x="244" y="515.5" width="14" height="5" fill="#D25E95"/>
+          <text fill="#D25E95" font-size="40" x="190" y="533.518">24</text>
+          <text transform="matrix(0 -1 1 0 183.5 959.5)" fill="#D25E95" font-size="42" x="0" y="44.7935">Glucose</text>
+          <path d="M350 548.25C366.389 551.275 382.778 553.292 399.167 557.325C415.556 561.358 431.944 568.215 448.333 575.475C464.722 582.735 481.111 591.652 497.5 602.7C513.889 613.748 530.278 628.442 546.667 645.05C563.056 661.658 579.444 683.55 595.833 705.55C612.222 727.55 628.611 750.87 645 778.15C661.389 805.43 677.778 837.909 694.167 871.925C710.556 905.941 726.944 949.245 743.333 983.85C759.722 1018.46 776.111 1055.08 792.5 1080.65C808.889 1106.22 825.278 1127.98 841.667 1144.17C858.056 1160.37 874.444 1175.22 890.833 1183.5C907.222 1191.78 923.611 1195.6 940 1201.65" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" stroke="#D25E95" class="demo-curve"/>
+          <rect x="347.5" y="518" width="5" height="726" fill="#4685D0"/>
+          <rect x="336" y="1241.5" width="14" height="5" fill="#4685D0"/>
+          <text fill="#4685D0" font-size="40" x="305" y="1259.52">0</text>
+          <rect x="336" y="999.5" width="14" height="5" fill="#4685D0"/>
+          <text fill="#4685D0" font-size="40" x="282" y="1017.52">30</text>
+          <rect x="336" y="757.5" width="14" height="5" fill="#4685D0"/>
+          <text fill="#4685D0" font-size="40" x="282" y="775.518">60</text>
+          <rect x="336" y="515.5" width="14" height="5" fill="#4685D0"/>
+          <text fill="#4685D0" font-size="40" x="282" y="533.518">90</text>
+          <text transform="matrix(0 -1 1 0 275.5 913)" fill="#4685D0" font-size="42" x="0" y="44.7935">DO</text>
+          <path d="M350 727.734C366.389 730.423 382.778 731.498 399.167 735.801C415.556 740.103 431.944 752.293 448.333 768.067C464.722 783.842 481.111 828.631 497.5 856.801C513.889 884.97 530.278 907.071 546.667 937.467C563.056 967.863 579.444 1013.73 595.833 1042.33C612.222 1070.93 628.611 1106.13 645 1114.93C661.389 1123.73 677.778 1131.07 694.167 1131.07C710.556 1131.07 726.944 1110.15 743.333 1090.73C759.722 1071.31 776.111 1025.48 792.5 985.867C808.889 946.251 825.278 882.594 841.667 848.734C858.056 814.874 874.444 785.993 890.833 768.067C907.222 750.141 923.611 741.178 940 727.734" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" stroke="#4685D0" class="demo-curve"/>
+          <rect x="937.5" y="518" width="5" height="726" fill="#9060C6"/>
+          <rect x="940" y="1241.5" width="14" height="5" fill="#9060C6"/>
+          <text fill="#9060C6" font-size="40" x="962" y="1259.52">4</text>
+          <rect x="940" y="999.5" width="14" height="5" fill="#9060C6"/>
+          <text fill="#9060C6" font-size="40" x="962" y="1017.52">6</text>
+          <rect x="940" y="757.5" width="14" height="5" fill="#9060C6"/>
+          <text fill="#9060C6" font-size="40" x="962" y="775.518">8</text>
+          <rect x="940" y="515.5" width="14" height="5" fill="#9060C6"/>
+          <text fill="#9060C6" font-size="40" x="962" y="533.518">10</text>
+          <text transform="matrix(0 -1 1 0 957.5 910)" fill="#9060C6" font-size="42" x="0" y="44.7935">pH</text>
+          <path d="M350 876.16C366.389 876.967 382.778 877.428 399.167 878.58C415.556 879.732 431.944 884.63 448.333 884.63C464.722 884.63 481.111 879.79 497.5 879.79C513.889 879.79 530.278 885.114 546.667 887.05C563.056 888.986 579.444 891.89 595.833 891.89C612.222 891.89 628.611 885.84 645 885.84C661.389 885.84 677.778 893.1 694.167 893.1C710.556 893.1 726.944 885.902 743.333 883.42C759.722 880.938 776.111 877.37 792.5 877.37C808.889 877.37 825.278 877.908 841.667 878.58C858.056 879.252 874.444 884.63 890.833 884.63C907.222 884.63 923.611 882.21 940 881" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" stroke="#9060C6" class="demo-curve"/>
+          <rect x="1029.5" y="518" width="5" height="726" fill="#E18E35"/>
+          <rect x="1032" y="1241.5" width="14" height="5" fill="#E18E35"/>
+          <text fill="#E18E35" font-size="40" x="1054" y="1259.52">25</text>
+          <rect x="1032" y="999.5" width="14" height="5" fill="#E18E35"/>
+          <text fill="#E18E35" font-size="40" x="1054" y="1017.52">27</text>
+          <rect x="1032" y="757.5" width="14" height="5" fill="#E18E35"/>
+          <text fill="#E18E35" font-size="40" x="1054" y="775.518">29</text>
+          <rect x="1032" y="515.5" width="14" height="5" fill="#E18E35"/>
+          <text fill="#E18E35" font-size="40" x="1054" y="533.518">31</text>
+          <text transform="matrix(0 -1 1 0 1049.5 943)" fill="#E18E35" font-size="42" x="0" y="44.7935">Temp.</text>
+          <path d="M350 663.2C366.389 659.167 382.778 655.94 399.167 651.1C415.556 646.26 431.944 632.95 448.333 632.95C464.722 632.95 481.111 645.05 497.5 645.05C513.889 645.05 530.278 640.396 546.667 637.79C563.056 635.184 579.444 629.32 595.833 629.32C612.222 629.32 628.611 635.988 645 639C661.389 642.012 677.778 647.47 694.167 647.47C710.556 647.47 726.944 644.109 743.333 641.42C759.722 638.731 776.111 629.32 792.5 629.32C808.889 629.32 825.278 633.814 841.667 636.58C858.056 639.346 874.444 646.26 890.833 646.26C907.222 646.26 923.611 641.42 940 639" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" stroke="#E18E35" class="demo-curve"/>
+          <g class="demo-cursor">
+            <path d="M645 449V1244" stroke-width="5" stroke="#514D64" stroke-dasharray="13.912 10.932" stroke-dashoffset="6.956"/>
+            <circle cx="645" cy="989.898" r="21" fill="#279778" stroke-width="6" stroke="white"/>
+            <circle cx="645" cy="778.148" r="21" fill="#D25E95" stroke-width="6" stroke="white"/>
+            <circle cx="645" cy="1114.93" r="21" fill="#4685D0" stroke-width="6" stroke="white"/>
+            <circle cx="645" cy="885.84" r="21" fill="#9060C6" stroke-width="6" stroke="white"/>
+            <circle cx="645" cy="639" r="21" fill="#E18E35" stroke-width="6" stroke="white"/>
+          </g>
+          <g filter="url(#demo-popup)">
+            <g class="demo-arrow">
+              <rect x="612.473" y="429" width="46" height="46" rx="4" transform="rotate(-45 612.473 429)" fill="white"/>
+            </g>
+            <rect x="98" y="139" width="1004" height="300" rx="16" fill="white"/>
+          </g>
+          <text fill="var(--muted)" font-size="44" x="142" y="203.069">Time</text>
+          <text fill="var(--ink)" x="142" y="267.845" class="demo-value">12 h</text>
+          <text fill="#E18E35" font-size="44" x="461" y="203.069">Temperature</text>
+          <text fill="var(--ink)" x="461" y="267.845" class="demo-value">30.0 °C</text>
+          <text fill="#9060C6" font-size="44" x="817" y="203.069">pH</text>
+          <text fill="var(--ink)" x="817" y="267.845" class="demo-value">6.96</text>
+          <text fill="#279778" font-size="44" x="142" y="343.069">Biomass</text>
+          <text fill="var(--ink)" x="142" y="407.845" class="demo-value">4.2 g/L</text>
+          <text fill="#D25E95" font-size="44" x="461" y="343.069">Glucose</text>
+          <text fill="var(--ink)" x="461" y="407.845" class="demo-value">15.4 g/L</text>
+          <text fill="#4685D0" font-size="44" x="817" y="343.069">DO</text>
+          <text fill="var(--ink)" x="817" y="407.845" class="demo-value">16%</text>
+        </g>
+        <rect x="56.875" y="96.875" width="1086.25" height="1306.25" rx="27.125" stroke="#F4F3F5" stroke-width="1.75"/>
+      </svg>
+    </div>
+  </figure>
   </div>
 
   <div class="isl">
@@ -841,8 +1215,6 @@ figure { margin-block: 48px; }
   <section id="template" class="col">
     <h2>Starting with a template</h2>
     <p>We started SynUI at EPAM because we wanted to show prototypes to the client sooner. Two years later, we had a template for new projects. From day one, teams had a dashboard, single sign-on, and pages with forms. Almost every internal product needed those basics.</p>
-    <p>As a senior designer, I worked on SynUI and built components myself. In 2024, I started leading design across Syngenta projects and took over SynUI. I set up two weekly calls. On the first, designers showed new components and changes to existing ones. Developers joined us on the second call. They pointed out where we hadn’t documented how a component should behave and what needed fixing. Designers got my approval before adding a new component.</p>
-    <p>We knew SynUI’s limits, too. We designed it for chemistry and biology, so we didn’t use it for marketing sites or computer vision projects.</p>
   </section>
 
   <figure class="col-wide" aria-label="SSO sign-in opens a requests table with a filter by type. The app cycles through five brand colors.">
@@ -942,6 +1314,21 @@ figure { margin-block: 48px; }
       </div>
     </div>
   </figure>
+
+  <div class="col">
+    <p>As a senior designer, I worked on SynUI and built components myself. In 2024, I started leading design across Syngenta projects and took over SynUI. I set up two weekly calls. On the first, designers showed new components and changes to existing ones. Developers joined us on the second call. They pointed out where we hadn’t documented how a component should behave and what needed fixing. Designers got my approval before adding a new component.</p>
+  </div>
+
+  <figure class="col-wide">
+    <picture class="case-art">
+      <source media="(max-width: 767.98px)" srcset="../../synui/img/05-sync-m.webp" width="1200" height="1500">
+      <img src="../../synui/img/05-sync.webp" width="2400" height="1500" loading="lazy" decoding="async" alt="SynUI brings together 14 designers and 26 front-end developers.">
+    </picture>
+  </figure>
+
+  <div class="col">
+    <p>We knew SynUI’s limits, too. We designed it for chemistry and biology, so we didn’t use it for marketing sites or computer vision projects.</p>
+  </div>
   </div>
 
   <div class="isl">
@@ -1380,6 +1767,168 @@ function createIllustrationProgress(progress, count) {
   new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); }).observe(block);
   document.addEventListener("visibilitychange", sync);
   reduce.addEventListener("change", sync);
+})();
+</script>
+<script>
+(() => {
+  if (!("IntersectionObserver" in window)) return;
+  const demos = document.querySelector(".material-demos");
+  const blocks = document.querySelectorAll(".case-art, .material-demos");
+  const cards = [...demos.children];
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  const find = name => demos.querySelector(".demo-" + name);
+  const all = name => [...demos.querySelectorAll(".demo-" + name)];
+  const step = (time, start, end) => {
+    const t = Math.max(0, Math.min(1, (time - start) / (end - start)));
+    return t * t * (3 - 2 * t);
+  };
+  const transform = (element, value) => element.setAttribute("transform", value);
+  const scale = (element, x, y, factor) =>
+    transform(element, `translate(${x} ${y}) scale(${factor}) translate(${-x} ${-y})`);
+
+  const menu = find("menu"), filter = find("filter"), apply = find("apply");
+  const sampleCheck = find("check-sample"), controlCheck = find("check-control");
+  const samples = all("sample"), controls = all("control");
+  function table(t) {
+    // The poster shows the open menu. Clear both checks while it is closed.
+    const open = 1 - step(t, 0, .35) + step(t, .85, 1.25) - step(t, 2.85, 3.2) + step(t, 4.9, 5.3);
+    const press = step(t, 2.4, 2.6) - step(t, 2.6, 2.85);
+    menu.style.opacity = open;
+    transform(menu, `translate(0 ${(open - 1) * 32})`);
+    scale(filter, 1039, 159, 1 - .12 * (step(t, .55, .75) - step(t, .75, .95)));
+    sampleCheck.style.opacity = t < .5 || t > 4.7 ? 1 : 0;
+    controlCheck.style.opacity = t < .5 ? 1 : step(t, 1.65, 1.9);
+    scale(apply, 958, 801, 1 - .08 * press);
+    apply.style.opacity = 1 - .25 * press;
+    const shift = step(t, 3.16, 3.7) - step(t, 4.35, 4.85);
+    const hidden = step(t, 2.95, 3.2) - step(t, 4.75, 5.05);
+    samples.forEach(row => row.style.opacity = 1 - hidden);
+    controls.forEach((row, i) => transform(row, `translate(0 ${-(i ? 492 : 164) * shift})`));
+  }
+
+  const source = find("source"), drag = find("drag"), target = find("target");
+  const light = find("light"), field = find("field");
+  function form(t) {
+    const pickup = step(t, 0, .95) - step(t, 1.45, 2.95);
+    const drop = step(t, 2.95, 3.55) - step(t, 4, 4.55);
+    const inserted = step(t, 3.5, 3.9) - step(t, 4.8, 5.3);
+    const atSource = step(t, .65, .95) - step(t, 1.25, 1.55);
+    source.style.opacity = .38 + .62 * atSource;
+    drag.style.opacity = 1 - atSource - inserted;
+    const x = 666 - 405.5 * pickup + 140 * drop;
+    const y = 954 - 169 * pickup - 7 * drop;
+    transform(drag, `translate(${x} ${y}) rotate(${7 * (pickup + drop)}) scale(${1 - .22 * pickup}) translate(-666 -954)`);
+    light.style.opacity = step(t, 2.65, 3.3) - step(t, 3.6, 3.9);
+    target.style.opacity = 1 - inserted;
+    field.style.opacity = inserted;
+    transform(field, `translate(0 ${(1 - inserted) * -25})`);
+  }
+
+  const cursor = find("cursor"), arrow = find("arrow");
+  const [time, temperature, ph, biomass, glucose, oxygen] = all("value");
+  const dots = [...cursor.querySelectorAll("circle")];
+  const origins = dots.map(dot => dot.cy.baseVal.value);
+  const curves = all("curve").map(path => {
+    // Each two-hour segment is a cubic with evenly spaced x coordinates.
+    const ys = path.getAttribute("d").match(/[\d.]+/g).map(Number).filter((_, i) => i % 2);
+    return hours => {
+      const segment = Math.min(11, Math.floor(hours / 2));
+      const u = hours / 2 - segment, v = 1 - u, i = segment * 3;
+      return v ** 3 * ys[i] + 3 * v * v * u * ys[i + 1] + 3 * v * u * u * ys[i + 2] + u ** 3 * ys[i + 3];
+    };
+  });
+  const readout = (label, value) => {
+    if (label.textContent !== value) label.textContent = value;
+  };
+  function chart(t) {
+    const hours = 12 - 12 * step(t, 0, 2.5) + 24 * step(t, 2.5, 7.5) - 12 * step(t, 7.5, 10);
+    const offset = (hours - 12) * 590 / 24;
+    transform(cursor, `translate(${offset} 0)`);
+    transform(arrow, `translate(${offset} 0)`);
+    const [b, g, o, p, temp] = curves.map((curve, i) => {
+      const y = curve(hours);
+      transform(dots[i], `translate(0 ${y - origins[i]})`);
+      return (1244 - y) / 726;
+    });
+    readout(time, +hours.toFixed(1) + " h");
+    readout(biomass, (b * 12).toFixed(1) + " g/L");
+    readout(glucose, (g * 24).toFixed(1) + " g/L");
+    readout(oxygen, Math.round(o * 90) + "%");
+    readout(ph, (4 + p * 6).toFixed(2));
+    readout(temperature, (25 + temp * 6).toFixed(1) + " °C");
+  }
+
+  // One clock for the row. When stacked, each card resumes where it paused.
+  const scenes = [table, form, chart], duration = [5.3, 5.3, 10], elapsed = [0, 0, 0];
+  const visible = new Set();
+  let active = 0, previous = 0, frame = 0, scrollFrame = 0;
+  function animateDemos(now) {
+    const i = active;
+    const time = elapsed[i];
+    if (previous) elapsed[i] += (now - previous) / 1000;
+    previous = now;
+    if (elapsed[i] <= duration[i]) {
+      scenes[i](elapsed[i]);
+    } else {
+      if (time <= duration[i]) scenes[i](0);
+      if (elapsed[i] >= duration[i] + .9) {
+        elapsed[i] = 0;
+        if (!narrowIllustration.matches) active = (i + 1) % scenes.length;
+      }
+    }
+    frame = requestAnimationFrame(animateDemos);
+  }
+  function position() {
+    scrollFrame = 0;
+    visible.forEach(block => moveIllustration(block));
+    if (!visible.has(demos)) return;
+    if (narrowIllustration.matches) {
+      const distances = cards.map(card => {
+        const { top, height } = card.getBoundingClientRect();
+        return Math.abs(top + height / 2 - innerHeight / 2);
+      });
+      active = distances.indexOf(Math.min(...distances));
+    }
+    if (!frame) frame = requestAnimationFrame(animateDemos);
+  }
+  function request() {
+    if (!scrollFrame) scrollFrame = requestAnimationFrame(position);
+  }
+  function sync() {
+    const play = !reduce.matches && !document.hidden;
+    if (!play || !visible.has(demos)) {
+      cancelAnimationFrame(frame);
+      frame = previous = 0;
+    }
+    if (play && visible.size) {
+      addEventListener("scroll", request, { passive: true });
+      addEventListener("resize", request);
+      request();
+    } else {
+      removeEventListener("scroll", request);
+      removeEventListener("resize", request);
+      cancelAnimationFrame(scrollFrame);
+      scrollFrame = 0;
+    }
+  }
+  function reset() {
+    blocks.forEach(block => block.style.transform = "");
+    scenes.forEach(scene => scene(0));
+    elapsed.fill(0);
+    active = previous = 0;
+    sync();
+  }
+  const observer = new IntersectionObserver(entries => {
+    for (const { target, isIntersecting } of entries) {
+      if (isIntersecting) visible.add(target);
+      else visible.delete(target);
+    }
+    sync();
+  });
+  blocks.forEach(block => observer.observe(block));
+  document.addEventListener("visibilitychange", sync);
+  reduce.addEventListener("change", reset);
+  narrowIllustration.addEventListener("change", reset);
 })();
 </script>
 <script src="../../cases.js" defer></script>
