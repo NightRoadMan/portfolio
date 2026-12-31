@@ -588,6 +588,43 @@ figure { margin-block: 48px; }
   .tpl-actions .tpl-button { width: calc(162 * var(--u)); }
   .tpl-actions .tpl-button:first-child { width: calc(168 * var(--u)); }
 }
+
+/* В центре каждого кадра спрайта находится центр портрета. Встречное вращение сохраняет подпись горизонтальной. */
+.team-orbits {
+  container-type: inline-size; position: relative; aspect-ratio: 16 / 10; overflow: hidden;
+  border-radius: 16px; outline: 1px solid oklch(1 0 0 / 0.1); outline-offset: -1px;
+  background: #f8f8fa url("img/06-team.webp") center / 100% 100% no-repeat;
+}
+.team-orbits span {
+  --u: calc(100cqw / 2400); --angle: var(--start);
+  position: absolute; left: 50%; top: calc(704 * var(--u)); rotate: var(--angle);
+}
+.team-orbits i {
+  position: absolute; left: calc(var(--radius) * var(--u)); top: 0;
+  width: calc(280 * var(--u)); height: calc(320 * var(--u));
+  translate: -50% -50%; rotate: calc(-1 * var(--angle));
+  background: url("img/06-people.webp") calc(100% * var(--i) / 13) 0 / 1400% 100% no-repeat;
+}
+.team-orbits .inner { --radius: 405; --period: 160s; --turn: 1turn; }
+.team-orbits .middle { --radius: 714; --period: 200s; --turn: -1turn; }
+.team-orbits .outer { --radius: 990; --period: 240s; --turn: 1turn; }
+@media (max-width: 767.98px) {
+  .team-orbits { aspect-ratio: 4 / 5; background-image: url("img/06-team-m.webp"); }
+  .team-orbits span { --u: calc(100cqw / 1200); --angle: var(--mobile); top: calc(730 * var(--u)); }
+  .team-orbits i { width: calc(208 * var(--u)); height: calc(224 * var(--u)); background-image: url("img/06-people-m.webp"); }
+  .team-orbits .m-inner { --radius: 284; --period: 160s; --turn: 1turn; }
+  .team-orbits .m-middle { --radius: 479; --period: 200s; --turn: -1turn; }
+  .team-orbits .m-outer { --radius: 674; --period: 240s; --turn: 1turn; }
+}
+@keyframes team-turn {
+  from { transform: rotate(0turn); }
+  to { transform: rotate(var(--turn)); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .team-orbits span, .team-orbits i { animation: team-turn var(--period) linear infinite paused; }
+  .team-orbits i { animation-direction: reverse; }
+  .team-orbits.running span, .team-orbits.running i { animation-play-state: running; }
+}
 </style>
 </head>
 <body>
@@ -913,6 +950,25 @@ figure { margin-block: 48px; }
     <p>Я&nbsp;распределял дизайнеров по&nbsp;проектам, разбирал рабочие конфликты, вводил новичков в&nbsp;дизайн-систему и&nbsp;в&nbsp;предметную область.</p>
     <p>Нанимал и&nbsp;в&nbsp;свою команду, и&nbsp;к&nbsp;заказчику на&nbsp;площадку, в&nbsp;основном в&nbsp;Восточной Европе, Армении и&nbsp;Аргентине. Домен сложный, поэтому кроме портфолио я&nbsp;смотрел на&nbsp;медицинские и&nbsp;химические кейсы или&nbsp;профильное образование: например, врача или&nbsp;лаборанта.</p>
   </section>
+
+  <figure class="col-wide" role="img" aria-label="Artem Li в центре, вокруг по орбитам — 14 дизайнеров команды; лица и имена скрыты.">
+    <div class="team-orbits" aria-hidden="true">
+      <span class="middle m-outer" style="--i: 0; --start: -45deg; --mobile: -60deg"><i></i></span>
+      <span class="middle m-outer" style="--i: 1; --start: -135deg; --mobile: -110deg"><i></i></span>
+      <span class="outer m-middle" style="--i: 2; --start: 158deg; --mobile: 164deg"><i></i></span>
+      <span class="outer m-middle" style="--i: 3; --start: -19deg; --mobile: -20deg"><i></i></span>
+      <span class="outer m-inner" style="--i: 4; --start: -159deg; --mobile: -128deg"><i></i></span>
+      <span class="outer m-middle" style="--i: 5; --start: 19deg; --mobile: 19deg"><i></i></span>
+      <span class="inner m-middle" style="--i: 6; --start: -153deg; --mobile: -156deg"><i></i></span>
+      <span class="inner m-outer" style="--i: 7; --start: 86deg; --mobile: 70deg"><i></i></span>
+      <span class="middle m-outer" style="--i: 8; --start: 48deg; --mobile: 44deg"><i></i></span>
+      <span class="inner m-inner" style="--i: 9; --start: -19deg; --mobile: -52deg"><i></i></span>
+      <span class="middle m-outer" style="--i: 10; --start: 141deg; --mobile: 119deg"><i></i></span>
+      <span class="inner m-outer" style="--i: 11; --start: -101deg; --mobile: -137deg"><i></i></span>
+      <span class="middle m-inner" style="--i: 12; --start: -2deg; --mobile: 45deg"><i></i></span>
+      <span class="middle m-inner" style="--i: 13; --start: 174deg; --mobile: 133deg"><i></i></span>
+    </div>
+  </figure>
   </div>
 
   <div class="isl">
@@ -1292,6 +1348,37 @@ function createIllustrationProgress(progress, count) {
   document.addEventListener("visibilitychange", sync);
   reduce.addEventListener("change", sync);
   new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); }).observe(block);
+})();
+</script>
+<script>
+(() => {
+  const block = document.querySelector(".team-orbits");
+  if (!("IntersectionObserver" in window)) return;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  let visible = false, frame = 0;
+  const scroll = () => {
+    frame = 0;
+    moveIllustration(block);
+  };
+  const request = () => { if (!frame) frame = requestAnimationFrame(scroll); };
+  const sync = () => {
+    const play = visible && !document.hidden && !reduce.matches;
+    block.classList.toggle("running", play);
+    if (play) {
+      addEventListener("scroll", request, { passive: true });
+      addEventListener("resize", request);
+      request();
+    } else {
+      removeEventListener("scroll", request);
+      removeEventListener("resize", request);
+      cancelAnimationFrame(frame);
+      frame = 0;
+      if (reduce.matches) block.style.transform = "";
+    }
+  };
+  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); }).observe(block);
+  document.addEventListener("visibilitychange", sync);
+  reduce.addEventListener("change", sync);
 })();
 </script>
 <script src="../cases.js" defer></script>
