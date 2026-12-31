@@ -236,7 +236,20 @@ figure { margin-block: 48px; }
 .palette { position: relative; aspect-ratio: 2 / 1; overflow: hidden; border-radius: 16px; outline: 1px solid oklch(1 0 0 / 0.1); outline-offset: -1px; }
 .palette img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .palette > img { opacity: 0; }
-@media (max-width: 767.98px) { .palette { aspect-ratio: 9 / 16; } }
+/* The grid stays the same width as the extra space moves between marks. */
+.palette-progress {
+  --extra: 32px;
+  display: grid; grid-auto-flow: column; grid-auto-columns: 16px; gap: 8px;
+  width: max-content; height: 4px; padding-right: var(--extra); margin: 20px auto 0; pointer-events: none;
+}
+.palette-progress span { position: relative; width: calc(16px + var(--extra)); height: 100%; overflow: hidden; border-radius: 2px; }
+.palette-progress i, .palette-progress b { position: absolute; inset: 0; border-radius: inherit; }
+.palette-progress i { background: rgb(255 255 255 / .24); }
+.palette-progress b { background: white; transform: translateX(-100%); }
+@media (max-width: 767.98px) {
+  .palette { aspect-ratio: 9 / 16; }
+  .palette-progress { margin-top: 16px; }
+}
 
 /* One matrix for all three color modes, scaled to the illustration width. */
 @font-face { font-family: "Open Sans"; src: url("../../fonts/OpenSans-SynUI.woff2") format("woff2"); font-weight: 400 600; font-display: swap; }
@@ -507,11 +520,14 @@ figure { margin-block: 48px; }
   </section>
 
   <figure class="col-wide">
-    <div class="palette">
-      <picture>
-        <source media="(max-width: 767.98px)" srcset="../../synui/img/03-palette-violet-m.webp" width="1080" height="1920">
-        <img src="../../synui/img/03-palette-violet.webp" width="2400" height="1200" loading="lazy" decoding="async" alt="SynUI generates 28 shades from a single brand color and applies them to tabs, a table, and buttons.">
-      </picture>
+    <div class="palette-reel">
+      <div class="palette">
+        <picture>
+          <source media="(max-width: 767.98px)" srcset="../../synui/img/03-palette-violet-m.webp" width="1080" height="1920">
+          <img src="../../synui/img/03-palette-violet.webp" width="2400" height="1200" loading="lazy" decoding="async" alt="SynUI generates 28 shades from a single brand color and applies them to tabs, a table, and buttons.">
+        </picture>
+      </div>
+      <div class="palette-progress" aria-hidden="true"></div>
     </div>
   </figure>
   </div>
@@ -791,14 +807,46 @@ function moveIllustration(block) {
 <script>
 // Violet stays opaque. Load the other colors when the palette enters the viewport.
 (() => {
+  const reel = document.querySelector(".palette-reel");
   const palette = document.querySelector(".palette");
+  const progress = reel.querySelector(".palette-progress");
   const first = palette.querySelector("img");
   const mobile = matchMedia(palette.querySelector("source").media);
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   if (!("IntersectionObserver" in window) || !first.decode || !first.animate || !reduce.addEventListener) return;
   const brands = ["syngenta", "blue", "orange", "teal"];
-  const hold = 1600, fade = 1200, step = hold + fade, duration = step * (brands.length + 1);
+  const count = brands.length + 1;
+  const hold = 1600, fade = 1200, step = hold + fade, duration = step * count;
   let visible = false, raf = 0, layers = [], animations = [];
+
+  const addProgress = () => {
+    // Violet is already half a transition past the switch from Teal when the cycle starts.
+    const timing = { duration, delay: -fade / 2, iterations: Infinity };
+    const change = 240, easing = "cubic-bezier(0.2, 0, 0, 1)";
+    const extra = getComputedStyle(progress).getPropertyValue("--extra").trim();
+    const short = `translateX(-${extra})`;
+    const positions = (at) => {
+      const moves = [{ transform: at(count - 1), offset: 0, easing }];
+      for (let j = 0; j < count; j++) {
+        moves.push({ transform: at(j), offset: (j * step + change) / duration },
+                   { transform: at(j), offset: (j + 1) * step / duration, easing });
+      }
+      return moves;
+    };
+    progress.innerHTML = "<span><i></i><b></b></span>".repeat(count);
+    [...progress.children].forEach((mark, i) => {
+      // Slide each mask and its track to preserve the corner radii and the width of the row.
+      const [track, fill] = mark.children;
+      animations.push(mark.animate(positions(j => i > j ? `translateX(${extra})` : "none"), timing));
+      animations.push(track.animate(positions(j => i === j ? "none" : short), timing));
+      animations.push(fill.animate([
+        { transform: "translateX(-100%)", opacity: 1 },
+        { transform: "translateX(0%)", opacity: 1, offset: step / duration, easing },
+        { transform: short, opacity: 0, offset: (step + change) / duration },
+        { transform: short, opacity: 0 }
+      ], { ...timing, delay: timing.delay + i * step }));
+    });
+  };
 
   const prepare = async () => {
     const frames = brands.map((brand) => {
@@ -826,12 +874,13 @@ function moveIllustration(block) {
         { opacity: 0 }
       ], { duration, delay: hold + i * step, iterations: Infinity });
     });
+    addProgress();
     sync();
   };
 
   const scroll = () => {
     raf = 0;
-    moveIllustration(palette);
+    moveIllustration(reel);
   };
   const request = () => { if (visible && !raf && !reduce.matches) raf = requestAnimationFrame(scroll); };
   const sync = () => {
@@ -843,14 +892,15 @@ function moveIllustration(block) {
   const reset = () => {
     cancelAnimationFrame(raf);
     raf = 0;
-    palette.style.transform = "";
+    reel.style.transform = "";
     animations.forEach((a) => a.cancel());
     animations = [];
+    progress.replaceChildren();
     layers.forEach((img) => img.remove());
     layers = [];
     sync();
   };
-  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); }).observe(palette);
+  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); }).observe(reel);
   addEventListener("scroll", request, { passive: true });
   addEventListener("resize", request);
   document.addEventListener("visibilitychange", sync);
