@@ -247,11 +247,31 @@ a { color: inherit; text-decoration: none; }
 /* «Chemical Search and Ordering»: фон-лаборатория и айпад в руках одним слоем (Figma 1638:86060; слой с тенями выгружен с запасом 48 px по краям, чтобы при параллаксе руки не обрывались) */
 .is-cso > .cs-bg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .is-cso > .cs-fg { position: absolute; left: -4%; top: -6.4%; width: 108%; height: auto; display: block; }
+/* SynUI: координаты листов с тенями в кадрах 1200×750 и 600×750. */
+.is-synui { background: #f8f8fa; }
+.is-synui picture { position: absolute; inset: 0; pointer-events: none; }
+.is-synui img { display: block; width: 100%; height: auto; }
+.is-synui .sy-sheet { inset: auto; }
+.is-synui .sy-popover { left: 36.91667%; top: 38.66667%; width: 68.16667%; --d: 5; }
+.is-synui .sy-notification { left: 59.16667%; top: -13.6%; width: 85.25%; --d: 8; }
+.is-synui .sy-validation { left: 41.5%; top: 10.8%; width: 81.91667%; --d: 11; }
+.is-synui .sy-banner { left: 76.5%; top: 2.4%; width: 95.5%; --d: 14; }
+.is-synui .sy-buttons { left: 64.33333%; top: 35.73333%; width: 76.91667%; --d: 17; }
+.is-synui .sy-marvin { left: 63.41667%; top: 64.93333%; width: 49.08333%; --d: 20; }
+@media (max-width: 767.98px) {
+  .is-synui .sy-sheet { translate: 0 calc(var(--sy-scroll, 0) * var(--d) * 1px); }
+  .is-synui .sy-notification { display: none; }
+  .is-synui .sy-popover { left: 8.33333%; top: 46%; width: 94%; --d: 3; }
+  .is-synui .sy-validation { left: 14.66667%; top: 26.93333%; width: 112.83333%; --d: 5; }
+  .is-synui .sy-banner { left: 62.83333%; top: 21.06667%; width: 131.5%; --d: 7; }
+  .is-synui .sy-buttons { left: 46%; top: 44%; width: 106%; --d: 9; }
+  .is-synui .sy-marvin { left: 57%; top: 63.73333%; width: 67.66667%; --d: 12; }
+}
 /* На телефонах у «Витрины» и «Главного экрана» своя обложка одной картинкой: «Витрина» 4:5 (Figma 1282:16969), «Главный экран» 1:1 (1282:19531) */
 .cover > .cover-m { display: none; }
 @media (max-width: 767.98px) {
   .cover.is-home { aspect-ratio: 1 / 1; }
-  .cover.is-showcases, .cover.is-cso { aspect-ratio: 4 / 5; }
+  .cover.is-showcases, .cover.is-cso, .cover.is-synui { aspect-ratio: 4 / 5; }
   .cover.is-showcases > *, .cover.is-home > *, .cover.is-cso > * { display: none; }
   .cover.is-showcases > .cover-m, .cover.is-home > .cover-m, .cover.is-cso > .cover-m { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
 }
@@ -408,8 +428,8 @@ a { color: inherit; text-decoration: none; }
   /* the cover tilts towards the cursor (Figma-like 3D card); layers of the animated cover drift at their own depth */
   .cover { transition: transform 500ms var(--ease), box-shadow 500ms var(--ease); }
   .project.is-cover-on .cover { transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(1.02); box-shadow: 0 30px 60px rgb(0 0 0 / 0.45); transition-duration: 120ms; }
-  .is-showcases > *, .is-home > .hm-phone, .is-loyalty > .ly-px, .is-cso > .cs-fg { transition: translate 500ms var(--ease); }
-  .project.is-cover-on .is-showcases > *, .project.is-cover-on .is-home > .hm-phone, .project.is-cover-on .is-loyalty > .ly-px, .project.is-cover-on .is-cso > .cs-fg { translate: calc(var(--px, 0) * var(--d, 0) * 1px) calc(var(--py, 0) * var(--d, 0) * 1px); transition-duration: 120ms; }
+  .is-showcases > *, .is-home > .hm-phone, .is-loyalty > .ly-px, .is-cso > .cs-fg, .is-synui > .sy-sheet { transition: translate 500ms var(--ease); }
+  .project.is-cover-on .is-showcases > *, .project.is-cover-on .is-home > .hm-phone, .project.is-cover-on .is-loyalty > .ly-px, .project.is-cover-on .is-cso > .cs-fg, .project.is-cover-on .is-synui > .sy-sheet { translate: calc(var(--px, 0) * var(--d, 0) * 1px) calc(var(--py, 0) * var(--d, 0) * 1px); transition-duration: 120ms; }
   .is-showcases > .sc-scr.is-dark { --d: 6; }
   .is-showcases > .sc-light-body, .is-showcases > .sc-scr.is-light { --d: 12; }
   .is-showcases > .sc-card { --d: 22; }
@@ -613,6 +633,7 @@ a { color: inherit; text-decoration: none; }
   .nav-indicator, .cover-cta, .p-body h3, .p-case-btn, .p-case-btn::before, .p-case-btn svg { transition: none; }
   .p-case-btn:active, .cover-link:active .cover-cta, .brain-pop-close:active { scale: 1; transition: none; }
   .project.is-cover-on .cover, .project.is-cover-on .is-showcases > * { transform: none; translate: none; }
+  .cover.is-synui, .is-synui .sy-sheet, .project.is-cover-on .is-synui > .sy-sheet { translate: none; transition: none; }
   .brain-pop-close { transition: none; }
 }
 
@@ -1088,6 +1109,8 @@ a { color: inherit; text-decoration: none; }
       achievements: ["Предложил отмечать горящие окна огнём и\u00a0переделал календарь записи. С\u00a0мая по\u00a0ноябрь доля онлайн-записей по\u00a0горящим ценам в\u00a0Москве и\u00a0Петербурге выросла в\u00a01,6\u00a0раза. С\u00a0сентября по\u00a0ноябрь число пользователей с\u00a0такой записью выросло больше чем на\u00a0четверть.", "Спроектировал оплату баллами при\u00a0записи к\u00a0врачу: цена с\u00a0учётом баллов видна с\u00a0первого экрана, а\u00a0все скидки объяснены в\u00a0одном месте. С\u00a0августа по\u00a0ноябрь доля онлайн-записей с\u00a0оплатой баллами в\u00a0Москве и\u00a0Петербурге выросла в\u00a02,7\u00a0раза."] },
     { id: "cso", year: 2025, period: "2024–2025", title: "Chemical Search and Ordering", company: "Syngenta · EPAM", platforms: "Web", case: "cso/", cover: "cso",
       achievements: ["Собрал в\u00a0одну платформу заказ химических веществ для\u00a0учёных трёх площадок Syngenta: Stein, Jealott’s Hill и\u00a0Goa. Внутренних заказов в\u00a0месяц стало на\u00a040%\u00a0больше, поисковых запросов на\u00a042%.", "Вёл команду из\u00a0трёх дизайнеров. Провёл интервью на\u00a0трёх площадках, собрал три персоны и\u00a0CJM.", "Проверил 26\u00a0гипотез на\u00a0модерируемых тестах и\u00a0в\u00a0Maze, 16\u00a0легли в\u00a0MVP. Отстоял самый сбалансированный из\u00a0четырёх вариантов MVP, его запустили за\u00a08\u00a0месяцев."] },
+    { id: "synui", year: 2025, period: "2020–2025", title: "SynUI: от компонентов к команде", company: "Syngenta · EPAM", platforms: "Web", case: "synui/", cover: "synui",
+      achievements: ["Начал с\u00a0первых компонентов дизайн-системы, а\u00a0потом стал отвечать за\u00a0неё целиком. На\u00a0SynUI работают больше 30\u00a0внутренних продуктов Syngenta.", "Собрал палитру из\u00a028\u00a0оттенков, которая считается от\u00a0одного бренд-цвета: меняешь один HEX, и\u00a0перекрашивается весь продукт.", "Руководил командой из\u00a014\u00a0дизайнеров на\u00a012\u00a0проектах и\u00a0ввёл еженедельные созвоны с\u00a0дизайнерами и\u00a0разработкой. За\u00a0полгода без\u00a0выделенной команды разобрали накопленный бэклог и\u00a0обновили библиотеку до\u00a0последней версии Angular."] },
     { id: "agrigear", hidden: true, year: 2024, period: "2024", title: "AgriGear", company: "Syngenta · EPAM", platforms: "Web", link: "",
       achievements: ["Спроектировал аналитику генов больше 40\u00a0видов растений: поиск по\u00a0условиям, по\u00a0генам и\u00a0по\u00a0похожей экспрессии, интерактивные графики.", "Работал внешним UX-дизайнером на\u00a0стороне клиента и\u00a0разобрался в\u00a0генетике без\u00a0прямого доступа к\u00a0экспертам.", "Переиспользовал паттерны и\u00a0код из\u00a0похожих проектов, это ускорило разработку MVP и\u00a0снизило затраты."] },
     { id: "automation-demonstrator", hidden: true, year: 2024, period: "2023–2024", title: "Automation Demonstrator", company: "Syngenta · EPAM", platforms: "Web, AI", link: "",
@@ -1128,6 +1151,39 @@ a { color: inherit; text-decoration: none; }
             <img class="cover-m" src="covers/cso/mobile.webp" srcset="covers/cso/mobile-1x.webp 600w, covers/cso/mobile.webp 1200w" sizes="(max-width: 767.98px) 90vw, 1px" width="1200" height="1500" alt="" loading="lazy" decoding="async" fetchpriority="low">
             <img class="cs-bg" src="covers/cso/bg.webp" srcset="covers/cso/bg-1x.webp 1200w, covers/cso/bg.webp 2400w" sizes="(max-width: 767.98px) 90vw, 51vw" width="2400" height="1500" alt="" loading="lazy" decoding="async" fetchpriority="low">
             <img class="cs-fg" src="covers/cso/fg.webp" srcset="covers/cso/fg-1x.webp 1296w, covers/cso/fg.webp 2592w" sizes="(max-width: 767.98px) 97vw, 55vw" width="2592" height="1692" alt="" loading="lazy" decoding="async" fetchpriority="low">
+          </figure>` : p.cover === "synui" ? `<figure class="cover is-synui" aria-hidden="true">
+            <picture class="sy-bg">
+              <source media="(max-width: 767.98px)" srcset="covers/synui/m-bg-1x.webp 600w, covers/synui/m-bg.webp 1200w" sizes="90vw" width="1200" height="1500">
+              <img src="covers/synui/bg.webp" srcset="covers/synui/bg-1x.webp 1200w, covers/synui/bg.webp 2400w" sizes="51vw" width="2400" height="1500" alt="" loading="lazy" decoding="async" fetchpriority="low">
+            </picture>
+            <picture class="sy-sheet sy-popover">
+              <source media="(max-width: 767.98px)" srcset="covers/synui/m-popover-1x.webp 564w, covers/synui/m-popover.webp 1128w" sizes="85vw" width="1128" height="684">
+              <img src="covers/synui/popover.webp" srcset="covers/synui/popover-1x.webp 818w, covers/synui/popover.webp 1636w" sizes="35vw" width="1636" height="990" alt="" loading="lazy" decoding="async" fetchpriority="low">
+            </picture>
+            <picture class="sy-sheet sy-notification">
+              <source media="(max-width: 767.98px)" srcset="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">
+              <img src="covers/synui/notification.webp" srcset="covers/synui/notification-1x.webp 1023w, covers/synui/notification.webp 2046w" sizes="43vw" width="2046" height="1228" alt="" loading="lazy" decoding="async" fetchpriority="low">
+            </picture>
+            <picture class="sy-sheet sy-validation">
+              <source media="(max-width: 767.98px)" srcset="covers/synui/m-validation-1x.webp 677w, covers/synui/m-validation.webp 1354w" sizes="102vw" width="1354" height="814">
+              <img src="covers/synui/validation.webp" srcset="covers/synui/validation-1x.webp 983w, covers/synui/validation.webp 1966w" sizes="42vw" width="1966" height="1182" alt="" loading="lazy" decoding="async" fetchpriority="low">
+            </picture>
+            <picture class="sy-sheet sy-banner">
+              <source media="(max-width: 767.98px)" srcset="covers/synui/m-banner-1x.webp 789w, covers/synui/m-banner.webp 1578w" sizes="118vw" width="1578" height="944">
+              <img src="covers/synui/banner.webp" srcset="covers/synui/banner-1x.webp 1146w, covers/synui/banner.webp 2292w" sizes="49vw" width="2292" height="1370" alt="" loading="lazy" decoding="async" fetchpriority="low">
+            </picture>
+            <picture class="sy-sheet sy-buttons">
+              <source media="(max-width: 767.98px)" srcset="covers/synui/m-buttons-1x.webp 636w, covers/synui/m-buttons.webp 1272w" sizes="95vw" width="1272" height="768">
+              <img src="covers/synui/buttons.webp" srcset="covers/synui/buttons-1x.webp 923w, covers/synui/buttons.webp 1846w" sizes="39vw" width="1846" height="1112" alt="" loading="lazy" decoding="async" fetchpriority="low">
+            </picture>
+            <picture class="sy-sheet sy-marvin">
+              <source media="(max-width: 767.98px)" srcset="covers/synui/m-marvin-1x.webp 406w, covers/synui/m-marvin.webp 812w" sizes="61vw" width="812" height="502">
+              <img src="covers/synui/marvin.webp" srcset="covers/synui/marvin-1x.webp 589w, covers/synui/marvin.webp 1178w" sizes="25vw" width="1178" height="728" alt="" loading="lazy" decoding="async" fetchpriority="low">
+            </picture>
+            <picture class="sy-text">
+              <source media="(max-width: 767.98px)" srcset="covers/synui/m-text-1x.webp 600w, covers/synui/m-text.webp 1200w" sizes="90vw" width="1200" height="1500">
+              <img src="covers/synui/text.webp" srcset="covers/synui/text-1x.webp 1200w, covers/synui/text.webp 2400w" sizes="51vw" width="2400" height="1500" alt="" loading="lazy" decoding="async" fetchpriority="low">
+            </picture>
           </figure>` : p.cover === "home" ? `<figure class="cover is-home" aria-hidden="true">
             <img class="cover-m" src="covers/home/mobile.webp" srcset="covers/home/mobile-1x.webp 600w, covers/home/mobile.webp 1200w" sizes="(max-width: 767.98px) 90vw, 1px" width="1200" height="1200" alt="" loading="lazy" decoding="async" fetchpriority="low">
             <img class="hm-bg" src="covers/home/bg.webp" srcset="covers/home/bg-1x.webp 1200w, covers/home/bg.webp 2400w" sizes="(max-width: 767.98px) 90vw, 51vw" width="2400" height="1500" alt="" loading="lazy" decoding="async" fetchpriority="low">
@@ -1210,6 +1266,35 @@ a { color: inherit; text-decoration: none; }
   // Brain size and place (desktop): in the hero slot under the bio → in the lane beside the projects.
   // The canvas keeps its size (resizing WebGL on every frame made it jitter); only a CSS scale and shift are eased.
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+  // На телефоне глубиной листов SynUI управляет прокрутка, на десктопе — курсор.
+  const synui = document.querySelector(".cover.is-synui");
+  if (synui && "IntersectionObserver" in window) {
+    let visible = false, frame = 0;
+    const update = () => {
+      frame = 0;
+      const { top, height } = synui.getBoundingClientRect();
+      const progress = (innerHeight - 2 * top - height) / (innerHeight + height);
+      synui.style.setProperty("--sy-scroll", progress.toFixed(3));
+    };
+    const request = () => { if (!frame) frame = requestAnimationFrame(update); };
+    const sync = () => {
+      if (visible && !wide.matches && !reduce.matches && !document.hidden) {
+        addEventListener("scroll", request, { passive: true });
+        addEventListener("resize", request, { passive: true });
+        request();
+      } else {
+        removeEventListener("scroll", request);
+        removeEventListener("resize", request);
+        cancelAnimationFrame(frame);
+        frame = 0;
+        synui.style.removeProperty("--sy-scroll");
+      }
+    };
+    new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); }).observe(synui);
+    wide.addEventListener("change", sync);
+    reduce.addEventListener("change", sync);
+    document.addEventListener("visibilitychange", sync);
+  }
   // the star clip in the greeting: still (first frame) for people who ask for less motion
   const starClip = document.querySelector(".hello-badge video");
   const starMotion = () => { if (!starClip) return; if (reduce.matches) { starClip.pause(); starClip.currentTime = 0; } else starClip.play().catch(() => {}); };
