@@ -93,19 +93,6 @@ h3 { margin-top: 56px; font-size: 1.125rem; font-weight: 550; line-height: 1.4; 
 h2 + p, h3 + p, p + p { margin-top: 16px; }
 
 figure { margin-block: 48px; }
-.shots { display: grid; gap: 16px; }
-.shots.x2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.shots.x3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.shot { display: grid; place-items: end start; min-width: 0; padding: 20px; border-radius: 16px; background: var(--surface); }
-.shots img { display: block; width: 100%; height: auto; border-radius: 16px; outline: 1px solid oklch(1 0 0 / 0.1); outline-offset: -1px; }
-.shot.r-21 { aspect-ratio: 2 / 1; }
-.shot.r-45 { aspect-ratio: 4 / 5; }
-.shot.r-43 { aspect-ratio: 4 / 3; }
-.shot.r-tall { aspect-ratio: 9 / 16; }
-.shot span { color: var(--fg-3); font-size: .8125rem; line-height: 1.4; }
-.brief { max-width: 56ch; margin-top: 12px; text-wrap: pretty; color: var(--fg-3); font-size: .875rem; line-height: 1.55; }
-.brief b { color: var(--fg-2); font-weight: 500; }
-.shots.x2-wide { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); align-items: end; }
 
 .quote { margin: 24px 0 0; padding-left: 20px; border-left: 2px solid var(--fg-3); color: var(--fg); font-size: var(--t-lead); line-height: 1.5; text-wrap: pretty; }
 .col .quote p { color: inherit; }
@@ -152,30 +139,8 @@ figure { margin-block: 48px; }
   .case { padding-top: 64px; padding-bottom: 120px; }
   .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
   .results.x2 { grid-template-columns: minmax(0, 1fr); }
-  .shots.x3 { grid-template-columns: minmax(0, 1fr); }
-  .shots.x3 .shot { aspect-ratio: 4 / 3; }
-  .shots.x2, .shots.x2-wide { grid-template-columns: minmax(0, 1fr); }
-  .shot.r-tall { aspect-ratio: 3 / 4; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-/* Лента слайдов исследования: на всю ширину окна, листается драгом мышью и пальцем, подпись под каждым слайдом */
-.rail-fig { margin: 48px calc(var(--pad) * -1); }
-.shots.rail {
-  --rail-pad: max(var(--pad), calc(50% - var(--wide) / 2));
-  display: flex; gap: 24px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
-  padding: 4px var(--rail-pad) 8px; cursor: grab;
-}
-.shots.rail::-webkit-scrollbar { display: none; }
-.shots.rail.is-drag { cursor: grabbing; user-select: none; -webkit-user-select: none; }
-.shots.rail.is-drag * { pointer-events: none; }
-.shots.rail:focus-visible { outline: 2px solid #3df5af; outline-offset: -2px; }
-.rail .rs { flex: 0 0 auto; width: min(440px, 78vw, calc((100svh - 200px) * 600 / 750)); margin: 0; }
-.rail .rs .shot { aspect-ratio: 600 / 750; padding: 0; overflow: hidden; }
-.rail .rs.is-wide { width: min(880px, 88vw, calc((100svh - 200px) * 1.6)); }
-.rail .rs.is-wide .shot { aspect-ratio: 1600 / 1000; }
-.rail .rs img { width: 100%; height: 100%; border-radius: 16px; -webkit-user-drag: none; }
-.rail .rs figcaption { margin-top: 16px; color: var(--fg-2); font-size: .9375rem; line-height: 1.5; text-wrap: pretty; }
-@media (max-width: 767.98px) { .shots.rail { gap: 12px; } }
 
 /* Следующий кейс */
 .next { display: block; margin-top: 160px; padding-top: 24px; border-top: 1px solid var(--line); text-decoration: none; }
@@ -207,6 +172,8 @@ figure { margin-block: 48px; }
 .list b { color: var(--fg); font-weight: 500; }
 .list + p { margin-top: 16px; }
 
+/* При максимальном сдвиге обложки над ней остаётся 24px до цифр. */
+@media (min-width: 768px) { .case-cover { margin-top: 64px; } }
 /* SynUI: координаты листов с тенями в кадрах 1200×750 и 600×750. */
 .is-synui { position: relative; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 16px; outline: 1px solid oklch(1 0 0 / 0.1); outline-offset: -1px; background: #f8f8fa; }
 .is-synui picture { position: absolute; inset: 0; pointer-events: none; }
@@ -402,13 +369,6 @@ figure { margin-block: 48px; }
 @media (prefers-reduced-motion: reduce) {
   .plate-demo *, .plate-demo *::before { transition: none !important; }
 }
-
-/* Заплатка: место под иллюстрацию. Убрать вместе с последней из них */
-.slot { border: 1px dashed rgba(255, 255, 255, .3); }
-.shot.r-1610 { aspect-ratio: 1600 / 1000; }
-.rail .rs .slot { padding: 20px; }
-.brief i { display: block; margin-top: 6px; font-style: normal; color: #3df5af; }
-@media (max-width: 767.98px) { .shot.r-21, .shot.r-1610 { aspect-ratio: 4 / 5; } }
 </style>
 </head>
 <body>
@@ -418,13 +378,6 @@ figure { margin-block: 48px; }
     <a class="back" href="../#synui"><svg viewBox="0 -960 960 960" aria-hidden="true" fill="currentColor"><path d="m313-440 224 224-57 56-320-320 320-320 57 56-224 224h487v80H313Z"/></svg>все проекты</a>
   </nav>
 </header>
-
-
-<!--
-  Иллюстрации. Каждая заглушка — <div class="shot …"><span>…</span></div>.
-  Чтобы поставить картинку, замени заглушку на <img src="img/01a.webp" width="…" height="…" alt="…">
-  и удали абзац class="brief" под ней. Размеры в подписях указаны для экспорта в 2x.
--->
 
 <main class="case">
   <div class="isl">
@@ -446,7 +399,7 @@ figure { margin-block: 48px; }
     </ul>
   </header>
 
-  <figure class="col-wide">
+  <figure class="col-wide case-cover">
     <div class="is-synui">
       <picture class="sy-bg">
         <source media="(max-width: 767.98px)" srcset="../covers/synui/m-bg-1x.webp 600w, ../covers/synui/m-bg.webp 1200w" sizes="90vw" width="1200" height="1500">
@@ -490,11 +443,6 @@ figure { margin-block: 48px; }
     <p>Первым был Reaction Data Management, сервис, в&nbsp;котором химики планируют реакции и&nbsp;записывают результаты. Проект был большим, но&nbsp;мы&nbsp;понимали, что&nbsp;это&nbsp;только часть пути учёного к&nbsp;эксперименту. За&nbsp;ним появятся другие сервисы, и&nbsp;люди в&nbsp;них будут те же. Поэтому компоненты мы&nbsp;сразу делали так, чтобы их&nbsp;можно было взять в&nbsp;следующий проект.</p>
     <p>Собрали рабочую группу с&nbsp;двумя ответственными: один от&nbsp;фронтенда, другой от&nbsp;дизайна, тогда это&nbsp;был мой лид. Я&nbsp;собирал сами компоненты, сначала в&nbsp;Sketch. Через год предложил переехать в&nbsp;Figma, и&nbsp;мы&nbsp;переехали.</p>
   </section>
-
-  <figure class="col-wide">
-    <div class="shot r-1610 slot"><span>Иллюстрация 01<br>2400 × 1500, для телефона 1200 × 1500</span></div>
-    <p class="brief"><b>Один компонент в&nbsp;двух продуктах.</b> Слева экран Reaction Data Management, справа экран другого сервиса. Одинаковые компоненты выделены и&nbsp;соединены тонкой линией: таблица, фильтр, кнопки. Так видно, зачем их&nbsp;делали общими.</p>
-  </figure>
   </div>
 
   <div class="isl">
@@ -510,14 +458,6 @@ figure { margin-block: 48px; }
       <li>графики, у&nbsp;которых бывает до&nbsp;10&nbsp;осей Y.</li>
     </ul>
   </section>
-
-  <div class="rail-fig">
-    <div class="shots rail" data-rail tabindex="0" role="group" aria-label="Сложные компоненты SynUI, лента листается вбок">
-      <figure class="rs"><div class="shot  slot"><span>Иллюстрация 02а<br>1200 × 1500</span></div><p class="brief"><b>Таблица.</b> Крупный фрагмент: открыт фильтр в&nbsp;колонке, первая колонка закреплена, рядом настройка видимости колонок.</p></figure>
-      <figure class="rs"><div class="shot  slot"><span>Иллюстрация 02б<br>1200 × 1500</span></div><p class="brief"><b>Конструктор формы.</b> Форма в&nbsp;режиме сборки: поле перетаскивают на&nbsp;место, рядом список доступных полей.</p></figure>
-      <figure class="rs"><div class="shot  slot"><span>Иллюстрация 02в<br>1200 × 1500</span></div><p class="brief"><b>График с&nbsp;несколькими осями.</b> Кривые одного процесса и&nbsp;несколько осей Y по&nbsp;бокам, цвет оси совпадает с&nbsp;цветом кривой. <i>В&nbsp;библиотеке есть графики Fermentation.</i></p></figure>
-    </div>
-  </div>
   </div>
 
   <div class="isl">
@@ -640,13 +580,6 @@ figure { margin-block: 48px; }
     <p>Сначала я&nbsp;развивал SynUI как&nbsp;сеньор и&nbsp;сам собирал компоненты. В&nbsp;2024&nbsp;году я&nbsp;стал вести дизайн Syngenta как&nbsp;лид, и&nbsp;система перешла ко мне. Тогда я&nbsp;ввёл еженедельные созвоны: с&nbsp;дизайнерами и&nbsp;дизайнеров с&nbsp;разработкой. На&nbsp;первых дизайнеры показывали новые компоненты и&nbsp;правки. На&nbsp;вторых разработчики приносили своё: где&nbsp;не&nbsp;описано поведение, что&nbsp;исправить. Новый компонент дизайнер сначала согласовывал со&nbsp;мной.</p>
     <p>Мы&nbsp;понимали и&nbsp;границы SynUI. Она сделана под&nbsp;химию и&nbsp;биологию, поэтому для&nbsp;маркетинговых сайтов и&nbsp;проектов с&nbsp;компьютерным зрением её&nbsp;не&nbsp;брали.</p>
   </section>
-
-  <div class="rail-fig">
-    <div class="shots rail" data-rail tabindex="0" role="group" aria-label="Шаблон проекта и созвоны, лента листается вбок">
-      <figure class="rs"><div class="shot  slot"><span>Иллюстрация 05а<br>1200 × 1500</span></div><p class="brief"><b>Первый день проекта.</b> Три экрана шаблона внахлёст: вход через SSO, дашборд, страница формы. Без&nbsp;данных, с&nbsp;логотипом нового продукта.</p></figure>
-      <figure class="rs"><div class="shot  slot"><span>Иллюстрация 05б<br>1200 × 1500</span></div><p class="brief"><b>Два созвона в&nbsp;неделю.</b> Два круга, 14&nbsp;дизайнеров и&nbsp;26&nbsp;фронтендеров, на&nbsp;пересечении SynUI. Ниже карточки двух созвонов без&nbsp;дат. <i>Это&nbsp;левая часть слайда «Syngenta Design System».</i></p></figure>
-    </div>
-  </div>
   </div>
 
   <div class="isl">
@@ -656,11 +589,6 @@ figure { margin-block: 48px; }
     <p>Я&nbsp;распределял дизайнеров по&nbsp;проектам, разбирал рабочие конфликты, вводил новичков в&nbsp;дизайн-систему и&nbsp;в&nbsp;предметную область.</p>
     <p>Нанимал и&nbsp;в&nbsp;свою команду, и&nbsp;к&nbsp;заказчику на&nbsp;площадку, в&nbsp;основном в&nbsp;Восточной Европе, Армении и&nbsp;Аргентине. Домен сложный, поэтому кроме портфолио я&nbsp;смотрел на&nbsp;медицинские и&nbsp;химические кейсы или&nbsp;профильное образование: например, врача или&nbsp;лаборанта.</p>
   </section>
-
-  <figure class="col-wide">
-    <div class="shot r-1610 slot"><span>Иллюстрация 06<br>2400 × 1500, для телефона 1200 × 1500</span></div>
-    <p class="brief"><b>Команда на&nbsp;орбитах.</b> Ты в&nbsp;центре, вокруг дизайнеры с&nbsp;подписями проектов. <i>Это&nbsp;слайд «As Head of Design Syngenta Stream». Если показываешь лица и&nbsp;имена, спроси у&nbsp;коллег согласие или&nbsp;замени их&nbsp;на&nbsp;силуэты.</i></p>
-  </figure>
   </div>
 
   <div class="isl">
@@ -695,6 +623,16 @@ figure { margin-block: 48px; }
 
 </main>
 <script>
+// Измеряем неподвижный figure: сдвиг иллюстрации не должен влиять на прогресс прокрутки.
+const narrowIllustration = matchMedia("(max-width: 767.98px)");
+function moveIllustration(block) {
+  const { top, height } = block.parentElement.getBoundingClientRect();
+  const progress = Math.max(-1, Math.min(1, (innerHeight - 2 * top - height) / (innerHeight + height)));
+  const y = progress * (narrowIllustration.matches ? 24 : 40);
+  block.style.transform = `translate3d(0, ${y.toFixed(2)}px, 0)`;
+  return progress;
+}
+
 (() => {
   const cover = document.querySelector(".is-synui");
   if (!cover || !("IntersectionObserver" in window)) return;
@@ -703,9 +641,7 @@ figure { margin-block: 48px; }
   const request = () => { if (!frame) frame = requestAnimationFrame(update); };
   function update() {
     frame = 0;
-    const { top, height } = cover.getBoundingClientRect();
-    // В центре окна вклад прокрутки равен нулю. Мышь смещает слои независимо.
-    const progress = (innerHeight - 2 * top - height) / (innerHeight + height);
+    const progress = moveIllustration(cover);
     x += (tx - x) * 0.22;
     y += (ty - y) * 0.22;
     if (Math.abs(tx - x) + Math.abs(ty - y) > 0.001) request();
@@ -735,6 +671,9 @@ figure { margin-block: 48px; }
       cover.removeEventListener("pointerleave", leave);
       cancelAnimationFrame(frame);
       frame = x = y = tx = ty = 0;
+      if (reduce.matches) cover.style.transform = "";
+      // Задаём крайнее положение один раз, чтобы при входе в кадр рамка не прыгала.
+      else if (!visible && !document.hidden) moveIllustration(cover);
       cover.style.removeProperty("--px");
       cover.style.removeProperty("--py");
     }
@@ -751,7 +690,6 @@ figure { margin-block: 48px; }
   const buttons = [...plate.querySelectorAll("button")];
   const legends = plate.querySelectorAll(".plate-legend ul");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
-  const mobile = matchMedia("(max-width: 767.98px)");
   const hold = 2800, wave = 350 + 8 * 45;
   let index = 0, manual = false, visible = false, hover = false;
   let timer = 0, remaining = hold, deadline = 0, raf = 0;
@@ -792,10 +730,7 @@ figure { margin-block: 48px; }
 
   const scroll = () => {
     raf = 0;
-    const r = plate.parentElement.getBoundingClientRect();
-    const sy = (r.top + r.height / 2 - innerHeight / 2) / (innerHeight / 2 + r.height / 2);
-    const y = Math.max(-1, Math.min(1, sy)) * (mobile.matches ? -24 : -40);
-    plate.style.transform = `translate3d(0, ${y.toFixed(2)}px, 0)`;
+    moveIllustration(plate);
   };
   const request = () => { if (visible && !raf && !reduce.matches) raf = requestAnimationFrame(scroll); };
   addEventListener("scroll", request, { passive: true });
@@ -858,11 +793,7 @@ figure { margin-block: 48px; }
 
   const scroll = () => {
     raf = 0;
-    // Измеряем неподвижный figure, чтобы сдвиг рамки не влиял на расчёт.
-    const r = palette.parentElement.getBoundingClientRect();
-    const sy = (r.top + r.height / 2 - innerHeight / 2) / (innerHeight / 2 + r.height / 2);
-    const y = Math.max(-1, Math.min(1, sy)) * (mobile.matches ? -24 : -40);
-    palette.style.transform = `translate3d(0, ${y.toFixed(2)}px, 0)`;
+    moveIllustration(palette);
   };
   const request = () => { if (visible && !raf && !reduce.matches) raf = requestAnimationFrame(scroll); };
   const sync = () => {
@@ -888,42 +819,6 @@ figure { margin-block: 48px; }
   mobile.addEventListener("change", reset);
   reduce.addEventListener("change", reset);
 })();
-
-// Лента слайдов: драг мышью с инерцией (палец листает сам)
-document.querySelectorAll("[data-rail]").forEach((rail) => {
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
-  let down = false, moved = false, sx = 0, sl = 0, lx = 0, lt = 0, v = 0, glide = 0;
-  rail.addEventListener("pointerdown", (e) => {
-    if (e.pointerType !== "mouse" || e.button !== 0) return;
-    cancelAnimationFrame(glide); down = true; moved = false; sx = lx = e.clientX; sl = rail.scrollLeft; lt = performance.now(); v = 0;
-  });
-  rail.addEventListener("pointermove", (e) => {
-    if (!down) return;
-    const dx = e.clientX - sx;
-    if (!moved && Math.abs(dx) > 4) { moved = true; rail.classList.add("is-drag"); rail.setPointerCapture(e.pointerId); }
-    if (!moved) return;
-    const now = performance.now(), dt = Math.max(1, now - lt);
-    v = 0.8 * ((lx - e.clientX) / dt) + 0.2 * v; lx = e.clientX; lt = now;
-    rail.scrollLeft = sl - dx;
-  });
-  const end = () => {
-    if (!down) return; down = false;
-    if (!moved) return;
-    rail.classList.remove("is-drag");
-    if (reduce.matches) return;
-    let last = performance.now();
-    const go = (t) => {
-      const dt = t - last; last = t;
-      rail.scrollLeft += v * dt; v *= Math.pow(0.94, dt / 16);
-      if (Math.abs(v) > 0.02) glide = requestAnimationFrame(go);
-    };
-    glide = requestAnimationFrame(go);
-  };
-  rail.addEventListener("pointerup", end); rail.addEventListener("pointercancel", end);
-  rail.addEventListener("click", (e) => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
-  rail.addEventListener("dragstart", (e) => e.preventDefault());
-  rail.addEventListener("wheel", () => cancelAnimationFrame(glide), { passive: true });
-});
 </script>
 <script src="../cases.js" defer></script>
 </body>
