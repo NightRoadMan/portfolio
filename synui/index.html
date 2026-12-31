@@ -251,7 +251,7 @@ figure { margin-block: 48px; }
 }
 
 /* Одна матрица для трёх способов раскраски. Единица макета зависит от ширины иллюстрации. */
-@font-face { font-family: "Open Sans"; src: url("../fonts/OpenSans-SynUI.woff2") format("woff2"); font-weight: 400 600; font-display: swap; }
+@font-face { font-family: "Open Sans"; src: url("../fonts/OpenSans-SynUI.woff2?v=2") format("woff2"); font-weight: 400 600; font-display: swap; }
 .plate-demo {
   container-type: inline-size; position: relative; aspect-ratio: 2 / 1; overflow: hidden;
   border-radius: 16px; outline: 1px solid oklch(1 0 0 / 0.1); outline-offset: -1px; background: #f8f8f9;
@@ -417,6 +417,174 @@ figure { margin-block: 48px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .plate-demo *, .plate-demo *::before { transition: none !important; }
+}
+
+@property --tpl-mix { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+/* Шаблон SynUI. Нейтральная основа палитры — 30% бренда на чёрном, с округлением каналов. */
+.tpl-demo {
+  --tpl-from: #5247b2; --tpl-to: var(--tpl-from); --brand: var(--tpl-from);
+  --neutral: color-mix(in srgb, var(--brand) 30%, black);
+  --muted: color-mix(in srgb, var(--neutral) 70%, white);
+  --rule: color-mix(in srgb, var(--neutral) 15%, white);
+  --window: color-mix(in srgb, var(--neutral) 5%, white);
+  container-type: inline-size; position: relative; aspect-ratio: 2 / 1; overflow: hidden;
+  border-radius: 16px; outline: 1px solid oklch(1 0 0 / 0.1); outline-offset: -1px;
+  background: color-mix(in srgb, var(--brand) 25%, white);
+}
+@supports (color: color-mix(in oklch, red, blue)) {
+  .tpl-demo { --brand: color-mix(in oklch, var(--tpl-from), var(--tpl-to) var(--tpl-mix, 0%)); }
+}
+@supports (color: rgb(from red round(r * .3, 1) g b)) {
+  .tpl-demo {
+    --neutral: rgb(from var(--brand) round(round(r, 1) * .3, 1) round(round(g, 1) * .3, 1) round(round(b, 1) * .3, 1));
+    --window: rgb(from var(--neutral)
+      round(r * .05 + 255 * .95, 1) round(g * .05 + 255 * .95, 1) round(b * .05 + 255 * .95, 1));
+  }
+}
+.tpl-window {
+  --u: calc(100cqw / 2400); --inset: calc(56 * var(--u)); --check: calc(48 * var(--u)); --button: calc(66 * var(--u)); --radius: calc(6 * var(--u));
+  --stroke: calc(2 * var(--u)); --head: calc(72 * var(--u)); --sheet: calc(74 * var(--u));
+  position: absolute; inset: calc(96 * var(--u)) calc(144 * var(--u)); overflow: hidden; border-radius: calc(28 * var(--u));
+  background: var(--window); color: color-mix(in srgb, var(--brand) 5%, black); color-scheme: light;
+  box-shadow: 0 calc(3.5 * var(--u)) calc(10.5 * var(--u)) #0000000a, 0 calc(21 * var(--u)) calc(63 * var(--u)) calc(-14 * var(--u)) #0000001a;
+  font: 400 calc(28 * var(--u))/1.4 "Open Sans", sans-serif; white-space: nowrap; user-select: none; -webkit-user-select: none;
+}
+.tpl-window::before { content: ""; display: block; height: calc(8 * var(--u)); background: var(--brand); }
+.tpl-window::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  box-shadow: inset 0 0 0 calc(1.75 * var(--u)) var(--window);
+}
+.tpl-window svg { display: block; flex: none; width: var(--icon, calc(44 * var(--u))); height: var(--icon, calc(44 * var(--u))); fill: currentColor; }
+.tpl-window .tpl-logo { width: calc(174 * var(--u)); height: auto; aspect-ratio: 200 / 59.82; }
+.tpl-window .tpl-name { width: calc(262.18 * var(--u)); height: auto; aspect-ratio: 386.367 / 40.6875; }
+.tpl-mark {
+  --icon: calc(52 * var(--u)); position: absolute; z-index: 1; left: var(--inset); top: calc(26 * var(--u)); transform-origin: 0 0;
+  --login-position: translate(calc(938 * var(--u)), calc(206.1 * var(--u))) scale(2.384615); color: var(--brand);
+}
+.tpl-mark path:first-child { fill: color-mix(in srgb, var(--brand) 80%, black); }
+.tpl-mark path:nth-child(2) { fill: color-mix(in srgb, var(--brand) 80%, white); }
+.tpl-button {
+  display: flex; align-items: center; justify-content: center; gap: calc(6 * var(--u)); height: var(--button);
+  background: var(--brand); color: white; font-weight: 600; border-radius: var(--radius);
+}
+.tpl-login {
+  position: absolute; inset: calc(166 * var(--u)) calc(624 * var(--u)) auto; height: calc(684 * var(--u)); opacity: 0; display: flex; flex-direction: column;
+  align-items: center; padding-top: calc(227.9 * var(--u)); background: white; border-radius: calc(14 * var(--u));
+  box-shadow: inset 0 0 0 var(--stroke) var(--rule), 0 calc(2.45 * var(--u)) calc(7.35 * var(--u)) #00000008, 0 calc(14.7 * var(--u)) calc(44.1 * var(--u)) #00000012;
+  color: var(--muted); font-size: calc(34 * var(--u));
+}
+.tpl-login .tpl-name { width: calc(386.37 * var(--u)); margin-bottom: calc(27.5 * var(--u)); color: color-mix(in srgb, var(--brand) 5%, black); }
+.tpl-prompt { line-height: calc(50 * var(--u)); }
+.tpl-login .tpl-button { --icon: calc(54 * var(--u)); width: calc(644 * var(--u)); height: calc(92 * var(--u)); margin: calc(60 * var(--u)) 0; gap: calc(12 * var(--u)); border-radius: calc(7.667 * var(--u)); }
+.tpl-login .tpl-logo { width: calc(200 * var(--u)); }
+.tpl-header {
+  --icon: calc(48 * var(--u)); display: flex; align-items: center; gap: calc(16 * var(--u)); height: calc(88 * var(--u)); padding-inline: var(--inset);
+  font-size: calc(27 * var(--u)); background: white; box-shadow: inset 0 calc(-1 * var(--stroke)) var(--rule);
+}
+.tpl-header .tpl-name { margin-left: calc(70.82 * var(--u)); }
+.tpl-header span { margin-left: auto; margin-right: calc(6 * var(--u)); }
+.tpl-header i { width: var(--stroke); height: calc(42 * var(--u)); background: var(--rule); }
+.tpl-header .tpl-logo { margin-left: calc(36 * var(--u)); }
+.tpl-muted, .tpl-check { color: var(--muted); }
+.tpl-content { margin: calc(28 * var(--u)) var(--inset) 0; }
+.tpl-tools { display: grid; grid-template-columns: 1fr calc(592 * var(--u)) calc(272 * var(--u)); align-items: center; gap: calc(24 * var(--u)); }
+.tpl-tools strong { font-size: calc(44 * var(--u)); font-weight: 600; }
+.tpl-field {
+  display: flex; align-items: center; height: var(--button); padding-inline: calc(12 * var(--u)); gap: calc(6 * var(--u));
+  border-radius: var(--radius); box-shadow: inset 0 0 0 var(--stroke) var(--rule); color: var(--muted); background: white;
+}
+.tpl-tabs {
+  display: grid; grid-template-columns: calc(164 * var(--u)) calc(252 * var(--u)) calc(236 * var(--u)) calc(230 * var(--u)); height: calc(80 * var(--u)); margin-block: calc(18 * var(--u)) calc(16 * var(--u));
+  font-weight: 600; box-shadow: inset 0 calc(-1 * var(--stroke)) var(--rule);
+}
+.tpl-tabs span { display: grid; place-items: center; }
+.tpl-tabs span:first-child { color: var(--brand); box-shadow: inset 0 calc(-4 * var(--u)) currentColor; }
+.tpl-table {
+  position: relative; background: white; border-radius: calc(7 * var(--u));
+  box-shadow: 0 0 0 var(--stroke) var(--rule);
+}
+.tpl-row {
+  --icon: calc(36 * var(--u)); display: grid; grid-template-columns: calc(88 * var(--u)) calc(194 * var(--u)) calc(360 * var(--u)) calc(460 * var(--u)) calc(300 * var(--u)) calc(300 * var(--u)) 1fr;
+  height: var(--sheet); align-items: center; box-shadow: inset 0 calc(-1 * var(--stroke)) var(--rule);
+}
+.tpl-row:last-of-type { box-shadow: none; }
+.tpl-row > span { display: flex; align-items: center; gap: calc(4 * var(--u)); padding-left: calc(16 * var(--u)); }
+.tpl-row > svg { justify-self: center; }
+.tpl-window .tpl-check { --icon: var(--check); }
+.tpl-columns {
+  height: var(--head); border-radius: inherit; border-bottom-left-radius: 0; border-bottom-right-radius: 0;
+  background: color-mix(in srgb, var(--neutral) 7%, white); color: var(--muted); font-size: calc(26 * var(--u)); font-weight: 600;
+}
+.tpl-sort { color: color-mix(in srgb, var(--neutral) 60%, white); }
+.tpl-funnel { --icon: calc(46 * var(--u)); }
+.tpl-columns .tpl-type, .tpl-check.tpl-checked { color: var(--brand); }
+.tpl-type .tpl-funnel { background: color-mix(in srgb, var(--brand) 20%, white); border-radius: calc(6 * var(--u)); }
+.tpl-row .tpl-status {
+  margin-left: calc(16 * var(--u)); justify-self: start; height: calc(50 * var(--u)); padding-inline: calc(18 * var(--u)); gap: calc(6 * var(--u)); border-radius: calc(40 * var(--u));
+  color: var(--muted); background: color-mix(in srgb, var(--brand) 10%, white); font-size: calc(26 * var(--u));
+}
+.tpl-filter {
+  --pad: calc(24 * var(--u)); --option: calc(48 * var(--u)); --field: calc(60 * var(--u)); position: absolute; left: calc(580 * var(--u)); top: var(--head);
+  width: calc(472 * var(--u)); padding-top: calc(22 * var(--u)); border-radius: calc(6 * var(--u)); transform-origin: 52% 0; background: white;
+  box-shadow: 0 calc(23.2 * var(--u)) calc(34.8 * var(--u)) #0000000f, 0 calc(8.7 * var(--u)) calc(43.5 * var(--u)) #00000014, 0 calc(11.6 * var(--u)) calc(14.5 * var(--u)) #0000001a;
+}
+.tpl-filter strong { display: block; padding-left: var(--pad); height: calc(50 * var(--u)); line-height: calc(40 * var(--u)); font-weight: 600; }
+.tpl-filter .tpl-field {
+  height: var(--field); margin-inline: var(--pad); background: color-mix(in srgb, var(--neutral) 3%, white);
+}
+.tpl-option { display: flex; align-items: center; height: var(--option); padding-left: calc(16 * var(--u)); gap: calc(8 * var(--u)); }
+.tpl-filter > .tpl-option { height: var(--field); }
+.tpl-options {
+  position: relative; padding-block: calc(10 * var(--u));
+  box-shadow: inset 0 var(--stroke) var(--rule), inset 0 calc(-1 * var(--stroke)) var(--rule);
+}
+.tpl-actions { display: flex; justify-content: flex-end; gap: calc(20 * var(--u)); padding: calc(16 * var(--u)) var(--pad); }
+.tpl-actions .tpl-button { width: calc(136 * var(--u)); }
+.tpl-actions .tpl-button:first-child {
+  width: calc(146 * var(--u)); background: white; color: var(--brand); box-shadow: inset 0 0 0 var(--stroke) var(--rule);
+}
+@media (max-width: 767.98px) {
+  .tpl-demo { aspect-ratio: 9 / 16; }
+  .tpl-window {
+    --u: calc(100cqw / 1080); --inset: calc(40 * var(--u)); --check: calc(54 * var(--u)); --button: calc(84 * var(--u)); --radius: calc(7 * var(--u));
+    --head: calc(96 * var(--u)); --sheet: calc(134 * var(--u)); inset: calc(96 * var(--u)) calc(48 * var(--u)); border-radius: calc(40 * var(--u)); font-size: calc(32 * var(--u));
+  }
+  .tpl-window::before { height: calc(10 * var(--u)); }
+  .tpl-mark { --icon: calc(56 * var(--u)); top: calc(40 * var(--u)); --login-position: translate(calc(368 * var(--u)), calc(480 * var(--u))) scale(3); }
+  .tpl-login { inset: calc(411 * var(--u)) calc(72 * var(--u)) auto; height: calc(916 * var(--u)); padding-top: calc(327.625 * var(--u)); border-radius: calc(22 * var(--u)); font-size: calc(40 * var(--u)); }
+  .tpl-login .tpl-name { width: calc(455.36 * var(--u)); margin-bottom: calc(33.42 * var(--u)); }
+  .tpl-prompt { line-height: calc(54 * var(--u)); }
+  .tpl-login .tpl-button { --icon: calc(58 * var(--u)); width: calc(696 * var(--u)); height: calc(106 * var(--u)); margin: calc(80 * var(--u)) 0; font-size: calc(36 * var(--u)); border-radius: calc(8.833 * var(--u)); }
+  .tpl-login .tpl-logo { width: calc(261 * var(--u)); }
+  .tpl-header { --icon: calc(50 * var(--u)); gap: calc(10 * var(--u)); height: calc(116 * var(--u)); font-size: calc(28 * var(--u)); }
+  .tpl-header .tpl-name { width: calc(234.58 * var(--u)); margin-left: calc(70.52 * var(--u)); }
+  .tpl-header span { margin-right: calc(4 * var(--u)); }
+  .tpl-header i { height: calc(46 * var(--u)); }
+  .tpl-header .tpl-logo { width: calc(161.82 * var(--u)); margin-left: calc(24.18 * var(--u)); }
+  .tpl-content { margin-top: calc(40 * var(--u)); }
+  .tpl-tools { --icon: calc(50 * var(--u)); grid-template-columns: 1fr calc(320 * var(--u)); row-gap: calc(32 * var(--u)); }
+  .tpl-tools strong { font-size: calc(52 * var(--u)); }
+  .tpl-tools .tpl-field { grid-area: 2 / 1 / 3 / -1; }
+  .tpl-field { --icon: calc(48 * var(--u)); padding-inline: calc(16 * var(--u)); gap: calc(8 * var(--u)); }
+  .tpl-tabs { grid-template-columns: calc(174 * var(--u)) calc(266 * var(--u)) calc(244 * var(--u)) calc(220 * var(--u)); height: calc(96 * var(--u)); margin-block: calc(20 * var(--u)) calc(24 * var(--u)); }
+  .tpl-table { border-radius: calc(10 * var(--u)); }
+  .tpl-row { --icon: calc(42 * var(--u)); grid-template-columns: calc(76 * var(--u)) calc(306 * var(--u)) calc(250 * var(--u)) calc(272 * var(--u)); }
+  .tpl-row .tpl-desktop { display: none; }
+  .tpl-row > span { padding-left: calc(8 * var(--u)); gap: calc(6 * var(--u)); }
+  .tpl-columns { font-size: calc(30 * var(--u)); }
+  .tpl-funnel { --icon: calc(54 * var(--u)); padding: calc(1 * var(--u)); }
+  .tpl-row .tpl-status { margin-left: calc(8 * var(--u)); --icon: calc(40 * var(--u)); height: calc(60 * var(--u)); padding-inline: calc(20 * var(--u)); gap: calc(8 * var(--u)); font-size: calc(30 * var(--u)); }
+  .tpl-filter {
+    --pad: calc(28 * var(--u)); --option: calc(66 * var(--u)); --field: calc(78 * var(--u)); left: calc(364 * var(--u)); width: calc(524 * var(--u));
+    padding-top: calc(26 * var(--u)); border-radius: calc(9 * var(--u)); transform-origin: 34% 0;
+    box-shadow: 0 calc(27.2 * var(--u)) calc(40.8 * var(--u)) #0000000f, 0 calc(10.2 * var(--u)) calc(51 * var(--u)) #00000014, 0 calc(13.6 * var(--u)) calc(17 * var(--u)) #0000001a;
+  }
+  .tpl-filter strong { font-size: calc(34 * var(--u)); height: calc(64 * var(--u)); line-height: calc(48 * var(--u)); }
+  .tpl-option { padding-left: calc(19 * var(--u)); gap: calc(12 * var(--u)); }
+  .tpl-options { padding-block: calc(14 * var(--u)); }
+  .tpl-actions { gap: calc(24 * var(--u)); padding-block: calc(21 * var(--u)); }
+  .tpl-actions .tpl-button { width: calc(162 * var(--u)); }
+  .tpl-actions .tpl-button:first-child { width: calc(168 * var(--u)); }
 }
 </style>
 </head>
@@ -633,6 +801,104 @@ figure { margin-block: 48px; }
     <p>Сначала я&nbsp;развивал SynUI как&nbsp;сеньор и&nbsp;сам собирал компоненты. В&nbsp;2024&nbsp;году я&nbsp;стал вести дизайн Syngenta как&nbsp;лид, и&nbsp;система перешла ко мне. Тогда я&nbsp;ввёл еженедельные созвоны: с&nbsp;дизайнерами и&nbsp;дизайнеров с&nbsp;разработкой. На&nbsp;первых дизайнеры показывали новые компоненты и&nbsp;правки. На&nbsp;вторых разработчики приносили своё: где&nbsp;не&nbsp;описано поведение, что&nbsp;исправить. Новый компонент дизайнер сначала согласовывал со&nbsp;мной.</p>
     <p>Мы&nbsp;понимали и&nbsp;границы SynUI. Она сделана под&nbsp;химию и&nbsp;биологию, поэтому для&nbsp;маркетинговых сайтов и&nbsp;проектов с&nbsp;компьютерным зрением её&nbsp;не&nbsp;брали.</p>
   </section>
+
+  <figure class="col-wide" aria-label="Вход через SSO открывает приложение с таблицей заявок и фильтром по типу. Интерфейс меняет пять бренд-цветов.">
+    <div class="tpl-demo" aria-hidden="true" lang="en">
+      <svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg">
+        <symbol id="tpl-name" viewBox="0 0 386.367 40.6875"><path d="M0 0H18.3477C21.4466 0 23.9167 0.164062 25.7578 0.492188C27.599 0.802084 29.0664 1.30338 30.1602 1.99609C31.9831 3.16276 33.3594 4.69401 34.2891 6.58984C35.237 8.46745 35.7109 10.6367 35.7109 13.0977C35.7109 15.5039 35.3281 17.5729 34.5625 19.3047C33.7969 21.0182 32.6302 22.4401 31.0625 23.5703C29.75 24.5 28.237 25.1654 26.5234 25.5664C24.8281 25.9492 22.2214 26.1406 18.7031 26.1406H8.44922V40.1953H0V0ZM18.2383 7.16406H8.44922V19.0312H18.7578C21.3099 19.0312 23.2057 18.5482 24.4453 17.582C25.6849 16.5977 26.3047 15.1029 26.3047 13.0977C26.3047 10.9466 25.694 9.42448 24.4727 8.53125C23.2695 7.61979 21.1914 7.16406 18.2383 7.16406ZM40.7695 10.6914H53.8672C56.9297 10.6914 59.0716 11.2474 60.293 12.3594C61.5326 13.4531 62.1523 15.3763 62.1523 18.1289V23.0508H54.7148V19.25C54.7148 18.1016 54.5052 17.3359 54.0859 16.9531C53.6849 16.5521 52.7552 16.3516 51.2969 16.3516H48.5625V40.1953H40.7695V10.6914ZM73.3359 25.457C73.3359 28.2643 73.9922 30.4518 75.3047 32.0195C76.6172 33.5872 78.4492 34.3711 80.8008 34.3711C83.1341 34.3711 84.9661 33.5872 86.2969 32.0195C87.6276 30.4518 88.293 28.2643 88.293 25.457C88.293 22.6497 87.6276 20.4714 86.2969 18.9219C84.9844 17.3542 83.1523 16.5703 80.8008 16.5703C78.4674 16.5703 76.6354 17.3542 75.3047 18.9219C73.9922 20.4896 73.3359 22.668 73.3359 25.457ZM96.4688 25.457C96.4688 30.0872 95.056 33.7878 92.2305 36.5586C89.4232 39.3112 85.6315 40.6875 80.8555 40.6875C76.0794 40.6875 72.2695 39.3021 69.4258 36.5312C66.582 33.7604 65.1602 30.069 65.1602 25.457C65.1602 20.8268 66.582 17.1263 69.4258 14.3555C72.2695 11.5664 76.0794 10.1719 80.8555 10.1719C85.5951 10.1719 89.3776 11.5664 92.2031 14.3555C95.0469 17.1263 96.4688 20.8268 96.4688 25.457ZM120.805 33.8789V17.0625H116.102C112.948 17.0625 110.706 17.7279 109.375 19.0586C108.062 20.3711 107.406 22.5677 107.406 25.6484C107.406 28.638 108.008 30.7617 109.211 32.0195C110.432 33.2591 112.52 33.8789 115.473 33.8789H120.805ZM128.57 40.1953H113.613C109.092 40.1953 105.565 38.8646 103.031 36.2031C100.497 33.5417 99.2305 29.832 99.2305 25.0742C99.2305 23.1237 99.4948 21.3372 100.023 19.7148C100.552 18.0742 101.354 16.5794 102.43 15.2305C103.706 13.6081 105.237 12.4505 107.023 11.7578C108.828 11.0469 111.198 10.6914 114.133 10.6914H120.805V0H128.57V40.1953ZM162.094 40.1953H147.41C143.09 40.1953 139.964 39.3385 138.031 37.625C136.117 35.9115 135.16 33.168 135.16 29.3945V10.6914H142.926V28.7656C142.926 30.7344 143.263 32.0469 143.938 32.7031C144.63 33.3594 145.997 33.6875 148.039 33.6875H154.301V10.6914H162.094V40.1953ZM185.199 33.8789H193.484V40.1953H182.902C180.223 40.1953 178.017 39.9219 176.285 39.375C174.572 38.8099 173.077 37.9076 171.801 36.668C170.434 35.319 169.358 33.6784 168.574 31.7461C167.809 29.7956 167.426 27.7357 167.426 25.5664C167.426 23.2878 167.809 21.1641 168.574 19.1953C169.34 17.2083 170.415 15.5495 171.801 14.2188C173.095 12.9792 174.608 12.0859 176.34 11.5391C178.09 10.974 180.277 10.6914 182.902 10.6914H193.484V17.0625H185.199C181.535 17.0625 179.01 17.7005 177.625 18.9766C176.24 20.2344 175.547 22.431 175.547 25.5664C175.547 27.3711 175.829 28.8659 176.395 30.0508C176.96 31.2357 177.835 32.1927 179.02 32.9219C179.603 33.2682 180.277 33.5143 181.043 33.6602C181.827 33.806 183.212 33.8789 185.199 33.8789ZM195.727 10.6914H201.223V0H209.016V10.6914H217.246V16.5703H209.016V28.4922C209.016 30.6797 209.389 32.2018 210.137 33.0586C210.884 33.8971 212.188 34.3164 214.047 34.3164H217.246V40.1953H210.137C207.257 40.1953 205.051 39.4023 203.52 37.8164C201.988 36.2122 201.223 33.9245 201.223 30.9531V16.5703H195.727V10.6914ZM243.551 10.6914H258.207C262.637 10.6914 265.799 11.5299 267.695 13.207C269.591 14.8659 270.539 17.6276 270.539 21.4922V40.1953H262.746V22.4492C262.746 20.2435 262.4 18.8125 261.707 18.1562C261.033 17.5 259.665 17.1719 257.605 17.1719H251.344V40.1953H243.551V10.6914ZM288.148 34.2617H297.91V28.1641H288.723C286.9 28.1641 285.642 28.4102 284.949 28.9023C284.257 29.3945 283.91 30.2513 283.91 31.4727C283.91 32.5117 284.184 33.2409 284.73 33.6602C285.296 34.0612 286.435 34.2617 288.148 34.2617ZM277.785 10.6914H293.754C297.783 10.6914 300.818 11.6211 302.859 13.4805C304.901 15.3216 305.922 18.0651 305.922 21.7109V40.1953H284.977C282.042 40.1953 279.781 39.457 278.195 37.9805C276.628 36.5039 275.844 34.4076 275.844 31.6914C275.844 28.3372 276.746 25.931 278.551 24.4727C280.374 23.0143 283.391 22.2852 287.602 22.2852H297.855V21.5469C297.855 19.7969 297.336 18.5664 296.297 17.8555C295.276 17.1445 293.444 16.7891 290.801 16.7891H277.785V10.6914ZM312.73 10.6914H342.645C346.983 10.6914 350.109 11.5391 352.023 13.2344C353.938 14.9297 354.895 17.6823 354.895 21.4922V40.1953H347.047V22.5039C347.047 20.3346 346.719 18.9036 346.062 18.2109C345.406 17.5182 344.057 17.1719 342.016 17.1719H337.641V40.1953H329.684V17.1719H320.578V40.1953H312.73V10.6914ZM374.992 40.1953C370.107 40.1953 366.406 38.9557 363.891 36.4766C361.393 33.9792 360.145 30.306 360.145 25.457C360.145 20.6081 361.402 16.9349 363.918 14.4375C366.434 11.9401 370.125 10.6914 374.992 10.6914H386.367V16.8438H376.059C373.233 16.8438 371.328 17.2448 370.344 18.0469C369.378 18.849 368.858 20.2982 368.785 22.3945H386.367V28.5469H368.785C368.858 30.6615 369.341 32.1107 370.234 32.8945C371.146 33.6602 373.069 34.043 376.004 34.043H386.367V40.1953H374.992Z"/></symbol>
+        <symbol id="tpl-syngenta" viewBox="0 0 199.958 59.8206"><path d="M102.237 19.3731C99.0593 19.3623 97.81 19.64 96.0227 20.2741C93.1332 9.0281 97.9365 2.08315 115.884 0.100024C114.499 2.32041 113.244 5.71435 112.809 8.70338C111.876 15.1233 109.458 19.3976 102.237 19.3731" fill-rule="evenodd" fill="#009934"/><path d="M192.329 39.4598V34.8124C191.207 34.8564 190.06 34.9967 189.134 35.0694C187.208 35.2206 185.509 36.0584 185.246 38.4772C185.361 40.5455 186.693 41.2377 188.654 41.4594C190.156 41.1086 191.414 40.5666 192.329 39.4598V39.4598ZM199.836 29.5313L199.858 46.1454H192.425V44.2552C191.222 45.622 189.117 46.4269 185.672 46.5927C181.239 46.8062 177.251 44.5101 177.59 39.3886C177.691 32.7947 183.902 30.757 188.388 30.33C189.734 30.2019 191.087 30.1894 192.329 30.2381V29.9039C192.329 27.2415 190.974 25.779 187.962 25.9635C184.747 26.1604 182.19 27.4226 180.741 28.4501L178.803 23.8335C181.638 22.1271 186.584 20.0793 191.636 20.745C198.101 21.5969 199.647 24.2318 199.836 29.5313V29.5313ZM157.567 21.1981H161.492V15.7149L169.186 13.4913V21.1981H176.006V26.1679H169.186V37.4783C169.25 40.3613 170.626 41.5396 173.125 41.2934C173.917 41.2215 174.836 41.1495 175.629 41.0773L176.006 46.1913C173.961 46.5169 172.287 46.761 170.077 46.7359C163.26 46.6583 161.24 43.4783 161.492 37.188V26.1679H157.567V21.1981ZM120.033 30.3705C120.059 29.9707 120.074 29.4913 120.029 28.9333C119.813 27.0327 118.146 25.7094 115.994 25.838C113.355 25.9958 112.027 27.9413 111.508 30.3705H120.033ZM111.294 35.4005C111.731 39.8854 114.279 41.4279 118.426 41.2598C120.864 41.1608 123.446 40.2875 124.893 39.2698L126.938 43.8578C123.957 45.3841 119.829 46.7163 115.773 46.6766C108.102 46.6016 102.818 41.6271 103.225 33.5765C103.542 27.3243 107.259 20.954 116.326 20.6422C120.288 20.5058 123.745 22.0398 125.612 24.3456C127.946 27.2283 128.153 30.539 127.999 35.3906L111.294 35.4005ZM89.2495 47.4123C92.2741 47.4415 95.5735 47.1951 95.5114 50.3106C95.3057 52.6631 94.0731 54.5292 89.1745 54.6587C85.9275 54.5945 82.6615 53.5385 82.8839 50.9121C82.9874 49.6894 84.0439 47.9668 86.0039 47.37C86.9095 47.3801 87.7044 47.3829 88.8051 47.4058H88.81C88.9507 47.4088 89.0962 47.4119 89.2476 47.4154L89.2495 47.4123ZM90.6552 20.538C82.5418 20.4976 78.4284 24.093 78.3073 28.7809C78.2438 31.2388 79.5109 33.3924 81.7019 34.8855C79.0063 36.2286 76.994 38.5398 76.9519 41.0482C76.9132 43.3767 78.268 45.3297 80.5227 46.4224C77.9172 48.0702 76.4596 50.0945 76.547 52.2533C76.655 56.9482 80.6805 59.9206 88.6657 59.9206C99.5007 59.9206 103.052 54.1704 103.236 49.1542C103.43 43.8587 99.5056 41.28 95.095 41.0136C93.3656 41.0251 91.6359 41.0369 89.9062 41.0482H88.589C85.0006 40.9654 84.195 40.022 84.2247 38.8908C84.2512 37.8825 85.1184 37.199 86.2069 36.7149C87.2756 36.934 88.4265 37.0511 89.6436 37.0511C96.3847 37.0511 100.98 33.4284 100.98 28.7809C100.98 24.1335 98.7687 20.5782 90.6552 20.538V20.538ZM89.7245 24.9887C92.0201 24.9887 93.5168 26.7139 93.5168 28.8414C93.5168 30.9689 92.1008 32.6943 89.7245 32.6943C87.348 32.6943 85.9322 30.9689 85.9322 28.8414C85.9322 26.7139 87.4286 24.9887 89.7245 24.9887V24.9887ZM130.968 21.0215L138.681 21.0078V23.3148C140.978 21.7958 143.929 20.4943 146.745 20.4809C151.257 20.459 154.81 22.8007 154.982 27.4813L154.97 46.0015L147.26 45.9895L147.137 29.6876C147.16 27.5921 146.127 26.1766 143.276 26.3167C141.435 26.4075 139.971 27.4164 138.846 28.539V45.8811H130.968V21.0215ZM49.8811 21.2119L57.594 21.1981V23.5052C59.891 21.9862 62.8417 20.6845 65.6577 20.6711C70.1707 20.6495 73.7235 22.9912 73.895 27.6716L73.883 46.1918L66.1731 46.1798C66.1322 40.7458 66.0913 35.3118 66.0506 29.8778C66.0734 27.7823 65.04 26.367 62.1895 26.5072C60.3486 26.5977 58.8844 27.6067 57.759 28.7292V46.0716H49.8811V21.2119ZM29.4833 21.1828L21.1683 21.1818L30.8137 45.9291L29.247 49.7287C27.1172 53.82 24.7898 55.152 20.5522 53.6808L19.3227 58.7748C28.559 60.6704 33.2432 57.9624 36.361 50.6948L48.3934 21.1849H41.1914L35.1153 37.476L34.8771 36.0356L29.4833 21.1828ZM10.6643 20.2817C14.0644 20.1348 16.9408 20.6039 19.4384 21.3692L17.5749 26.4355C16.0757 25.8051 14.1126 25.4338 12.6836 25.3292C10.8087 25.1916 8.31765 25.5977 8.29649 27.4451C8.28215 28.6925 9.33485 29.3911 11.8684 29.8129C17.7101 30.7855 21.1062 32.7761 21.1459 38.1212C21.1831 43.1294 17.4717 46.5106 10.4795 46.6623C6.26093 46.754 1.90082 45.6481 -0.0999488 44.5453L2.02732 39.5377C3.74733 40.2964 5.82216 41.2918 9.07314 41.3428C11.3246 41.3781 13.3434 40.7406 13.3813 38.9571C13.4236 36.9672 11.4701 36.8226 8.95675 36.3349C3.65539 35.3057 0.133776 33.3712 0.477543 28.356C0.83777 23.0994 4.71162 20.539 10.6643 20.2817V20.2817Z" fill-rule="evenodd" fill="#010066"/><path d="M192.328 39.4598V34.8124C191.207 34.8564 190.06 34.9967 189.133 35.0694C187.208 35.2206 185.509 36.0584 185.246 38.4772C185.361 40.5455 186.693 41.2377 188.654 41.4594C190.156 41.1086 191.414 40.5666 192.328 39.4598V39.4598ZM199.836 29.5313L199.858 46.1454H192.425V44.2552C191.222 45.622 189.117 46.4269 185.672 46.5927C181.239 46.8062 177.251 44.5101 177.59 39.3886C177.691 32.7947 183.901 30.757 188.388 30.33C189.734 30.2019 191.087 30.1894 192.328 30.2381V29.9039C192.328 27.2415 190.974 25.779 187.962 25.9636C184.747 26.1604 182.19 27.4226 180.741 28.4501L178.803 23.8335C181.638 22.1271 186.584 20.0793 191.636 20.745C198.101 21.5969 199.647 24.2318 199.836 29.5313V29.5313ZM157.567 21.1981H161.492V15.715L169.186 13.4913V21.1981H176.006V26.1679H169.186V37.4784C169.25 40.3613 170.626 41.5396 173.125 41.2934C173.917 41.2215 174.836 41.1495 175.629 41.0773L176.006 46.1913C173.961 46.517 172.287 46.761 170.077 46.7359C163.26 46.6583 161.24 43.4783 161.492 37.188V26.1679H157.567V21.1981ZM120.033 30.3705C120.059 29.9707 120.074 29.4913 120.029 28.9333C119.813 27.0327 118.146 25.7094 115.994 25.838C113.355 25.9958 112.027 27.9413 111.508 30.3705H120.033ZM111.294 35.4005C111.731 39.8854 114.279 41.4279 118.426 41.2598C120.864 41.1608 123.446 40.2875 124.893 39.2698L126.938 43.8578C123.957 45.3841 119.829 46.7163 115.773 46.6766C108.102 46.6016 102.818 41.6271 103.225 33.5765C103.542 27.3243 107.259 20.954 116.326 20.6422C120.288 20.5058 123.745 22.0399 125.612 24.3456C127.946 27.2283 128.153 30.539 127.999 35.3906L111.294 35.4005ZM89.2495 47.4123C92.274 47.4415 95.5734 47.1951 95.5113 50.3106C95.3056 52.6631 94.073 54.5292 89.1745 54.6587C85.9275 54.5945 82.6614 53.5386 82.8839 50.9121C82.9873 49.6894 84.0438 47.9668 86.0039 47.37C86.9094 47.3801 87.7044 47.383 88.8051 47.4058H88.81C88.9506 47.4088 89.0962 47.4119 89.2476 47.4154L89.2495 47.4123ZM90.6551 20.538C82.5418 20.4976 78.4283 24.0931 78.3072 28.7809C78.2437 31.2388 79.5109 33.3924 81.7019 34.8855C79.0063 36.2286 76.994 38.5398 76.9519 41.0482C76.9131 43.3767 78.268 45.3298 80.5227 46.4224C77.9171 48.0703 76.4595 50.0945 76.547 52.2533C76.6549 56.9483 80.6804 59.9206 88.6656 59.9206C99.5007 59.9206 103.052 54.1704 103.236 49.1542C103.43 43.8587 99.5056 41.28 95.0949 41.0136C93.3655 41.0251 91.6359 41.0369 89.9062 41.0482H88.589C85.0006 40.9654 84.195 40.022 84.2246 38.8908C84.2512 37.8826 85.1184 37.199 86.2068 36.7149C87.2755 36.934 88.4265 37.0511 89.6436 37.0511C96.3846 37.0511 100.98 33.4284 100.98 28.7809C100.98 24.1335 98.7687 20.5783 90.6551 20.538V20.538ZM89.7244 24.9887C92.0201 24.9887 93.5167 26.7139 93.5167 28.8414C93.5167 30.9689 92.1007 32.6943 89.7244 32.6943C87.3479 32.6943 85.9322 30.9689 85.9322 28.8414C85.9322 26.7139 87.4286 24.9887 89.7244 24.9887V24.9887ZM130.968 21.0215L138.681 21.0078V23.3148C140.978 21.7958 143.928 20.4943 146.744 20.4809C151.257 20.459 154.81 22.8008 154.982 27.4814L154.97 46.0015L147.26 45.9895L147.137 29.6876C147.16 27.5921 146.127 26.1766 143.276 26.3167C141.435 26.4075 139.971 27.4165 138.846 28.539V45.8811H130.968V21.0215ZM49.881 21.2119L57.5939 21.1981V23.5052C59.891 21.9862 62.8417 20.6845 65.6577 20.6711C70.1706 20.6495 73.7235 22.9912 73.8949 27.6716L73.8829 46.1918L66.1731 46.1798C66.1322 40.7458 66.0913 35.3118 66.0506 29.8778C66.0734 27.7823 65.04 26.367 62.1894 26.5072C60.3485 26.5977 58.8844 27.6067 57.759 28.7292V46.0716H49.881V21.2119ZM29.4833 21.1828L21.1682 21.1818L30.8137 45.9291L29.247 49.7287C27.1171 53.82 24.7898 55.1521 20.5522 53.6808L19.3226 58.7748C28.559 60.6704 33.2431 57.9624 36.361 50.6948L48.3933 21.1849H41.1914L35.1153 37.476L34.8771 36.0356L29.4833 21.1828ZM10.6643 20.2817C14.0643 20.1348 16.9407 20.6039 19.4383 21.3692L17.5749 26.4355C16.0757 25.8051 14.1125 25.4338 12.6836 25.3292C10.8086 25.1916 8.31761 25.5977 8.29644 27.4451C8.2821 28.6925 9.3348 29.3911 11.8684 29.813C17.7101 30.7855 21.1061 32.7761 21.1459 38.1212C21.183 43.1294 17.4717 46.5106 10.4794 46.6623C6.26088 46.754 1.90077 45.6481 -0.0999959 44.5453L2.02727 39.5377C3.74729 40.2965 5.82212 41.2918 9.0731 41.3428C11.3245 41.3781 13.3434 40.7406 13.3812 38.9571C13.4236 36.9672 11.4701 36.8226 8.9567 36.3349C3.65535 35.3057 0.133728 33.3713 0.477496 28.3561C0.837723 23.0994 4.71157 20.539 10.6643 20.2817V20.2817Z" fill-rule="evenodd" fill="#010066"/></symbol>
+        <symbol id="tpl-search" viewBox="0 0 44 44"><path d="M31.4946 33C32.3114 33 32.8964 32.3783 32.8964 31.574C32.8964 31.1962 32.7745 30.8304 32.4942 30.5501L27.2045 25.2481C28.3136 23.7613 28.9718 21.9208 28.9718 19.934C28.9718 15.0222 24.9496 11 20.0376 11C15.1136 11 11.1036 15.0222 11.1036 19.934C11.1036 24.8461 15.1136 28.8682 20.0376 28.8682C21.9268 28.8682 23.6819 28.2709 25.1324 27.2593L30.4586 32.5978C30.7389 32.866 31.1047 33 31.4946 33ZM20.0376 26.7839C16.2714 26.7839 13.1756 23.6881 13.1756 19.934C13.1756 16.1801 16.2714 13.0841 20.0376 13.0841C23.7917 13.0841 26.8875 16.1801 26.8875 19.934C26.8875 23.6881 23.7917 26.7839 20.0376 26.7839Z" fill-rule="evenodd"/></symbol>
+        <symbol id="tpl-sort" viewBox="0 0 36 36"><path d="M18.5829 29.0114L25.2585 22.4112C25.5805 22.0929 25.5805 21.5769 25.2585 21.2586L24.48 20.4888C24.1585 20.171 23.6376 20.1704 23.3154 20.4873L18 25.7181L12.6846 20.4873C12.3624 20.1704 11.8415 20.171 11.52 20.4888L10.7415 21.2586C10.4195 21.5768 10.4195 22.0929 10.7415 22.4112L17.4171 29.0114C17.739 29.3295 18.261 29.3295 18.5829 29.0114Z" fill-rule="evenodd"/><path d="M18.5829 6.98861L25.2585 13.5888C25.5805 13.9071 25.5805 14.4231 25.2585 14.7414L24.48 15.5112C24.1585 15.829 23.6376 15.8296 23.3154 15.5125L18 10.2819L12.6846 15.5125C12.3624 15.8296 11.8415 15.829 11.52 15.5112L10.7415 14.7414C10.4195 14.4232 10.4195 13.9071 10.7415 13.5888L17.4171 6.98861C17.739 6.67046 18.261 6.67046 18.5829 6.98861Z" fill-rule="evenodd"/></symbol>
+        <symbol id="tpl-filter" viewBox="0 0 48 48"><path d="M21.3334 32H26.6666V29.3334H21.3334V32ZM12 16V18.6666H36V16H12ZM16 25.3334H32V22.6666H16V25.3334Z" fill-rule="evenodd"/></symbol>
+        <symbol id="tpl-off" viewBox="0 0 48 48"><path d="M36 12H12V36H36V12ZM12 8C9.79086 8 8 9.79086 8 12V36C8 38.2092 9.79086 40 12 40H36C38.2092 40 40 38.2092 40 36V12C40 9.79086 38.2092 8 36 8H12Z" fill-rule="evenodd"/></symbol>
+        <symbol id="tpl-on" viewBox="0 0 48 48"><path d="M12 8C9.79086 8 8 9.79086 8 12V36C8 38.2092 9.79086 40 12 40H36C38.2092 40 40 38.2092 40 36V12C40 9.79086 38.2092 8 36 8H12ZM20.2133 34.0346L35.8452 18.4637L33.5946 16.2131L20.2161 29.5362L14.8365 24.1566L12.5858 26.4073L20.2133 34.0346Z" fill-rule="evenodd"/></symbol>
+        <symbol id="tpl-caret" viewBox="0 0 48 48"><path d="M17.0766 19.462H30.9234C31.8814 19.462 32.3602 20.619 31.6822 21.2972L24.7614 28.2232C24.3418 28.643 23.6582 28.643 23.2384 28.2232L16.3178 21.2972C15.6396 20.619 16.1186 19.462 17.0766 19.462Z" fill-rule="evenodd"/></symbol>
+      </svg>
+      <div class="tpl-window">
+        <div class="tpl-login">
+          <svg class="tpl-name"><use href="#tpl-name"/></svg>
+          <span class="tpl-prompt">Sign in to continue</span>
+          <div class="tpl-button"><svg viewBox="0 0 54 54"><path d="M37.8281 25.0312H36.3517V20.6017C36.3517 15.4951 32.1064 11.25 27 11.25C21.832 11.25 17.6486 15.4951 17.6486 20.6017V25.0312H16.1719C14.5107 25.0312 13.2188 26.3848 13.2188 27.9844V39.7969C13.2188 41.458 14.5107 42.75 16.1719 42.75H37.8281C39.4277 42.75 40.7812 41.458 40.7812 39.7969V27.9844C40.7812 26.3848 39.4277 25.0312 37.8281 25.0312ZM29.4611 35.3673C29.4611 36.7823 28.3536 37.8281 27 37.8281C25.585 37.8281 24.5392 36.7823 24.5392 35.3673V32.4142C24.5392 31.0606 25.585 29.9531 27 29.9531C28.3536 29.9531 29.4611 31.0606 29.4611 32.4142V35.3673ZM31.4298 25.0312H22.5704V20.6017C22.5704 18.2021 24.5392 16.1719 27 16.1719C29.3994 16.1719 31.4298 18.2021 31.4298 20.6017V25.0312Z"/></svg>Sign in with Syngenta SSO</div>
+          <svg class="tpl-logo"><use href="#tpl-syngenta"/></svg>
+        </div>
+        <div class="tpl-app">
+          <div class="tpl-header">
+            <svg class="tpl-name"><use href="#tpl-name"/></svg><span>Alex Morgan</span>
+            <svg class="tpl-muted" viewBox="0 0 48 48"><path d="M23.8968 40C32.7742 40 40 32.8206 40 24C40 15.1794 32.9806 8 24.1032 8C15.2258 8 8 15.1794 8 24C8 32.6154 15.0194 40 23.8968 40ZM25.8492 25.9858V26.383C25.8492 26.7802 25.4302 27.1774 25.0114 27.1774H22.079C21.66 27.1774 21.2412 26.7802 21.2412 26.383V25.9858C21.2412 23.8014 22.9168 22.8086 24.383 22.2128C25.6398 21.4184 26.268 21.0212 26.268 20.227C26.268 19.234 24.8018 18.4398 23.7546 18.4398C22.2884 18.4398 21.4506 19.234 20.6128 20.227C20.1938 20.6242 19.775 20.6242 19.356 20.4256L17.6804 19.234C17.2614 18.8368 17.2614 18.4398 17.471 18.0426C18.9372 15.8582 21.0316 14.6666 23.964 14.6666C27.106 14.6666 30.6666 17.0496 30.6666 20.227C30.6666 22.8708 28.7304 23.9182 27.313 24.6852C26.4946 25.1278 25.8492 25.477 25.8492 25.9858ZM23.7546 33.3334C22.2884 33.3334 21.0316 32.1418 21.0316 30.7518C21.0316 29.3616 22.079 27.9716 23.7546 27.9716C25.4302 27.9716 26.4776 29.1632 26.4776 30.5532C26.4776 31.9432 25.2208 33.3334 23.7546 33.3334Z" fill-rule="evenodd"/></svg><i></i><svg class="tpl-muted" viewBox="0 0 48 48"><path d="M28.89 35.56L39.5572 25.0616C40.1476 24.4742 40.1476 23.5244 39.5572 22.937L28.89 12.4388C27.9312 11.5014 26.2866 12.1638 26.2866 13.501V19.5H17.6512C16.8068 19.5 16.1274 20.1688 16.1274 20.9998V26.9988C16.1274 27.83 16.8068 28.4986 17.6512 28.4986H26.2866V34.4976C26.2866 35.8412 27.9376 36.4972 28.89 35.56ZM19.4292 35.9974C19.8482 35.9974 20.191 35.6598 20.191 35.2474V32.7478C20.191 32.3354 19.8482 31.998 19.4292 31.998H14.0956C12.9716 31.998 12.0636 31.1044 12.0636 29.9984V18.0004C12.0636 16.8942 12.9716 16.0006 14.0956 16.0006H19.4292C19.8482 16.0006 20.191 15.6632 20.191 15.2508V12.7512C20.191 12.3388 19.8482 12.0014 19.4292 12.0014H14.0956C10.7302 12.0014 8 14.6884 8 18.0004V29.9984C8 33.3102 10.7302 35.9974 14.0956 35.9974H19.4292Z" fill-rule="evenodd"/></svg>
+            <svg class="tpl-logo"><use href="#tpl-syngenta"/></svg>
+          </div>
+          <div class="tpl-content">
+            <div class="tpl-tools">
+              <strong>Requests</strong>
+              <div class="tpl-field"><svg><use href="#tpl-search"/></svg>Quick Search</div>
+              <div class="tpl-button"><svg viewBox="0 0 44 44"><path d="M22.7858 33C23.6535 33 24.3571 32.2964 24.3571 31.4287V24.3571H31.4287C32.2964 24.3571 33 23.6535 33 22.7858V21.2142C33 20.3465 32.2964 19.6429 31.4287 19.6429H24.3571V12.5714C24.3571 11.7036 23.6535 11 22.7858 11H21.2142C20.3465 11 19.6429 11.7036 19.6429 12.5714V19.6429H12.5714C11.7036 19.6429 11 20.3465 11 21.2142V22.7858C11 23.6535 11.7036 24.3571 12.5714 24.3571H19.6429V31.4287C19.6429 32.2964 20.3465 33 21.2142 33H22.7858Z" fill-rule="evenodd"/></svg>New request</div>
+            </div>
+            <div class="tpl-tabs">
+              <span>All (8)</span><span>In review (3)</span><span>Approved (3)</span><span>Pending (2)</span>
+            </div>
+            <div class="tpl-table">
+              <div class="tpl-row tpl-columns">
+                <svg class="tpl-check"><use href="#tpl-off"/></svg>
+                <span class="tpl-desktop">ID<svg class="tpl-sort"><use href="#tpl-sort"/></svg><svg viewBox="0 0 48 48"><path d="M11.2226 37.3702L14.2054 36.376C14.2634 36.3566 14.3454 36.306 14.3886 36.2628L18.6974 31.954L24.3314 37.5882C24.8806 38.1373 25.7708 38.1373 26.32 37.5882C28.4404 35.4678 28.5336 32.2274 27.47 29.3148L31.8626 23.9086L33.6112 25.657C34.1602 26.2062 35.0506 26.2062 35.5996 25.657L37.5882 23.6686C38.1372 23.1194 38.1372 22.2292 37.5882 21.68L26.32 10.4118C25.7708 9.86275 24.8806 9.86275 24.3314 10.4118L22.3428 12.4004C21.7938 12.9494 21.7938 13.8398 22.3428 14.3888L24.0914 16.1374L18.685 20.53C15.7412 19.4548 12.5138 19.578 10.4118 21.68C9.86277 22.2292 9.86277 23.1194 10.4118 23.6686L16.046 29.3026L11.7372 33.6114C11.6858 33.6628 11.647 33.7256 11.624 33.7946L10.6298 36.7774C10.508 37.143 10.8564 37.4922 11.2226 37.3702Z"/></svg></span>
+                <span>Name<svg class="tpl-sort"><use href="#tpl-sort"/></svg><svg class="tpl-funnel"><use href="#tpl-filter"/></svg></span>
+                <span class="tpl-type">Type<svg class="tpl-sort"><use href="#tpl-sort"/></svg><svg class="tpl-desktop tpl-sort" viewBox="0 0 36 36"><path d="M8.46333 28.009L10.452 27.0147C10.4862 26.9991 10.5173 26.9742 10.5422 26.9494L13.7739 23.7177L18.2485 28.1923C18.6588 28.6026 19.3299 28.6026 19.7401 28.1923C21.5206 26.4118 22.195 23.8978 21.7258 21.3901L22.8724 19.8892L23.7177 20.7345C24.1278 21.1447 24.799 21.1447 25.2093 20.7345L28.1923 17.7515C28.6026 17.3412 28.6026 16.6701 28.1923 16.2599L19.7401 7.80769C19.3299 7.39744 18.6588 7.39744 18.2485 7.80769L15.2655 10.7907C14.8553 11.201 14.8553 11.8722 15.2655 12.2823L16.1108 13.1276L14.6099 14.2742C12.1022 13.805 9.58818 14.4794 7.80769 16.2599C7.39744 16.6701 7.39744 17.3412 7.80769 17.7515L12.2823 22.2261L9.05058 25.4578C9.02268 25.4857 9.00093 25.5138 8.98533 25.548L7.99099 27.5367C7.83874 27.838 8.16199 28.1613 8.46333 28.009ZM18.9166 25.8774L10.1226 17.0834C11.577 16.1448 13.4042 16.0143 15.0728 16.5768L19.3051 13.3389L17.5028 11.5365L18.9943 10.0451L25.9549 17.0057L24.4635 18.4972L22.6611 16.6949L19.4232 20.9272C19.9825 22.5927 19.852 24.4261 18.9166 25.8774Z"/></svg><svg class="tpl-funnel" viewBox="0 0 46 46"><path d="M20.4445 30.6667H25.5555V28.1112H20.4445V30.6667ZM11.5 15.3333V17.8888H34.5V15.3333H11.5ZM15.3333 24.2778H30.6667V21.7222H15.3333V24.2778Z" fill-rule="evenodd"/></svg></span>
+                <span class="tpl-desktop">Owner<svg class="tpl-sort"><use href="#tpl-sort"/></svg><svg class="tpl-funnel"><use href="#tpl-filter"/></svg></span>
+                <span class="tpl-desktop">Date<svg class="tpl-sort"><use href="#tpl-sort"/></svg><svg class="tpl-funnel"><use href="#tpl-filter"/></svg></span>
+                <span>Status<svg class="tpl-sort"><use href="#tpl-sort"/></svg><svg class="tpl-funnel"><use href="#tpl-filter"/></svg></span>
+              </div>
+              <div class="tpl-row">
+                <svg class="tpl-check"><use href="#tpl-off"/></svg><span class="tpl-desktop">108</span><span>Team workspace</span><span>Access</span>
+                <span class="tpl-desktop">Alex Morgan</span><span class="tpl-desktop">18 Dec 2026</span><span class="tpl-status">In review<svg><use href="#tpl-caret"/></svg></span>
+              </div>
+              <div class="tpl-row">
+                <svg class="tpl-check"><use href="#tpl-off"/></svg><span class="tpl-desktop">107</span><span>Design files</span><span>Update</span>
+                <span class="tpl-desktop">Sam Lee</span><span class="tpl-desktop">17 Dec 2026</span><span class="tpl-status">Approved<svg><use href="#tpl-caret"/></svg></span>
+              </div>
+              <div class="tpl-row">
+                <svg class="tpl-check"><use href="#tpl-off"/></svg><span class="tpl-desktop">106</span><span>Project brief</span><span>Review</span>
+                <span class="tpl-desktop">Jamie Ellis</span><span class="tpl-desktop">16 Dec 2026</span><span class="tpl-status">Pending<svg><use href="#tpl-caret"/></svg></span>
+              </div>
+              <div class="tpl-row">
+                <svg class="tpl-check"><use href="#tpl-off"/></svg><span class="tpl-desktop">105</span><span>Pilot group</span><span>Creation</span>
+                <span class="tpl-desktop">Alex Morgan</span><span class="tpl-desktop">15 Dec 2026</span><span class="tpl-status">Approved<svg><use href="#tpl-caret"/></svg></span>
+              </div>
+              <div class="tpl-row">
+                <svg class="tpl-check"><use href="#tpl-off"/></svg><span class="tpl-desktop">104</span><span>Usage summary</span><span>Review</span>
+                <span class="tpl-desktop">Jordan Bell</span><span class="tpl-desktop">14 Dec 2026</span><span class="tpl-status">In review<svg><use href="#tpl-caret"/></svg></span>
+              </div>
+              <div class="tpl-row">
+                <svg class="tpl-check"><use href="#tpl-off"/></svg><span class="tpl-desktop">103</span><span>Team calendar</span><span>Update</span>
+                <span class="tpl-desktop">Sam Lee</span><span class="tpl-desktop">13 Dec 2026</span><span class="tpl-status">Pending<svg><use href="#tpl-caret"/></svg></span>
+              </div>
+              <div class="tpl-row">
+                <svg class="tpl-check"><use href="#tpl-off"/></svg><span class="tpl-desktop">102</span><span>Shared folder</span><span>Access</span>
+                <span class="tpl-desktop">Jamie Ellis</span><span class="tpl-desktop">12 Dec 2026</span><span class="tpl-status">Approved<svg><use href="#tpl-caret"/></svg></span>
+              </div>
+              <div class="tpl-row">
+                <svg class="tpl-check"><use href="#tpl-off"/></svg><span class="tpl-desktop">101</span><span>Research notes</span><span>Creation</span>
+                <span class="tpl-desktop">Jordan Bell</span><span class="tpl-desktop">11 Dec 2026</span><span class="tpl-status">In review<svg><use href="#tpl-caret"/></svg></span>
+              </div>
+              <aside class="tpl-filter">
+                <strong>Filter by Type</strong>
+                <div class="tpl-field"><svg><use href="#tpl-search"/></svg>Search</div>
+                <div class="tpl-option"><svg class="tpl-check tpl-checked" viewBox="0 0 48 48"><path d="M12 8C9.79086 8 8 9.79086 8 12V36C8 38.2092 9.79086 40 12 40H36C38.2092 40 40 38.2092 40 36V12C40 9.79086 38.2092 8 36 8H12ZM16 22C14.8954 22 14 22.8954 14 24C14 25.1046 14.8954 26 16 26H32C33.1046 26 34 25.1046 34 24C34 22.8954 33.1046 22 32 22H16Z" fill-rule="evenodd"/></svg>Select All</div>
+                <div class="tpl-options">
+                  <div class="tpl-option"><svg class="tpl-check tpl-checked"><use href="#tpl-on"/></svg>Access</div>
+                  <div class="tpl-option"><svg class="tpl-check"><use href="#tpl-off"/></svg>Creation</div>
+                  <div class="tpl-option"><svg class="tpl-check tpl-checked"><use href="#tpl-on"/></svg>Review</div>
+                  <div class="tpl-option"><svg class="tpl-check"><use href="#tpl-off"/></svg>Update</div>
+                </div>
+                <div class="tpl-actions">
+                  <span class="tpl-button">Cancel</span><span class="tpl-button">Apply</span>
+                </div>
+              </aside>
+            </div>
+          </div>
+        </div>
+        <svg class="tpl-mark" viewBox="0 0 124 124"><path d="M5.53571 85.25L57.5714 57.5714C60.5238 56.0952 63.4762 56.0952 66.4286 57.5714L118.464 85.25C121.417 87.4643 121.417 89.6786 118.464 91.8929L66.4286 119.571C63.4762 121.048 60.5238 121.048 57.5714 119.571L5.53571 91.8929C2.58333 89.6786 2.58333 87.4643 5.53571 85.25Z"/><path d="M5.53571 58.6786L57.5714 31C60.5238 29.5238 63.4762 29.5238 66.4286 31L118.464 58.6786C121.417 60.8929 121.417 63.1071 118.464 65.3214L66.4286 93C63.4762 94.4762 60.5238 94.4762 57.5714 93L5.53571 65.3214C2.58333 63.1071 2.58333 60.8929 5.53571 58.6786Z"/><path d="M5.53571 32.1071L57.5714 4.42857C60.5238 2.95238 63.4762 2.95238 66.4286 4.42857L118.464 32.1071C121.417 34.3214 121.417 36.5357 118.464 38.75L66.4286 66.4286C63.4762 67.9048 60.5238 67.9048 57.5714 66.4286L5.53571 38.75C2.58333 36.5357 2.58333 34.3214 5.53571 32.1071Z"/></svg>
+      </div>
+    </div>
+  </figure>
   </div>
 
   <div class="isl">
@@ -905,6 +1171,94 @@ function moveIllustration(block) {
   document.addEventListener("visibilitychange", sync);
   mobile.addEventListener("change", reset);
   reduce.addEventListener("change", reset);
+})();
+</script>
+<script>
+(() => {
+  const block = document.querySelector(".tpl-demo");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  if (!("IntersectionObserver" in window) || !block.animate || !reduce.addEventListener) return;
+
+  // Один цикл для входа, сборки таблицы, фильтра и смены темы.
+  const colors = ["#5247B2", "#1976D2", "#00897B", "#5F7800", "#E87722"];
+  const opened = 3880, hold = 1600, fade = 1200;
+  const back = opened + colors.length * (hold + fade), duration = back + 500;
+  const animations = [];
+  const animate = (element, keys) => {
+    const frames = keys.map(([time, style, easing = "ease-in-out"]) => ({ offset: time / duration, ...style, easing }));
+    frames.unshift({ ...frames[0], offset: 0 });
+    frames.push({ ...frames[frames.length - 1], offset: 1 });
+    animations.push(element.animate(frames, { duration, iterations: Infinity }));
+  };
+  const find = (selector) => block.querySelector(selector);
+  const start = () => {
+    const show = { opacity: 1 }, hide = { opacity: 0 };
+    const enter = (element, at) => animate(element, [
+      [at, { ...hide, transform: "translateY(10px)" }, "cubic-bezier(.2,0,0,1)"],
+      [at + 230, { ...show, transform: "none" }]
+    ]);
+    const login = { transform: "var(--login-position)" }, rest = { transform: "none" };
+    animate(find(".tpl-login .tpl-button"), [
+      [2000, rest], [2090, { transform: "scale(.965)" }], [2180, rest]
+    ]);
+    animate(find(".tpl-login"), [[2180, show], [2440, hide], [back + 100, hide], [duration, show]]);
+    animate(find(".tpl-mark"), [[2180, login, "cubic-bezier(.4,0,.2,1)"], [2590, rest], [back + 65, rest], [duration, login]]);
+    animate(find(".tpl-app"), [[back, show], [back + 150, hide]]);
+    enter(find(".tpl-header"), 2510);
+    enter(find(".tpl-tools"), 2560);
+    enter(find(".tpl-tabs"), 2610);
+    animate(find(".tpl-table"), [[2650, hide], [2800, show]]);
+    block.querySelectorAll(".tpl-row").forEach((row, i) => enter(row, 2650 + i * 25));
+    animate(find(".tpl-filter"), [
+      [opened - 200, { ...hide, transform: "scale(.97)" }, "ease-out"],
+      [opened, { ...show, transform: "none" }]
+    ]);
+
+    // Для каждой пары идём по короткой дуге OKLCH. На остановках используем исходный HEX.
+    const blend = CSS.supports("color", "color-mix(in oklch, red, blue)");
+    const themes = [];
+    colors.forEach((from, i) => {
+      const to = colors[(i + 1) % colors.length];
+      const at = opened + i * (hold + fade) + hold;
+      if (!blend) {
+        themes.push([at, { "--brand": from }], [at + fade, { "--brand": to }]);
+        return;
+      }
+      // step-end удерживает готовый цвет, пока не сменится пара.
+      const pair = { "--tpl-from": from, "--tpl-to": to };
+      themes.push([at, { ...pair, "--tpl-mix": "0%" }],
+                  [at + fade, { ...pair, "--tpl-mix": "100%" }, "step-end"]);
+    });
+    animate(block, themes);
+  };
+
+  let visible = false, hover = false, frame = 0;
+  const scroll = () => {
+    frame = 0;
+    moveIllustration(block);
+  };
+  const request = () => { if (visible && !document.hidden && !reduce.matches && !frame) frame = requestAnimationFrame(scroll); };
+  const sync = () => {
+    if (reduce.matches) {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      block.style.transform = "";
+      animations.forEach(a => a.cancel());
+      animations.length = 0;
+      return;
+    }
+    const play = visible && !document.hidden && !hover;
+    if (visible && !animations.length) start();
+    animations.forEach(a => play ? a.play() : a.pause());
+    request();
+  };
+  block.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") { hover = true; sync(); } });
+  block.addEventListener("pointerleave", () => { hover = false; sync(); });
+  addEventListener("scroll", request, { passive: true });
+  addEventListener("resize", request);
+  document.addEventListener("visibilitychange", sync);
+  reduce.addEventListener("change", sync);
+  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); }).observe(block);
 })();
 </script>
 <script src="../cases.js" defer></script>
