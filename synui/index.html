@@ -172,6 +172,8 @@ figure { margin-block: 48px; }
 .list b { color: var(--fg); font-weight: 500; }
 .list + p { margin-top: 16px; }
 
+/* При максимальном сдвиге обложки над ней остаётся 24px до цифр. */
+@media (min-width: 768px) { .case-cover { margin-top: 64px; } }
 /* SynUI: координаты листов с тенями в кадрах 1200×750 и 600×750. */
 .is-synui { position: relative; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 16px; outline: 1px solid oklch(1 0 0 / 0.1); outline-offset: -1px; background: #f8f8fa; }
 .is-synui picture { position: absolute; inset: 0; pointer-events: none; }
@@ -397,7 +399,7 @@ figure { margin-block: 48px; }
     </ul>
   </header>
 
-  <figure class="col-wide">
+  <figure class="col-wide case-cover">
     <div class="is-synui">
       <picture class="sy-bg">
         <source media="(max-width: 767.98px)" srcset="../covers/synui/m-bg-1x.webp 600w, ../covers/synui/m-bg.webp 1200w" sizes="90vw" width="1200" height="1500">
@@ -621,6 +623,16 @@ figure { margin-block: 48px; }
 
 </main>
 <script>
+// Измеряем неподвижный figure: сдвиг иллюстрации не должен влиять на прогресс прокрутки.
+const narrowIllustration = matchMedia("(max-width: 767.98px)");
+function moveIllustration(block) {
+  const { top, height } = block.parentElement.getBoundingClientRect();
+  const progress = Math.max(-1, Math.min(1, (innerHeight - 2 * top - height) / (innerHeight + height)));
+  const y = progress * (narrowIllustration.matches ? 24 : 40);
+  block.style.transform = `translate3d(0, ${y.toFixed(2)}px, 0)`;
+  return progress;
+}
+
 (() => {
   const cover = document.querySelector(".is-synui");
   if (!cover || !("IntersectionObserver" in window)) return;
@@ -629,9 +641,7 @@ figure { margin-block: 48px; }
   const request = () => { if (!frame) frame = requestAnimationFrame(update); };
   function update() {
     frame = 0;
-    const { top, height } = cover.getBoundingClientRect();
-    // В центре окна вклад прокрутки равен нулю. Мышь смещает слои независимо.
-    const progress = (innerHeight - 2 * top - height) / (innerHeight + height);
+    const progress = moveIllustration(cover);
     x += (tx - x) * 0.22;
     y += (ty - y) * 0.22;
     if (Math.abs(tx - x) + Math.abs(ty - y) > 0.001) request();
@@ -661,6 +671,9 @@ figure { margin-block: 48px; }
       cover.removeEventListener("pointerleave", leave);
       cancelAnimationFrame(frame);
       frame = x = y = tx = ty = 0;
+      if (reduce.matches) cover.style.transform = "";
+      // Задаём крайнее положение один раз, чтобы при входе в кадр рамка не прыгала.
+      else if (!visible && !document.hidden) moveIllustration(cover);
       cover.style.removeProperty("--px");
       cover.style.removeProperty("--py");
     }
@@ -677,7 +690,6 @@ figure { margin-block: 48px; }
   const buttons = [...plate.querySelectorAll("button")];
   const legends = plate.querySelectorAll(".plate-legend ul");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
-  const mobile = matchMedia("(max-width: 767.98px)");
   const hold = 2800, wave = 350 + 8 * 45;
   let index = 0, manual = false, visible = false, hover = false;
   let timer = 0, remaining = hold, deadline = 0, raf = 0;
@@ -718,10 +730,7 @@ figure { margin-block: 48px; }
 
   const scroll = () => {
     raf = 0;
-    const r = plate.parentElement.getBoundingClientRect();
-    const sy = (r.top + r.height / 2 - innerHeight / 2) / (innerHeight / 2 + r.height / 2);
-    const y = Math.max(-1, Math.min(1, sy)) * (mobile.matches ? -24 : -40);
-    plate.style.transform = `translate3d(0, ${y.toFixed(2)}px, 0)`;
+    moveIllustration(plate);
   };
   const request = () => { if (visible && !raf && !reduce.matches) raf = requestAnimationFrame(scroll); };
   addEventListener("scroll", request, { passive: true });
@@ -784,11 +793,7 @@ figure { margin-block: 48px; }
 
   const scroll = () => {
     raf = 0;
-    // Измеряем неподвижный figure, чтобы сдвиг рамки не влиял на расчёт.
-    const r = palette.parentElement.getBoundingClientRect();
-    const sy = (r.top + r.height / 2 - innerHeight / 2) / (innerHeight / 2 + r.height / 2);
-    const y = Math.max(-1, Math.min(1, sy)) * (mobile.matches ? -24 : -40);
-    palette.style.transform = `translate3d(0, ${y.toFixed(2)}px, 0)`;
+    moveIllustration(palette);
   };
   const request = () => { if (visible && !raf && !reduce.matches) raf = requestAnimationFrame(scroll); };
   const sync = () => {
