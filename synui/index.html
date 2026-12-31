@@ -212,6 +212,175 @@ figure { margin-block: 48px; }
 .palette > img { opacity: 0; }
 @media (max-width: 767.98px) { .palette { aspect-ratio: 9 / 16; } }
 
+/* Одна матрица для трёх способов раскраски. Единица макета зависит от ширины иллюстрации. */
+@font-face { font-family: "Open Sans"; src: url("../fonts/OpenSans-SynUI.woff2") format("woff2"); font-weight: 400 600; font-display: swap; }
+.plate-demo {
+  container-type: inline-size; position: relative; aspect-ratio: 2 / 1; overflow: hidden;
+  border-radius: 16px; outline: 1px solid oklch(1 0 0 / 0.1); outline-offset: -1px; background: #f8f8f9;
+  --violet: #5247b2; --muted: #5e5b72; --rule: #dddce1;
+  --mint: #279778; --blue: #4685d0; --apricot: #e18e35;
+  --k1: var(--mint); --k2: var(--blue); --k3: var(--apricot); --k4: #9060c6; --k5: #d25e95;
+  --k6: #269fb2; --k7: #87a13d; --k8: #dd6f5a; --k9: #696dc1; --k10: #c0a025;
+  --c1: var(--violet); --c2: color-mix(in srgb, var(--violet) 82%, white); --c3: color-mix(in srgb, var(--violet) 64%, white);
+  --c4: color-mix(in srgb, var(--violet) 46%, white); --c5: color-mix(in srgb, var(--violet) 28%, white); --c6: color-mix(in srgb, var(--violet) 10%, white);
+}
+.plate-card {
+  --u: calc(100cqw / 2400); --pad: calc(56 * var(--u)); --side: calc(792 * var(--u));
+  --pitch: calc(176 * var(--u)); --head: calc(48 * var(--u));
+  position: absolute; inset: calc(96 * var(--u)) calc(144 * var(--u)); border-radius: calc(28 * var(--u));
+  background: white; color: #040409; color-scheme: light; white-space: nowrap; user-select: none; -webkit-user-select: none;
+  font: 400 calc(32 * var(--u))/1.32 "Open Sans", sans-serif; letter-spacing: calc(.2035 * var(--u));
+  box-shadow: inset 0 0 0 calc(1.75 * var(--u)) #f4f3f5, 0 calc(3.5 * var(--u)) calc(10.5 * var(--u)) #0000000a, 0 calc(21 * var(--u)) calc(63 * var(--u)) #0000001a;
+}
+.plate-card::before {
+  content: ""; position: absolute; left: calc(1199 * var(--u)); top: calc(168 * var(--u));
+  width: calc(2 * var(--u)); height: calc(776 * var(--u)); background: var(--rule);
+}
+.plate-tabs {
+  position: absolute; inset: calc(24 * var(--u)) var(--pad) auto; height: calc(84 * var(--u));
+  display: flex; align-items: center; text-align: center; font-size: calc(24.5 * var(--u)); font-weight: 600;
+  letter-spacing: calc(.1559 * var(--u)); box-shadow: inset 0 calc(-2 * var(--u)) var(--rule);
+}
+.plate-tabs span { display: grid; place-items: center; width: calc(154 * var(--u)); height: 100%; }
+.plate-tabs span:first-child { width: calc(182 * var(--u)); }
+.plate-tabs span:nth-child(2) { color: var(--violet); background: url("data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjE1NCIgaGVpZ2h0PSIzLjUiIHZpZXdCb3g9IjAgMCAxNTQgMy41IiBmaWxsPSJub25lIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPgo8cGF0aCBpZD0iUmVjdGFuZ2xlIDQiIGQ9Ik0wIDBIMTU0VjMuNUgwVjBaIiBmaWxsPSIjNTI0N0IyIi8+Cjwvc3ZnPgo=") center bottom / 100% calc(3.5 * var(--u)) no-repeat; }
+.plate-tabs span:last-child {
+  display: flex; justify-content: center; gap: calc(7 * var(--u)); margin-left: auto; align-self: flex-start;
+  margin-top: calc(7 * var(--u)); height: calc(63 * var(--u)); color: var(--violet);
+  border-radius: calc(5.25 * var(--u)); box-shadow: inset 0 0 0 calc(1.75 * var(--u)) var(--rule);
+}
+.plate-tabs span:last-child::before {
+  content: ""; width: calc(28 * var(--u)); aspect-ratio: 1; background: url("data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjI4IiBoZWlnaHQ9IjI4IiB2aWV3Qm94PSIwIDAgMjggMjgiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJpY29uLzE2L2ZpbHRlciI+CjxwYXRoIGlkPSJWZWN0b3IiIGQ9Ik0yNi4xNDUzIDIuNDI3NjRDMjYuMzQyMiAyLjkwMjU3IDI2LjI2MTIgMy4zMDc5OSAyNS45MDIxIDMuNjQzOTJMMTcuMzM2MSAxMi4yMVYyNS4xMDI1QzE3LjMzNjEgMjUuNTg5IDE3LjExMDIgMjUuOTMwOCAxNi42NTg0IDI2LjEyNzdDMTYuNTA3OCAyNi4xODU2IDE2LjM2MzEgMjYuMjE0NSAxNi4yMjQxIDI2LjIxNDVDMTUuOTExMyAyNi4yMTQ1IDE1LjY1MDcgMjYuMTA0NCAxNS40NDIyIDI1Ljg4NDRMMTAuOTk0MSAyMS40MzYzQzEwLjc3NCAyMS4yMTYxIDEwLjY2MzkgMjAuOTU1NSAxMC42NjM5IDIwLjY1NDRWMTIuMjFMMi4wOTc4NyAzLjY0MzkyQzEuNzM4NzggMy4zMDc5OSAxLjY1NzY5IDIuOTAyNTcgMS44NTQ2MiAyLjQyNzY0QzIuMDUxNTQgMS45NzU4OCAyLjM5MzI1IDEuNzUgMi44Nzk3NiAxLjc1SDI1LjEyMDJDMjUuNjA2NyAxLjc1IDI1Ljk0ODUgMS45NzU4OCAyNi4xNDUzIDIuNDI3NjRaIiBmaWxsPSIjNTI0N0IyIi8+CjwvZz4KPC9zdmc+Cg==") center / contain no-repeat;
+}
+.plate-controls, .plate-legend { position: absolute; right: var(--pad); width: var(--side); }
+.plate-controls { top: calc(176 * var(--u)); }
+.plate-heading { display: flex; align-items: center; height: var(--head); font-weight: 600; }
+.plate-switch {
+  --first: calc(208 * var(--u)); --second: calc(256 * var(--u)); --third: calc(312 * var(--u));
+  position: relative; display: grid; grid-template-columns: var(--first) var(--second) var(--third); grid-template-rows: 100%; align-items: center;
+  height: calc(88 * var(--u)); margin-top: calc(16 * var(--u)); padding-inline: calc(8 * var(--u));
+  border-radius: calc(8 * var(--u)); background: #efeff1;
+}
+.plate-switch::before {
+  content: ""; position: absolute; inset: calc(8 * var(--u)) auto calc(8 * var(--u)) calc(8 * var(--u));
+  width: var(--first); border-radius: calc(5 * var(--u)); background: white;
+  box-shadow: 0 calc(6 * var(--u)) calc(16 * var(--u)) #0000001f, 0 calc(6 * var(--u)) calc(2 * var(--u)) #0000000a;
+  transition: transform 300ms ease-in-out, width 300ms ease-in-out;
+}
+[data-mode="compound"] .plate-switch::before { transform: translateX(var(--first)); width: var(--second); }
+[data-mode="concentration"] .plate-switch::before { transform: translateX(calc(var(--first) + var(--second))); width: var(--third); }
+.plate-switch button {
+  position: relative; align-self: center; height: calc(100% - 16 * var(--u)); padding: 0; border: 0; appearance: none;
+  background: transparent; color: var(--muted); font: inherit; font-size: calc(28 * var(--u)); font-weight: 600;
+  letter-spacing: .00636em; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: color 300ms;
+}
+.plate-switch button[aria-pressed="true"] { color: var(--violet); }
+.plate-switch button:focus-visible { outline: 2px solid var(--violet); outline-offset: 1px; border-radius: calc(5 * var(--u)); z-index: 1; }
+.plate-switch button + button::before {
+  content: ""; position: absolute; top: 50%; left: calc(-1 * var(--u)); transform: translateY(-50%);
+  width: calc(2 * var(--u)); height: calc(40 * var(--u)); background: #d1d0d7; opacity: 0; transition: opacity 150ms;
+}
+.plate-switch button[aria-pressed="false"] + button[aria-pressed="false"]::before { opacity: 1; }
+
+.plate-matrix { position: absolute; left: var(--pad); top: calc(160 * var(--u)); color: var(--muted); }
+.plate-row {
+  display: grid; grid-template-columns: calc(40 * var(--u)) repeat(6, var(--pitch));
+  height: var(--pitch); place-items: center;
+}
+.plate-row:first-child { height: calc(64 * var(--u)); }
+.plate-row:first-child span:first-child { grid-column: 2; }
+.plate-card i {
+  display: grid; place-items: center; border-radius: 50%; aspect-ratio: 1; font-style: normal;
+  color: var(--ink); background-color: color-mix(in srgb, currentColor 20%, white);
+  box-shadow: inset 0 0 0 calc(2 * var(--u)) currentColor;
+}
+.plate-row i {
+  --ink: var(--solvent); --delay: calc((var(--row) + var(--col)) * 45ms);
+  width: calc(var(--pitch) - 16 * var(--u)); box-shadow: inset 0 0 0 calc(3 * var(--u)) currentColor;
+  transition: color 350ms ease-out var(--delay), background-color 350ms ease-out var(--delay);
+}
+.plate-row i:nth-of-type(1) { --col: 0; --dose: var(--c1); }
+.plate-row i:nth-of-type(2) { --col: 1; --dose: var(--c2); }
+.plate-row i:nth-of-type(3) { --col: 2; --dose: var(--c3); }
+.plate-row i:nth-of-type(4) { --col: 3; --dose: var(--c4); }
+.plate-row i:nth-of-type(5) { --col: 4; --dose: var(--c5); }
+.plate-row i:nth-of-type(6) { --col: 5; --dose: var(--c6); }
+.plate-card b { color: #191535; font-weight: 600; letter-spacing: .00636em; }
+.plate-row b {
+  font-size: calc(48 * var(--u)); opacity: 0; transform: scale(.8);
+  transition: opacity 150ms ease-out var(--delay), transform 150ms ease-out var(--delay);
+}
+[data-mode="compound"] .plate-row i { --ink: var(--compound); }
+[data-mode="compound"] .plate-row b { opacity: 1; transform: scale(1); transition-duration: 350ms; }
+[data-mode="concentration"] .plate-row i, .plate-doses i {
+  --ink: color-mix(in srgb, var(--dose) 45%, #342d72); background-color: var(--dose);
+}
+.plate-legend { top: calc(400 * var(--u)); height: calc(536 * var(--u)); }
+.plate-legend ul {
+  position: absolute; inset: calc(72 * var(--u)) 0 auto; margin: 0; padding: 0; list-style: none;
+  display: grid; grid-auto-flow: column; grid-template-rows: repeat(5, calc(80 * var(--u)));
+  grid-template-columns: repeat(2, 1fr); gap: calc(16 * var(--u)) calc(24 * var(--u));
+}
+.plate-legend .plate-solvents { grid-template-columns: 1fr; grid-template-rows: repeat(3, calc(136 * var(--u))); row-gap: calc(24 * var(--u)); }
+.plate-legend .plate-doses { grid-template-rows: repeat(3, calc(80 * var(--u))); }
+.plate-legend li {
+  display: flex; align-items: center; gap: calc(16 * var(--u)); padding-inline: calc(24 * var(--u));
+  border-radius: calc(8 * var(--u)); box-shadow: inset 0 0 0 calc(2 * var(--u)) var(--rule);
+  font-size: calc(28 * var(--u)); letter-spacing: .00636em; opacity: 0; transform: translateY(5px);
+  transition: opacity 150ms, transform 150ms;
+}
+.plate-legend ul[aria-hidden="false"] li {
+  opacity: 1; transform: none; transition-duration: 200ms; transition-delay: calc(150ms + var(--line-index) * 32ms);
+}
+.plate-legend li:nth-child(5n + 1), .plate-legend .plate-doses li:nth-child(3n + 1) { --line-index: 0; }
+.plate-legend li:nth-child(5n + 2), .plate-legend .plate-doses li:nth-child(3n + 2) { --line-index: 1; }
+.plate-legend li:nth-child(5n + 3), .plate-legend .plate-doses li:nth-child(3n) { --line-index: 2; }
+.plate-legend li:nth-child(5n + 4) { --line-index: 3; }
+.plate-legend li:nth-child(5n) { --line-index: 4; }
+.plate-legend .plate-solvents li { gap: calc(32 * var(--u)); padding-inline: calc(32 * var(--u)); }
+.plate-legend i { width: calc(56 * var(--u)); font-size: calc(24 * var(--u)); }
+.plate-solvents i { width: calc(80 * var(--u)); }
+.plate-legend span { margin-left: auto; color: var(--muted); font-size: calc(24 * var(--u)); letter-spacing: .00636em; }
+
+@media (max-width: 767.98px) {
+  .plate-demo { aspect-ratio: 9 / 16; }
+  .plate-card {
+    --u: calc(100cqw / 1080); --pad: calc(40 * var(--u)); --side: calc(904 * var(--u)); --pitch: calc(144 * var(--u));
+    inset-inline: calc(48 * var(--u)); border-radius: calc(40 * var(--u));
+  }
+  .plate-card::before { left: var(--pad); top: calc(1040 * var(--u)); width: var(--side); height: calc(2 * var(--u)); }
+  .plate-tabs { height: calc(96 * var(--u)); font-size: calc(32 * var(--u)); }
+  .plate-tabs span { width: calc(192 * var(--u)); }
+  .plate-tabs span:first-child { width: calc(224 * var(--u)); }
+  .plate-tabs span:nth-child(2) { background-image: url("data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjE5MiIgaGVpZ2h0PSI0IiB2aWV3Qm94PSIwIDAgMTkyIDQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxwYXRoIGlkPSJSZWN0YW5nbGUgNCIgZD0iTTAgMEgxOTJWNEgwVjBaIiBmaWxsPSIjNTI0N0IyIi8+Cjwvc3ZnPgo="); background-size: 100% calc(4 * var(--u)); }
+  .plate-tabs span:last-child {
+    margin-top: calc(8 * var(--u)); height: calc(80 * var(--u)); gap: calc(12.8 * var(--u));
+    border-radius: calc(6.6 * var(--u)); box-shadow: inset 0 0 0 calc(2.2 * var(--u)) var(--rule);
+  }
+  .plate-tabs span:last-child::before { width: calc(35.2 * var(--u)); background-image: url("data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjM1LjIiIGhlaWdodD0iMzUuMiIgdmlld0JveD0iMCAwIDM1LjIgMzUuMiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgaWQ9Imljb24vMTYvZmlsdGVyIj4KPHBhdGggaWQ9IlZlY3RvciIgZD0iTTMyLjg2ODggMy4wNTE4OUMzMy4xMTYzIDMuNjQ4OTQgMzMuMDE0NSA0LjE1ODYyIDMyLjU2MyA0LjU4MDkzTDIxLjc5NDMgMTUuMzQ5N1YzMS41NTc1QzIxLjc5NDMgMzIuMTY5MSAyMS41MTAzIDMyLjU5ODcgMjAuOTQyNCAzMi44NDYyQzIwLjc1MzEgMzIuOTE5IDIwLjU3MTEgMzIuOTU1MyAyMC4zOTYzIDMyLjk1NTNDMjAuMDAzMiAzMi45NTUzIDE5LjY3NTUgMzIuODE3IDE5LjQxMzQgMzIuNTQwNEwxMy44MjE1IDI2Ljk0ODVDMTMuNTQ0OCAyNi42NzE3IDEzLjQwNjUgMjYuMzQ0MSAxMy40MDY1IDI1Ljk2NTVWMTUuMzQ5N0wyLjYzNzcxIDQuNTgwOTNDMi4xODYyOCA0LjE1ODYyIDIuMDg0MzUgMy42NDg5NCAyLjMzMTkxIDMuMDUxODlDMi41Nzk0NyAyLjQ4Mzk2IDMuMDA5MDUgMi4yIDMuNjIwNjYgMi4ySDMxLjU4MDFDMzIuMTkxNyAyLjIgMzIuNjIxMyAyLjQ4Mzk2IDMyLjg2ODggMy4wNTE4OVoiIGZpbGw9IiM1MjQ3QjIiLz4KPC9nPgo8L3N2Zz4K"); }
+  .plate-controls { top: calc(168 * var(--u)); }
+  .plate-heading { font-size: calc(36 * var(--u)); letter-spacing: .00636em; }
+  .plate-switch {
+    --first: calc(232 * var(--u)); --second: calc(296 * var(--u)); --third: calc(360 * var(--u));
+    height: calc(96 * var(--u));
+  }
+  .plate-switch button { font-size: calc(32 * var(--u)); min-height: 44px; }
+  .plate-matrix { top: calc(368 * var(--u)); }
+  .plate-row:first-child { height: calc(48 * var(--u)); }
+  .plate-row b { font-size: calc(44 * var(--u)); }
+  .plate-legend { top: calc(1096 * var(--u)); height: calc(576 * var(--u)); }
+  .plate-legend ul { grid-template-rows: repeat(5, calc(88 * var(--u))); }
+  .plate-legend .plate-solvents { grid-template-rows: repeat(3, calc(152 * var(--u))); }
+  .plate-legend .plate-doses { grid-template-rows: repeat(3, calc(88 * var(--u))); }
+  .plate-legend li { font-size: calc(32 * var(--u)); }
+  .plate-legend i { font-size: calc(26 * var(--u)); }
+  .plate-solvents i { width: calc(88 * var(--u)); }
+  .plate-legend span { font-size: calc(28 * var(--u)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .plate-demo *, .plate-demo *::before { transition: none !important; }
+}
+
 /* Заплатка: место под иллюстрацию. Убрать вместе с последней из них */
 .slot { border: 1px dashed rgba(255, 255, 255, .3); }
 .shot.r-1610 { aspect-ratio: 1600 / 1000; }
@@ -322,13 +491,92 @@ figure { margin-block: 48px; }
     <p>Мы&nbsp;сделали так, что&nbsp;признак для&nbsp;показа выбирает сам учёный, а&nbsp;тарелка раскрашивается по&nbsp;нему. Когда значений стало много, одного цвета перестало хватать, и&nbsp;мы&nbsp;добавили в&nbsp;ячейки номера.</p>
   </section>
 
-  <div class="rail-fig">
-    <div class="shots rail" data-rail tabindex="0" role="group" aria-label="Тарелка SynUI, лента листается вбок">
-      <figure class="rs"><div class="shot  slot"><span>Иллюстрация 04а<br>1200 × 1500</span></div><p class="brief"><b>Признак «растворитель».</b> Тарелка на&nbsp;24&nbsp;ячейки раскрашена двумя-тремя цветами, рядом легенда и&nbsp;переключатель признака.</p></figure>
-      <figure class="rs"><div class="shot  slot"><span>Иллюстрация 04б<br>1200 × 1500</span></div><p class="brief"><b>Та же тарелка, другой признак.</b> Ракурс тот же, выбран признак с&nbsp;большим числом значений: в&nbsp;ячейках цвет и&nbsp;номер. Рядом с&nbsp;04а сразу видно, что&nbsp;изменился только взгляд на&nbsp;данные.</p></figure>
-      <figure class="rs"><div class="shot  slot"><span>Иллюстрация 04в<br>1200 × 1500</span></div><p class="brief"><b>Три размера.</b> Тарелки на&nbsp;24, 96&nbsp;и&nbsp;384&nbsp;ячейки в&nbsp;одном масштабе. Видно, почему для&nbsp;384&nbsp;понадобилась отдельная маленькая ячейка.</p></figure>
+  <figure class="col-wide" aria-label="Одна тарелка на 24 ячейки. Выберите окраску по растворителю, веществу или концентрации.">
+    <div class="plate-demo" data-mode="solvent" lang="en">
+      <div class="plate-card">
+        <div class="plate-tabs" aria-hidden="true">
+          <span>Samples</span><span>Plates</span><span>History</span><span>Filters</span>
+        </div>
+        <div class="plate-controls">
+          <div class="plate-heading" id="plate-color-by">Color by</div>
+          <div class="plate-switch" role="group" aria-labelledby="plate-color-by">
+            <button type="button" value="solvent" aria-pressed="true">Solvent</button>
+            <button type="button" value="compound" aria-pressed="false">Compound</button>
+            <button type="button" value="concentration" aria-pressed="false">Concentration</button>
+          </div>
+        </div>
+        <div class="plate-matrix" aria-hidden="true">
+          <div class="plate-row">
+            <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span>
+          </div>
+          <div class="plate-row" style="--row: 0; --solvent: var(--mint)">
+            <span>A</span>
+            <i style="--compound: var(--k1)"><b>1</b></i>
+            <i style="--compound: var(--k2)"><b>2</b></i>
+            <i style="--compound: var(--k3)"><b>3</b></i>
+            <i style="--compound: var(--k4)"><b>4</b></i>
+            <i style="--compound: var(--k5)"><b>5</b></i>
+            <i style="--compound: var(--k6)"><b>6</b></i>
+          </div>
+          <div class="plate-row" style="--row: 1; --solvent: var(--mint)">
+            <span>B</span>
+            <i style="--compound: var(--k7)"><b>7</b></i>
+            <i style="--compound: var(--k8)"><b>8</b></i>
+            <i style="--compound: var(--k9)"><b>9</b></i>
+            <i style="--compound: var(--k10)"><b>10</b></i>
+            <i style="--compound: var(--k1)"><b>1</b></i>
+            <i style="--compound: var(--k2)"><b>2</b></i>
+          </div>
+          <div class="plate-row" style="--row: 2; --solvent: var(--blue)">
+            <span>C</span>
+            <i style="--compound: var(--k3)"><b>3</b></i>
+            <i style="--compound: var(--k4)"><b>4</b></i>
+            <i style="--compound: var(--k5)"><b>5</b></i>
+            <i style="--compound: var(--k6)"><b>6</b></i>
+            <i style="--compound: var(--k7)"><b>7</b></i>
+            <i style="--compound: var(--k8)"><b>8</b></i>
+          </div>
+          <div class="plate-row" style="--row: 3; --solvent: var(--apricot)">
+            <span>D</span>
+            <i style="--compound: var(--k9)"><b>9</b></i>
+            <i style="--compound: var(--k10)"><b>10</b></i>
+            <i style="--compound: var(--k1)"><b>1</b></i>
+            <i style="--compound: var(--k2)"><b>2</b></i>
+            <i style="--compound: var(--k3)"><b>3</b></i>
+            <i style="--compound: var(--k4)"><b>4</b></i>
+          </div>
+        </div>
+        <div class="plate-legend">
+          <div class="plate-heading">Legend</div>
+          <ul class="plate-solvents" aria-hidden="false">
+            <li><i style="--ink: var(--mint)"></i>DMSO<span>12 wells</span></li>
+            <li><i style="--ink: var(--blue)"></i>Water<span>6 wells</span></li>
+            <li><i style="--ink: var(--apricot)"></i>Ethanol<span>6 wells</span></li>
+          </ul>
+          <ul aria-hidden="true">
+            <li><i style="--ink: var(--k1)"><b>1</b></i>Cmpd-01<span>3 wells</span></li>
+            <li><i style="--ink: var(--k2)"><b>2</b></i>Cmpd-02<span>3 wells</span></li>
+            <li><i style="--ink: var(--k3)"><b>3</b></i>Cmpd-03<span>3 wells</span></li>
+            <li><i style="--ink: var(--k4)"><b>4</b></i>Cmpd-04<span>3 wells</span></li>
+            <li><i style="--ink: var(--k5)"><b>5</b></i>Cmpd-05<span>2 wells</span></li>
+            <li><i style="--ink: var(--k6)"><b>6</b></i>Cmpd-06<span>2 wells</span></li>
+            <li><i style="--ink: var(--k7)"><b>7</b></i>Cmpd-07<span>2 wells</span></li>
+            <li><i style="--ink: var(--k8)"><b>8</b></i>Cmpd-08<span>2 wells</span></li>
+            <li><i style="--ink: var(--k9)"><b>9</b></i>Cmpd-09<span>2 wells</span></li>
+            <li><i style="--ink: var(--k10)"><b>10</b></i>Cmpd-10<span>2 wells</span></li>
+          </ul>
+          <ul class="plate-doses" aria-hidden="true">
+            <li><i style="--dose: var(--c1)"></i>100 µM<span>4 wells</span></li>
+            <li><i style="--dose: var(--c2)"></i>30 µM<span>4 wells</span></li>
+            <li><i style="--dose: var(--c3)"></i>10 µM<span>4 wells</span></li>
+            <li><i style="--dose: var(--c4)"></i>3 µM<span>4 wells</span></li>
+            <li><i style="--dose: var(--c5)"></i>1 µM<span>4 wells</span></li>
+            <li><i style="--dose: var(--c6)"></i>0.3 µM<span>4 wells</span></li>
+          </ul>
+        </div>
+      </div>
     </div>
-  </div>
+  </figure>
   </div>
 
   <div class="isl">
@@ -392,6 +640,77 @@ figure { margin-block: 48px; }
   </div>
 
 </main>
+<script>
+// Одна и та же тарелка. После ручного выбора автопоказ не возобновляется.
+(() => {
+  const plate = document.querySelector(".plate-demo");
+  const buttons = [...plate.querySelectorAll("button")];
+  const legends = plate.querySelectorAll(".plate-legend ul");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  const mobile = matchMedia("(max-width: 767.98px)");
+  const hold = 2800, wave = 350 + 8 * 45;
+  let index = 0, manual = false, visible = false, hover = false;
+  let timer = 0, remaining = hold, deadline = 0, raf = 0;
+
+  const select = (i) => {
+    index = i;
+    plate.dataset.mode = buttons[i].value;
+    buttons.forEach((button, n) => {
+      button.setAttribute("aria-pressed", n === i);
+      legends[n].setAttribute("aria-hidden", n !== i);
+    });
+  };
+  const sync = () => {
+    const play = visible && !document.hidden && !reduce.matches && !manual && !hover && !plate.matches(":focus-within");
+    if (play && !timer) {
+      deadline = performance.now() + remaining;
+      timer = setTimeout(() => {
+        timer = 0;
+        select((index + 1) % buttons.length);
+        remaining = wave + hold;
+        sync();
+      }, remaining);
+    } else if (!play && timer) {
+      clearTimeout(timer);
+      timer = 0;
+      remaining = Math.max(0, deadline - performance.now());
+    }
+  };
+  buttons.forEach((button, i) => button.addEventListener("click", () => {
+    manual = true;
+    sync();
+    select(i);
+  }));
+  plate.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") { hover = true; sync(); } });
+  plate.addEventListener("pointerleave", () => { hover = false; sync(); });
+  plate.addEventListener("focusin", sync);
+  plate.addEventListener("focusout", () => queueMicrotask(sync));
+
+  const scroll = () => {
+    raf = 0;
+    const r = plate.parentElement.getBoundingClientRect();
+    const sy = (r.top + r.height / 2 - innerHeight / 2) / (innerHeight / 2 + r.height / 2);
+    const y = Math.max(-1, Math.min(1, sy)) * (mobile.matches ? -24 : -40);
+    plate.style.transform = `translate3d(0, ${y.toFixed(2)}px, 0)`;
+  };
+  const request = () => { if (visible && !raf && !reduce.matches) raf = requestAnimationFrame(scroll); };
+  addEventListener("scroll", request, { passive: true });
+  addEventListener("resize", request);
+  document.addEventListener("visibilitychange", sync);
+  reduce.addEventListener("change", () => {
+    cancelAnimationFrame(raf);
+    raf = 0;
+    plate.style.transform = "";
+    request();
+    sync();
+  });
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    request();
+    sync();
+  }).observe(plate);
+})();
+</script>
 <script>
 // Палитра: Violet всегда непрозрачен. Остальные кадры загружаем при появлении в окне.
 (() => {
