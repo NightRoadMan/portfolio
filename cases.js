@@ -1,26 +1,50 @@
-// Ссылка «Следующий кейс» внизу каждого кейса.
-// Порядок — как на главной (массив projects в index.html). После последнего кейса ссылка ведёт на первый.
-// Новый кейс: добавить строку сюда (title — по-русски, en — по-английски) и подключить на его странице
-// <script src="../cases.js" defer></script> (в английской копии en/<кейс>/ — src="../../cases.js").
-// (стили .next есть в CSS каждой страницы кейса).
+// Ссылки «Предыдущий кейс» и «Следующий кейс» внизу каждого кейса.
+// Список кейсов берётся с главной (массив projects в ../index.html; для en/<кейс>/ это en/index.html):
+// те же порядок и названия, что у карточек. Скрытые (hidden: true) и проекты без своей страницы (без case: "…") пропускаются.
+// Поэтому добавить, скрыть или переставить кейс достаточно на главной: ссылки в кейсах пересчитаются сами.
+// Список закольцован: у первого кейса предыдущий — последний, у последнего следующий — первый.
+// На странице кейса нужны <link rel="stylesheet" href="../cases.css"> и <script src="../cases.js" defer></script>
+// (в английской копии en/<кейс>/ — ../../cases.css и ../../cases.js).
 (() => {
-  const cases = [
-    { path: "doctors-showcases/", title: "Витрина врачей и\u00a0заболеваний: сначала врач, потом оплата", en: "Doctor and condition directories: choose a doctor, then pay" },
-    { path: "napopravku-home/", title: "Новый главный экран: все сервисы на\u00a0одном экране", en: "Every service on the new home screen" },
-    { path: "napopravku-loyalty/", title: "Механики скидок на\u00a0записи: Горящая\u00a0цена и\u00a0запись за\u00a0баллы", en: "Appointment discounts with Hot\u00a0Price and Pay with points" },
-    { path: "cso/", title: "Chemical Search and Ordering: одна точка входа для заказа реактивов в\u00a0трёх лабораториях", en: "Chemical Search and Ordering gives three labs one place to order reagents" },
-    { path: "synui/", title: "SynUI: от компонентов к команде", en: "SynUI: from components to team" },
-  ];
-  const here = location.pathname.replace(/index\.html$/, "");
-  const en = /\/en\/[^/]+\/$/.test(here);  // English copy of a case: en/<case>/
-  const i = cases.findIndex((c) => here.endsWith("/" + c.path));
   const main = document.querySelector("main");
-  if (i < 0 || !main || main.querySelector(".next")) return;
-  const next = cases[(i + 1) % cases.length];
-  const a = document.createElement("a");
-  a.className = "next col";
-  a.href = "../" + next.path;
-  a.innerHTML = en ? "<small>Next case</small><span></span>" : "<small>Следующий кейс</small><span></span>";
-  a.querySelector("span").textContent = en ? next.en : next.title;
-  main.append(a);
+  if (!main || main.querySelector(".case-nav")) return;
+  const here = location.pathname.replace(/index\.html$/, "");
+  const en = /\/en\/[^/]+\/$/.test(here);  // английская копия кейса: en/<кейс>/
+  // значение строкового поля из строки массива projects, с \u00a0 и прочими экранированиями
+  const str = (line, key) => {
+    const m = line.match(new RegExp("\\b" + key + ': "((?:[^"\\\\]|\\\\.)*)"'));
+    return m ? JSON.parse('"' + m[1] + '"') : "";
+  };
+
+  fetch("../index.html").then((r) => (r.ok ? r.text() : Promise.reject(r.status))).then((html) => {
+    const from = html.indexOf("const projects = [");
+    if (from < 0) return;
+    const list = html.slice(from, html.indexOf("\n  ]", from));
+    const cases = [];
+    for (const line of list.split("\n")) {
+      if (!/^\s*\{ id: "/.test(line) || /\bhidden: true\b/.test(line)) continue;
+      const path = str(line, "case"), title = str(line, "title");
+      if (path && title && !/^([a-z]+:|\/)/i.test(path)) cases.push({ path, title });
+    }
+    const i = cases.findIndex((c) => here.endsWith("/" + c.path));
+    if (i < 0 || cases.length < 2) return;
+    const prev = cases[(i - 1 + cases.length) % cases.length];
+    const next = cases[(i + 1) % cases.length];
+
+    const link = (c, cls, label) => {
+      const a = document.createElement("a");
+      a.className = "case-link " + cls;
+      a.href = "../" + c.path;
+      a.innerHTML = "<small></small><span></span>";
+      a.querySelector("small").textContent = label;
+      a.querySelector("span").textContent = c.title;
+      return a;
+    };
+    const nav = document.createElement("nav");
+    nav.className = "case-nav col";
+    nav.setAttribute("aria-label", en ? "Other cases" : "Другие кейсы");
+    if (prev !== next) nav.append(link(prev, "is-prev", en ? "Previous case" : "Предыдущий кейс"));
+    nav.append(link(next, "is-next", en ? "Next case" : "Следующий кейс"));
+    main.append(nav);
+  }).catch(() => {});
 })();
