@@ -211,16 +211,21 @@ figure { margin-block: 48px; }
 /* При максимальном сдвиге обложки над ней остаётся 24px до цифр. */
 @media (min-width: 768px) { .case-cover { margin-top: 64px; } }
 /* SynUI: координаты листов с тенями в кадрах 1200×750 и 600×750. */
+/* Наклон к курсору и глубина слоёв, как у обложек других кейсов. --px и --py задаёт скрипт. */
+.is-tilt {
+  transform: perspective(1200px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(calc(1 + .02 * var(--tilt, 0)));
+  box-shadow: 0 30px 60px rgb(0 0 0 / calc(.45 * var(--tilt, 0)));
+}
 .is-synui { position: relative; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 16px; outline: 1px solid oklch(1 0 0 / 0.1); outline-offset: -1px; background: #f8f8fa; }
 .is-synui picture { position: absolute; inset: 0; pointer-events: none; }
 .is-synui img { display: block; width: 100%; height: auto; }
 .is-synui .sy-sheet { inset: auto; translate: calc(var(--px, 0) * var(--d) * 1px) calc(var(--py, 0) * var(--d) * 1px); }
-.is-synui .sy-popover { left: 38.91667%; top: 40.53333%; width: 64.08333%; --d: 5; }
-.is-synui .sy-notification { left: 61.16667%; top: -9.6%; width: 42.75%; --d: 8; }
-.is-synui .sy-validation { left: 43.33333%; top: 12.4%; width: 61.41667%; --d: 11; }
-.is-synui .sy-banner { left: 78.5%; top: 4.13333%; width: 27%; --d: 14; }
-.is-synui .sy-buttons { left: 66.41667%; top: 37.6%; width: 39.83333%; --d: 17; }
-.is-synui .sy-marvin { left: 64.66667%; top: 66.13333%; width: 42.41667%; --d: 20; }
+.is-synui .sy-popover { left: 38.91667%; top: 40.53333%; width: 64.08333%; --d: 7; }
+.is-synui .sy-notification { left: 61.16667%; top: -9.6%; width: 42.75%; --d: 11; }
+.is-synui .sy-validation { left: 43.33333%; top: 12.4%; width: 61.41667%; --d: 15; }
+.is-synui .sy-banner { left: 78.5%; top: 4.13333%; width: 27%; --d: 19; }
+.is-synui .sy-buttons { left: 66.41667%; top: 37.6%; width: 39.83333%; --d: 24; }
+.is-synui .sy-marvin { left: 64.66667%; top: 66.13333%; width: 42.41667%; --d: 28; }
 @media (max-width: 767.98px) {
   .is-synui { aspect-ratio: 4 / 5; }
   .is-synui .sy-notification { display: none; }
@@ -232,9 +237,17 @@ figure { margin-block: 48px; }
 }
 
 /* Палитра: одна рамка для всех цветов, место под неё задано до загрузки. */
-.palette { position: relative; aspect-ratio: 2 / 1; overflow: hidden; border-radius: 16px; outline: 1px solid oklch(1 0 0 / 0.1); outline-offset: -1px; }
+.palette { container-type: inline-size; position: relative; aspect-ratio: 2 / 1; overflow: hidden; background: #f8f8fa; border-radius: 16px; outline: 1px solid oklch(1 0 0 / 0.1); outline-offset: -1px; }
+.palette > div { --u: calc(100cqw / 2400); position: absolute; translate: calc(var(--px, 0) * var(--d) * 1px) calc(var(--py, 0) * var(--d) * 1px); }
+.palette-base { left: 0; top: 0; width: calc(1510 * var(--u)); height: calc(1200 * var(--u)); --d: 5; }
+/* Линии продолжаются под окном, поэтому при сдвиге не отрываются от него. */
+.palette-window {
+  left: calc(1424 * var(--u)); top: calc(96 * var(--u)); width: calc(896 * var(--u)); height: calc(1008 * var(--u)); --d: 17;
+  overflow: hidden; border-radius: calc(28 * var(--u));
+  box-shadow: 0 calc(3.5 * var(--u)) calc(10.5 * var(--u)) #0000000a, 0 calc(21 * var(--u)) calc(63 * var(--u)) #0000001a;
+}
 .palette img { position: absolute; inset: 0; width: 100%; height: 100%; }
-.palette > img { opacity: 0; }
+.palette div > img { opacity: 0; }
 /* Сетка не меняет ширину: запас на длинную чёрточку переходит от ячейки к ячейке. */
 .illustration-progress {
   --extra: 32px;
@@ -247,6 +260,9 @@ figure { margin-block: 48px; }
 .illustration-progress b { background: white; transform: translateX(-100%); }
 @media (max-width: 767.98px) {
   .palette { aspect-ratio: 9 / 16; }
+  .palette > div { --u: calc(100cqw / 1080); }
+  .palette-base { width: 100%; height: calc(744 * var(--u)); --d: 2; }
+  .palette-window { left: calc(48 * var(--u)); top: calc(792 * var(--u)); width: calc(984 * var(--u)); height: calc(1080 * var(--u)); border-radius: calc(40 * var(--u)); --d: 7; }
   .illustration-progress { margin-top: 16px; }
   .plate-reel { padding-bottom: 8px; }
 }
@@ -593,7 +609,13 @@ figure { margin-block: 48px; }
 .team-orbits {
   container-type: inline-size; position: relative; aspect-ratio: 16 / 10; overflow: hidden;
   border-radius: 16px; outline: 1px solid oklch(1 0 0 / 0.1); outline-offset: -1px;
-  background: #f8f8fa url("img/06-team.webp?v=2") center / 100% 100% no-repeat;
+  background: #f8f8fa url("img/06-orbit-4.webp") center / 100% 100% no-repeat;
+}
+/* Каждый круг — отдельный слой. Портреты сдвигаются вместе со своей орбитой. */
+.team-orbits b, .team-orbits span { translate: calc(var(--px, 0) * var(--d) * 1px) calc(var(--py, 0) * var(--d) * 1px); }
+.team-orbits b {
+  --u: calc(100cqw / 2400); position: absolute; left: calc((1200 + var(--x)) * var(--u)); top: calc((704 + var(--y, var(--x))) * var(--u));
+  width: calc(var(--w) * var(--u)); height: calc(var(--h, var(--w)) * var(--u)); background: center / 100% 100% no-repeat;
 }
 .team-orbits span {
   --u: calc(100cqw / 2400); --angle: var(--start);
@@ -605,16 +627,25 @@ figure { margin-block: 48px; }
   translate: -50% -50%; rotate: calc(-1 * var(--angle));
   background: url("img/06-people.webp") calc(100% * var(--i) / 13) 0 / 1400% 100% no-repeat;
 }
-.team-orbits .inner { --radius: 405; --period: 160s; --turn: 1turn; }
-.team-orbits .middle { --radius: 714; --period: 200s; --turn: -1turn; }
-.team-orbits .outer { --radius: 990; --period: 240s; --turn: 1turn; }
+.team-orbits .disc-3 { --d: 5; --x: -993; --y: -752; --w: 1986; --h: 1596; background-image: url("img/06-orbit-3.webp"); }
+.team-orbits .disc-2 { --d: 9; --x: -717; --w: 1434; background-image: url("img/06-orbit-2.webp"); }
+.team-orbits .disc-1 { --d: 13; --x: -408; --w: 816; background-image: url("img/06-orbit-1.webp"); }
+.team-orbits .disc-0 { --d: 18; --x: -289; --w: 578; background-image: url("img/06-orbit-0.webp"); }
+.team-orbits .inner { --d: 13; --radius: 405; --period: 160s; --turn: 1turn; }
+.team-orbits .middle { --d: 9; --radius: 714; --period: 200s; --turn: -1turn; }
+.team-orbits .outer { --d: 5; --radius: 990; --period: 240s; --turn: 1turn; }
 @media (max-width: 767.98px) {
-  .team-orbits { aspect-ratio: 4 / 5; background-image: url("img/06-team-m.webp?v=2"); }
+  .team-orbits { aspect-ratio: 4 / 5; background-image: url("img/06-orbit-4-m.webp"); }
+  .team-orbits b { --u: calc(100cqw / 1200); left: calc((600 + var(--x)) * var(--u)); top: calc((730 + var(--y, var(--x))) * var(--u)); }
+  .team-orbits .disc-3 { --d: 2; --x: -648; --y: -677; --w: 1296; --h: 1354; background-image: url("img/06-orbit-3-m.webp"); }
+  .team-orbits .disc-2 { --d: 4; --x: -482; --w: 964; background-image: url("img/06-orbit-2-m.webp"); }
+  .team-orbits .disc-1 { --d: 6; --x: -287; --w: 574; background-image: url("img/06-orbit-1-m.webp"); }
+  .team-orbits .disc-0 { --d: 8; --x: -217; --w: 434; background-image: url("img/06-orbit-0-m.webp"); }
   .team-orbits span { --u: calc(100cqw / 1200); --angle: var(--mobile); top: calc(730 * var(--u)); }
   .team-orbits i { width: calc(208 * var(--u)); height: calc(224 * var(--u)); background-image: url("img/06-people-m.webp"); }
-  .team-orbits .m-inner { --radius: 284; --period: 160s; --turn: 1turn; }
-  .team-orbits .m-middle { --radius: 479; --period: 200s; --turn: -1turn; }
-  .team-orbits .m-outer { --radius: 674; --period: 240s; --turn: 1turn; }
+  .team-orbits .m-inner { --d: 6; --radius: 284; --period: 160s; --turn: 1turn; }
+  .team-orbits .m-middle { --d: 4; --radius: 479; --period: 200s; --turn: -1turn; }
+  .team-orbits .m-outer { --d: 2; --radius: 674; --period: 240s; --turn: 1turn; }
 }
 @keyframes team-turn {
   from { transform: rotate(0turn); }
@@ -635,7 +666,22 @@ figure { margin-block: 48px; }
 .case-art.running { --play: running; }
 .products svg, .material-demos svg { display: block; width: 100%; height: auto; }
 /* Keep the static shadows outside the animated SVG paint layer. */
-.products { container-type: inline-size; }
+.products {
+  container-type: inline-size;
+  --ax: calc(var(--px, 0) * 15); --ay: calc(var(--py, 0) * 15);
+  --bx: calc(var(--px, 0) * 32); --by: calc(var(--py, 0) * 32);
+  --dx: calc(var(--bx) - var(--ax)); --dy: calc(var(--by) - var(--ay));
+}
+.products::before { translate: calc(var(--ax) * var(--u)) calc(var(--ay) * var(--u)); }
+.products::after { translate: calc(var(--bx) * var(--u)) calc(var(--by) * var(--u)); }
+.product, .product-link :nth-child(2), .product-pulse { translate: calc(var(--ax) * 1px) calc(var(--ay) * 1px); }
+.product-next, .product-link :nth-child(3) { translate: calc(var(--bx) * 1px) calc(var(--by) * 1px); }
+/* Линия тянется за обеими точками: один конец у первого окна, другой у второго. */
+.product-link { --length: 205.6; --travel: translate(calc((var(--length) + var(--dx)) * 1px), calc(var(--dy) * 1px)); }
+.product-link rect {
+  translate: calc(var(--ax) * 1px) calc(var(--ay) * 1px); transform-box: fill-box; transform-origin: 0 50%;
+  transform: matrix(calc(1 + var(--dx) / var(--length)), calc(var(--dy) / var(--length)), 0, 1, 0, 0);
+}
 .products::before, .products::after {
   content: ""; --u: calc(100cqw / 2400);
   position: absolute; top: 6.4%; left: calc(56 * var(--u)); width: calc(1088 * var(--u)); height: 87.2%;
@@ -657,6 +703,10 @@ figure { margin-block: 48px; }
     --u: calc(100cqw / 1200); left: calc(56 * var(--u)); top: calc(58 * var(--u)); height: calc(628 * var(--u));
   }
   .products::after { top: calc(814 * var(--u)); }
+  .products { --ax: calc(var(--px, 0) * 8); --ay: calc(var(--py, 0) * 8); --bx: calc(var(--px, 0) * 24); --by: calc(var(--py, 0) * 24); }
+  .product-link { --length: 296; --travel: translate(calc(var(--dx) * 1px), calc((var(--length) + var(--dy)) * 1px)); }
+  .products-narrow .link-table { --length: 555.2; }
+  .product-link rect { transform-origin: 50% 0; transform: matrix(1, 0, calc(var(--dx) / var(--length)), calc(1 + var(--dy) / var(--length)), 0, 0); }
   .products .products-wide { display: none; }
   .products .products-narrow { display: block; }
 }
@@ -723,6 +773,8 @@ figure { margin-block: 48px; }
   --diameter: 1242; --offset: 864; --apart: 9.98%; --sway: .8%;
   --photo: 144; --label: 1; --shadow: calc(125 * var(--u));
 }
+/* У обоих кругов одна глубина, поэтому пересечение не расходится. Портреты, подписи и SynUI ближе. */
+.sync-disc:not(.sync-lens), .sync-person { --d: 6; translate: calc(var(--px, 0) * var(--d) * var(--k, 1) * 1px) calc(var(--py, 0) * var(--d) * var(--k, 1) * 1px); }
 .sync-light, .sync-overlap { position: absolute; inset: 0; }
 .sync-light {
   background:
@@ -752,16 +804,18 @@ figure { margin-block: 48px; }
 .sync-person:nth-child(3n), .sync-person:nth-child(3n + 1) { --along: calc(-1 * var(--drift)); }
 .sync-label, .sync-word {
   position: absolute; width: calc(360 * var(--u) * var(--label)); aspect-ratio: 36 / 17;
-  translate: -50% -50%; background: url("img/05-labels.svg") center 50% / 100% 300% no-repeat;
+  translate: calc(-50% + var(--px, 0) * var(--d, 4) * var(--k, 1) * 1px) calc(-50% + var(--py, 0) * var(--d, 4) * var(--k, 1) * 1px);
+  background: url("img/05-labels.svg") center 50% / 100% 300% no-repeat;
 }
 .sync-label { top: calc(1015 * var(--u)); left: calc(467 * var(--u)); }
 .sync-second .sync-label { left: calc(775 * var(--u)); background-position-y: 100%; }
-.sync-word { left: 50%; top: 50.46%; background-position-y: 0%; }
+.sync-group .sync-label { --d: 4; }
+.sync-word { --d: 18; left: 50%; top: 50.46%; background-position-y: 0%; }
 @media (max-width: 767.98px) {
   .sync-scene > * {
     --u: calc(100cqw / 1200);
     --diameter: 828; --offset: 576; --apart: 4.83%; --sway: .66%;
-    --photo: 96; --label: .666667; --shadow: calc(100 * var(--u));
+    --photo: 96; --label: .666667; --shadow: calc(100 * var(--u)); --k: .45;
   }
   .sync-disc { --dx: 0; --dy: -1; left: calc(186 * var(--u)); top: calc(48 * var(--u)); }
   .sync-second { --dx: 0; --dy: 1; left: calc(186 * var(--u)); top: calc(624 * var(--u)); }
@@ -803,15 +857,22 @@ figure { margin-block: 48px; }
 }
 .material-demos {
   --violet: #5247b2; --muted: #5e5b72; --rule: #dddce1; --ink: #191535; --paper: #f8f8f9;
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px;
 }
 .material-demos svg {
   aspect-ratio: 4 / 5; background: var(--paper);
   font: 400 46px "Open Sans", sans-serif; letter-spacing: -.016em;
 }
+.demos-fig { margin-block: 48px; }
+.material-demos figure { margin: 0; }
+.material-demos figcaption { margin-top: 16px; color: #fff; text-align: center; font-family: var(--font-sans); font-size: 16px; line-height: 1.5; text-wrap: balance; }
+/* На десктопе ряд выходит за колонку иллюстраций: карточки до 440px, как в лентах других кейсов. */
+@media (min-width: 768px) {
+  .demos-fig { width: min(1368px, 100vw - 2 * var(--pad)); margin-inline: calc(50% - min(1368px, 100vw - 2 * var(--pad)) / 2); }
+}
 .material-demos .demo-chart { font-weight: 600; }
 @media (max-width: 767.98px) {
-  .material-demos { grid-template-columns: minmax(0, 1fr); }
+  .material-demos { grid-template-columns: minmax(0, 1fr); gap: 32px; }
 }
 </style>
 </head>
@@ -1109,22 +1170,22 @@ figure { margin-block: 48px; }
           <rect x="1097.2" y="443" width="205.6" height="4" fill="#9693AC"/>
           <circle cx="1097.2" cy="445" r="13.5" fill="#5247B2" stroke-width="4" stroke="white"/>
           <circle cx="1302.8" cy="445" r="13.5" fill="#00897B" stroke-width="4" stroke="white"/>
-          <circle class="product-pulse" cx="1097.2" cy="445" r="14" stroke="white" stroke-width="4" fill="#5247b2" style="--travel: translate(205.6px, 0px)"/>
-          <circle class="product-pulse pulse-end" cx="1097.2" cy="445" r="14" fill="#00897b" stroke="white" stroke-width="4" style="--travel: translate(205.6px, 0px)"/>
+          <circle class="product-pulse" cx="1097.2" cy="445" r="14" stroke="white" stroke-width="4" fill="#5247b2"/>
+          <circle class="product-pulse pulse-end" cx="1097.2" cy="445" r="14" fill="#00897b" stroke="white" stroke-width="4"/>
         </g>
         <g class="product-link link-table">
           <rect x="1097.2" y="878.602" width="205.6" height="4" fill="#9693AC"/>
           <circle cx="1097.2" cy="880.602" r="13.5" fill="#5247B2" stroke-width="4" stroke="white"/>
           <circle cx="1302.8" cy="880.602" r="13.5" fill="#00897B" stroke-width="4" stroke="white"/>
-          <circle class="product-pulse" cx="1097.2" cy="880.602" r="14" stroke="white" stroke-width="4" fill="#5247b2" style="--travel: translate(205.6px, 0px)"/>
-          <circle class="product-pulse pulse-end" cx="1097.2" cy="880.602" r="14" fill="#00897b" stroke="white" stroke-width="4" style="--travel: translate(205.6px, 0px)"/>
+          <circle class="product-pulse" cx="1097.2" cy="880.602" r="14" stroke="white" stroke-width="4" fill="#5247b2"/>
+          <circle class="product-pulse pulse-end" cx="1097.2" cy="880.602" r="14" fill="#00897b" stroke="white" stroke-width="4"/>
         </g>
         <g class="product-link link-button">
           <rect x="1097.2" y="1312.56" width="205.601" height="4" fill="#9693AC"/>
           <circle cx="1097.2" cy="1314.56" r="13.5" fill="#5247B2" stroke-width="4" stroke="white"/>
           <circle cx="1302.8" cy="1314.56" r="13.5" fill="#00897B" stroke-width="4" stroke="white"/>
-          <circle class="product-pulse" cx="1097.2" cy="1314.56" r="14" stroke="white" stroke-width="4" fill="#5247b2" style="--travel: translate(205.6px, 0px)"/>
-          <circle class="product-pulse pulse-end" cx="1097.2" cy="1314.56" r="14" fill="#00897b" stroke="white" stroke-width="4" style="--travel: translate(205.6px, 0px)"/>
+          <circle class="product-pulse" cx="1097.2" cy="1314.56" r="14" stroke="white" stroke-width="4" fill="#5247b2"/>
+          <circle class="product-pulse pulse-end" cx="1097.2" cy="1314.56" r="14" fill="#00897b" stroke="white" stroke-width="4"/>
         </g>
       </svg>
       <svg viewBox="0 0 1200 1500" fill="none" class="products-narrow" focusable="false">
@@ -1268,22 +1329,22 @@ figure { margin-block: 48px; }
           <rect x="119.699" y="532.398" width="5" height="555.2" fill="#9693AC"/>
           <circle cx="122.199" cy="532.398" r="15.5" fill="#5247B2" stroke-width="5" stroke="white"/>
           <circle cx="122.199" cy="1087.6" r="15.5" fill="#00897B" stroke-width="5" stroke="white"/>
-          <circle class="product-pulse" cx="122.199" cy="532.398" r="16" stroke="white" stroke-width="4" fill="#5247b2" style="--travel: translate(0px, 555.202px)"/>
-          <circle class="product-pulse pulse-end" cx="122.199" cy="532.398" r="16" fill="#00897b" stroke="white" stroke-width="4" style="--travel: translate(0px, 555.202px)"/>
+          <circle class="product-pulse" cx="122.199" cy="532.398" r="16" stroke="white" stroke-width="4" fill="#5247b2"/>
+          <circle class="product-pulse pulse-end" cx="122.199" cy="532.398" r="16" fill="#00897b" stroke="white" stroke-width="4"/>
         </g>
         <g class="product-link link-filter">
           <rect x="578.5" y="662" width="5" height="296" fill="#9693AC"/>
           <circle cx="581" cy="662" r="15.5" fill="#5247B2" stroke-width="5" stroke="white"/>
           <circle cx="581" cy="958" r="15.5" fill="#00897B" stroke-width="5" stroke="white"/>
-          <circle class="product-pulse" cx="581" cy="662" r="16" stroke="white" stroke-width="4" fill="#5247b2" style="--travel: translate(0px, 296px)"/>
-          <circle class="product-pulse pulse-end" cx="581" cy="662" r="16" fill="#00897b" stroke="white" stroke-width="4" style="--travel: translate(0px, 296px)"/>
+          <circle class="product-pulse" cx="581" cy="662" r="16" stroke="white" stroke-width="4" fill="#5247b2"/>
+          <circle class="product-pulse pulse-end" cx="581" cy="662" r="16" fill="#00897b" stroke="white" stroke-width="4"/>
         </g>
         <g class="product-link link-button">
           <rect x="1037.3" y="662" width="5" height="296" fill="#9693AC"/>
           <circle cx="1039.8" cy="662" r="15.5" fill="#5247B2" stroke-width="5" stroke="white"/>
           <circle cx="1039.8" cy="958" r="15.5" fill="#00897B" stroke-width="5" stroke="white"/>
-          <circle class="product-pulse" cx="1039.8" cy="662" r="16" stroke="white" stroke-width="4" fill="#5247b2" style="--travel: translate(0px, 296px)"/>
-          <circle class="product-pulse pulse-end" cx="1039.8" cy="662" r="16" fill="#00897b" stroke="white" stroke-width="4" style="--travel: translate(0px, 296px)"/>
+          <circle class="product-pulse" cx="1039.8" cy="662" r="16" stroke="white" stroke-width="4" fill="#5247b2"/>
+          <circle class="product-pulse pulse-end" cx="1039.8" cy="662" r="16" fill="#00897b" stroke="white" stroke-width="4"/>
         </g>
       </svg>
     </div>
@@ -1304,9 +1365,10 @@ figure { margin-block: 48px; }
     </ul>
   </section>
 
-  <figure class="col-wide" role="img" aria-label="Таблица отбирает образцы по типу Control, в форму добавляется числовое поле, а график показывает пять показателей эксперимента в выбранный момент.">
-    <div class="material-demos" aria-hidden="true" lang="en">
-      <svg viewBox="0 0 1200 1500" fill="none" class="demo-table" focusable="false">
+  <div class="demos-fig" role="group" aria-label="Таблица отбирает образцы по типу Control, в форму добавляется числовое поле, а график показывает пять показателей эксперимента в выбранный момент.">
+    <div class="material-demos">
+      <figure>
+      <svg aria-hidden="true" lang="en" viewBox="0 0 1200 1500" fill="none" class="demo-table" focusable="false">
         <defs>
           <clipPath id="demo-frame">
             <rect x="56" y="96" width="1088" height="1308" rx="28"/>
@@ -1444,7 +1506,10 @@ figure { margin-block: 48px; }
         </g>
         <rect x="56.875" y="96.875" width="1086.25" height="1306.25" rx="27.125" stroke="#F4F3F5" stroke-width="1.75"/>
       </svg>
-      <svg viewBox="0 0 1200 1500" fill="none" class="demo-form" focusable="false">
+      <figcaption>Фильтр в&nbsp;колонке и&nbsp;настройка видимости</figcaption>
+      </figure>
+      <figure>
+      <svg aria-hidden="true" lang="en" viewBox="0 0 1200 1500" fill="none" class="demo-form" focusable="false">
         <rect x="56" y="96" width="1088" height="1308" rx="28" fill="white" filter="url(#demo-paper)"/>
         <g clip-path="url(#demo-frame)">
           <rect width="412" height="1308" transform="translate(56 96)" fill="#F4F3F5"/>
@@ -1541,7 +1606,10 @@ figure { margin-block: 48px; }
         </g>
         <rect x="56.875" y="96.875" width="1086.25" height="1306.25" rx="27.125" stroke="#F4F3F5" stroke-width="1.75"/>
       </svg>
-      <svg viewBox="0 0 1200 1500" fill="none" class="demo-chart" focusable="false">
+      <figcaption>Конструктор форм</figcaption>
+      </figure>
+      <figure>
+      <svg aria-hidden="true" lang="en" viewBox="0 0 1200 1500" fill="none" class="demo-chart" focusable="false">
         <rect x="56" y="96" width="1088" height="1308" rx="28" fill="white" filter="url(#demo-paper)"/>
         <g clip-path="url(#demo-frame)">
           <rect x="350" y="516.5" width="590" height="3" fill="#E8E7EC"/>
@@ -1649,8 +1717,10 @@ figure { margin-block: 48px; }
         </g>
         <rect x="56.875" y="96.875" width="1086.25" height="1306.25" rx="27.125" stroke="#F4F3F5" stroke-width="1.75"/>
       </svg>
+      <figcaption>График с&nbsp;пятью осями&nbsp;Y</figcaption>
+      </figure>
     </div>
-  </figure>
+  </div>
   </div>
 
   <div class="isl">
@@ -1664,10 +1734,14 @@ figure { margin-block: 48px; }
   <figure class="col-wide">
     <div class="palette-reel">
       <div class="palette">
-        <picture>
-          <source media="(max-width: 767.98px)" srcset="img/03-palette-violet-m.webp" width="1080" height="1920">
-          <img src="img/03-palette-violet.webp" width="2400" height="1200" loading="lazy" decoding="async" alt="Из одного бренд-цвета SynUI строит палитру из 28 оттенков и перекрашивает вкладки, таблицу и кнопки интерфейса.">
-        </picture>
+        <div class="palette-base"><picture>
+          <source media="(max-width: 767.98px)" srcset="img/03-palette-base-violet-m.webp" width="1080" height="744">
+          <img src="img/03-palette-base-violet.webp" width="1510" height="1200" loading="lazy" decoding="async" alt="Из одного бренд-цвета SynUI строит палитру из 28 оттенков и перекрашивает вкладки, таблицу и кнопки интерфейса.">
+        </picture></div>
+        <div class="palette-window"><picture>
+          <source media="(max-width: 767.98px)" srcset="img/03-palette-window-violet-m.webp" width="984" height="1080">
+          <img src="img/03-palette-window-violet.webp" width="896" height="1008" loading="lazy" decoding="async" alt="">
+        </picture></div>
       </div>
       <div class="illustration-progress" aria-hidden="true"></div>
     </div>
@@ -1944,6 +2018,7 @@ figure { margin-block: 48px; }
 
   <figure class="col-wide" role="img" aria-label="Artem Li в центре, вокруг по орбитам — 14 дизайнеров команды; лица и имена скрыты.">
     <div class="team-orbits" aria-hidden="true">
+      <b class="disc-3"></b><b class="disc-2"></b><b class="disc-1"></b><b class="disc-0"></b>
       <span class="middle m-outer" style="--i: 0; --start: -45deg; --mobile: -60deg"><i></i></span>
       <span class="middle m-outer" style="--i: 1; --start: -135deg; --mobile: -110deg"><i></i></span>
       <span class="outer m-middle" style="--i: 2; --start: 158deg; --mobile: 164deg"><i></i></span>
@@ -2000,59 +2075,73 @@ function moveIllustration(block) {
   const { top, height } = block.parentElement.getBoundingClientRect();
   const progress = Math.max(-1, Math.min(1, (innerHeight - 2 * top - height) / (innerHeight + height)));
   const y = progress * (narrowIllustration.matches ? 24 : 40);
-  block.style.transform = `translate3d(0, ${y.toFixed(2)}px, 0)`;
+  block.style.translate = `0 ${y.toFixed(2)}px`;
   return progress;
 }
 
-(() => {
-  const cover = document.querySelector(".is-synui");
-  if (!cover || !("IntersectionObserver" in window)) return;
+// Глубина слоёв: прокрутка сдвигает их на любом экране, на десктопе к ней добавляются курсор и наклон.
+document.querySelectorAll(".is-synui, .products, .palette, .sync-scene, .team-orbits").forEach((block) => {
+  if (!("IntersectionObserver" in window)) return;
+  const figure = block.closest("figure"), isCover = block.matches(".is-synui");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
-  let visible = false, frame = 0, x = 0, y = 0, tx = 0, ty = 0;
+  const fine = matchMedia("(hover: hover) and (pointer: fine) and (min-width: 768px)");
+  let visible = false, frame = 0, x = 0, y = 0, tilt = 0, tx = 0, ty = 0, over = 0;
+  const set = (name, value) => block.style.setProperty(name, value);
   const request = () => { if (!frame) frame = requestAnimationFrame(update); };
   function update() {
     frame = 0;
-    const progress = moveIllustration(cover);
+    if (isCover) moveIllustration(block);
+    const { top, height } = figure.getBoundingClientRect();
+    const progress = Math.max(-1, Math.min(1, (innerHeight - 2 * top - height) / (innerHeight + height)));
     x += (tx - x) * 0.22;
     y += (ty - y) * 0.22;
-    if (Math.abs(tx - x) + Math.abs(ty - y) > 0.001) request();
-    else { x = tx; y = ty; }
-    cover.style.setProperty("--px", x.toFixed(3));
-    cover.style.setProperty("--py", (y + progress).toFixed(3));
+    tilt += (over - tilt) * 0.22;
+    if (Math.abs(tx - x) + Math.abs(ty - y) + Math.abs(over - tilt) > 0.002) request();
+    else { x = tx; y = ty; tilt = over; }
+    set("--px", x.toFixed(3));
+    set("--py", Math.max(-1.2, Math.min(1.2, y + progress)).toFixed(3));
+    set("--rx", (-y * 4).toFixed(2) + "deg");
+    set("--ry", (x * 5).toFixed(2) + "deg");
+    set("--tilt", tilt.toFixed(3));
+    block.classList.toggle("is-tilt", tilt > 0);
   }
+  // Слушаем неподвижный figure: наклон не сдвигает область, по которой считается курсор.
   const move = (e) => {
-    if (e.pointerType !== "mouse") return;
-    const r = cover.getBoundingClientRect();
-    tx = 2 * (e.clientX - r.left) / r.width - 1;
-    ty = 2 * (e.clientY - r.top) / r.height - 1;
+    if (e.pointerType !== "mouse" || !fine.matches) return;
+    const r = figure.getBoundingClientRect();
+    tx = Math.max(-1, Math.min(1, 2 * (e.clientX - r.left) / r.width - 1));
+    ty = Math.max(-1, Math.min(1, 2 * (e.clientY - r.top) / r.height - 1));
+    over = 1;
     request();
   };
-  const leave = () => { tx = ty = 0; request(); };
+  const leave = () => { tx = ty = over = 0; request(); };
   const sync = () => {
     if (visible && !reduce.matches && !document.hidden) {
       addEventListener("scroll", request, { passive: true });
       addEventListener("resize", request, { passive: true });
-      cover.addEventListener("pointermove", move, { passive: true });
-      cover.addEventListener("pointerleave", leave, { passive: true });
+      figure.addEventListener("pointermove", move, { passive: true });
+      figure.addEventListener("pointerleave", leave, { passive: true });
       request();
     } else {
       removeEventListener("scroll", request);
       removeEventListener("resize", request);
-      cover.removeEventListener("pointermove", move);
-      cover.removeEventListener("pointerleave", leave);
+      figure.removeEventListener("pointermove", move);
+      figure.removeEventListener("pointerleave", leave);
       cancelAnimationFrame(frame);
-      frame = x = y = tx = ty = 0;
-      if (reduce.matches) cover.style.transform = "";
+      frame = x = y = tilt = tx = ty = over = 0;
+      block.classList.remove("is-tilt");
+      if (reduce.matches) {
+        block.style.translate = "";
+        for (const name of ["--px", "--py", "--rx", "--ry", "--tilt"]) block.style.removeProperty(name);
+      }
       // Задаём крайнее положение один раз, чтобы при входе в кадр рамка не прыгала.
-      else if (!visible && !document.hidden) moveIllustration(cover);
-      cover.style.removeProperty("--px");
-      cover.style.removeProperty("--py");
+      else if (isCover && !visible && !document.hidden) moveIllustration(block);
     }
   };
-  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); }).observe(cover);
+  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); }).observe(figure);
   reduce.addEventListener("change", sync);
   document.addEventListener("visibilitychange", sync);
-})();
+});
 </script>
 <script>
 // Двигаем маску и дорожку внутри неё, сохраняя радиусы и ширину ряда.
@@ -2143,7 +2232,7 @@ function createIllustrationProgress(progress, count) {
   reduce.addEventListener("change", () => {
     cancelAnimationFrame(raf);
     raf = 0;
-    reel.style.transform = "";
+    reel.style.translate = "";
     request();
     sync();
   });
@@ -2160,10 +2249,11 @@ function createIllustrationProgress(progress, count) {
   const reel = document.querySelector(".palette-reel");
   const palette = document.querySelector(".palette");
   const progress = reel.querySelector(".illustration-progress");
-  const first = palette.querySelector("img");
+  const parts = ["base", "window"].map((name) => ({ name, box: palette.querySelector(".palette-" + name) }));
+  const first = palette.querySelectorAll("img");
   const mobile = matchMedia(palette.querySelector("source").media);
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
-  if (!("IntersectionObserver" in window) || !first.decode || !first.animate || !reduce.addEventListener) return;
+  if (!("IntersectionObserver" in window) || !first[0].decode || !first[0].animate || !reduce.addEventListener) return;
   const brands = ["syngenta", "blue", "orange", "teal"];
   const count = brands.length + 1;
   const hold = 1600, fade = 1200, step = hold + fade, duration = step * count;
@@ -2194,23 +2284,25 @@ function createIllustrationProgress(progress, count) {
   };
 
   const prepare = async () => {
-    const frames = brands.map((brand) => {
+    const frames = brands.flatMap((brand, order) => parts.map(({ name, box }) => {
       const img = new Image();
       img.alt = "";
       img.setAttribute("aria-hidden", "true");
       img.decoding = "async";
-      img.src = `img/03-palette-${brand}${mobile.matches ? "-m" : ""}.webp`;
-      palette.append(img);
+      img.src = `img/03-palette-${name}-${brand}${mobile.matches ? "-m" : ""}.webp`;
+      img.order = order;
+      box.append(img);
       return img;
-    });
+    }));
     layers = frames;
     try {
-      await Promise.all([first, ...frames].map((img) => img.decode()));
+      await Promise.all([...first, ...frames].map((img) => img.decode()));
     } catch { return; } // Если кадр недоступен, оставляем Violet.
     if (frames !== layers) return; // Пока грузились, мог смениться формат экрана.
-    animations = frames.map((img, i) => {
+    animations = frames.map((img) => {
+      const i = img.order;
       // Прячем слой, когда следующий уже полностью закрыл его. Teal открывает Violet сам.
-      const end = i === frames.length - 1 ? step : step + fade;
+      const end = i === brands.length - 1 ? step : step + fade;
       return img.animate([
         { opacity: 0, easing: "ease-in-out" },
         { opacity: 1, offset: fade / duration },
@@ -2237,7 +2329,7 @@ function createIllustrationProgress(progress, count) {
   const reset = () => {
     cancelAnimationFrame(raf);
     raf = 0;
-    reel.style.transform = "";
+    reel.style.translate = "";
     animations.forEach((a) => a.cancel());
     animations = [];
     progress.replaceChildren();
@@ -2340,7 +2432,7 @@ function createIllustrationProgress(progress, count) {
     addProgress();
   };
 
-  let visible = false, hover = false, frame = 0;
+  let visible = false, frame = 0;
   const scroll = () => {
     frame = 0;
     moveIllustration(reel);
@@ -2350,19 +2442,17 @@ function createIllustrationProgress(progress, count) {
     if (reduce.matches) {
       cancelAnimationFrame(frame);
       frame = 0;
-      reel.style.transform = "";
+      reel.style.translate = "";
       animations.forEach(a => a.cancel());
       animations.length = 0;
       progress.replaceChildren();
       return;
     }
-    const play = visible && !document.hidden && !hover;
+    const play = visible && !document.hidden;
     if (visible && !animations.length) start();
     animations.forEach(a => play ? a.play() : a.pause());
     request();
   };
-  block.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") { hover = true; sync(); } });
-  block.addEventListener("pointerleave", () => { hover = false; sync(); });
   addEventListener("scroll", request, { passive: true });
   addEventListener("resize", request);
   document.addEventListener("visibilitychange", sync);
@@ -2393,7 +2483,7 @@ function createIllustrationProgress(progress, count) {
       removeEventListener("resize", request);
       cancelAnimationFrame(frame);
       frame = 0;
-      if (reduce.matches) block.style.transform = "";
+      if (reduce.matches) block.style.translate = "";
     }
   };
   new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); }).observe(block);
@@ -2553,7 +2643,7 @@ function createIllustrationProgress(progress, count) {
   }
   function reset() {
     if (reduce.matches) teams.classList.remove("arrive", "waiting");
-    blocks.forEach(block => block.style.transform = "");
+    blocks.forEach(block => block.style.translate = "");
     scenes.forEach(scene => scene(0));
     elapsed.fill(0);
     active = previous = 0;
