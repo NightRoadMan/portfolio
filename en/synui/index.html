@@ -896,8 +896,10 @@ figure { margin-block: 48px; }
   position: absolute; left: calc(112 * var(--u)); top: calc(220 * var(--u));
   width: calc(2176 * var(--u)); height: calc(1360 * var(--u));
   border-radius: calc(28 * var(--u));
-  box-shadow: 0 calc(10 * var(--u)) calc(24 * var(--u)) #2533400d, 0 calc(28 * var(--u)) calc(66 * var(--u)) #2533400d,
-              0 calc(72 * var(--u)) calc(150 * var(--u)) #25334012, 0 calc(120 * var(--u)) calc(250 * var(--u)) #25334024;
+  box-shadow: 0 calc(10 * var(--u)) calc(24 * var(--u)) rgb(37 51 64 / .045),
+              0 calc(28 * var(--u)) calc(66 * var(--u)) rgb(37 51 64 / .055),
+              0 calc(72 * var(--u)) calc(150 * var(--u)) rgb(37 51 64 / .072),
+              0 calc(120 * var(--u)) calc(250 * var(--u)) rgb(37 51 64 / .135);
 }
 @media (max-width: 767.98px) {
   .interfaces-depth { --d: 7px; }
