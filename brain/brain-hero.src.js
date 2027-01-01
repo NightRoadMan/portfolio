@@ -981,8 +981,10 @@ export function mountBrainHero(root, opts = {}) {
     setSlice: n => setSliceFloat(n),
     reset,
     // hand the view over to another copy, so two mounts read as one brain
-    getView: () => ({ yaw: S.yaw, pitch: S.pitch, targetPitch: S.targetPitch, vel: S.vel, zoom: S.zoomTarget }),
-    setView(v) { if (!v) return; S.yaw = S.prevYaw = v.yaw; S.pitch = v.pitch; S.targetPitch = v.targetPitch; S.vel = v.vel || 0; S.idle = 2; },
+    // the look at the mouse goes along, so the brain that takes over neither jumps nor starts turning anew
+    getView: () => ({ yaw: S.yaw, pitch: S.pitch, targetPitch: S.targetPitch, vel: S.vel, zoom: S.zoomTarget, look: S.look, lookIdle: S.lookIdle, lp: S.lp, px: S.px, py: S.py }),
+    setView(v) { if (!v) return; S.yaw = S.prevYaw = v.yaw; S.pitch = v.pitch; S.targetPitch = v.targetPitch; S.vel = v.vel || 0; S.idle = 2;
+      if (v.look != null) { S.look = v.look; S.lookIdle = v.lookIdle; S.lp = v.lp; S.px = v.px; S.py = v.py; } },
     resetZoom(smooth) { S.zoomTarget = 1; if (!smooth) { S.zoom = 1; camera.position.z = baseZ; } },
     // scale the dots live (a page transition that resizes the brain keeps them in step); 1 = normal
     setDot(k) { dotMul = k > 0 ? k : 1; fitDots(); },
