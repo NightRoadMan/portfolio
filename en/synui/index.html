@@ -627,11 +627,180 @@ figure { margin-block: 48px; }
   .team-orbits.running span, .team-orbits.running i { animation-play-state: running; }
 }
 
-/* Illustrations of shared components and the two teams. */
+/* One set of components in two products. */
 .case-art, .material-demos { pointer-events: none; user-select: none; -webkit-user-select: none; }
-.case-art, .case-art img, .material-demos svg { display: block; width: 100%; height: auto; }
-.case-art img, .material-demos svg {
+.case-art, .material-demos svg {
   border-radius: 16px; outline: 1px solid oklch(1 0 0 / 0.1); outline-offset: -1px;
+}
+.case-art { position: relative; overflow: hidden; aspect-ratio: 8 / 5; background: #f8f8f9; }
+.case-art.running { --play: running; }
+.products svg, .material-demos svg { display: block; width: 100%; height: auto; }
+/* Keep the static shadows outside the animated SVG paint layer. */
+.products { container-type: inline-size; }
+.products::before, .products::after {
+  content: ""; --u: calc(100cqw / 2400);
+  position: absolute; top: 6.4%; left: calc(56 * var(--u)); width: calc(1088 * var(--u)); height: 87.2%;
+  border-radius: calc(28 * var(--u));
+  box-shadow: 0 calc(3.5 * var(--u)) calc(10.5 * var(--u)) #00000009, 0 calc(21 * var(--u)) calc(63 * var(--u)) calc(-14 * var(--u)) #0000001a;
+}
+.products::after { left: calc(1256 * var(--u)); }
+.products svg { position: relative; z-index: 1; font-family: "Open Sans", sans-serif; }
+.products .filtered, .product-pulse { opacity: 0; }
+.products .products-narrow { display: none; }
+.product-next { --lag: 1.3s; }
+.product-button { transform-box: fill-box; transform-origin: center; }
+.link-filter { --send: .9s; }
+.link-table { --send: 3.4s; }
+.link-button { --send: 6s; }
+@media (max-width: 767.98px) {
+  .case-art { aspect-ratio: 4 / 5; }
+  .products::before, .products::after {
+    --u: calc(100cqw / 1200); left: calc(56 * var(--u)); top: calc(58 * var(--u)); height: calc(628 * var(--u));
+  }
+  .products::after { top: calc(814 * var(--u)); }
+  .products .products-wide { display: none; }
+  .products .products-narrow { display: block; }
+}
+
+/* The second product follows the first after the pulse reaches its end of each line. */
+@keyframes product-filter {
+  0%, 5%, 83%, 100% { opacity: 1; }
+  9%, 79% { opacity: 0; }
+}
+@keyframes product-types {
+  0%, 5%, 83%, 100% { opacity: var(--initial, 1); }
+  7%, 81% { opacity: 0; }
+  9%, 79% { opacity: var(--selected, 0); }
+}
+@keyframes product-rows {
+  0%, 30%, 83%, 100% { opacity: 1; }
+  34%, 79% { opacity: 0; }
+}
+@keyframes product-range {
+  0%, 32%, 81%, 100% { opacity: var(--initial, .84); }
+  32.01%, 80.99% { opacity: var(--selected, 0); }
+}
+@keyframes product-compact {
+  0%, 33%, 79%, 100% { transform: none; }
+  38%, 74% { transform: translateY(-147.4px); }
+}
+@keyframes product-press {
+  0%, 56%, 61%, 100% { transform: none; opacity: 1; }
+  58.5% { transform: scale(.93); opacity: .8; }
+}
+@keyframes product-send {
+  0% { transform: none; opacity: 0; }
+  1%, 4% { opacity: 1; }
+  8%, 100% { opacity: 0; }
+  9%, 100% { transform: var(--travel); }
+}
+@keyframes product-receive {
+  0% { transform: none; }
+  0%, 2% { opacity: 0; }
+  6%, 8% { opacity: 1; }
+  9%, 100% { transform: var(--travel); opacity: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .product-chip { --action: product-filter; }
+  .product-count { --action: product-types; }
+  .product-count.filtered { --initial: 0; --selected: 1; }
+  .product-hide { --action: product-rows; }
+  .product-shift { --action: product-compact; }
+  .product-range { --action: product-range; }
+  .product-range.filtered { --initial: 0; --selected: .84; }
+  .product-button { --action: product-press; }
+  .product-pulse { --action: product-send; --lag: var(--send); }
+  .pulse-end { --action: product-receive; }
+  .products :is(.product-chip, .product-count, .product-hide, .product-shift, .product-range, .product-button, .product-pulse) {
+    animation: var(--action) 10s var(--lag, 0s) ease-in-out infinite var(--play, paused);
+  }
+}
+
+/* The lens is the intersection of two equally sized disks. Its inner disk
+   travels twice as far in the opposite direction inside the moving clip. */
+.sync-scene { container-type: inline-size; background: #f8f8fa; }
+.sync-scene > * {
+  --u: calc(100cqw / 2400);
+  --diameter: 1242; --offset: 864; --apart: 9.98%; --sway: .8%;
+  --photo: 144; --label: 1; --shadow: calc(125 * var(--u));
+}
+.sync-light, .sync-overlap { position: absolute; inset: 0; }
+.sync-light {
+  background:
+    radial-gradient(ellipse 52% 43% at 66.5% 83.5%, #1aa05727 30%, #1aa05716 68%, transparent),
+    radial-gradient(ellipse 35% 33% at -8% 79%, #e0634114 30%, #e063410b 68%, transparent),
+    radial-gradient(ellipse 48% 36% at 15.5% 87.4%, #efb82c1d 30%, #efb82c10 68%, transparent);
+}
+.sync-disc {
+  --dx: -1; --dy: 0;
+  position: absolute; width: calc(var(--diameter) * var(--u)); aspect-ratio: 1;
+  left: calc(147 * var(--u)); top: calc(129 * var(--u)); border-radius: 50%;
+}
+.sync-group { background: #f8f8fa; }
+.sync-shade { box-shadow: 0 0 calc(2 * var(--shadow)) #0000000c; }
+.sync-second { --dx: 1; left: calc(1011 * var(--u)); }
+.sync-overlap { filter: drop-shadow(0 0 var(--shadow) #0000001f); }
+.sync-mask { overflow: hidden; }
+.sync-lens { --dx: 2; top: 0; left: calc(var(--offset) * var(--u)); background: white; }
+.sync-person {
+  position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u));
+  width: calc(var(--photo) * var(--u)); aspect-ratio: 1; border-radius: 50%;
+  background: url("../../synui/img/05-portraits.webp") calc(100% * var(--col) / 5) calc(100% * var(--row) / 4) / 600% 500% no-repeat;
+  --drift: clamp(2px, 8 * var(--u), 3.6px);
+  --across: var(--drift); --along: var(--drift);
+}
+.sync-person:nth-child(even) { --across: calc(-1 * var(--drift)); }
+.sync-person:nth-child(3n), .sync-person:nth-child(3n + 1) { --along: calc(-1 * var(--drift)); }
+.sync-label, .sync-word {
+  position: absolute; width: calc(360 * var(--u) * var(--label)); aspect-ratio: 36 / 17;
+  translate: -50% -50%; background: url("../../synui/img/05-labels.svg") center 50% / 100% 300% no-repeat;
+}
+.sync-label { top: calc(1015 * var(--u)); left: calc(467 * var(--u)); }
+.sync-second .sync-label { left: calc(775 * var(--u)); background-position-y: 100%; }
+.sync-word { left: 50%; top: 50.46%; background-position-y: 0%; }
+@media (max-width: 767.98px) {
+  .sync-scene > * {
+    --u: calc(100cqw / 1200);
+    --diameter: 828; --offset: 576; --apart: 4.83%; --sway: .66%;
+    --photo: 96; --label: .666667; --shadow: calc(100 * var(--u));
+  }
+  .sync-disc { --dx: 0; --dy: -1; left: calc(186 * var(--u)); top: calc(48 * var(--u)); }
+  .sync-second { --dx: 0; --dy: 1; left: calc(186 * var(--u)); top: calc(624 * var(--u)); }
+  .sync-lens { --dx: 0; --dy: 2; left: 0; top: calc(var(--offset) * var(--u)); }
+  .sync-person { left: calc(var(--mx) * var(--u)); top: calc(var(--my) * var(--u)); }
+  .sync-label { left: 50%; top: calc(498 * var(--u)); }
+  .sync-second .sync-label { left: 50%; top: calc(709 * var(--u)); }
+  .sync-word { --label: .777778; top: 50.33%; }
+}
+@keyframes sync-meet {
+  from { transform: translate(calc(var(--dx) * var(--apart)), calc(var(--dy) * var(--apart))); }
+  to { transform: none; }
+}
+@keyframes sync-sway {
+  0%, 50%, 100% { transform: none; }
+  25% { transform: translate(calc(var(--dx) * var(--sway)), calc(var(--dy) * var(--sway))); }
+  75% { transform: translate(calc(-1 * var(--dx) * var(--sway)), calc(-1 * var(--dy) * var(--sway))); }
+}
+@keyframes sync-drift {
+  0%, 100% { transform: none; }
+  25% { transform: translate(calc(var(--across) * .6), calc(-1 * var(--along))); }
+  55% { transform: translate(calc(-1 * var(--across)), calc(var(--along) * .25)); }
+  78% { transform: translate(calc(var(--across) * .3), var(--along)); }
+}
+@keyframes sync-reveal { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: no-preference) {
+  .sync-scene.arrive { --intro: 2.4s; --meet: sync-meet; --show: sync-reveal; }
+  .sync-scene.waiting { --play: paused; }
+  .sync-disc {
+    animation: var(--meet, none) 2.4s cubic-bezier(.22,.7,.25,1) backwards var(--play, paused),
+               sync-sway 24s var(--intro, 0s) ease-in-out infinite var(--play, paused);
+  }
+  .sync-person {
+    animation: var(--show, none) 1s var(--wave) ease both var(--play, paused),
+               sync-drift var(--period) var(--wave) ease-in-out infinite var(--play, paused);
+  }
+  .sync-overlap, .sync-word { animation: var(--show, none) 1.1s 1.65s ease both var(--play, paused); }
+  .sync-word { animation-delay: 1.95s; }
 }
 .material-demos {
   --violet: #5247b2; --muted: #5e5b72; --rule: #dddce1; --ink: #191535; --paper: #f8f8f9;
@@ -721,11 +890,404 @@ figure { margin-block: 48px; }
     <p>We formed a working group. My design lead at the time and a member of the front-end team led it together. I built the components in Sketch. A year later, I suggested we switch to Figma, and we did.</p>
   </section>
 
-  <figure class="col-wide">
-    <picture class="case-art">
-      <source media="(max-width: 767.98px)" srcset="../../synui/img/01-products-m.webp" width="1200" height="1500">
-      <img src="../../synui/img/01-products.webp" width="2400" height="1500" loading="lazy" decoding="async" alt="Reaction Data Management and Sample Library share a table, a type filter and a create button, each styled in the product’s own colors.">
-    </picture>
+  <figure class="col-wide" role="img" aria-label="Reaction Data Management and Sample Library share a table, a type filter and a create button, each styled in the product’s own colors.">
+    <div class="case-art products" aria-hidden="true" lang="en">
+      <svg viewBox="0 0 2400 1500" fill="none" class="products-wide" focusable="false">
+        <defs>
+          <clipPath id="wide-table-0">
+            <rect x="102.801" y="533" width="994.4" height="695.2" rx="10" fill="white"/>
+          </clipPath>
+          <clipPath id="wide-table-1">
+            <rect x="1302.8" y="533" width="994.4" height="695.2" rx="10" fill="white"/>
+          </clipPath>
+          <path d="M1077.85 194C1091.16 194 1102 183.231 1102 170C1102 156.769 1091.47 146 1078.15 146C1064.84 146 1054 156.769 1054 170C1054 182.923 1064.53 194 1077.85 194ZM1080.77 172.979V173.574C1080.77 174.17 1080.15 174.766 1079.52 174.766H1075.12C1074.49 174.766 1073.86 174.17 1073.86 173.574V172.979C1073.86 169.702 1076.38 168.213 1078.57 167.319C1080.46 166.128 1081.4 165.532 1081.4 164.34C1081.4 162.851 1079.2 161.66 1077.63 161.66C1075.43 161.66 1074.18 162.851 1072.92 164.34C1072.29 164.936 1071.66 164.936 1071.03 164.638L1068.52 162.851C1067.89 162.255 1067.89 161.66 1068.21 161.064C1070.41 157.787 1073.55 156 1077.95 156C1082.66 156 1088 159.574 1088 164.34C1088 168.306 1085.1 169.877 1082.97 171.028C1081.74 171.692 1080.77 172.215 1080.77 172.979ZM1077.63 184C1075.43 184 1073.55 182.213 1073.55 180.128C1073.55 178.042 1075.12 175.957 1077.63 175.957C1080.15 175.957 1081.72 177.745 1081.72 179.83C1081.72 181.915 1079.83 184 1077.63 184Z" fill-rule="evenodd" id="wide-help"/>
+          <path d="M180.044 425.743C180.372 426.534 180.237 427.21 179.638 427.77L165.361 442.047V463.534C165.361 464.345 164.985 464.915 164.232 465.243C163.981 465.339 163.74 465.387 163.508 465.387C162.987 465.387 162.552 465.204 162.205 464.837L154.791 457.424C154.425 457.057 154.241 456.623 154.241 456.121V442.047L139.965 427.77C139.366 427.21 139.231 426.534 139.559 425.743C139.887 424.99 140.457 424.613 141.268 424.613H178.335C179.146 424.613 179.716 424.99 180.044 425.743Z" id="wide-funnel"/>
+          <path d="M1026.26 437.438H1049.34C1050.94 437.438 1051.73 439.366 1050.6 440.496L1039.07 452.039C1038.37 452.739 1037.23 452.739 1036.53 452.039L1025 440.496C1023.87 439.366 1024.66 437.438 1026.26 437.438Z" fill-rule="evenodd" id="wide-expand"/>
+          <path d="M159.451 570.95H129.751V600.65H159.451V570.95ZM129.751 566C127.017 566 124.801 568.216 124.801 570.95V600.65C124.801 603.384 127.017 605.6 129.751 605.6H159.451C162.185 605.6 164.401 603.384 164.401 600.65V570.95C164.401 568.216 162.185 566 159.451 566H129.751Z" fill-rule="evenodd" id="wide-box"/>
+          <path d="M321.648 599.932L330.215 591.462C330.629 591.053 330.629 590.391 330.215 589.983L329.216 588.995C328.804 588.587 328.135 588.586 327.722 588.993L320.9 595.706L314.079 588.993C313.666 588.586 312.997 588.587 312.584 588.995L311.585 589.983C311.172 590.391 311.172 591.053 311.585 591.462L320.152 599.932C320.565 600.34 321.235 600.34 321.648 599.932Z" fill-rule="evenodd" id="wide-sort-down"/>
+          <path d="M321.648 571.67L330.215 580.14C330.629 580.548 330.629 581.21 330.215 581.619L329.216 582.607C328.804 583.015 328.135 583.015 327.722 582.609L320.9 575.896L314.079 582.609C313.666 583.015 312.997 583.015 312.584 582.607L311.585 581.619C311.172 581.211 311.172 580.548 311.585 580.14L320.152 571.67C320.565 571.261 321.235 571.261 321.648 571.67Z" fill-rule="evenodd" id="wide-sort-up"/>
+          <path d="M377.122 595.336H383.478V592.158H377.122V595.336ZM366 576.27V579.447H394.6V576.27H366ZM370.767 587.392H389.833V584.214H370.767V587.392Z" fill-rule="evenodd" id="wide-filter"/>
+          <path d="M979.255 708.141H991.947C992.826 708.141 993.264 709.201 992.643 709.823L986.299 716.172C985.914 716.557 985.288 716.557 984.903 716.172L978.559 709.823C977.937 709.201 978.376 708.141 979.255 708.141Z" fill-rule="evenodd" id="wide-down"/>
+          <path d="M783.913 1329.31C785.077 1329.31 786.02 1328.37 786.02 1327.2V1317.72H795.502C796.666 1317.72 797.609 1316.78 797.609 1315.61V1313.5C797.609 1312.34 796.666 1311.4 795.502 1311.4H786.02V1301.92C786.02 1300.75 785.077 1299.81 783.913 1299.81H781.806C780.642 1299.81 779.699 1300.75 779.699 1301.92V1311.4H770.216C769.053 1311.4 768.109 1312.34 768.109 1313.5V1315.61C768.109 1316.78 769.053 1317.72 770.216 1317.72H779.699V1327.2C779.699 1328.37 780.642 1329.31 781.806 1329.31H783.913Z" fill-rule="evenodd" id="wide-plus"/>
+        </defs>
+        <g class="product">
+          <rect x="56" y="96" width="1088" height="1308" rx="28" fill="white"/>
+          <rect x="56.875" y="96.875" width="1086.25" height="1306.25" rx="27.125" stroke="#F4F3F5" stroke-width="1.75"/>
+          <path transform="translate(56 96)" fill="#F6F6FB" d="M0 148V28Q0 0 28 0H1060Q1088 0 1088 28V148Z"/>
+          <g opacity="0.78">
+            <path d="M99.3923 184.248L131.285 167.284C133.095 166.379 134.904 166.379 136.714 167.284L168.607 184.248C170.416 185.605 170.416 186.963 168.607 188.32L136.714 205.284C134.904 206.189 133.095 206.189 131.285 205.284L99.3923 188.32C97.5828 186.963 97.5828 185.605 99.3923 184.248Z" fill="#42398E"/>
+            <path d="M99.3923 167.963L131.285 150.999C133.095 150.094 134.904 150.094 136.714 150.999L168.607 167.963C170.416 169.32 170.416 170.677 168.607 172.035L136.714 188.999C134.904 189.904 133.095 189.904 131.285 188.999L99.3923 172.035C97.5828 170.677 97.5828 169.32 99.3923 167.963Z" fill="#756CC1"/>
+            <path d="M99.3923 151.678L131.285 134.714C133.095 133.809 134.904 133.809 136.714 134.714L168.607 151.678C170.416 153.035 170.416 154.392 168.607 155.749L136.714 172.714C134.904 173.618 133.095 173.618 131.285 172.714L99.3923 155.749C97.5828 154.392 97.5828 153.035 99.3923 151.678Z" fill="#5247B2"/>
+          </g>
+          <text fill="#5E5B72" font-size="46" letter-spacing="-0.016em" x="196" y="187.845" font-weight="600">Reaction Data Management</text>
+          <g opacity="0.68">
+            <use href="#wide-help" x="0" y="0" fill="#5E5B72"/>
+          </g>
+          <rect x="56" y="242" width="1088" height="2" fill="#DDDCE1"/>
+          <text fill="#5247B2" font-size="42" letter-spacing="-0.016em" x="102.801" y="323.293" font-weight="600">Reactions</text>
+          <text opacity="0.68" fill="#5E5B72" font-size="41" letter-spacing="-0.016em" x="363.801" y="322.906">Results</text>
+          <rect x="102.801" y="353" width="994.4" height="3" fill="#DDDCE1"/>
+          <rect x="102.801" y="349" width="193" height="7" fill="#5247B2"/>
+          <rect x="104.301" y="396.5" width="991.4" height="97" rx="8.5" fill="white"/>
+          <rect x="104.301" y="396.5" width="991.4" height="97" rx="8.5" stroke="#BAB5E0" stroke-width="3"/>
+          <use href="#wide-funnel" x="0" y="0" fill="#5247B2"/>
+          <text fill="#191535" font-size="37" letter-spacing="-0.016em" x="209.801" y="459.354" font-weight="600">Filter by type</text>
+          <rect x="473.801" y="415" width="3" height="60" fill="#DDDCE1"/>
+          <rect x="507.801" y="412" width="220" height="66" rx="33" fill="#EEEDF7"/>
+          <text fill="#5247B2" font-size="35" letter-spacing="-0.016em" x="581.301" y="458.578" font-weight="600">Trial</text>
+          <g class="product-chip">
+            <rect x="745.801" y="412" width="220" height="66" rx="33" fill="#EEEDF7"/>
+            <text fill="#5247B2" font-size="35" letter-spacing="-0.016em" x="797.801" y="458.578" font-weight="600">Repeat</text>
+          </g>
+          <use href="#wide-expand" x="0" y="0" fill="#5247B2"/>
+          <g clip-path="url(#wide-table-0)">
+            <rect x="102.801" y="533" width="994.4" height="695.2" rx="10" fill="white"/>
+            <path d="M102.801 533H1097.2V638.6H102.801V533Z" fill="#EFEFF1"/>
+            <rect x="102.801" y="636.4" width="994.399" height="2.2" fill="#DDDCE1"/>
+            <use href="#wide-box" x="0" y="0" fill="#5E5B72"/>
+            <text fill="#5E5B72" font-size="33" x="195.201" y="598.303" font-weight="600">Name</text>
+            <use href="#wide-sort-down" x="0" y="0" fill="#757386"/>
+            <use href="#wide-sort-up" x="0" y="0" fill="#757386"/>
+            <use href="#wide-filter" x="0" y="0" fill="#5E5B72"/>
+            <text fill="#5247B2" font-size="33" x="531.801" y="598.303" font-weight="600">Type</text>
+            <use href="#wide-sort-down" x="316.6" y="0" fill="#757386"/>
+            <use href="#wide-sort-up" x="316.6" y="0" fill="#757386"/>
+            <rect x="667.199" y="556.102" width="59.4" height="59.4" rx="6.6" fill="#DCDAF0"/>
+            <use href="#wide-filter" x="316.6" y="0" fill="#5247B2"/>
+            <text fill="#5E5B72" font-size="33" x="806.801" y="598.303" font-weight="600">Status</text>
+            <use href="#wide-sort-down" x="616.6" y="0" fill="#757386"/>
+            <use href="#wide-sort-up" x="616.6" y="0" fill="#757386"/>
+            <use href="#wide-filter" x="616.6" y="0" fill="#5E5B72"/>
+            <path d="M102.801 638.602H1097.2V786.002H102.801V638.602Z" fill="white"/>
+            <rect x="102.801" y="783.802" width="994.399" height="2.2" fill="#DDDCE1"/>
+            <use href="#wide-box" x="0" y="126.5" fill="#5E5B72"/>
+            <text fill="#040409" font-size="35.2" x="195.201" y="725.756">Reaction 01</text>
+            <text fill="#040409" font-size="35.2" x="531.801" y="725.756">Trial</text>
+            <rect x="806.801" y="679.301" width="222.8" height="66" rx="33" fill="#EEEDF7"/>
+            <text fill="#5E5B72" font-size="33" x="828.801" y="724.703">Planned</text>
+            <use href="#wide-down" x="0" y="0" fill="#5E5B72"/>
+            <g class="product-hide">
+              <path d="M102.801 786H1097.2V933.4H102.801V786Z" fill="white"/>
+              <rect x="102.801" y="931.2" width="994.399" height="2.2" fill="#DDDCE1"/>
+              <use href="#wide-box" x="0" y="273.898" fill="#5E5B72"/>
+              <text fill="#040409" font-size="35.2" x="195.201" y="873.155">Reaction 02</text>
+              <text fill="#040409" font-size="35.2" x="531.801" y="873.155">Repeat</text>
+              <rect x="806.801" y="826.699" width="236.8" height="66" rx="33" fill="#EEEDF7"/>
+              <text fill="#5E5B72" font-size="33" x="828.801" y="872.101">In review</text>
+              <path d="M993.255 855.539H1005.95C1006.83 855.539 1007.26 856.6 1006.64 857.221L1000.3 863.57C999.914 863.955 999.288 863.955 998.903 863.57L992.559 857.221C991.937 856.6 992.376 855.539 993.255 855.539Z" fill-rule="evenodd" fill="#5E5B72"/>
+            </g>
+            <g class="product-shift">
+              <path d="M102.801 933.398H1097.2V1080.8H102.801V933.398Z" fill="white"/>
+              <rect x="102.801" y="1078.6" width="994.399" height="2.2" fill="#DDDCE1"/>
+              <use href="#wide-box" x="0" y="421.297" fill="#5E5B72"/>
+              <text fill="#040409" font-size="35.2" x="195.201" y="1020.55">Reaction 03</text>
+              <text fill="#040409" font-size="35.2" x="531.801" y="1020.55">Trial</text>
+              <rect x="806.801" y="974.098" width="179.8" height="66" rx="33" fill="#EEEDF7"/>
+              <text fill="#5E5B72" font-size="33" x="828.801" y="1019.5">Done</text>
+              <path d="M936.255 1002.94H948.947C949.826 1002.94 950.264 1004 949.643 1004.62L943.299 1010.97C942.914 1011.35 942.288 1011.35 941.903 1010.97L935.559 1004.62C934.937 1004 935.376 1002.94 936.255 1002.94Z" fill-rule="evenodd" fill="#5E5B72"/>
+            </g>
+            <g class="product-hide">
+              <path d="M102.801 1080.8H1097.2V1228.2H102.801V1080.8Z" fill="white"/>
+              <rect x="102.801" y="1226" width="994.399" height="2.2" fill="#DDDCE1"/>
+              <use href="#wide-box" x="0" y="568.7" fill="#5E5B72"/>
+              <text fill="#040409" font-size="35.2" x="195.201" y="1167.96">Reaction 04</text>
+              <text fill="#040409" font-size="35.2" x="531.801" y="1167.96">Repeat</text>
+              <rect x="806.801" y="1121.5" width="175.8" height="66" rx="33" fill="#EEEDF7"/>
+              <text fill="#5E5B72" font-size="33" x="828.801" y="1166.9">Draft</text>
+              <path d="M932.255 1150.34H944.947C945.826 1150.34 946.264 1151.4 945.643 1152.02L939.299 1158.37C938.914 1158.76 938.288 1158.76 937.903 1158.37L931.559 1152.02C930.937 1151.4 931.376 1150.34 932.255 1150.34Z" fill-rule="evenodd" fill="#5E5B72"/>
+            </g>
+          </g>
+          <rect x="103.801" y="534" width="992.4" height="693.2" rx="9" stroke="#DDDCE1" stroke-width="2"/>
+          <g class="product-button">
+            <rect x="719.6" y="1265" width="377.6" height="99.12" rx="8.26" fill="#5247B2"/>
+            <use href="#wide-plus" x="0" y="0" fill="white"/>
+            <text fill="white" font-size="37.76" x="819.439" y="1329.21" font-weight="600">New reaction</text>
+          </g>
+          <text opacity="0.84" fill="#5E5B72" font-size="36" letter-spacing="-0.016em" x="102.801" y="1328.97" class="product-range">1–4 of 4</text>
+          <text opacity="0.84" fill="#5E5B72" font-size="36" letter-spacing="-0.016em" x="102.801" y="1328.97" class="product-range filtered">1–2 of 2</text>
+          <path d="M324.801 1302L311.801 1315L324.801 1328" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke="#AAA8B5"/>
+          <path d="M398.801 1302L411.801 1315L398.801 1328" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke="#AAA8B5"/>
+        </g>
+        <g class="product product-next">
+          <rect x="1256" y="96" width="1088" height="1308" rx="28" fill="white"/>
+          <rect x="1256.88" y="96.875" width="1086.25" height="1306.25" rx="27.125" stroke="#F4F3F5" stroke-width="1.75"/>
+          <path transform="translate(1256 96)" fill="#F2F9F8" d="M0 148V28Q0 0 28 0H1060Q1088 0 1088 28V148Z"/>
+          <g opacity="0.78">
+            <path d="M1299.39 184.248L1331.29 167.284C1333.09 166.379 1334.9 166.379 1336.71 167.284L1368.61 184.248C1370.42 185.605 1370.42 186.963 1368.61 188.32L1336.71 205.284C1334.9 206.189 1333.09 206.189 1331.29 205.284L1299.39 188.32C1297.58 186.963 1297.58 185.605 1299.39 184.248Z" fill="#006E62"/>
+            <path d="M1299.39 167.963L1331.29 150.999C1333.09 150.094 1334.9 150.094 1336.71 150.999L1368.61 167.963C1370.42 169.32 1370.42 170.677 1368.61 172.035L1336.71 188.999C1334.9 189.904 1333.09 189.904 1331.29 188.999L1299.39 172.035C1297.58 170.677 1297.58 169.32 1299.39 167.963Z" fill="#33A195"/>
+            <path d="M1299.39 151.678L1331.29 134.714C1333.09 133.809 1334.9 133.809 1336.71 134.714L1368.61 151.678C1370.42 153.035 1370.42 154.392 1368.61 155.749L1336.71 172.714C1334.9 173.618 1333.09 173.618 1331.29 172.714L1299.39 155.749C1297.58 154.392 1297.58 153.035 1299.39 151.678Z" fill="#00897B"/>
+          </g>
+          <text fill="#4D6966" font-size="46" letter-spacing="-0.016em" x="1396" y="187.845" font-weight="600">Sample Library</text>
+          <g opacity="0.68">
+            <use href="#wide-help" x="1200" y="0" fill="#4D6966"/>
+          </g>
+          <rect x="1256" y="242" width="1088" height="2" fill="#D9DFDE"/>
+          <text fill="#00897B" font-size="42" letter-spacing="-0.016em" x="1302.8" y="323.293" font-weight="600">Samples</text>
+          <text opacity="0.68" fill="#4D6966" font-size="41" letter-spacing="-0.016em" x="1537.8" y="322.906">Collections</text>
+          <rect x="1302.8" y="353" width="994.4" height="3" fill="#D9DFDE"/>
+          <rect x="1302.8" y="349" width="167" height="7" fill="#00897B"/>
+          <rect x="1304.3" y="396.5" width="991.4" height="97" rx="8.5" fill="white"/>
+          <rect x="1304.3" y="396.5" width="991.4" height="97" rx="8.5" stroke="#99D0CA" stroke-width="3"/>
+          <use href="#wide-funnel" x="1199.996" y="0" fill="#00897B"/>
+          <text fill="#002925" font-size="37" letter-spacing="-0.016em" x="1409.8" y="459.354" font-weight="600">Filter by type</text>
+          <rect x="1673.8" y="415" width="3" height="60" fill="#D9DFDE"/>
+          <rect x="1707.8" y="412" width="220" height="66" rx="33" fill="#E6F3F2"/>
+          <text fill="#00897B" font-size="35" letter-spacing="-0.016em" x="1756.8" y="458.578" font-weight="600">Sample</text>
+          <g class="product-chip">
+            <rect x="1945.8" y="412" width="220" height="66" rx="33" fill="#E6F3F2"/>
+            <text fill="#00897B" font-size="35" letter-spacing="-0.016em" x="1994.3" y="458.578" font-weight="600">Control</text>
+          </g>
+          <path d="M2226.26 437.438H2249.34C2250.94 437.438 2251.73 439.366 2250.6 440.496L2239.07 452.039C2238.37 452.739 2237.23 452.739 2236.53 452.039L2225 440.496C2223.87 439.366 2224.66 437.438 2226.26 437.438Z" fill-rule="evenodd" fill="#00897B"/>
+          <g clip-path="url(#wide-table-1)">
+            <rect x="1302.8" y="533" width="994.4" height="695.2" rx="10" fill="white"/>
+            <path d="M1302.8 533H2297.2V638.6H1302.8V533Z" fill="#EDF2F1"/>
+            <rect x="1302.8" y="636.4" width="994.4" height="2.2" fill="#D9DFDE"/>
+            <use href="#wide-box" x="1199.999" y="0" fill="#4D6966"/>
+            <text fill="#4D6966" font-size="33" x="1395.2" y="598.303" font-weight="600">Name</text>
+            <use href="#wide-sort-down" x="1200.002" y="0" fill="#597471"/>
+            <use href="#wide-sort-up" x="1200.002" y="0" fill="#597471"/>
+            <use href="#wide-filter" x="1199.998" y="0" fill="#4D6966"/>
+            <text fill="#00897B" font-size="33" x="1731.8" y="598.303" font-weight="600">Type</text>
+            <use href="#wide-sort-down" x="1516.602" y="0" fill="#597471"/>
+            <use href="#wide-sort-up" x="1516.602" y="0" fill="#597471"/>
+            <rect x="1867.2" y="556.102" width="59.4" height="59.4" rx="6.6" fill="#CCE7E5"/>
+            <use href="#wide-filter" x="1516.598" y="0" fill="#00897B"/>
+            <text fill="#4D6966" font-size="33" x="2006.8" y="598.303" font-weight="600">Status</text>
+            <use href="#wide-sort-down" x="1816.602" y="0" fill="#597471"/>
+            <use href="#wide-sort-up" x="1816.602" y="0" fill="#597471"/>
+            <use href="#wide-filter" x="1816.598" y="0" fill="#4D6966"/>
+            <path d="M1302.8 638.602H2297.2V786.002H1302.8V638.602Z" fill="white"/>
+            <rect x="1302.8" y="783.802" width="994.4" height="2.2" fill="#D9DFDE"/>
+            <use href="#wide-box" x="1199.999" y="126.5" fill="#4D6966"/>
+            <text fill="#000706" font-size="35.2" x="1395.2" y="725.756">Vial 01</text>
+            <text fill="#000706" font-size="35.2" x="1731.8" y="725.756">Sample</text>
+            <rect x="2006.8" y="679.301" width="198.8" height="66" rx="33" fill="#E6F3F2"/>
+            <text fill="#4D6966" font-size="33" x="2028.8" y="724.703">Stored</text>
+            <path d="M2155.25 708.141H2167.95C2168.83 708.141 2169.26 709.201 2168.64 709.823L2162.3 716.172C2161.91 716.557 2161.29 716.557 2160.9 716.172L2154.56 709.823C2153.94 709.201 2154.38 708.141 2155.25 708.141Z" fill-rule="evenodd" fill="#4D6966"/>
+            <g class="product-hide">
+              <path d="M1302.8 786H2297.2V933.4H1302.8V786Z" fill="white"/>
+              <rect x="1302.8" y="931.2" width="994.4" height="2.2" fill="#D9DFDE"/>
+              <use href="#wide-box" x="1199.999" y="273.898" fill="#4D6966"/>
+              <text fill="#000706" font-size="35.2" x="1395.2" y="873.155">Vial 02</text>
+              <text fill="#000706" font-size="35.2" x="1731.8" y="873.155">Control</text>
+              <rect x="2006.8" y="826.699" width="190.8" height="66" rx="33" fill="#E6F3F2"/>
+              <text fill="#4D6966" font-size="33" x="2028.8" y="872.101">Ready</text>
+              <path d="M2147.25 855.539H2159.95C2160.83 855.539 2161.26 856.6 2160.64 857.221L2154.3 863.57C2153.91 863.955 2153.29 863.955 2152.9 863.57L2146.56 857.221C2145.94 856.6 2146.38 855.539 2147.25 855.539Z" fill-rule="evenodd" fill="#4D6966"/>
+            </g>
+            <g class="product-shift">
+              <path d="M1302.8 933.398H2297.2V1080.8H1302.8V933.398Z" fill="white"/>
+              <rect x="1302.8" y="1078.6" width="994.4" height="2.2" fill="#D9DFDE"/>
+              <use href="#wide-box" x="1199.999" y="421.297" fill="#4D6966"/>
+              <text fill="#000706" font-size="35.2" x="1395.2" y="1020.55">Vial 03</text>
+              <text fill="#000706" font-size="35.2" x="1731.8" y="1020.55">Sample</text>
+              <rect x="2006.8" y="974.098" width="189.8" height="66" rx="33" fill="#E6F3F2"/>
+              <text fill="#4D6966" font-size="33" x="2028.8" y="1019.5">In use</text>
+              <path d="M2146.25 1002.94H2158.95C2159.83 1002.94 2160.26 1004 2159.64 1004.62L2153.3 1010.97C2152.91 1011.35 2152.29 1011.35 2151.9 1010.97L2145.56 1004.62C2144.94 1004 2145.38 1002.94 2146.25 1002.94Z" fill-rule="evenodd" fill="#4D6966"/>
+            </g>
+            <g class="product-hide">
+              <path d="M1302.8 1080.8H2297.2V1228.2H1302.8V1080.8Z" fill="white"/>
+              <rect x="1302.8" y="1226" width="994.4" height="2.2" fill="#D9DFDE"/>
+              <use href="#wide-box" x="1199.999" y="568.7" fill="#4D6966"/>
+              <text fill="#000706" font-size="35.2" x="1395.2" y="1167.96">Vial 04</text>
+              <text fill="#000706" font-size="35.2" x="1731.8" y="1167.96">Control</text>
+              <rect x="2006.8" y="1121.5" width="198.8" height="66" rx="33" fill="#E6F3F2"/>
+              <text fill="#4D6966" font-size="33" x="2028.8" y="1166.9">Stored</text>
+              <path d="M2155.25 1150.34H2167.95C2168.83 1150.34 2169.26 1151.4 2168.64 1152.02L2162.3 1158.37C2161.91 1158.76 2161.29 1158.76 2160.9 1158.37L2154.56 1152.02C2153.94 1151.4 2154.38 1150.34 2155.25 1150.34Z" fill-rule="evenodd" fill="#4D6966"/>
+            </g>
+          </g>
+          <rect x="1303.8" y="534" width="992.4" height="693.2" rx="9" stroke="#D9DFDE" stroke-width="2"/>
+          <g class="product-button">
+            <rect x="1302.8" y="1265" width="377.6" height="99.12" rx="8.26" fill="#00897B"/>
+            <use href="#wide-plus" x="592.697" y="0" fill="white"/>
+            <text fill="white" font-size="37.76" x="1412.14" y="1329.21" font-weight="600">New sample</text>
+          </g>
+          <text opacity="0.84" fill="#4D6966" font-size="36" letter-spacing="-0.016em" x="1966.2" y="1328.97" class="product-range">1–4 of 4</text>
+          <text opacity="0.84" fill="#4D6966" font-size="36" letter-spacing="-0.016em" x="1966.2" y="1328.97" class="product-range filtered">1–2 of 2</text>
+          <path d="M2188.2 1302L2175.2 1315L2188.2 1328" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke="#AAA8B5"/>
+          <path d="M2262.2 1302L2275.2 1315L2262.2 1328" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke="#AAA8B5"/>
+        </g>
+        <g class="product-link link-filter">
+          <rect x="1097.2" y="443" width="205.6" height="4" fill="#9693AC"/>
+          <circle cx="1097.2" cy="445" r="13.5" fill="#5247B2" stroke-width="4" stroke="white"/>
+          <circle cx="1302.8" cy="445" r="13.5" fill="#00897B" stroke-width="4" stroke="white"/>
+          <circle class="product-pulse" cx="1097.2" cy="445" r="14" stroke="white" stroke-width="4" fill="#5247b2" style="--travel: translate(205.6px, 0px)"/>
+          <circle class="product-pulse pulse-end" cx="1097.2" cy="445" r="14" fill="#00897b" stroke="white" stroke-width="4" style="--travel: translate(205.6px, 0px)"/>
+        </g>
+        <g class="product-link link-table">
+          <rect x="1097.2" y="878.602" width="205.6" height="4" fill="#9693AC"/>
+          <circle cx="1097.2" cy="880.602" r="13.5" fill="#5247B2" stroke-width="4" stroke="white"/>
+          <circle cx="1302.8" cy="880.602" r="13.5" fill="#00897B" stroke-width="4" stroke="white"/>
+          <circle class="product-pulse" cx="1097.2" cy="880.602" r="14" stroke="white" stroke-width="4" fill="#5247b2" style="--travel: translate(205.6px, 0px)"/>
+          <circle class="product-pulse pulse-end" cx="1097.2" cy="880.602" r="14" fill="#00897b" stroke="white" stroke-width="4" style="--travel: translate(205.6px, 0px)"/>
+        </g>
+        <g class="product-link link-button">
+          <rect x="1097.2" y="1312.56" width="205.601" height="4" fill="#9693AC"/>
+          <circle cx="1097.2" cy="1314.56" r="13.5" fill="#5247B2" stroke-width="4" stroke="white"/>
+          <circle cx="1302.8" cy="1314.56" r="13.5" fill="#00897B" stroke-width="4" stroke="white"/>
+          <circle class="product-pulse" cx="1097.2" cy="1314.56" r="14" stroke="white" stroke-width="4" fill="#5247b2" style="--travel: translate(205.6px, 0px)"/>
+          <circle class="product-pulse pulse-end" cx="1097.2" cy="1314.56" r="14" fill="#00897b" stroke="white" stroke-width="4" style="--travel: translate(205.6px, 0px)"/>
+        </g>
+      </svg>
+      <svg viewBox="0 0 1200 1500" fill="none" class="products-narrow" focusable="false">
+        <defs>
+          <clipPath id="narrow-table-0">
+            <rect x="80.1992" y="202" width="1039.6" height="330.4" rx="10" fill="white"/>
+          </clipPath>
+          <clipPath id="narrow-table-1">
+            <rect x="80.1992" y="1087.6" width="1039.6" height="330.4" rx="10" fill="white"/>
+          </clipPath>
+          <path d="M139.424 241.675H108.374V272.725H139.424V241.675ZM108.374 236.5C105.516 236.5 103.199 238.817 103.199 241.675V272.725C103.199 275.583 105.516 277.9 108.374 277.9H139.424C142.282 277.9 144.599 275.583 144.599 272.725V241.675C144.599 238.817 142.282 236.5 139.424 236.5H108.374Z" fill-rule="evenodd" id="narrow-box"/>
+          <path d="M324.632 271.973L333.588 263.118C334.02 262.691 334.02 261.998 333.588 261.571L332.544 260.538C332.112 260.112 331.413 260.111 330.981 260.536L323.85 267.554L316.718 260.536C316.286 260.111 315.587 260.112 315.156 260.538L314.111 261.571C313.679 261.998 313.679 262.691 314.111 263.118L323.068 271.973C323.499 272.4 324.2 272.4 324.632 271.973Z" fill-rule="evenodd" id="narrow-sort-down"/>
+          <path d="M324.632 242.426L333.588 251.281C334.02 251.708 334.02 252.4 333.588 252.827L332.544 253.86C332.112 254.287 331.413 254.287 330.981 253.862L323.85 246.844L316.718 253.862C316.286 254.287 315.587 254.287 315.156 253.86L314.111 252.827C313.679 252.4 313.679 251.708 314.111 251.281L323.068 242.426C323.499 241.999 324.2 241.999 324.632 242.426Z" fill-rule="evenodd" id="narrow-sort-up"/>
+          <path d="M382.628 267.164H389.272V263.842H382.628V267.164ZM371 247.23V250.553H400.9V247.23H371ZM375.983 258.858H395.917V255.536H375.983V258.858Z" fill-rule="evenodd" id="narrow-filter"/>
+          <path d="M1017.76 363.051H1031.03C1031.95 363.051 1032.41 364.16 1031.76 364.81L1025.13 371.447C1024.73 371.849 1024.07 371.849 1023.67 371.447L1017.04 364.81C1016.39 364.16 1016.85 363.051 1017.76 363.051Z" fill-rule="evenodd" id="narrow-down"/>
+          <path d="M337.133 585.791C337.508 586.695 337.354 587.468 336.67 588.107L320.354 604.424V628.981C320.354 629.908 319.924 630.559 319.063 630.934C318.776 631.044 318.5 631.099 318.236 631.099C317.64 631.099 317.143 630.889 316.746 630.47L308.274 621.998C307.855 621.578 307.645 621.082 307.645 620.508V604.424L291.329 588.107C290.645 587.468 290.49 586.695 290.865 585.791C291.24 584.93 291.891 584.5 292.818 584.5H335.181C336.107 584.5 336.758 584.93 337.133 585.791Z" id="narrow-funnel"/>
+          <path d="M591.662 598.887H617.337C619.113 598.887 620.001 601.032 618.744 602.289L605.911 615.131C605.133 615.91 603.866 615.91 603.087 615.131L590.255 602.289C588.998 601.032 589.886 598.887 591.662 598.887Z" fill-rule="evenodd" id="narrow-expand"/>
+          <path d="M775.061 623.652C776.343 623.652 777.382 622.613 777.382 621.331V610.884H787.829C789.111 610.884 790.15 609.845 790.15 608.563V606.242C790.15 604.96 789.111 603.92 787.829 603.92H777.382V593.474C777.382 592.192 776.343 591.152 775.061 591.152H772.74C771.458 591.152 770.418 592.192 770.418 593.474V603.92H759.972C758.69 603.92 757.65 604.96 757.65 606.242V608.563C757.65 609.845 758.69 610.884 759.972 610.884H770.418V621.331C770.418 622.613 771.458 623.652 772.74 623.652H775.061Z" fill-rule="evenodd" id="narrow-plus"/>
+        </defs>
+        <g class="product">
+          <rect x="56" y="58" width="1088" height="628" rx="28" fill="white"/>
+          <rect x="56.875" y="58.875" width="1086.25" height="626.25" rx="27.125" stroke="#F4F3F5" stroke-width="1.75"/>
+          <path transform="translate(56 58)" fill="#F6F6FB" d="M0 124V28Q0 0 28 0H1060Q1088 0 1088 28V124Z"/>
+          <g opacity="0.78">
+            <path d="M164.946 132.376L192.643 117.644C194.214 116.858 195.785 116.858 197.357 117.644L225.053 132.376C226.625 133.555 226.625 134.733 225.053 135.912L197.357 150.644C195.785 151.43 194.214 151.43 192.643 150.644L164.946 135.912C163.375 134.733 163.375 133.555 164.946 132.376Z" fill="#42398E"/>
+            <path d="M164.946 118.232L192.643 103.499C194.214 102.714 195.785 102.714 197.357 103.499L225.053 118.232C226.625 119.41 226.625 120.589 225.053 121.767L197.357 136.499C195.785 137.285 194.214 137.285 192.643 136.499L164.946 121.767C163.375 120.589 163.375 119.41 164.946 118.232Z" fill="#756CC1"/>
+            <path d="M164.946 104.091L192.643 89.3588C194.214 88.5731 195.785 88.5731 197.357 89.3588L225.053 104.091C226.625 105.27 226.625 106.448 225.053 107.627L197.357 122.359C195.785 123.145 194.214 123.145 192.643 122.359L164.946 107.627C163.375 106.448 163.375 105.27 164.946 104.091Z" fill="#5247B2"/>
+          </g>
+          <text fill="#5E5B72" font-size="42" font-weight="600" letter-spacing="-0.016em" x="246" y="136.293">Reaction Data Management</text>
+          <g clip-path="url(#narrow-table-0)">
+            <rect x="80.1992" y="202" width="1039.6" height="330.4" rx="10" fill="white"/>
+            <path d="M80.1992 202H1119.8V312.4H80.1992V202Z" fill="#EFEFF1"/>
+            <rect x="80.1992" y="310.1" width="1039.601" height="2.3" fill="#DDDCE1"/>
+            <use href="#narrow-box" x="0" y="0" fill="#5E5B72"/>
+            <text fill="#5E5B72" font-size="40" font-weight="600" x="176.799" y="272.517">Name</text>
+            <use href="#narrow-sort-down" x="0" y="0" fill="#757386"/>
+            <use href="#narrow-sort-up" x="0" y="0" fill="#757386"/>
+            <use href="#narrow-filter" x="0" y="0" fill="#5E5B72"/>
+            <text fill="#5247B2" font-size="40" font-weight="600" x="528.699" y="272.517">Type</text>
+            <use href="#narrow-sort-down" x="327.9" y="0" fill="#757386"/>
+            <use href="#narrow-sort-up" x="327.9" y="0" fill="#757386"/>
+            <rect x="682.801" y="226.148" width="62.1" height="62.1" rx="6.9" fill="#DCDAF0"/>
+            <use href="#narrow-filter" x="327.9" y="0" fill="#5247B2"/>
+            <text fill="#5E5B72" font-size="40" font-weight="600" x="816.199" y="272.517">Status</text>
+            <use href="#narrow-sort-down" x="645.4" y="0" fill="#757386"/>
+            <use href="#narrow-sort-up" x="645.4" y="0" fill="#757386"/>
+            <use href="#narrow-filter" x="645.402" y="0" fill="#5E5B72"/>
+            <path d="M80.1992 312.398H1119.8V422.398H80.1992V312.398Z" fill="white"/>
+            <rect x="80.1992" y="420.098" width="1039.601" height="2.3" fill="#DDDCE1"/>
+            <use href="#narrow-box" x="0" y="110.199" fill="#5E5B72"/>
+            <text fill="#040409" font-size="40" x="176.799" y="382.866">Reaction 01</text>
+            <text fill="#040409" font-size="40" x="528.699" y="382.866">Trial</text>
+            <rect x="816.199" y="332.898" width="254.2" height="69" rx="34.5" fill="#EEEDF7"/>
+            <text fill="#5E5B72" font-size="40" x="839.199" y="382.566">Planned</text>
+            <use href="#narrow-down" x="0" y="0" fill="#5E5B72"/>
+            <g class="product-hide">
+              <path d="M80.1992 422.398H1119.8V532.398H80.1992V422.398Z" fill="white"/>
+              <rect x="80.1992" y="530.098" width="1039.601" height="2.3" fill="#DDDCE1"/>
+              <use href="#narrow-box" x="0" y="220.199" fill="#5E5B72"/>
+              <text fill="#040409" font-size="40" x="176.799" y="492.866">Reaction 02</text>
+              <text fill="#040409" font-size="40" x="528.699" y="492.866">Repeat</text>
+              <rect x="816.199" y="442.898" width="270.2" height="69" rx="34.5" fill="#EEEDF7"/>
+              <text fill="#5E5B72" font-size="40" x="839.199" y="492.566">In review</text>
+              <path d="M1033.76 473.051H1047.03C1047.95 473.051 1048.41 474.16 1047.76 474.81L1041.13 481.447C1040.73 481.849 1040.07 481.849 1039.67 481.447L1033.04 474.81C1032.39 474.16 1032.85 473.051 1033.76 473.051Z" fill-rule="evenodd" fill="#5E5B72"/>
+            </g>
+          </g>
+          <rect x="81.1992" y="203" width="1037.6" height="328.4" rx="9" stroke="#DDDCE1" stroke-width="2"/>
+          <rect x="253.5" y="554.301" width="406" height="106.2" rx="8.5" fill="white"/>
+          <rect x="253.5" y="554.301" width="406" height="106.2" rx="8.5" stroke="#BAB5E0" stroke-width="3"/>
+          <use href="#narrow-funnel" x="0" y="0" fill="#5247B2"/>
+          <text fill="#5247B2" font-size="44" font-weight="600" letter-spacing="-0.016em" x="377" y="624.472" class="product-count">2 types</text>
+          <text fill="#5247B2" font-size="44" font-weight="600" letter-spacing="-0.016em" x="388" y="624.472" class="product-count filtered">1 type</text>
+          <use href="#narrow-expand" x="0" y="0" fill="#5247B2"/>
+          <g class="product-button">
+            <rect x="703.801" y="552.801" width="416" height="109.2" rx="9.1" fill="#5247B2"/>
+            <use href="#narrow-plus" x="0" y="0" fill="white"/>
+            <text fill="white" font-size="41.6" font-weight="600" x="814.201" y="623.541">New reaction</text>
+          </g>
+        </g>
+        <g class="product product-next">
+          <rect x="56" y="814" width="1088" height="628" rx="28" fill="white"/>
+          <rect x="56.875" y="814.875" width="1086.25" height="626.25" rx="27.125" stroke="#F4F3F5" stroke-width="1.75"/>
+          <path transform="translate(56 814)" fill="#F2F9F8" d="M0 124V28Q0 0 28 0H1060Q1088 0 1088 28V124Z"/>
+          <g opacity="0.78">
+            <path d="M164.946 888.376L192.643 873.644C194.214 872.858 195.785 872.858 197.357 873.644L225.053 888.376C226.625 889.555 226.625 890.733 225.053 891.912L197.357 906.644C195.785 907.43 194.214 907.43 192.643 906.644L164.946 891.912C163.375 890.733 163.375 889.555 164.946 888.376Z" fill="#006E62"/>
+            <path d="M164.946 874.232L192.643 859.499C194.214 858.714 195.785 858.714 197.357 859.499L225.053 874.232C226.625 875.41 226.625 876.589 225.053 877.767L197.357 892.499C195.785 893.285 194.214 893.285 192.643 892.499L164.946 877.767C163.375 876.589 163.375 875.41 164.946 874.232Z" fill="#33A195"/>
+            <path d="M164.946 860.091L192.643 845.359C194.214 844.573 195.785 844.573 197.357 845.359L225.053 860.091C226.625 861.27 226.625 862.448 225.053 863.627L197.357 878.359C195.785 879.145 194.214 879.145 192.643 878.359L164.946 863.627C163.375 862.448 163.375 861.27 164.946 860.091Z" fill="#00897B"/>
+          </g>
+          <text fill="#4D6966" font-size="42" font-weight="600" letter-spacing="-0.016em" x="246" y="892.293">Sample Library</text>
+          <g clip-path="url(#narrow-table-1)">
+            <rect x="80.1992" y="1087.6" width="1039.6" height="330.4" rx="10" fill="white"/>
+            <path d="M80.1992 1087.6H1119.8V1198H80.1992V1087.6Z" fill="#EDF2F1"/>
+            <rect x="80.1992" y="1195.7" width="1039.601" height="2.3" fill="#D9DFDE"/>
+            <use href="#narrow-box" x="0" y="885.605" fill="#4D6966"/>
+            <text fill="#4D6966" font-size="40" font-weight="600" x="176.799" y="1158.12">Name</text>
+            <use href="#narrow-sort-down" x="0" y="885.597" fill="#597471"/>
+            <use href="#narrow-sort-up" x="0" y="885.604" fill="#597471"/>
+            <use href="#narrow-filter" x="0" y="885.606" fill="#4D6966"/>
+            <text fill="#00897B" font-size="40" font-weight="600" x="528.699" y="1158.12">Type</text>
+            <use href="#narrow-sort-down" x="327.9" y="885.597" fill="#597471"/>
+            <use href="#narrow-sort-up" x="327.9" y="885.604" fill="#597471"/>
+            <rect x="682.801" y="1111.75" width="62.1" height="62.1" rx="6.9" fill="#CCE7E5"/>
+            <use href="#narrow-filter" x="327.9" y="885.606" fill="#00897B"/>
+            <text fill="#4D6966" font-size="40" font-weight="600" x="816.199" y="1158.12">Status</text>
+            <use href="#narrow-sort-down" x="645.4" y="885.597" fill="#597471"/>
+            <use href="#narrow-sort-up" x="645.4" y="885.604" fill="#597471"/>
+            <use href="#narrow-filter" x="645.402" y="885.606" fill="#4D6966"/>
+            <path d="M80.1992 1198H1119.8V1308H80.1992V1198Z" fill="white"/>
+            <rect x="80.1992" y="1305.7" width="1039.601" height="2.3" fill="#D9DFDE"/>
+            <use href="#narrow-box" x="0" y="995.805" fill="#4D6966"/>
+            <text fill="#000706" font-size="40" x="176.799" y="1268.47">Vial 01</text>
+            <text fill="#000706" font-size="40" x="528.699" y="1268.47">Sample</text>
+            <rect x="816.199" y="1218.5" width="225.2" height="69" rx="34.5" fill="#E6F3F2"/>
+            <text fill="#4D6966" font-size="40" x="839.199" y="1268.17">Stored</text>
+            <path d="M988.764 1248.65H1002.03C1002.95 1248.65 1003.41 1249.76 1002.76 1250.41L996.129 1257.05C995.727 1257.45 995.072 1257.45 994.669 1257.05L988.037 1250.41C987.387 1249.76 987.846 1248.65 988.764 1248.65Z" fill-rule="evenodd" fill="#4D6966"/>
+            <g class="product-hide">
+              <path d="M80.1992 1308H1119.8V1418H80.1992V1308Z" fill="white"/>
+              <rect x="80.1992" y="1415.7" width="1039.601" height="2.3" fill="#D9DFDE"/>
+              <use href="#narrow-box" x="0" y="1105.805" fill="#4D6966"/>
+              <text fill="#000706" font-size="40" x="176.799" y="1378.47">Vial 02</text>
+              <text fill="#000706" font-size="40" x="528.699" y="1378.47">Control</text>
+              <rect x="816.199" y="1328.5" width="215.2" height="69" rx="34.5" fill="#E6F3F2"/>
+              <text fill="#4D6966" font-size="40" x="839.199" y="1378.17">Ready</text>
+              <path d="M978.764 1358.65H992.034C992.952 1358.65 993.411 1359.76 992.761 1360.41L986.129 1367.05C985.727 1367.45 985.072 1367.45 984.669 1367.05L978.037 1360.41C977.387 1359.76 977.846 1358.65 978.764 1358.65Z" fill-rule="evenodd" fill="#4D6966"/>
+            </g>
+          </g>
+          <rect x="81.1992" y="1088.6" width="1037.6" height="328.4" rx="9" stroke="#D9DFDE" stroke-width="2"/>
+          <rect x="253.5" y="959.5" width="406" height="106.2" rx="8.5" fill="white"/>
+          <rect x="253.5" y="959.5" width="406" height="106.2" rx="8.5" stroke="#99D0CA" stroke-width="3"/>
+          <use href="#narrow-funnel" x="0" y="405.199" fill="#00897B"/>
+          <text fill="#00897B" font-size="44" font-weight="600" letter-spacing="-0.016em" x="377" y="1029.67" class="product-count">2 types</text>
+          <text fill="#00897B" font-size="44" font-weight="600" letter-spacing="-0.016em" x="388" y="1029.67" class="product-count filtered">1 type</text>
+          <path d="M591.662 1004.09H617.337C619.113 1004.09 620.001 1006.23 618.744 1007.49L605.911 1020.33C605.133 1021.11 603.866 1021.11 603.087 1020.33L590.255 1007.49C588.998 1006.23 589.886 1004.09 591.662 1004.09Z" fill-rule="evenodd" fill="#00897B"/>
+          <g class="product-button">
+            <rect x="703.801" y="958" width="416" height="109.2" rx="9.1" fill="#00897B"/>
+            <use href="#narrow-plus" x="10.5" y="405.198" fill="white"/>
+            <text fill="white" font-size="41.6" font-weight="600" x="824.701" y="1028.74">New sample</text>
+          </g>
+        </g>
+        <g class="product-link link-table">
+          <rect x="119.699" y="532.398" width="5" height="555.2" fill="#9693AC"/>
+          <circle cx="122.199" cy="532.398" r="15.5" fill="#5247B2" stroke-width="5" stroke="white"/>
+          <circle cx="122.199" cy="1087.6" r="15.5" fill="#00897B" stroke-width="5" stroke="white"/>
+          <circle class="product-pulse" cx="122.199" cy="532.398" r="16" stroke="white" stroke-width="4" fill="#5247b2" style="--travel: translate(0px, 555.202px)"/>
+          <circle class="product-pulse pulse-end" cx="122.199" cy="532.398" r="16" fill="#00897b" stroke="white" stroke-width="4" style="--travel: translate(0px, 555.202px)"/>
+        </g>
+        <g class="product-link link-filter">
+          <rect x="578.5" y="662" width="5" height="296" fill="#9693AC"/>
+          <circle cx="581" cy="662" r="15.5" fill="#5247B2" stroke-width="5" stroke="white"/>
+          <circle cx="581" cy="958" r="15.5" fill="#00897B" stroke-width="5" stroke="white"/>
+          <circle class="product-pulse" cx="581" cy="662" r="16" stroke="white" stroke-width="4" fill="#5247b2" style="--travel: translate(0px, 296px)"/>
+          <circle class="product-pulse pulse-end" cx="581" cy="662" r="16" fill="#00897b" stroke="white" stroke-width="4" style="--travel: translate(0px, 296px)"/>
+        </g>
+        <g class="product-link link-button">
+          <rect x="1037.3" y="662" width="5" height="296" fill="#9693AC"/>
+          <circle cx="1039.8" cy="662" r="15.5" fill="#5247B2" stroke-width="5" stroke="white"/>
+          <circle cx="1039.8" cy="958" r="15.5" fill="#00897B" stroke-width="5" stroke="white"/>
+          <circle class="product-pulse" cx="1039.8" cy="662" r="16" stroke="white" stroke-width="4" fill="#5247b2" style="--travel: translate(0px, 296px)"/>
+          <circle class="product-pulse pulse-end" cx="1039.8" cy="662" r="16" fill="#00897b" stroke="white" stroke-width="4" style="--travel: translate(0px, 296px)"/>
+        </g>
+      </svg>
+    </div>
   </figure>
   </div>
 
@@ -1319,11 +1881,50 @@ figure { margin-block: 48px; }
     <p>As a senior designer, I worked on SynUI and built components myself. In 2024, I started leading design across Syngenta projects and took over SynUI. I set up two weekly calls. On the first, designers showed new components and changes to existing ones. Developers joined us on the second call. They pointed out where we hadn’t documented how a component should behave and what needed fixing. Designers got my approval before adding a new component.</p>
   </div>
 
-  <figure class="col-wide">
-    <picture class="case-art">
-      <source media="(max-width: 767.98px)" srcset="../../synui/img/05-sync-m.webp" width="1200" height="1500">
-      <img src="../../synui/img/05-sync.webp" width="2400" height="1500" loading="lazy" decoding="async" alt="SynUI brings together 14 designers and 26 front-end developers.">
-    </picture>
+  <figure class="col-wide" role="img" aria-label="SynUI brings together 14 designers and 26 front-end developers.">
+    <div class="case-art sync-scene" aria-hidden="true" lang="en">
+      <div class="sync-light"></div>
+      <div class="sync-disc sync-second sync-shade"></div>
+      <div class="sync-disc sync-group sync-shade">
+        <i class="sync-person" style="--x:209; --y:175; --mx:183; --my:74; --col:0; --row:0; --wave:0.26s; --period:16s"></i>
+        <i class="sync-person" style="--x:395; --y:175; --mx:305; --my:74; --col:1; --row:0; --wave:0.335s; --period:20.3s"></i>
+        <i class="sync-person" style="--x:581; --y:175; --mx:427; --my:74; --col:2; --row:0; --wave:0.41s; --period:24.6s"></i>
+        <i class="sync-person" style="--x:116; --y:361; --mx:549; --my:74; --col:3; --row:0; --wave:0.485s; --period:17.9s"></i>
+        <i class="sync-person" style="--x:302; --y:361; --mx:122; --my:196; --col:4; --row:0; --wave:0.56s; --period:22.2s"></i>
+        <i class="sync-person" style="--x:488; --y:361; --mx:244; --my:196; --col:5; --row:0; --wave:0.635s; --period:26.5s"></i>
+        <i class="sync-person" style="--x:674; --y:361; --mx:366; --my:196; --col:0; --row:1; --wave:0.71s; --period:19.8s"></i>
+        <i class="sync-person" style="--x:116; --y:547; --mx:488; --my:196; --col:1; --row:1; --wave:0.785s; --period:24.1s"></i>
+        <i class="sync-person" style="--x:302; --y:547; --mx:610; --my:196; --col:2; --row:1; --wave:0.86s; --period:17.4s"></i>
+        <i class="sync-person" style="--x:488; --y:547; --mx:122; --my:318; --col:3; --row:1; --wave:0.935s; --period:21.7s"></i>
+        <i class="sync-person" style="--x:674; --y:547; --mx:244; --my:318; --col:4; --row:1; --wave:1.01s; --period:26s"></i>
+        <i class="sync-person" style="--x:209; --y:733; --mx:366; --my:318; --col:5; --row:1; --wave:1.085s; --period:19.3s"></i>
+        <i class="sync-person" style="--x:395; --y:733; --mx:488; --my:318; --col:0; --row:2; --wave:1.16s; --period:23.6s"></i>
+        <i class="sync-person" style="--x:581; --y:733; --mx:610; --my:318; --col:1; --row:2; --wave:1.235s; --period:16.9s"></i>
+        <span class="sync-label"></span>
+      </div>
+      <div class="sync-disc sync-group sync-second">
+        <i class="sync-person" style="--x:889; --y:175; --mx:122; --my:276; --col:2; --row:2; --wave:0.345s; --period:21.2s"></i>
+        <i class="sync-person" style="--x:703; --y:175; --mx:244; --my:276; --col:3; --row:2; --wave:0.42s; --period:25.5s"></i>
+        <i class="sync-person" style="--x:517; --y:175; --mx:366; --my:276; --col:4; --row:2; --wave:0.495s; --period:18.8s"></i>
+        <i class="sync-person" style="--x:982; --y:361; --mx:488; --my:276; --col:5; --row:2; --wave:0.57s; --period:23.1s"></i>
+        <i class="sync-person" style="--x:796; --y:361; --mx:610; --my:276; --col:0; --row:3; --wave:0.645s; --period:16.4s"></i>
+        <i class="sync-person" style="--x:610; --y:361; --mx:122; --my:398; --col:1; --row:3; --wave:0.72s; --period:20.7s"></i>
+        <i class="sync-person" style="--x:424; --y:361; --mx:244; --my:398; --col:2; --row:3; --wave:0.795s; --period:25s"></i>
+        <i class="sync-person" style="--x:982; --y:547; --mx:366; --my:398; --col:3; --row:3; --wave:0.87s; --period:18.3s"></i>
+        <i class="sync-person" style="--x:796; --y:547; --mx:488; --my:398; --col:4; --row:3; --wave:0.945s; --period:22.6s"></i>
+        <i class="sync-person" style="--x:610; --y:547; --mx:610; --my:398; --col:5; --row:3; --wave:1.02s; --period:26.9s"></i>
+        <i class="sync-person" style="--x:424; --y:547; --mx:122; --my:520; --col:0; --row:4; --wave:1.095s; --period:20.2s"></i>
+        <i class="sync-person" style="--x:982; --y:733; --mx:244; --my:520; --col:1; --row:4; --wave:1.17s; --period:24.5s"></i>
+        <i class="sync-person" style="--x:796; --y:733; --mx:366; --my:520; --col:2; --row:4; --wave:1.245s; --period:17.8s"></i>
+        <i class="sync-person" style="--x:610; --y:733; --mx:488; --my:520; --col:3; --row:4; --wave:1.32s; --period:22.1s"></i>
+        <i class="sync-person" style="--x:424; --y:733; --mx:610; --my:520; --col:4; --row:4; --wave:1.395s; --period:26.4s"></i>
+        <span class="sync-label"></span>
+      </div>
+      <div class="sync-overlap">
+        <div class="sync-disc sync-mask"><div class="sync-disc sync-lens"></div></div>
+      </div>
+      <span class="sync-word"></span>
+    </div>
   </figure>
 
   <div class="col">
@@ -1774,6 +2375,7 @@ function createIllustrationProgress(progress, count) {
   if (!("IntersectionObserver" in window)) return;
   const demos = document.querySelector(".material-demos");
   const blocks = document.querySelectorAll(".case-art, .material-demos");
+  const teams = document.querySelector(".sync-scene");
   const cards = [...demos.children];
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   const find = name => demos.querySelector(".demo-" + name);
@@ -1881,6 +2483,10 @@ function createIllustrationProgress(progress, count) {
   function position() {
     scrollFrame = 0;
     visible.forEach(block => moveIllustration(block));
+    if (visible.has(teams) && teams.classList.contains("waiting")) {
+      const { top, height } = teams.getBoundingClientRect();
+      if (top < innerHeight - .25 * Math.min(height, innerHeight)) teams.classList.remove("waiting");
+    }
     if (!visible.has(demos)) return;
     if (narrowIllustration.matches) {
       const distances = cards.map(card => {
@@ -1896,6 +2502,9 @@ function createIllustrationProgress(progress, count) {
   }
   function sync() {
     const play = !reduce.matches && !document.hidden;
+    for (const block of blocks) {
+      if (block !== demos) block.classList.toggle("running", play && visible.has(block));
+    }
     if (!play || !visible.has(demos)) {
       cancelAnimationFrame(frame);
       frame = previous = 0;
@@ -1912,6 +2521,7 @@ function createIllustrationProgress(progress, count) {
     }
   }
   function reset() {
+    if (reduce.matches) teams.classList.remove("arrive", "waiting");
     blocks.forEach(block => block.style.transform = "");
     scenes.forEach(scene => scene(0));
     elapsed.fill(0);
@@ -1925,6 +2535,12 @@ function createIllustrationProgress(progress, count) {
     }
     sync();
   });
+  // Keep the full poster on initial or restored views. Only prepare an entrance below the fold.
+  addEventListener("load", () => requestAnimationFrame(() => {
+    if (!reduce.matches && teams.getBoundingClientRect().top >= innerHeight) {
+      teams.classList.add("arrive", "waiting");
+    }
+  }), { once: true });
   blocks.forEach(block => observer.observe(block));
   document.addEventListener("visibilitychange", sync);
   reduce.addEventListener("change", reset);
