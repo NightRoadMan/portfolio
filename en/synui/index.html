@@ -436,8 +436,13 @@ figure { margin-block: 48px; }
   .plate-demo *, .plate-demo *::before { transition: none !important; }
 }
 
-/* Override moveIllustration so the progress bars stay 48px above the next paragraph. */
-.tpl-reel { translate: none !important; }
+/* Add the maximum downward shift from moveIllustration to the figure margin. */
+@media (prefers-reduced-motion: no-preference) {
+  #template + figure { margin-bottom: calc(48px + 40px); }
+  @media (max-width: 767.98px) {
+    #template + figure { margin-bottom: calc(48px + 24px); }
+  }
+}
 @property --tpl-mix { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
 /* SynUI template. Mix 30% of the brand color with black and round the channels for the neutral base. */
 .tpl-demo {
