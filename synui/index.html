@@ -269,7 +269,8 @@ figure { margin-block: 48px; }
 }
 .plate-card {
   --u: calc(100cqw / 2400); --pad: calc(56 * var(--u)); --side: calc(792 * var(--u));
-  --pitch: calc(176 * var(--u)); --head: calc(48 * var(--u));
+  --pitch: calc(176 * var(--u)); --head: calc(48 * var(--u)); --d: calc(35 * var(--u));
+  translate: calc(var(--px, 0) * var(--d)) calc(var(--py, 0) * var(--d));
   position: absolute; inset: calc(96 * var(--u)) calc(144 * var(--u)); border-radius: calc(28 * var(--u));
   background: white; color: #040409; color-scheme: light; white-space: nowrap; user-select: none; -webkit-user-select: none;
   font: 400 calc(32 * var(--u))/1.32 "Open Sans", sans-serif; letter-spacing: calc(.2035 * var(--u));
@@ -389,6 +390,7 @@ figure { margin-block: 48px; }
   .plate-demo { aspect-ratio: 9 / 16; }
   .plate-card {
     --u: calc(100cqw / 1080); --pad: calc(40 * var(--u)); --side: calc(904 * var(--u)); --pitch: calc(144 * var(--u));
+    --d: 6px;
     inset-inline: calc(48 * var(--u)); border-radius: calc(40 * var(--u));
   }
   .plate-card::before { left: var(--pad); top: calc(1040 * var(--u)); width: var(--side); height: calc(2 * var(--u)); }
@@ -860,7 +862,7 @@ figure { margin-block: 48px; }
 }
 .demos-fig { margin-block: 48px; }
 .material-demos figure { margin: 0; }
-.material-demos figcaption { margin-top: 16px; color: #fff; text-align: center; font-family: var(--font-sans); font-size: 16px; line-height: 1.5; text-wrap: balance; }
+.material-demos figcaption, .interfaces-reel + figcaption { margin-top: 16px; color: #fff; text-align: center; font-family: var(--font-sans); font-size: 16px; line-height: 1.5; text-wrap: balance; }
 /* На десктопе ряд выходит за колонку иллюстраций: карточки до 440px, как в лентах других кейсов. */
 @media (min-width: 768px) {
   .demos-fig { width: min(1368px, 100vw - 2 * var(--pad)); margin-inline: calc(50% - min(1368px, 100vw - 2 * var(--pad)) / 2); }
@@ -881,11 +883,7 @@ figure { margin-block: 48px; }
 .interfaces img { pointer-events: none; }
 .interfaces-base, .interfaces-depth, .interfaces-track { position: absolute; inset: 0; }
 .interfaces-base { width: 100%; height: 100%; object-fit: cover; }
-.interfaces-depth {
-  --d: 17px; --u: calc(100cqw / 2400);
-  translate: calc(var(--px, 0) * var(--d)) calc(var(--py, 0) * var(--d));
-  pointer-events: none;
-}
+.interfaces-depth { --u: calc(100cqw / 2400); pointer-events: none; }
 .interfaces-track img {
   position: absolute; left: calc(112 * var(--u)); top: calc(220 * var(--u));
   width: calc(2176 * var(--u)); height: calc(1360 * var(--u));
@@ -894,9 +892,6 @@ figure { margin-block: 48px; }
               0 calc(28 * var(--u)) calc(66 * var(--u)) rgb(37 51 64 / .055),
               0 calc(72 * var(--u)) calc(150 * var(--u)) rgb(37 51 64 / .072),
               0 calc(120 * var(--u)) calc(250 * var(--u)) rgb(37 51 64 / .135);
-}
-@media (max-width: 767.98px) {
-  .interfaces-depth { --d: 7px; }
 }
 .interfaces-reel .illustration-progress { pointer-events: auto; grid-template-rows: 4px; }
 .interfaces-reel button {
@@ -2105,7 +2100,7 @@ figure { margin-block: 48px; }
 
   <figure class="col-wide">
     <div class="interfaces-reel">
-      <div class="interfaces" role="region" aria-roledescription="карусель" aria-label="Примеры интерфейсов на SynUI">
+      <div class="interfaces" role="region" aria-roledescription="карусель" aria-labelledby="interfaces-caption">
         <img class="interfaces-base" src="img/07-base.webp" width="2400" height="1800" loading="lazy" decoding="async" alt="">
         <div class="interfaces-depth">
           <div class="interfaces-track" aria-live="off">
@@ -2134,6 +2129,7 @@ figure { margin-block: 48px; }
       </div>
       <div class="illustration-progress"></div>
     </div>
+    <figcaption id="interfaces-caption">Примеры интерфейсов на&nbsp;базе SynUI</figcaption>
   </figure>
   </div>
 
@@ -2157,10 +2153,10 @@ function moveIllustration(block) {
 }
 
 // В двух таблицах только курсор сдвигает окна относительно друг друга.
-document.querySelectorAll(".is-synui, .products, .palette, .sync-scene, .team-orbits, .interfaces").forEach((block) => {
+document.querySelectorAll(".is-synui, .products, .palette, .plate-demo, .sync-scene, .team-orbits").forEach((block) => {
   if (!("IntersectionObserver" in window)) return;
   const figure = block.closest("figure"), isCover = block.matches(".is-synui");
-  const isProducts = block.matches(".products");
+  const isProducts = block.matches(".products"), isPlate = block.matches(".plate-demo");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   const fine = matchMedia("(hover: hover) and (pointer: fine) and (min-width: 768px)");
   let visible = false, frame = 0, x = 0, y = 0, tilt = 0, tx = 0, ty = 0, over = 0;
@@ -2189,7 +2185,7 @@ document.querySelectorAll(".is-synui, .products, .palette, .sync-scene, .team-or
     const r = figure.getBoundingClientRect();
     tx = Math.max(-1, Math.min(1, 2 * (e.clientX - r.left) / r.width - 1));
     ty = Math.max(-1, Math.min(1, 2 * (e.clientY - r.top) / r.height - 1));
-    over = 1;
+    over = isPlate ? 0 : 1;
     request();
   };
   const leave = () => { tx = ty = over = 0; request(); };
@@ -2823,7 +2819,7 @@ function createIllustrationProgress(progress, count) {
 (() => {
   if (!("IntersectionObserver" in window)) return;
   const demos = document.querySelector(".material-demos");
-  const blocks = document.querySelectorAll(".case-art, .material-demos, .interfaces-reel");
+  const blocks = document.querySelectorAll(".case-art, .material-demos");
   const teams = document.querySelector(".sync-scene");
   const cards = [...demos.children];
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
