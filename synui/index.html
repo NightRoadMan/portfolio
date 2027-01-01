@@ -2156,10 +2156,11 @@ function moveIllustration(block) {
   return progress;
 }
 
-// Глубина слоёв: прокрутка сдвигает их на любом экране, на десктопе к ней добавляются курсор и наклон.
+// В двух таблицах только курсор сдвигает окна относительно друг друга.
 document.querySelectorAll(".is-synui, .products, .palette, .sync-scene, .team-orbits, .interfaces").forEach((block) => {
   if (!("IntersectionObserver" in window)) return;
   const figure = block.closest("figure"), isCover = block.matches(".is-synui");
+  const isProducts = block.matches(".products");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   const fine = matchMedia("(hover: hover) and (pointer: fine) and (min-width: 768px)");
   let visible = false, frame = 0, x = 0, y = 0, tilt = 0, tx = 0, ty = 0, over = 0;
@@ -2169,7 +2170,7 @@ document.querySelectorAll(".is-synui, .products, .palette, .sync-scene, .team-or
     frame = 0;
     if (isCover) moveIllustration(block);
     const { top, height } = figure.getBoundingClientRect();
-    const progress = Math.max(-1, Math.min(1, (innerHeight - 2 * top - height) / (innerHeight + height)));
+    const progress = isProducts ? 0 : Math.max(-1, Math.min(1, (innerHeight - 2 * top - height) / (innerHeight + height)));
     x += (tx - x) * 0.22;
     y += (ty - y) * 0.22;
     tilt += (over - tilt) * 0.22;
