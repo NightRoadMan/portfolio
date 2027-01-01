@@ -875,6 +875,35 @@ figure { margin-block: 48px; }
 @media (max-width: 767.98px) {
   .material-demos { grid-template-columns: minmax(0, 1fr); gap: 32px; }
 }
+
+.interfaces {
+  container-type: inline-size; position: relative; aspect-ratio: 4 / 3; overflow: hidden;
+  border-radius: 16px; outline: 1px solid oklch(1 0 0 / 0.1); outline-offset: -1px; background: #f5f6f8;
+  touch-action: pan-y pinch-zoom; user-select: none; -webkit-user-select: none;
+}
+.interfaces[tabindex] { cursor: grab; }
+.interfaces:active { cursor: grabbing; }
+.interfaces:focus-visible { outline: 2px solid #3df5af; outline-offset: 4px; }
+.interfaces img { pointer-events: none; }
+.interfaces-base, .interfaces-depth, .interfaces-track { position: absolute; inset: 0; }
+.interfaces-base { width: 100%; height: 100%; object-fit: cover; }
+.interfaces-depth {
+  --d: 17px; --u: calc(100cqw / 2400);
+  translate: calc(var(--px, 0) * var(--d)) calc(var(--py, 0) * var(--d));
+  pointer-events: none;
+}
+.interfaces-track img {
+  position: absolute; left: calc(112 * var(--u)); top: calc(220 * var(--u));
+  width: calc(2176 * var(--u)); height: calc(1360 * var(--u));
+  border-radius: calc(28 * var(--u));
+  box-shadow: 0 calc(10 * var(--u)) calc(24 * var(--u)) rgb(37 51 64 / .045),
+              0 calc(28 * var(--u)) calc(66 * var(--u)) rgb(37 51 64 / .055),
+              0 calc(72 * var(--u)) calc(150 * var(--u)) rgb(37 51 64 / .072),
+              0 calc(120 * var(--u)) calc(250 * var(--u)) rgb(37 51 64 / .135);
+}
+@media (max-width: 767.98px) {
+  .interfaces-depth { --d: 7px; }
+}
 </style>
 </head>
 <body>
@@ -2057,6 +2086,39 @@ figure { margin-block: 48px; }
     <h2>Sharing a Figma workspace with the client</h2>
     <p>I showed SynUI to Syngenta’s designers and moved our work into the client’s Figma workspace. I got approval for the move and handled the paperwork. That cut licensing costs for the project. More importantly, the client could see firsthand how our designers worked.</p>
   </section>
+
+  <figure class="col-wide">
+    <div class="interfaces-reel">
+      <div class="interfaces" role="region" aria-roledescription="carousel" aria-label="Interfaces built with SynUI">
+        <img class="interfaces-base" src="../../synui/img/07-base.webp" width="2400" height="1800" loading="lazy" decoding="async" alt="">
+        <div class="interfaces-depth">
+          <div class="interfaces-track" aria-live="off">
+            <img src="../../synui/img/07-1-s.webp" srcset="../../synui/img/07-1-s.webp 1248w, ../../synui/img/07-1.webp 2176w"
+                 sizes="(max-width: 767.98px) min(91vw, 416px), min(82vw, 871px)" width="2176" height="1360"
+                 loading="lazy" decoding="async" alt="Registration dossier form on the left and the completed document on the right">
+            <template>
+              <img src="../../synui/img/07-2-s.webp" srcset="../../synui/img/07-2-s.webp 1248w, ../../synui/img/07-2.webp 2176w"
+                   sizes="(max-width: 767.98px) min(91vw, 416px), min(82vw, 871px)" width="2176" height="1360"
+                   hidden aria-hidden="true" decoding="async" alt="Expression of five genes across 26 maize tissues">
+              <img src="../../synui/img/07-3-s.webp" srcset="../../synui/img/07-3-s.webp 1248w, ../../synui/img/07-3.webp 2176w"
+                   sizes="(max-width: 767.98px) min(91vw, 416px), min(82vw, 871px)" width="2176" height="1360"
+                   hidden aria-hidden="true" decoding="async" alt="Calibration model comparison showing a row with a 24% deviation that fails the threshold check">
+              <img src="../../synui/img/07-4-s.webp" srcset="../../synui/img/07-4-s.webp 1248w, ../../synui/img/07-4.webp 2176w"
+                   sizes="(max-width: 767.98px) min(91vw, 416px), min(82vw, 871px)" width="2176" height="1360"
+                   hidden aria-hidden="true" decoding="async" alt="Lab procedure steps and measurements for the selected step">
+              <img src="../../synui/img/07-5-s.webp" srcset="../../synui/img/07-5-s.webp 1248w, ../../synui/img/07-5.webp 2176w"
+                   sizes="(max-width: 767.98px) min(91vw, 416px), min(82vw, 871px)" width="2176" height="1360"
+                   hidden aria-hidden="true" decoding="async" alt="Compound details with a chemical formula and a molecular structure diagram">
+              <img src="../../synui/img/07-6-s.webp" srcset="../../synui/img/07-6-s.webp 1248w, ../../synui/img/07-6.webp 2176w"
+                   sizes="(max-width: 767.98px) min(91vw, 416px), min(82vw, 871px)" width="2176" height="1360"
+                   hidden aria-hidden="true" decoding="async" alt="Final step of the visitor form">
+            </template>
+          </div>
+        </div>
+      </div>
+      <div class="illustration-progress" aria-hidden="true"></div>
+    </div>
+  </figure>
   </div>
 
   <div class="isl">
@@ -2081,7 +2143,7 @@ function moveIllustration(block) {
 }
 
 // Layer depth follows scrolling on every screen. On desktop, the cursor adds more depth and a tilt.
-document.querySelectorAll(".is-synui, .products, .palette, .sync-scene, .team-orbits").forEach((block) => {
+document.querySelectorAll(".is-synui, .products, .palette, .sync-scene, .team-orbits, .interfaces").forEach((block) => {
   if (!("IntersectionObserver" in window)) return;
   const figure = block.closest("figure"), isCover = block.matches(".is-synui");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
@@ -2463,6 +2525,182 @@ function createIllustrationProgress(progress, count) {
 </script>
 <script>
 (() => {
+  if (!("IntersectionObserver" in window)) return;
+  const box = document.querySelector(".interfaces");
+  const track = box.querySelector(".interfaces-track");
+  const rest = box.querySelector("template").content;
+  const slides = [track.querySelector("img"), ...rest.querySelectorAll("img")];
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  const { marks, change, easing } = createIllustrationProgress(box.nextElementSibling, slides.length);
+  const decoded = new Map();
+  const hold = 5000, slideTime = 650;
+  let index = 0, pending = 0, visible = false, manual = false;
+  let clock = null, motion = null, drag = null;
+
+  const neighbor = dir => (index + dir + slides.length) % slides.length;
+  const ready = i => decoded.get(slides[i]) === slides[i].currentSrc;
+  function indicate(active = index) {
+    marks.forEach(({ mark, track, shift, length }, i) => {
+      mark.style.transition = track.style.transition = reduce.matches ? "none" : `transform ${change}ms ${easing}`;
+      mark.style.transform = shift(active);
+      track.style.transform = length(active);
+      track.style.backgroundColor = (manual || reduce.matches) && i === active ? "white" : "";
+    });
+  }
+  function position(dir) {
+    slides.forEach((slide, i) => {
+      slide.hidden = i !== index && i !== neighbor(dir);
+      slide.style.transform = i === index ? "none" : `translateX(${dir * 100}cqw)`;
+      slide.setAttribute("aria-hidden", i !== index);
+    });
+  }
+  function startClock(active, duration) {
+    clock = marks[active].fill.animate([{ transform: "translateX(-100%)" }, { transform: "none" }],
+      { duration, fill: "forwards" });
+    clock.onfinish = () => { pending = 1; sync(); };
+  }
+  function stopClock() {
+    if (!clock) return;
+    clock.onfinish = null;
+    clock.cancel();
+    clock = null;
+  }
+  function settle() {
+    if (motion) { motion.onfinish = null; motion.cancel(); }
+    motion = null;
+    index = neighbor(pending);
+    pending = 0;
+    track.style.transform = "";
+    position(0);
+    indicate();
+    sync();
+  }
+  function move(dir) {
+    pending = dir;
+    if (reduce.matches || !track.animate) return settle();
+    if (dir) {
+      const next = neighbor(dir);
+      stopClock();
+      position(dir);
+      indicate(next);
+      if (!manual) startClock(next, slideTime + hold);
+    }
+    motion = track.animate([
+      { transform: track.style.transform || "none" },
+      { transform: `translateX(${-dir * 100}%)` }
+    ], { duration: dir ? slideTime : 260, easing: "cubic-bezier(.22,.61,.36,1)", fill: "forwards" });
+    motion.onfinish = settle;
+  }
+  function sync() {
+    const play = visible && !document.hidden;
+    if (motion) {
+      if (!play) { motion.pause(); clock?.pause(); }
+      else if (motion.playState === "paused") { motion.play(); clock?.play(); }
+      return;
+    }
+    if (pending) {
+      if (play && ready(neighbor(pending))) move(pending);
+      return;
+    }
+    if (manual || reduce.matches || !track.animate) return;
+    if (clock) {
+      if (!play || drag) clock.pause();
+      else if (clock.playState === "paused") clock.play();
+    } else if (play && !drag && ready(index)) {
+      startClock(index, hold);
+    }
+  }
+
+  // After a resize, wait for the specific image selected by the browser to decode.
+  slides.forEach(img => {
+    const decode = async () => {
+      const src = img.currentSrc;
+      try { await img.decode(); } catch { return; }
+      if (img.currentSrc === src) { decoded.set(img, src); sync(); }
+    };
+    img.addEventListener("load", decode);
+    if (img.complete && img.naturalWidth) decode();
+  });
+  const preload = new IntersectionObserver(([entry], observer) => {
+    if (!entry.isIntersecting) return;
+    observer.disconnect();
+    track.append(rest);
+  }, { rootMargin: "640px 0px" });
+  preload.observe(box);
+  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); }).observe(box);
+  document.addEventListener("visibilitychange", sync);
+  reduce.addEventListener("change", () => {
+    if (reduce.matches) {
+      stopClock();
+      if (motion) return settle();
+      if (!manual) pending = 0;
+      track.style.transform = "";
+    }
+    indicate();
+    sync();
+  });
+
+  function takeControl() {
+    manual = true;
+    stopClock();
+    if (motion) settle();
+    pending = 0;
+    track.setAttribute("aria-live", "polite");
+    indicate();
+  }
+  box.tabIndex = 0;
+  box.addEventListener("keydown", e => {
+    if (drag || e.altKey || e.ctrlKey || e.metaKey || !["ArrowLeft", "ArrowRight"].includes(e.key)) return;
+    e.preventDefault();
+    takeControl();
+    pending = e.key === "ArrowRight" ? 1 : -1;
+    sync();
+  });
+  box.addEventListener("pointerdown", e => {
+    if (!e.isPrimary || e.button !== 0 || drag) return;
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, start: e.timeStamp, active: false };
+    box.setPointerCapture(e.pointerId);
+    sync();
+  });
+  box.addEventListener("pointermove", e => {
+    if (e.pointerId !== drag?.id) return;
+    const dx = e.clientX - drag.x;
+    if (!drag.active) {
+      if (Math.abs(dx) < 6 || Math.abs(dx) < Math.abs(e.clientY - drag.y)) return;
+      drag.active = true;
+      takeControl();
+    }
+    const dir = -Math.sign(dx);
+    if (reduce.matches) return;
+    const offset = ready(neighbor(dir)) ? Math.max(-1, Math.min(1, dx / box.clientWidth)) : 0;
+    const side = offset ? dir : 0;
+    if (side !== drag.side) { position(side); drag.side = side; }
+    track.style.transform = `translateX(${offset * 100}%)`;
+  });
+  function release(e) {
+    if (e.pointerId !== drag?.id) return;
+    const { x, y, start, active } = drag;
+    drag = null;
+    const dx = e.clientX - x, distance = Math.abs(dx);
+    const flick = distance > 12 && distance > (e.timeStamp - start) * .32;
+    if (!active) {
+      if (e.type !== "pointerup" || !flick || distance <= Math.abs(e.clientY - y)) return sync();
+      takeControl();
+    }
+    if (e.type === "pointerup" && (distance > box.clientWidth * .18 || flick)) {
+      pending = -Math.sign(dx);
+      sync();
+    } else move(0);
+  }
+  box.addEventListener("pointerup", release);
+  box.addEventListener("pointercancel", release);
+  box.addEventListener("lostpointercapture", release);
+  position(0);
+  indicate();
+})();
+</script>
+<script>
+(() => {
   const block = document.querySelector(".team-orbits");
   if (!("IntersectionObserver" in window)) return;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
@@ -2496,7 +2734,7 @@ function createIllustrationProgress(progress, count) {
 (() => {
   if (!("IntersectionObserver" in window)) return;
   const demos = document.querySelector(".material-demos");
-  const blocks = document.querySelectorAll(".case-art, .material-demos");
+  const blocks = document.querySelectorAll(".case-art, .material-demos, .interfaces-reel");
   const teams = document.querySelector(".sync-scene");
   const cards = [...demos.children];
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
