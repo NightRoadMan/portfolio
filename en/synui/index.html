@@ -904,6 +904,21 @@ figure { margin-block: 48px; }
 @media (max-width: 767.98px) {
   .interfaces-depth { --d: 7px; }
 }
+.interfaces-reel .illustration-progress { pointer-events: auto; grid-template-rows: 4px; }
+.interfaces-reel button {
+  position: relative; left: -4px; top: -14px; width: 24px; height: 32px;
+  appearance: none; border: 0; padding: 0; border-radius: 8px; background: none;
+  cursor: pointer; touch-action: manipulation;
+}
+.interfaces-reel button[aria-current] { width: calc(24px + var(--extra)); }
+.interfaces-reel button span {
+  position: absolute; left: 4px; top: 14px; height: 4px; pointer-events: none;
+}
+.interfaces-reel button:focus-visible { outline: 2px solid #3df5af; outline-offset: -2px; }
+@media (hover: hover) {
+  html:has(.interfaces-reel:hover) { overscroll-behavior-x: none; }
+  .interfaces-reel button:hover i { background: rgb(255 255 255 / .56); }
+}
 </style>
 <link rel="stylesheet" href="../../toc.css">
 </head>
@@ -2132,7 +2147,7 @@ figure { margin-block: 48px; }
           </div>
         </div>
       </div>
-      <div class="illustration-progress" aria-hidden="true"></div>
+      <div class="illustration-progress"></div>
     </div>
   </figure>
   </div>
@@ -2543,12 +2558,24 @@ function createIllustrationProgress(progress, count) {
 (() => {
   if (!("IntersectionObserver" in window)) return;
   const box = document.querySelector(".interfaces");
+  const reel = box.parentElement;
   const track = box.querySelector(".interfaces-track");
   const rest = box.querySelector("template").content;
   const slides = [track.querySelector("img"), ...rest.querySelectorAll("img")];
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   const { marks, change, easing } = createIllustrationProgress(box.nextElementSibling, slides.length);
+  const controls = marks.map(({ mark }, i) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.setAttribute("aria-label", document.documentElement.lang === "ru"
+      ? `Слайд ${i + 1} из ${slides.length}` : `Slide ${i + 1} of ${slides.length}`);
+    button.addEventListener("click", () => navigate(0, i));
+    mark.replaceWith(button);
+    button.append(mark);
+    return button;
+  });
   const decoded = new Map();
+  const queue = [];
   const hold = 5000, slideTime = 650;
   let index = 0, pending = 0, visible = false, manual = false;
   let clock = null, motion = null, drag = null;
@@ -2556,9 +2583,14 @@ function createIllustrationProgress(progress, count) {
   const neighbor = dir => (index + dir + slides.length) % slides.length;
   const ready = i => decoded.get(slides[i]) === slides[i].currentSrc;
   function indicate(active = index) {
-    marks.forEach(({ mark, track, shift, length }, i) => {
-      mark.style.transition = track.style.transition = reduce.matches ? "none" : `transform ${change}ms ${easing}`;
-      mark.style.transform = shift(active);
+    const timing = `${change}ms ${easing}`;
+    marks.forEach(({ track, shift, length }, i) => {
+      const button = controls[i];
+      button.style.transition = reduce.matches ? "none" : `transform ${timing}, width ${timing}`;
+      track.style.transition = reduce.matches ? "none" : `transform ${timing}`;
+      button.style.transform = shift(active);
+      if (i === active) button.setAttribute("aria-current", "true");
+      else button.removeAttribute("aria-current");
       track.style.transform = length(active);
       track.style.backgroundColor = (manual || reduce.matches) && i === active ? "white" : "";
     });
@@ -2566,7 +2598,7 @@ function createIllustrationProgress(progress, count) {
   function position(dir) {
     slides.forEach((slide, i) => {
       slide.hidden = i !== index && i !== neighbor(dir);
-      slide.style.transform = i === index ? "none" : `translateX(${dir * 100}cqw)`;
+      slide.style.transform = i === index ? "none" : `translateX(${Math.sign(dir) * 100}cqw)`;
       slide.setAttribute("aria-hidden", i !== index);
     });
   }
@@ -2601,10 +2633,11 @@ function createIllustrationProgress(progress, count) {
       indicate(next);
       if (!manual) startClock(next, slideTime + hold);
     }
+    const duration = manual ? (queue.length ? 240 : 400) : slideTime;
     motion = track.animate([
       { transform: track.style.transform || "none" },
-      { transform: `translateX(${-dir * 100}%)` }
-    ], { duration: dir ? slideTime : 260, easing: "cubic-bezier(.22,.61,.36,1)", fill: "forwards" });
+      { transform: `translateX(${-Math.sign(dir) * 100}%)` }
+    ], { duration: dir ? duration : 260, easing: "cubic-bezier(.22,.61,.36,1)", fill: "forwards" });
     motion.onfinish = settle;
   }
   function sync() {
@@ -2613,6 +2646,10 @@ function createIllustrationProgress(progress, count) {
       if (!play) { motion.pause(); clock?.pause(); }
       else if (motion.playState === "paused") { motion.play(); clock?.play(); }
       return;
+    }
+    if (!pending && queue.length) {
+      pending = queue.shift() - index;
+      if (Math.abs(pending) > slides.length / 2) pending -= Math.sign(pending) * slides.length;
     }
     if (pending) {
       if (play && ready(neighbor(pending))) move(pending);
@@ -2657,21 +2694,73 @@ function createIllustrationProgress(progress, count) {
   });
 
   function takeControl() {
+    if (manual) return;
+    if (!motion) pending = 0;
     manual = true;
     stopClock();
-    if (motion) settle();
-    pending = 0;
     track.setAttribute("aria-live", "polite");
-    indicate();
+    indicate(neighbor(pending));
+  }
+  function navigate(dir, target) {
+    if (drag) return;
+    takeControl();
+    // Быстрые команды отсчитываем от последнего выбранного кадра.
+    const from = queue.at(-1) ?? neighbor(pending);
+    const to = target ?? (from + dir + slides.length) % slides.length;
+    if (to !== from) queue.push(to);
+    sync();
+    return to;
   }
   box.tabIndex = 0;
-  box.addEventListener("keydown", e => {
+  reel.addEventListener("keydown", e => {
     if (drag || e.altKey || e.ctrlKey || e.metaKey || !["ArrowLeft", "ArrowRight"].includes(e.key)) return;
     e.preventDefault();
-    takeControl();
-    pending = e.key === "ArrowRight" ? 1 : -1;
-    sync();
+    const to = navigate(e.key === "ArrowRight" ? 1 : -1);
+    if (e.target.matches("button")) controls[to].focus({ preventScroll: true });
   });
+
+  // Отменяем горизонтальный скролл с первого события, включая инерцию Safari.
+  let wheel = { time: -Infinity };
+  reel.addEventListener("wheel", e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? box.clientWidth : 1;
+    const horizontal = Math.abs(e.deltaX) > Math.abs(e.deltaY);
+    if (!horizontal && !e.shiftKey) return;
+    const delta = (horizontal ? e.deltaX : e.deltaY) * unit;
+    if (!delta) return;
+    if (e.cancelable) e.preventDefault();
+    const speed = Math.abs(delta), gap = e.timeStamp - wheel.time;
+    if (gap > 110 || (gap > 60 && speed >= Math.max(6, wheel.last))) {
+      wheel = { sum: 0, dir: 0, peak: 0, low: 0 };
+    }
+    wheel.time = e.timeStamp;
+    wheel.last = speed;
+    // У wheel нет фазы жеста. На хвосте инерции ждём два импульса с новым
+    // ускорением, чтобы одиночный скачок не перелистнул ещё один кадр.
+    const same = wheel.dir * delta > 0;
+    const accelerating = wheel.low < wheel.peak * .5 && speed >= Math.max(4, wheel.low * 2);
+    if (same && !accelerating) {
+      if (speed >= wheel.peak) wheel.peak = wheel.low = speed;
+      else wheel.low = Math.min(wheel.low, speed);
+      wheel.sum = 0;
+      return;
+    }
+    if (wheel.sum * delta < 0) wheel.sum = 0;
+    const first = !wheel.sum;
+    wheel.sum += delta;
+    if ((same && first) || Math.abs(wheel.sum) < 12) return;
+    wheel.dir = Math.sign(delta);
+    wheel.peak = wheel.low = speed;
+    wheel.sum = 0;
+    navigate(wheel.dir);
+  }, { passive: false });
+
+  function startDrag() {
+    takeControl();
+    queue.length = 0;
+    if (motion) settle();
+    pending = 0;
+  }
   box.addEventListener("pointerdown", e => {
     if (!e.isPrimary || e.button !== 0 || drag) return;
     drag = { id: e.pointerId, x: e.clientX, y: e.clientY, start: e.timeStamp, active: false };
@@ -2682,9 +2771,9 @@ function createIllustrationProgress(progress, count) {
     if (e.pointerId !== drag?.id) return;
     const dx = e.clientX - drag.x;
     if (!drag.active) {
-      if (Math.abs(dx) < 6 || Math.abs(dx) < Math.abs(e.clientY - drag.y)) return;
+      if (Math.abs(dx) < 4 || Math.abs(dx) < Math.abs(e.clientY - drag.y)) return;
       drag.active = true;
-      takeControl();
+      startDrag();
     }
     const dir = -Math.sign(dx);
     if (reduce.matches) return;
@@ -2698,12 +2787,12 @@ function createIllustrationProgress(progress, count) {
     const { x, y, start, active } = drag;
     drag = null;
     const dx = e.clientX - x, distance = Math.abs(dx);
-    const flick = distance > 12 && distance > (e.timeStamp - start) * .32;
+    const flick = distance > 10 && distance > (e.timeStamp - start) * .25;
     if (!active) {
       if (e.type !== "pointerup" || !flick || distance <= Math.abs(e.clientY - y)) return sync();
-      takeControl();
+      startDrag();
     }
-    if (e.type === "pointerup" && (distance > box.clientWidth * .18 || flick)) {
+    if (e.type === "pointerup" && (distance >= Math.min(40, box.clientWidth * .12) || flick)) {
       pending = -Math.sign(dx);
       sync();
     } else move(0);
