@@ -277,6 +277,9 @@ figure { margin-block: 48px; }
   font: 400 calc(32 * var(--u))/1.32 "Open Sans", sans-serif; letter-spacing: calc(.2035 * var(--u));
   box-shadow: inset 0 0 0 calc(1.75 * var(--u)) #f4f3f5, 0 calc(3.5 * var(--u)) calc(10.5 * var(--u)) #0000000a, 0 calc(21 * var(--u)) calc(63 * var(--u)) #0000001a;
 }
+/* The wells and the side panel sit above the card and move further than it does. */
+.plate-matrix, .plate-controls, .plate-legend { --d: calc(20 * var(--u)); translate: calc(var(--px, 0) * var(--d)) calc(var(--py, 0) * var(--d)); }
+.plate-controls, .plate-legend { --d: calc(11 * var(--u)); }
 .plate-card::before {
   content: ""; position: absolute; left: calc(1199 * var(--u)); top: calc(168 * var(--u));
   width: calc(2 * var(--u)); height: calc(776 * var(--u)); background: var(--rule);
@@ -2157,7 +2160,7 @@ function moveIllustration(block) {
 document.querySelectorAll(".is-synui, .products, .palette, .plate-demo, .sync-scene, .team-orbits").forEach((block) => {
   if (!("IntersectionObserver" in window)) return;
   const figure = block.closest("figure"), isCover = block.matches(".is-synui");
-  const isProducts = block.matches(".products"), isPlate = block.matches(".plate-demo");
+  const isProducts = block.matches(".products");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   const fine = matchMedia("(hover: hover) and (pointer: fine) and (min-width: 768px)");
   let visible = false, frame = 0, x = 0, y = 0, tilt = 0, tx = 0, ty = 0, over = 0;
@@ -2186,7 +2189,7 @@ document.querySelectorAll(".is-synui, .products, .palette, .plate-demo, .sync-sc
     const r = figure.getBoundingClientRect();
     tx = Math.max(-1, Math.min(1, 2 * (e.clientX - r.left) / r.width - 1));
     ty = Math.max(-1, Math.min(1, 2 * (e.clientY - r.top) / r.height - 1));
-    over = isPlate ? 0 : 1;
+    over = 1;
     request();
   };
   const leave = () => { tx = ty = over = 0; request(); };
