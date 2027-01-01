@@ -435,6 +435,8 @@ figure { margin-block: 48px; }
   .plate-demo *, .plate-demo *::before { transition: none !important; }
 }
 
+/* Отключаем сдвиг от moveIllustration, чтобы от полосок до абзаца оставалось 48px. */
+.tpl-reel { translate: none !important; }
 @property --tpl-mix { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
 /* Шаблон SynUI. Нейтральная основа палитры — 30% бренда на чёрном, с округлением каналов. */
 .tpl-demo {
