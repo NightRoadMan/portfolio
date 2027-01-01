@@ -564,15 +564,6 @@ figure { margin-block: 48px; }
 @keyframes ca-t4 { 0%, 71.83% { opacity: 0; transform: scale(1.4); } 73.33% { opacity: 1; transform: scale(1); } 73.93% { opacity: 1; transform: scale(.8); } 74.53% { opacity: .9; transform: scale(.95); } 76.00%, 100% { opacity: 0; transform: scale(1.5); } }
 @media (prefers-reduced-motion: reduce) { .ca .ca-lists, .ca .ca-list-end, .ca-dim, .ca-sh, .ca-ld, .ca .pr-tap, .pr.ca .ca-spin { animation: none; } }
 
-/* Следующий кейс */
-.next { display: block; margin-top: 160px; padding-top: 24px; border-top: 1px solid var(--line); text-decoration: none; }
-.next small { display: block; color: var(--fg-3); font-size: .875rem; transition: color 150ms ease-out; }
-.next span { display: block; margin-top: 8px; font-family: var(--font-head); font-weight: 300; font-size: var(--t-title); line-height: 1.2; letter-spacing: -.02em; text-wrap: balance; transition: color 150ms ease-out; }
-/* Material Symbols arrow_forward, weight 300 like the heading */
-.next span::after { content: ""; display: inline-block; width: 1em; height: 1em; margin-left: .15em; vertical-align: -.12em; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='M665.08-450H180v-60h485.08L437.23-737.85 480-780l300 300-300 300-42.77-42.15L665.08-450Z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='M665.08-450H180v-60h485.08L437.23-737.85 480-780l300 300-300 300-42.77-42.15L665.08-450Z'/%3E%3C/svg%3E") center / contain no-repeat; }
-@media (hover: hover) { .next:hover span, .next:hover small { color: #3df5af; } }
-.next + .footer { margin-top: 48px; }
-
 /* Островки, как на главной на телефоне: серая страница, на ней скруглённые тёмные островки — шапка кейса и каждый раздел
    со своими иллюстрациями (обёртка .isl). Цвета, отступ 8px и радиус 24px — те же, что на главной.
    На планшете и десктопе обёртка .isl ни на что не влияет. */
@@ -581,10 +572,9 @@ figure { margin-block: 48px; }
   :root { --pad: 24px; --island-gap: #111113; --island-gap-h: 8px; --island-r: 24px; }
   body { background: var(--island-gap); }
   .case { display: grid; gap: var(--island-gap-h); padding: env(safe-area-inset-top, 0px) 0 calc(env(safe-area-inset-bottom, 0px) + 88px); }  /* 88: место под меню внизу */
-  .isl, .case > .next { display: block; min-width: 0; padding: 24px var(--pad) 32px; background: var(--bg); border-radius: var(--island-r); }
+  .isl { display: block; min-width: 0; padding: 24px var(--pad) 32px; background: var(--bg); border-radius: var(--island-r); }
   .isl > :first-child { margin-top: 0; }
   .isl > :last-child { margin-bottom: 0; }
-  .case > .next { max-width: none; margin: 0; border-top: 0; }
   /* «Результат» сам стал островком: своя подложка ему больше не нужна */
   #result { max-width: none; margin: 0; padding: 0; border-radius: 0; background: none; }
 }
@@ -624,6 +614,7 @@ figure { margin-block: 48px; }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce) { .lang::after { transition: none; } }
 </style>
 <link rel="stylesheet" href="../toc.css">
+<link rel="stylesheet" href="../cases.css">
 </head>
 <body>
 <header class="topbar">

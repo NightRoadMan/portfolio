@@ -1,0 +1,22 @@
+/* Ссылки «Предыдущий кейс» и «Следующий кейс» внизу кейса (их ставит cases.js).
+   Планшет и десктоп: две колонки в колонке текста, предыдущий слева, следующий справа.
+   Телефон: отдельный островок, следующий сверху, предыдущий под ним. */
+.case-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 48px; margin-top: 160px; padding-top: 24px; border-top: 1px solid var(--line); }
+.case-link { display: block; text-decoration: none; }
+.case-link.is-next { grid-column: 2; text-align: right; }
+.case-link small { display: block; color: var(--fg-3); font-size: .875rem; transition: color 150ms ease-out; }
+.case-link span { display: block; margin-top: 8px; font-family: var(--font-head); font-weight: 300; font-size: clamp(1.125rem, 1rem + .5vw, 1.5rem); line-height: 1.25; letter-spacing: -.02em; text-wrap: balance; transition: color 150ms ease-out; }
+/* Material Symbols arrow_forward, weight 300 like the heading; у предыдущего зеркально и перед названием */
+.case-link span::after, .case-link.is-prev span::before { content: ""; display: inline-block; width: 1em; height: 1em; vertical-align: -.12em; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='M665.08-450H180v-60h485.08L437.23-737.85 480-780l300 300-300 300-42.77-42.15L665.08-450Z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='M665.08-450H180v-60h485.08L437.23-737.85 480-780l300 300-300 300-42.77-42.15L665.08-450Z'/%3E%3C/svg%3E") center / contain no-repeat; }
+.case-link span::after { margin-left: .15em; }
+.case-link.is-prev span::after { content: none; }
+.case-link.is-prev span::before { margin-right: .15em; transform: scaleX(-1); }
+@media (hover: hover) { .case-link:hover span, .case-link:hover small { color: #3df5af; } }
+
+@media (max-width: 767.98px) {
+  /* островок, как шапка и разделы кейса */
+  .case > .case-nav { grid-template-columns: minmax(0, 1fr); gap: 0; max-width: none; margin: 0; padding: 8px var(--pad); background: var(--bg); border: 0; border-radius: var(--island-r); }
+  .case-link { padding: 16px 0 24px; text-align: left; }
+  .case-link.is-next { grid-column: auto; grid-row: 1; text-align: left; }
+  .case-link.is-prev { border-top: 1px solid var(--line); }
+}
