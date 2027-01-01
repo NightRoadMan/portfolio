@@ -2245,7 +2245,7 @@ function createIllustrationProgress(progress, count) {
   const legends = plate.querySelectorAll(".plate-legend ul");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   const hold = 2800, wave = 350 + 8 * 45;
-  let index = 0, manual = false, visible = false, hover = false;
+  let index = 0, manual = false, visible = false;
   let clock = null, raf = 0;
   const { marks, change, easing, short } = createIllustrationProgress(reel.querySelector(".illustration-progress"), buttons.length);
   marks.forEach(({ mark, track }) => {
@@ -2284,7 +2284,7 @@ function createIllustrationProgress(progress, count) {
   };
   const sync = () => {
     if (manual) return;
-    const play = visible && !document.hidden && !reduce.matches && !hover && !plate.matches(":focus-within");
+    const play = visible && !document.hidden && !reduce.matches && !plate.matches(":focus-within");
     if (play && !clock) start(hold);
     else if (play && clock.playState === "paused") clock.play();
     else if (!play && clock?.playState === "running") clock.pause();
@@ -2294,8 +2294,6 @@ function createIllustrationProgress(progress, count) {
     clock?.cancel();
     select(i);
   }));
-  plate.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") { hover = true; sync(); } });
-  plate.addEventListener("pointerleave", () => { hover = false; sync(); });
   plate.addEventListener("focusin", sync);
   plate.addEventListener("focusout", () => queueMicrotask(sync));
 
